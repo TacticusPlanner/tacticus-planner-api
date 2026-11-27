@@ -106,7 +106,7 @@ The shared surface is the endpoints, fields and issue codes in the `guild-member
 - [Guild with one verified but inactive leader] → nobody else can replace an expired key until that leader confirms someone, leaves, or is demoted in game. Leaders are told to confirm a second one.
 - [A leader clears a real member's id out of malice] → the member enters it again; only a leader can then confirm it.
 - [An impostor re-enters a rejected id before the owner] → shown as rejected, gets nothing, can be rejected again.
-- [Names of people without a Planner account] → visible to verified leaders only; the companion change updates the privacy notice before release.
+- [Names of people without a Planner account, visible to every linked guildmate on the Members tab] → only verified leaders set them, a verified purge removes one, and anyone can ask for removal; the companion change updates the privacy notice before release.
 
 ## Migration Plan
 

@@ -174,7 +174,10 @@ public sealed class GetGuildPlayersEndpoint : EndpointWithoutRequest<GuildPlayer
         var hashService = Resolve<IColumnHashService>();
 
         var playersByHash = players.ToDictionary(player => GuildClaimEvaluator.Key(player.TacticusUserIdHash));
-        var current = GuildProjection.InRosterOrder(guild.Members)
+        var assignedNames = players
+            .Where(entity => entity.AssignedName is not null)
+            .ToDictionary(entity => GuildClaimEvaluator.Key(entity.TacticusUserIdHash), entity => entity.AssignedName!);
+        var current = GuildProjection.InRosterOrder(guild.Members, assignedNames)
             .Where(member => member.TacticusUserIdHash is { } hash && playersByHash.ContainsKey(GuildClaimEvaluator.Key(hash)))
             .Select(member =>
             {

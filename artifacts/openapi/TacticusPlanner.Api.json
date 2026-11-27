@@ -17152,7 +17152,8 @@
           "level",
           "lastActiveInGameOn",
           "lastActiveInPlannerOn",
-          "displayLabel"
+          "displayLabel",
+          "assignedName"
         ],
         "type": "object",
         "properties": {
@@ -17195,6 +17196,12 @@
           },
           "displayLabel": {
             "type": "string"
+          },
+          "assignedName": {
+            "type": [
+              "null",
+              "string"
+            ]
           }
         }
       },

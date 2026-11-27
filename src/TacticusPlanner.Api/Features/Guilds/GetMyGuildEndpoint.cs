@@ -85,7 +85,10 @@ public sealed class GetMyGuildEndpoint : EndpointWithoutRequest<MyGuildResponse>
         var callerMember = guild.Members.First(entity => entity.Id == membership.Id);
 
         await Send.OkAsync(
-            new MyGuildResponse(MyGuildState.Registered, GuildProjection.Build(guild, callerMember)),
+            new MyGuildResponse(
+                MyGuildState.Registered,
+                GuildProjection.Build(
+                    guild, callerMember, await GuildProjection.LoadAssignedNamesAsync(db, guild.Id, ct))),
             ct
         );
     }

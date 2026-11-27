@@ -331,6 +331,36 @@ public sealed class GuildMemberVerificationTests(PlannerApiFactory factory) : IC
     }
 
     [Fact]
+    public async Task GuildmatesSeeAssignedNamesBeforeSyncedOnes()
+    {
+        var guild = await GuildAsync(UpstreamRole.MEMBER, UpstreamRole.MEMBER);
+        var unlinked = Guid.NewGuid();
+        await RosterAsync(guild, (unlinked, UpstreamRole.OFFICER));
+        await SyncAsAsync(guild.Members[1], "Bob");
+        await SyncGuildAsync(guild);
+        var kraken = await GuildTestHelpers.PlayerOfAsync(guild.Leader.Client, unlinked);
+        (await guild.Leader.Client.PutAsJsonAsync($"/api/v1/guild/players/{kraken.PlayerId}/name",
+            new SetGuildPlayerNameRequest("Kraken"), Ct)).EnsureSuccessStatusCode();
+        await NameAsync(guild, guild.Members[1], "Robert");
+
+        // A plain member nobody confirmed sees them too.
+        var members = (await GuildOfAsync(guild.Members[0].Client)).Members;
+        var named = members.Single(member => member.MaskedTacticusUserId.EndsWith(unlinked.ToString()[^4..], StringComparison.Ordinal));
+        Assert.Equal(("Kraken", "Kraken"), (named.AssignedName, named.DisplayLabel));
+        var robert = members.Single(member => member.AssignedName == "Robert");
+        Assert.Equal(("Robert", "Bob"), (robert.DisplayLabel, robert.LinkedPlayerName));
+
+        // Officer before Members, and Members ordered by the label they show.
+        Assert.Equal(Domain.Guilds.GuildRole.Officer, members[1].Role);
+
+        (await guild.Leader.Client.PutAsJsonAsync($"/api/v1/guild/players/{kraken.PlayerId}/name",
+            new SetGuildPlayerNameRequest(null), Ct)).EnsureSuccessStatusCode();
+        var cleared = (await GuildOfAsync(guild.Members[0].Client)).Members
+            .Single(member => member.MaskedTacticusUserId.EndsWith(unlinked.ToString()[^4..], StringComparison.Ordinal));
+        Assert.Equal((null, cleared.MaskedTacticusUserId), (cleared.AssignedName, cleared.DisplayLabel));
+    }
+
+    [Fact]
     public async Task PromotionKeepsVerification()
     {
         var guild = await GuildAsync(UpstreamRole.OFFICER);

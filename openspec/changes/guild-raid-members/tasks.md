@@ -35,7 +35,8 @@
 - [x] 6.1 Add `GET guild/players`; verify tests for order, former members, every `nameMatch` value, masked ids, 403/404/409, no forbidden field in the body, and zero upstream calls
 - [x] 6.2 Add the name endpoint; verify tests for limits, clearing, duplicates, another guild's player, and automatic verification
 - [x] 6.3 Add confirm, bulk confirm and reject; verify tests for a changed claimant, own claim, Co-Leader against Leader, skipped ids, a rejected claim confirmed later, and the real owner claiming after a rejection
-- [x] 6.4 Add the caller fields to the guild, register and sync responses; verify tests for pending, verified and rejected callers, the count for a non-manager, and that assigned names are absent
+- [x] 6.4a Return `assignedName` on guild members and use it first in `displayLabel` and their order; verify tests for a plain Member seeing a name, an assigned name before the synced one, and a name cleared again
+- [x] 6.4 Add the caller fields to the guild, register and sync responses; verify tests for pending, verified and rejected callers and the count for a non-manager
 - [x] 6.5 Add `GuildRosterRefreshService` to the refresh operation; verify tests for 24 hours, one hour between attempts, the guild sync cooldown it opens, two instances, another guild's key, 401, timeout, a kicked member, and no active season
 - [x] 6.6 Add the new reads to `HandlerCommandCeilingTests`; verify the ceiling holds with 30 members and 50 former players
 - [ ] 6.7 Verify the regenerated `artifacts/openapi` (built under an en-US culture) only adds operations, schemas and fields and drops nothing `main` has, and give the merge SHA to the companion apps change

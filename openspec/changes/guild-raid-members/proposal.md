@@ -12,6 +12,7 @@ Loading older seasons is left out on purpose. A probe found Tacticus still servi
 - A claim on a guild member is verified or not. Officers and Members are verified automatically when their synced Tacticus name equals the name a leader assigned. Leaders, Co-Leaders and everyone else are confirmed by a verified leader.
 - The first verified leader is whoever stored the guild's current key, if they are still Leader or Co-Leader. This also covers existing guilds.
 - Verified leaders can assign names, confirm claims one by one or together, and reject a claim. Names belong to a player of the guild and outlast roster membership, so former members can be named too.
+- Every guildmate sees the assigned names on the guild's members, so leaders' names replace masked ids.
 - **BREAKING (behavior):** deleting a guild registration, and replacing its key while it has a verified leader, require a verified Leader or Co-Leader. Response shapes stay compatible.
 - A raid refresh also refreshes the roster when it is more than 24 hours old, so departures and demotions no longer wait for a manual sync.
 

@@ -176,13 +176,27 @@ No profile id, display name, hash, full Tacticus user id or key SHALL be returne
 
 ### Requirement: Callers can see where they stand
 
-`GET guild` SHALL add to a registered guild: `callerClaimState` (`pending`, `verified` or `rejected`), `canManageMembers` (boolean) and `pendingClaimCount` (integer, 0 unless the caller can manage members). Register and sync responses SHALL carry the same fields. Assigned names SHALL NOT appear in these responses.
+`GET guild` SHALL add to a registered guild: `callerClaimState` (`pending`, `verified` or `rejected`), `canManageMembers` (boolean) and `pendingClaimCount` (integer, 0 unless the caller can manage members). Register and sync responses SHALL carry the same fields.
 
 #### Scenario: Waiting member
 
 - **GIVEN** a Member with a pending claim
 - **WHEN** they read `GET guild`
 - **THEN** the guild is returned as before with `callerClaimState` `pending`
+
+### Requirement: Guildmates see the names leaders assigned
+
+Each member of `GET guild`, register and sync responses SHALL carry `assignedName` (string or null). Its `displayLabel` SHALL be the assigned name, else the linked player name, else the masked id, and members of one role SHALL be ordered by that label. Every linked member of the guild SHALL see them, whatever their claim state. No hash, profile id or full Tacticus user id SHALL be added.
+
+#### Scenario: Member without an account
+- **GIVEN** a leader named an unlinked member "Kraken"
+- **WHEN** a plain Member reads `GET guild`
+- **THEN** that member has `assignedName` "Kraken" and `displayLabel` "Kraken"
+
+#### Scenario: Assigned name before the synced one
+- **GIVEN** a linked member whose player name is "Bob" and whom a leader named "Robert"
+- **WHEN** any linked member reads `GET guild`
+- **THEN** that member's `displayLabel` is "Robert" and `linkedPlayerName` stays "Bob"
 
 ### Requirement: The roster refreshes itself daily
 

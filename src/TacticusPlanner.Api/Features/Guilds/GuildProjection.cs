@@ -1,6 +1,8 @@
 using System.Text.Json.Serialization;
+using Microsoft.EntityFrameworkCore;
 using TacticusPlanner.Api.Http;
 using TacticusPlanner.Domain.Guilds;
+using TacticusPlanner.Persistence;
 
 namespace TacticusPlanner.Api.Features.Guilds;
 
@@ -11,10 +13,13 @@ namespace TacticusPlanner.Api.Features.Guilds;
 /// </summary>
 public static class GuildProjection
 {
-    public static RegisteredGuildResponse Build(Guild guild, GuildMember callerMember)
+    /// <param name="assignedNames">The names leaders gave the guild's players, by
+    /// <see cref="GuildClaimEvaluator.Key"/> of their hash; see <see cref="LoadAssignedNamesAsync"/>.</param>
+    public static RegisteredGuildResponse Build(
+        Guild guild, GuildMember callerMember, IReadOnlyDictionary<string, string> assignedNames)
     {
-        var members = InRosterOrder(guild.Members)
-            .Select(BuildMemberSummary)
+        var members = InRosterOrder(guild.Members, assignedNames)
+            .Select(member => BuildMemberSummary(member, AssignedNameOf(member, assignedNames)))
             .ToList();
 
         var callerState = GuildClaimEvaluator.StateOf(callerMember);
@@ -47,11 +52,27 @@ public static class GuildProjection
         _ => null,
     };
 
-    /// <summary>The order the Guild page lists members in.</summary>
-    public static IOrderedEnumerable<GuildMember> InRosterOrder(IEnumerable<GuildMember> members) =>
-        members.OrderBy(RoleRank).ThenBy(DisplayLabel, StringComparer.OrdinalIgnoreCase);
+    /// <summary>The names leaders gave the guild's players, keyed as <see cref="Build"/> expects.</summary>
+    public static async Task<IReadOnlyDictionary<string, string>> LoadAssignedNamesAsync(
+        PlannerDbContext db, GuildId guildId, CancellationToken ct)
+    {
+        var named = await db.GuildPlayers.AsNoTracking()
+            .Where(player => player.GuildId == guildId && player.AssignedName != null)
+            .Select(player => new { player.TacticusUserIdHash, player.AssignedName })
+            .ToListAsync(ct);
+        return named.ToDictionary(player => GuildClaimEvaluator.Key(player.TacticusUserIdHash), player => player.AssignedName!);
+    }
 
-    private static GuildMemberSummary BuildMemberSummary(GuildMember member)
+    /// <summary>The order the Guild page lists members in: by role, then by the label it shows.</summary>
+    public static IOrderedEnumerable<GuildMember> InRosterOrder(
+        IEnumerable<GuildMember> members, IReadOnlyDictionary<string, string> assignedNames) =>
+        members.OrderBy(RoleRank)
+            .ThenBy(member => DisplayLabel(member, AssignedNameOf(member, assignedNames)), StringComparer.OrdinalIgnoreCase);
+
+    private static string? AssignedNameOf(GuildMember member, IReadOnlyDictionary<string, string> assignedNames) =>
+        member.TacticusUserIdHash is { } hash ? assignedNames.GetValueOrDefault(GuildClaimEvaluator.Key(hash)) : null;
+
+    private static GuildMemberSummary BuildMemberSummary(GuildMember member, string? assignedName)
     {
         var maskedUserId = SecretMasker.Mask(member.TacticusUserId.Value) ?? string.Empty;
 
@@ -64,13 +85,18 @@ public static class GuildProjection
             member.Level,
             member.LastActiveInGameOn,
             member.LastActiveInPlannerOn,
-            member.LinkedPlayerName ?? maskedUserId
+            DisplayLabel(member, assignedName),
+            assignedName
         );
     }
 
-    private static string DisplayLabel(GuildMember member)
+    /// <summary>A leader's name for the player first, then the linked account's player name, then the masked id.</summary>
+    private static string DisplayLabel(GuildMember member, string? assignedName)
     {
-        return member.LinkedPlayerName ?? SecretMasker.Mask(member.TacticusUserId.Value) ?? string.Empty;
+        return assignedName
+            ?? member.LinkedPlayerName
+            ?? SecretMasker.Mask(member.TacticusUserId.Value)
+            ?? string.Empty;
     }
 
     // Leader, Co-Leader, Officer, Member — per the Guild Phase 1 spec's member-ordering rule.
@@ -119,5 +145,6 @@ public sealed record GuildMemberSummary(
     int Level,
     long? LastActiveInGameOn,
     DateTimeOffset? LastActiveInPlannerOn,
-    string DisplayLabel
+    string DisplayLabel,
+    string? AssignedName
 );
