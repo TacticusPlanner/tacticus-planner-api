@@ -39,6 +39,12 @@ public class Guild : BaseEntity<GuildId>, IRevisionedEntity
 
     public DateTimeOffset? LastSyncSucceededAt { get; set; }
 
+    /// <summary>What the guild's Officers may read of its raid hits; a confirmed leader sets it.</summary>
+    public GuildRaidAccessLevel RaidAccessOfficer { get; set; } = GuildRaidAccessLevel.WholeGuild;
+
+    /// <summary>What the guild's Members may read of its raid hits; a confirmed leader sets it.</summary>
+    public GuildRaidAccessLevel RaidAccessMember { get; set; } = GuildRaidAccessLevel.OwnAndAggregates;
+
     public virtual Profile? ConfiguredByProfile { get; set; }
 
     public virtual ICollection<GuildMember> Members { get; set; } = new List<GuildMember>();

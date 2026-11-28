@@ -39,7 +39,9 @@ public static class GuildProjection
             canManageMembers,
             canManageMembers
                 ? guild.Members.Count(member => GuildClaimEvaluator.StateOf(member) == GuildClaimState.Pending)
-                : 0
+                : 0,
+            GuildRaidAccessSettings.Of(guild),
+            GuildRaidAccessPolicy.Effective(callerMember, guild)
         );
     }
 
@@ -129,7 +131,9 @@ public sealed record RegisteredGuildResponse(
     IReadOnlyList<GuildMemberSummary> Members,
     GuildClaimStatus CallerClaimState,
     bool CanManageMembers,
-    int PendingClaimCount
+    int PendingClaimCount,
+    GuildRaidAccessSettings RaidAccess,
+    GuildRaidAccess CallerRaidAccess
 );
 
 /// <summary>Where a guild member's claim stands (<c>guild-member-verification</c>).</summary>

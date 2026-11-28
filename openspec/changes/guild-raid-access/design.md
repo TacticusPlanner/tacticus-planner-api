@@ -52,7 +52,7 @@ One query loads the season's hits with their units, along with the guild's playe
 ### Enemy and lineup keys
 
 - **Enemy:** `unitSetId` + `difficulty`, across loops, as V1 folds loops.
-- **Loop:** the position in the catalog's season sequence, resolved with the same catalog lookup the raid status uses. Hits whose position is not in the catalog are left out of `loops` only.
+- **Loop:** V1's rule, on Legendary and Mythic hits only, in completion order: a new loop starts when the rarity goes back, or the set goes back within a rarity. Hits on lower rarities are left out of `loops` only. This replaces the catalog lookup planned earlier, so loops match V1's Loops tab.
 - **Lineup:** the hero ids sorted ordinally, then the Machine of War id, joined with `|`.
 
 ### Fixtures shared with the web

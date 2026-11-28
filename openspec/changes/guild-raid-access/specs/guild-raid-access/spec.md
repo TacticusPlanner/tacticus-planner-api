@@ -58,7 +58,7 @@ A caller's effective raid access SHALL be one of `None`, `Own`, `OwnAndAggregate
 
 #### Scenario: Rejected claim
 
-- **GIVEN** an Officer whose claim a leader rejected
+- **GIVEN** an Officer whose claim a leader rejected, who entered the same Tacticus user id again
 - **WHEN** they read `GET guild`
 - **THEN** `callerRaidAccess` is `None`
 

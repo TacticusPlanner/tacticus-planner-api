@@ -59,4 +59,7 @@ public enum UserPreferences : long
 
     /// <summary>The player doesn't watch the daily ad, so Legendary Event plans leave out the ad token.</summary>
     LegendaryEventSkipDailyAds = 1L << 1,
+
+    /// <summary>The player keeps their raid tokens and bomb readiness from their guild (off: shared).</summary>
+    GuildRaidHideReadiness = 1L << 2,
 }

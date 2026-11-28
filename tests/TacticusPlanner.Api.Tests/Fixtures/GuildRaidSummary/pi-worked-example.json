@@ -1,0 +1,23 @@
+{
+  "description": "The PI worked example of the guild-raid-performance spec: guild averages 100 and 200; A's ratios 1.2, 0.8 and 1.5; B's 1.0 and 0.5.",
+  "access": "WholeGuild",
+  "caller": "A",
+  "filter": { "difficulties": ["Legendary", "Mythic"], "encounters": "Boss", "damage": "Battle", "kills": "Exclude" },
+  "hits": [
+    { "player": "A", "unitSetId": "guildBossAvatarMortarion", "difficulty": "Legendary", "damage": 120 },
+    { "player": "A", "unitSetId": "guildBossAvatarMortarion", "difficulty": "Legendary", "damage": 80 },
+    { "player": "B", "unitSetId": "guildBossAvatarMortarion", "difficulty": "Legendary", "damage": 100 },
+    { "player": "A", "unitSetId": "guildBossAvatarMortarion", "difficulty": "Mythic", "set": 1, "damage": 300 },
+    { "player": "B", "unitSetId": "guildBossAvatarMortarion", "difficulty": "Mythic", "set": 1, "damage": 100 }
+  ],
+  "expected": {
+    "enemies": [
+      { "unitSetId": "guildBossAvatarMortarion", "difficulty": "Legendary", "hits": 3, "players": 2, "averageDamage": 100, "maxDamage": 120 },
+      { "unitSetId": "guildBossAvatarMortarion", "difficulty": "Mythic", "hits": 2, "players": 2, "averageDamage": 200, "maxDamage": 300 }
+    ],
+    "players": [
+      { "player": "A", "hits": 3, "damage": 500, "pi": 1.166667 },
+      { "player": "B", "hits": 2, "damage": 200, "pi": 0.75 }
+    ]
+  }
+}

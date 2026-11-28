@@ -1,0 +1,236 @@
+using System.Text.Json;
+using System.Text.Json.Serialization;
+using TacticusPlanner.Api.Features.Guilds;
+using TacticusPlanner.Domain.GuildRaids;
+using TacticusPlanner.Domain.GuildRaids.Enums;
+using TacticusPlanner.Domain.Profiles;
+
+namespace TacticusPlanner.Api.Tests;
+
+/// <summary>The summary's figures (spec: guild-raid-performance), checked against the JSON fixtures the web shares.</summary>
+public sealed class GuildRaidSummaryCalculatorTests
+{
+    private const double Tolerance = 1e-5;
+
+    private static readonly JsonSerializerOptions Json = new(JsonSerializerDefaults.Web)
+    {
+        Converters = { new JsonStringEnumConverter() },
+    };
+
+    public static TheoryData<string> Fixtures() =>
+        [.. Directory.GetFiles(Path.Combine(AppContext.BaseDirectory, "Fixtures", "GuildRaidSummary"), "*.json")
+            .Select(Path.GetFileName)
+            .OfType<string>()
+            .Order(StringComparer.Ordinal)];
+
+    [Theory]
+    [MemberData(nameof(Fixtures))]
+    public void MatchesTheSharedFixture(string name)
+    {
+        var fixture = JsonSerializer.Deserialize<Fixture>(
+            File.ReadAllText(Path.Combine(AppContext.BaseDirectory, "Fixtures", "GuildRaidSummary", name)), Json)!;
+        var attacks = fixture.Hits.Select((hit, index) => Attack(hit, index)).ToList();
+        var players = fixture.Hits.Select(hit => hit.Player).Distinct()
+            .ToDictionary(player => player, player => new GuildRaidPlayerRef(Guid.NewGuid(), player, player == fixture.Caller, false));
+        var playerOf = attacks.Zip(fixture.Hits).ToDictionary(pair => pair.First, pair => players[pair.Second.Player]);
+
+        var sections = GuildRaidSummaryCalculator.Compute(attacks, attack => playerOf[attack], fixture.Access, fixture.Filter);
+
+        if (fixture.Expected.Enemies is { } enemies)
+        {
+            Assert.Equal(enemies.Count, sections.Enemies!.Count);
+            foreach (var (expected, actual) in enemies.Zip(sections.Enemies))
+            {
+                Assert.Equal((expected.UnitSetId, expected.Difficulty, expected.Hits, expected.Players, expected.MaxDamage),
+                    (actual.UnitSetId, actual.Difficulty, actual.Hits, actual.Players, actual.MaxDamage));
+                Assert.Equal(expected.AverageDamage, actual.AverageDamage, Tolerance);
+                if (expected.TopHits is { } topHits)
+                {
+                    Assert.Equal(
+                        topHits.Select(hit => (hit.Damage, hit.Player, hit.HasUnits)),
+                        actual.TopHits.Select(hit => (hit.Damage, hit.Player?.Label, hit.Units is not null)));
+                }
+            }
+        }
+
+        if (fixture.Expected.Comps is { } comps)
+        {
+            Assert.Equal(comps.Count, sections.Comps!.Count);
+            foreach (var (expected, actual) in comps.Zip(sections.Comps))
+            {
+                Assert.Equal((expected.UnitSetId, expected.Difficulty, expected.Players, expected.Hits),
+                    (actual.UnitSetId, actual.Difficulty, actual.Players, actual.Hits));
+                Assert.Equal(expected.Heroes, actual.Heroes);
+                Assert.Equal(expected.AverageDamage, actual.AverageDamage, Tolerance);
+            }
+        }
+
+        if (fixture.Expected.Players is { } expectedPlayers)
+        {
+            Assert.Equal(expectedPlayers.Count, sections.Players!.Count);
+            foreach (var (expected, actual) in expectedPlayers.Zip(sections.Players))
+            {
+                Assert.Equal((expected.Player, expected.Hits, expected.Damage), (actual.Player.Label, actual.Hits, actual.Damage));
+                Assert.Equal(expected.Pi, actual.Pi!.Value, Tolerance);
+            }
+        }
+    }
+
+    [Fact]
+    public void DefaultRaritiesAreTheTwoHighestWithAMainBossHit()
+    {
+        var attacks = new[]
+        {
+            Attack(new Hit("A", "boss", GuildRaidDifficulty.Epic, 1), 0),
+            Attack(new Hit("A", "boss", GuildRaidDifficulty.Legendary, 1), 1),
+            Attack(new Hit("A", "boss", GuildRaidDifficulty.Mythic, 1), 2),
+            Attack(new Hit("A", "prime", GuildRaidDifficulty.Mythic, 1) { EncounterType = GuildRaidEncounterType.SideBoss }, 3),
+        };
+
+        Assert.Equal([GuildRaidDifficulty.Legendary, GuildRaidDifficulty.Mythic],
+            GuildRaidSummaryCalculator.DefaultDifficulties(attacks));
+    }
+
+    [Fact]
+    public void WithoutAMainBossHitEveryRarityIsTheDefault()
+    {
+        var attacks = new[]
+        {
+            Attack(new Hit("A", "prime", GuildRaidDifficulty.Rare, 1) { EncounterType = GuildRaidEncounterType.SideBoss }, 0),
+            Attack(new Hit("A", "prime", GuildRaidDifficulty.Epic, 1) { EncounterType = GuildRaidEncounterType.SideBoss }, 1),
+        };
+
+        Assert.Equal([GuildRaidDifficulty.Rare, GuildRaidDifficulty.Epic], GuildRaidSummaryCalculator.DefaultDifficulties(attacks));
+        Assert.Empty(GuildRaidSummaryCalculator.DefaultDifficulties([]));
+    }
+
+    [Fact]
+    public void FilterSelectsEncountersDamageAndKills()
+    {
+        var bomb = Attack(new Hit("A", "boss", GuildRaidDifficulty.Legendary, 1) { DamageType = GuildRaidDamageType.Bomb }, 0);
+        var kill = Attack(new Hit("A", "boss", GuildRaidDifficulty.Legendary, 1) { RemainingHp = 0 }, 1);
+        var prime = Attack(new Hit("A", "prime", GuildRaidDifficulty.Legendary, 1) { EncounterType = GuildRaidEncounterType.SideBoss }, 2);
+        var everything = new GuildRaidSummaryFilter(
+            [GuildRaidDifficulty.Legendary], GuildRaidEncounterFilter.All, GuildRaidDamageFilter.All, GuildRaidKillsFilter.Include);
+
+        Assert.True(GuildRaidSummaryCalculator.Matches(bomb, everything));
+        Assert.False(GuildRaidSummaryCalculator.Matches(bomb, everything with { Damage = GuildRaidDamageFilter.Battle }));
+        Assert.False(GuildRaidSummaryCalculator.Matches(kill, everything with { Kills = GuildRaidKillsFilter.Exclude }));
+        Assert.False(GuildRaidSummaryCalculator.Matches(prime, everything with { Encounters = GuildRaidEncounterFilter.Boss }));
+        Assert.True(GuildRaidSummaryCalculator.Matches(prime, everything with { Encounters = GuildRaidEncounterFilter.Primes }));
+        Assert.False(GuildRaidSummaryCalculator.Matches(prime, everything with { Difficulties = [GuildRaidDifficulty.Mythic] }));
+    }
+
+    [Fact]
+    public void LoopsStartWhenTheRarityOrTheSetGoesBack()
+    {
+        var hits = new (GuildRaidDifficulty Difficulty, int Set, GuildRaidEncounterType Type, int Index, GuildRaidDamageType Damage)[]
+        {
+            (GuildRaidDifficulty.Epic, 4, GuildRaidEncounterType.Boss, 0, GuildRaidDamageType.Battle),
+            (GuildRaidDifficulty.Legendary, 0, GuildRaidEncounterType.Boss, 0, GuildRaidDamageType.Battle),
+            (GuildRaidDifficulty.Legendary, 0, GuildRaidEncounterType.SideBoss, 1, GuildRaidDamageType.Battle),
+            (GuildRaidDifficulty.Legendary, 1, GuildRaidEncounterType.SideBoss, 2, GuildRaidDamageType.Battle),
+            (GuildRaidDifficulty.Mythic, 0, GuildRaidEncounterType.Boss, 0, GuildRaidDamageType.Bomb),
+            (GuildRaidDifficulty.Legendary, 0, GuildRaidEncounterType.Boss, 0, GuildRaidDamageType.Battle),
+        };
+        var attacks = hits.Select((hit, index) => Attack(
+            new Hit("A", hit.Type == GuildRaidEncounterType.Boss ? "boss" : "prime", hit.Difficulty, 1)
+            {
+                Set = hit.Set,
+                EncounterType = hit.Type,
+                EncounterIndex = hit.Index,
+                DamageType = hit.Damage,
+            }, index)).ToList();
+
+        var loops = GuildRaidSummaryCalculator.Loops(attacks);
+
+        Assert.Equal(
+            [
+                (1, "boss", GuildRaidDifficulty.Legendary, 0, 1, 1, 0),
+                (1, null, GuildRaidDifficulty.Legendary, 1, 0, 0, 1),
+                (1, "boss", GuildRaidDifficulty.Mythic, 0, 0, 0, 0),
+                (2, "boss", GuildRaidDifficulty.Legendary, 0, 1, 0, 0),
+            ],
+            loops.Select(loop => (loop.Loop, loop.UnitSetId, loop.Difficulty, loop.Set, loop.BossHits, loop.LeftPrimeHits, loop.RightPrimeHits)));
+    }
+
+    [Fact]
+    public void OwnOnlyLeavesTheGuildSectionsOut()
+    {
+        var attacks = new[] { Attack(new Hit("A", "boss", GuildRaidDifficulty.Legendary, 10), 0), Attack(new Hit("B", "boss", GuildRaidDifficulty.Legendary, 30), 1) };
+        var me = new GuildRaidPlayerRef(Guid.NewGuid(), "A", true, false);
+        var other = new GuildRaidPlayerRef(Guid.NewGuid(), "B", false, false);
+        var filter = new GuildRaidSummaryFilter(
+            [GuildRaidDifficulty.Legendary], GuildRaidEncounterFilter.Boss, GuildRaidDamageFilter.Battle, GuildRaidKillsFilter.Exclude);
+
+        var sections = GuildRaidSummaryCalculator.Compute(attacks, attack => attack == attacks[0] ? me : other, GuildRaidAccess.Own, filter);
+
+        Assert.Equal((null, null, null), (sections.Enemies, sections.Loops, sections.Comps));
+        Assert.Equal((10L, 1), (sections.Totals!.BattleDamage, sections.Totals.BattleHits));
+        var row = Assert.Single(sections.Players!);
+        Assert.Equal(0.5, row.Pi!.Value, Tolerance);
+
+        var aggregates = GuildRaidSummaryCalculator.Compute(attacks, attack => attack == attacks[0] ? me : other, GuildRaidAccess.GuildAggregates, filter);
+        Assert.Null(aggregates.Players);
+        Assert.All(aggregates.Enemies!.Single().TopHits, hit => Assert.Null(hit.Player));
+        Assert.Equal(40L, aggregates.Totals!.BattleDamage);
+    }
+
+    private static GuildRaidAttack Attack(Hit hit, int index)
+    {
+        var attack = new GuildRaidAttack
+        {
+            Id = GuildRaidAttackId.From(Guid.NewGuid()),
+            ContentHash = $"{index:D64}",
+            TacticusUserIdHash = TacticusUserIdHash.From(Enumerable.Repeat((byte)hit.Player[0], 32).ToArray()),
+            Tier = 3,
+            Set = hit.Set,
+            EncounterIndex = hit.EncounterIndex,
+            RemainingHp = hit.RemainingHp,
+            MaximumHp = 1_000_000,
+            EncounterType = hit.EncounterType,
+            UnitSetId = hit.UnitSetId,
+            Difficulty = hit.Difficulty,
+            DamageDealt = hit.Damage,
+            DamageType = hit.DamageType,
+            CompletedAt = DateTimeOffset.UnixEpoch.AddMinutes(index),
+        };
+        foreach (var (unit, position) in (hit.Heroes ?? ["h1", "h2", "h3", "h4", "h5"]).Select((unit, position) => (unit, position)))
+        {
+            attack.Units.Add(new GuildRaidAttackUnit { UnitId = unit, Kind = GuildRaidAttackUnitKind.Hero, Position = position, Power = 1 });
+        }
+
+        return attack;
+    }
+
+    private sealed record Hit(string Player, string UnitSetId, GuildRaidDifficulty Difficulty, int Damage)
+    {
+        public int Set { get; init; }
+
+        public GuildRaidEncounterType EncounterType { get; init; } = GuildRaidEncounterType.Boss;
+
+        public int EncounterIndex { get; init; }
+
+        public GuildRaidDamageType DamageType { get; init; } = GuildRaidDamageType.Battle;
+
+        public int RemainingHp { get; init; } = 1;
+
+        public string[]? Heroes { get; init; }
+    }
+
+    private sealed record Fixture(
+        string Description, GuildRaidAccess Access, string Caller, GuildRaidSummaryFilter Filter, List<Hit> Hits, Expected Expected);
+
+    private sealed record Expected(List<ExpectedEnemy>? Enemies, List<ExpectedComp>? Comps, List<ExpectedPlayer>? Players);
+
+    private sealed record ExpectedEnemy(
+        string UnitSetId, GuildRaidDifficulty Difficulty, int Hits, int Players, double AverageDamage, int MaxDamage,
+        List<ExpectedTopHit>? TopHits);
+
+    private sealed record ExpectedTopHit(int Damage, string? Player, bool HasUnits);
+
+    private sealed record ExpectedComp(
+        string UnitSetId, GuildRaidDifficulty Difficulty, List<string> Heroes, int Players, int Hits, double AverageDamage);
+
+    private sealed record ExpectedPlayer(string Player, int Hits, long Damage, double Pi);
+}

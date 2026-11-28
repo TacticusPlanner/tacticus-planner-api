@@ -36,6 +36,10 @@ public sealed class HandlerCommandCeilingTests(PlannerApiFactory factory) : ICla
     // The caller and guild checks, recording current members, players, last hits, assigned and synced names: the same
     // however many members or former players there are.
     private const int GuildPlayers = 10;
+    // The raid reads: the caller's guild and members, the season, its hits, the guild's players, and for the summary
+    // the stored seasons.
+    private const int GuildRaidHits = 7;
+    private const int GuildRaidSummary = 8;
     // Teams: the caller lookup, then (writes) the profile lock, one count or set read, and one write or list read.
     private const int ListTeams = 2;
     private const int CreateTeam = 5;
@@ -271,6 +275,75 @@ public sealed class HandlerCommandCeilingTests(PlannerApiFactory factory) : ICla
         var response = await client.GetAsync("/api/v1/guild/players", ct);
         Assert.Equal(80, (await response.Content.ReadFromJsonAsync<GuildPlayersResponse>(ct))!.Players.Count);
         AssertWithin(GuildPlayers, response);
+    }
+
+    [Fact]
+    public async Task GuildRaidReadsStayWithinCeiling()
+    {
+        var ct = TestContext.Current.CancellationToken;
+        var (client, tacticusUserId) = await GuildTestHelpers.CreateGuildReadyClientAsync(factory);
+        var token = $"ceiling-token-{Guid.NewGuid()}";
+        var tag = $"H{Guid.NewGuid():N}"[..10];
+        var roster = Enumerable.Range(0, 29).Select(_ => Guid.NewGuid()).Prepend(tacticusUserId).ToList();
+        factory.TacticusApi.ConfigureGuildResponse(
+            token,
+            FakeTacticusApi.BuildGuildResponse(
+                Guid.NewGuid(), tag, "Ceiling Raid", 10,
+                [.. roster.Select((id, index) => (id, index == 0 ? GuildRole.LEADER : GuildRole.MEMBER, 50, (long?)null))]));
+        (await client.PostAsJsonAsync("/api/v1/guild/register", new RegisterGuildRequest(token), ct)).EnsureSuccessStatusCode();
+
+        await using (var scope = factory.Services.CreateAsyncScope())
+        {
+            var db = scope.ServiceProvider.GetRequiredService<PlannerDbContext>();
+            var hashService = scope.ServiceProvider.GetRequiredService<Persistence.Encryption.IColumnHashService>();
+            var guildId = await db.Guilds.Where(guild => guild.Tag == tag).Select(guild => guild.Id).SingleAsync(ct);
+            var season = new Domain.GuildRaids.GuildRaidSeason
+            {
+                Id = Domain.GuildRaids.GuildRaidSeasonId.From(Guid.CreateVersion7()),
+                GuildId = guildId,
+                SeasonNumber = 114,
+                SeasonConfigId = "guild_boss_season_config_1",
+                ObservedAt = DateTimeOffset.UtcNow,
+            };
+            for (var index = 0; index < 3000; index++)
+            {
+                var entry = new GuildRaidEntry
+                {
+                    UserId = roster[index % roster.Count],
+                    Tier = 3,
+                    Set = index % 5,
+                    EncounterIndex = index % 3,
+                    EncounterType = index % 3 == 0 ? EncounterType.Boss : EncounterType.SideBoss,
+                    UnitId = $"guildBoss{index % 5}:1",
+                    Rarity = index % 2 == 0 ? Rarity.Legendary : Rarity.Mythic,
+                    RemainingHp = 1,
+                    MaxHp = 1_000_000,
+                    DamageDealt = 1000 + index,
+                    DamageType = DamageType.Battle,
+                    CompletedOn = 1_780_000_000 + index,
+                    HeroDetails = [.. Enumerable.Range(0, 5).Select(hero => new GuildRaidUnit { UnitId = $"hero{(index + hero) % 9}", Power = 1 })],
+                    GlobalConfigHash = "config",
+                };
+                Assert.True(GuildRaidEntryNormalizer.TryBuildPastAttack(entry, hashService, out var attack));
+                season.Attacks.Add(attack);
+            }
+
+            db.GuildRaidSeasons.Add(season);
+            await db.SaveChangesAsync(ct);
+            await scope.ServiceProvider.GetRequiredService<GuildPlayerRegistry>().AddAsync(
+                guildId, season.Attacks.Select(attack => (attack.TacticusUserIdHash, attack.TacticusUserIdSuffix)).Distinct(), ct);
+        }
+
+        var hits = await client.GetAsync("/api/v1/guild/raid/seasons/114/hits", ct);
+        Assert.Equal(3000, (await hits.Content.ReadFromJsonAsync<GuildRaidHitsResponse>(ct))!.Hits.Count);
+        AssertWithin(GuildRaidHits, hits);
+
+        var started = System.Diagnostics.Stopwatch.GetTimestamp();
+        var summary = await client.GetAsync("/api/v1/guild/raid/seasons/114/summary?encounters=All", ct);
+        Assert.Equal(30, (await summary.Content.ReadFromJsonAsync<GuildRaidSummaryResponse>(ct))!.Players!.Count);
+        AssertWithin(GuildRaidSummary, summary);
+        Assert.True(System.Diagnostics.Stopwatch.GetElapsedTime(started) < TimeSpan.FromSeconds(5),
+            "The summary of 3,000 hits took longer than its budget.");
     }
 
     private void AssertWithin(int ceiling, HttpResponseMessage response)

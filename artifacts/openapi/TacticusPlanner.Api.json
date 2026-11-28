@@ -5890,6 +5890,93 @@
         ]
       }
     },
+    "/api/v1/guild/raid-access": {
+      "put": {
+        "tags": [
+          "Guild"
+        ],
+        "summary": "Sets how much of the guild's raid hits Officers and Members may read.",
+        "description": "For a confirmed Leader or Co-Leader. Leaders and Co-Leaders always read the whole guild. Applies to the next read and never calls the Tacticus API.",
+        "operationId": "TacticusPlannerApiFeaturesGuildsSetGuildRaidAccessEndpoint",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/SetGuildRaidAccessRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "The stored levels and the caller's access.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/GuildRaidAccessResponse"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "A level is missing or not one of the four values.",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiProblem"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "The request is missing required identity claims.",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiProblem"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "guildVerificationRequired: the caller is not a confirmed Leader or Co-Leader.",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiProblem"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "The authenticated account/profile has not been provisioned.",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiProblem"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "guildNotLinked, or concurrency.",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiProblem"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "JWTBearerAuth": [ ]
+          }
+        ]
+      }
+    },
     "/api/v1/guild/raid-status": {
       "get": {
         "tags": [
@@ -6038,6 +6125,205 @@
           },
           "503": {
             "description": "The upstream service is unavailable and no retained status exists.",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiProblem"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "JWTBearerAuth": [ ]
+          }
+        ]
+      }
+    },
+    "/api/v1/guild/raid/seasons/{season}/hits": {
+      "get": {
+        "tags": [
+          "Guild"
+        ],
+        "summary": "Lists a stored raid season's hits, as far as the caller's raid access allows.",
+        "description": "WholeGuild: every hit. Own and OwnAndAggregates: the caller's own. Completion order. Never calls the Tacticus API and returns no hash, full Tacticus user id or profile id.",
+        "operationId": "TacticusPlannerApiFeaturesGuildsGetGuildRaidHitsEndpoint",
+        "parameters": [
+          {
+            "name": "season",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "The season's hits.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/GuildRaidHitsResponse"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "The request is missing required identity claims.",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiProblem"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "guildRaidAccessDenied: GuildAggregates or None.",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiProblem"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "The profile is not provisioned, or guildRaidSeasonNotFound: the guild stored no such season.",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiProblem"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "guildNotLinked: no registered guild is linked to the caller.",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiProblem"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "JWTBearerAuth": [ ]
+          }
+        ]
+      }
+    },
+    "/api/v1/guild/raid/seasons/{season}/summary": {
+      "get": {
+        "tags": [
+          "Guild"
+        ],
+        "summary": "Summarizes a stored raid season over a filter, as far as the caller's raid access allows.",
+        "description": "Computed from stored hits at read time; nothing derived is stored. The guild figures and every PI use every hit in the filter; the caller's level only decides which sections and rows come back. A lineup fewer than three players used is never in comps. Never calls the Tacticus API.",
+        "operationId": "TacticusPlannerApiFeaturesGuildsGetGuildRaidSummaryEndpoint",
+        "parameters": [
+          {
+            "name": "season",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "integer",
+              "format": "int32"
+            }
+          },
+          {
+            "name": "difficulties",
+            "in": "query",
+            "schema": {
+              "type": [
+                "null",
+                "array"
+              ],
+              "items": {
+                "$ref": "#/components/schemas/GuildRaidDifficulty"
+              }
+            }
+          },
+          {
+            "name": "encounters",
+            "in": "query",
+            "schema": {
+              "$ref": "#/components/schemas/GuildRaidEncounterFilter"
+            }
+          },
+          {
+            "name": "damage",
+            "in": "query",
+            "schema": {
+              "$ref": "#/components/schemas/GuildRaidDamageFilter"
+            }
+          },
+          {
+            "name": "kills",
+            "in": "query",
+            "schema": {
+              "$ref": "#/components/schemas/GuildRaidKillsFilter"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "The season's summary.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/GuildRaidSummaryResponse"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "A filter value is unknown.",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiProblem"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "The request is missing required identity claims.",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiProblem"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "guildRaidAccessDenied: None.",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiProblem"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "The profile is not provisioned, or guildRaidSeasonNotFound: the guild stored no such season.",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiProblem"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "guildNotLinked: no registered guild is linked to the caller.",
             "content": {
               "application/problem+json": {
                 "schema": {
@@ -17348,6 +17634,62 @@
           }
         }
       },
+      "GuildRaidAccess": {
+        "enum": [
+          "None",
+          "Own",
+          "GuildAggregates",
+          "OwnAndAggregates",
+          "WholeGuild"
+        ],
+        "type": "string"
+      },
+      "GuildRaidAccessLevel": {
+        "enum": [
+          "None",
+          "Own",
+          "OwnAndAggregates",
+          "WholeGuild"
+        ],
+        "type": "string"
+      },
+      "GuildRaidAccessResponse": {
+        "required": [
+          "raidAccess",
+          "callerRaidAccess"
+        ],
+        "type": "object",
+        "properties": {
+          "raidAccess": {
+            "$ref": "#/components/schemas/GuildRaidAccessSettings"
+          },
+          "callerRaidAccess": {
+            "$ref": "#/components/schemas/GuildRaidAccess"
+          }
+        }
+      },
+      "GuildRaidAccessSettings": {
+        "required": [
+          "officer",
+          "member"
+        ],
+        "type": "object",
+        "properties": {
+          "officer": {
+            "$ref": "#/components/schemas/GuildRaidAccessLevel"
+          },
+          "member": {
+            "$ref": "#/components/schemas/GuildRaidAccessLevel"
+          }
+        }
+      },
+      "GuildRaidAttackUnitKind": {
+        "enum": [
+          "hero",
+          "machineOfWar"
+        ],
+        "type": "string"
+      },
       "GuildRaidBossStatusResponse": {
         "required": [
           "unitSetId",
@@ -17378,6 +17720,62 @@
           }
         }
       },
+      "GuildRaidCompSummary": {
+        "required": [
+          "unitSetId",
+          "difficulty",
+          "heroes",
+          "machineOfWar",
+          "hits",
+          "players",
+          "averageDamage"
+        ],
+        "type": "object",
+        "properties": {
+          "unitSetId": {
+            "type": "string"
+          },
+          "difficulty": {
+            "$ref": "#/components/schemas/GuildRaidDifficulty"
+          },
+          "heroes": {
+            "$ref": "#/components/schemas/IReadOnlyListOfString"
+          },
+          "machineOfWar": {
+            "type": [
+              "null",
+              "string"
+            ]
+          },
+          "hits": {
+            "type": "integer",
+            "format": "int32"
+          },
+          "players": {
+            "type": "integer",
+            "format": "int32"
+          },
+          "averageDamage": {
+            "type": "number",
+            "format": "double"
+          }
+        }
+      },
+      "GuildRaidDamageFilter": {
+        "enum": [
+          "Battle",
+          "Bomb",
+          "All"
+        ],
+        "type": "string"
+      },
+      "GuildRaidDamageType": {
+        "enum": [
+          "Bomb",
+          "Battle"
+        ],
+        "type": "string"
+      },
       "GuildRaidDifficulty": {
         "enum": [
           "Common",
@@ -17389,12 +17787,243 @@
         ],
         "type": "string"
       },
+      "GuildRaidEncounterFilter": {
+        "enum": [
+          "Boss",
+          "Primes",
+          "All"
+        ],
+        "type": "string"
+      },
+      "GuildRaidEncounterType": {
+        "enum": [
+          "SideBoss",
+          "Boss"
+        ],
+        "type": "string"
+      },
+      "GuildRaidEnemySummary": {
+        "required": [
+          "unitSetId",
+          "difficulty",
+          "encounterType",
+          "hits",
+          "players",
+          "averageDamage",
+          "maxDamage",
+          "topHits"
+        ],
+        "type": "object",
+        "properties": {
+          "unitSetId": {
+            "type": "string"
+          },
+          "difficulty": {
+            "$ref": "#/components/schemas/GuildRaidDifficulty"
+          },
+          "encounterType": {
+            "$ref": "#/components/schemas/GuildRaidEncounterType"
+          },
+          "hits": {
+            "type": "integer",
+            "format": "int32"
+          },
+          "players": {
+            "type": "integer",
+            "format": "int32"
+          },
+          "averageDamage": {
+            "type": "number",
+            "format": "double"
+          },
+          "maxDamage": {
+            "type": "integer",
+            "format": "int32"
+          },
+          "topHits": {
+            "$ref": "#/components/schemas/IReadOnlyListOfGuildRaidTopHit"
+          }
+        }
+      },
       "GuildRaidFreshness": {
         "enum": [
           "fresh",
           "stale"
         ],
         "type": "string"
+      },
+      "GuildRaidHit": {
+        "required": [
+          "player",
+          "tier",
+          "set",
+          "encounterIndex",
+          "encounterType",
+          "unitSetId",
+          "progressionIndex",
+          "difficulty",
+          "damageDealt",
+          "damageType",
+          "remainingHp",
+          "maximumHp",
+          "startedAt",
+          "completedAt",
+          "units"
+        ],
+        "type": "object",
+        "properties": {
+          "player": {
+            "$ref": "#/components/schemas/GuildRaidPlayerRef"
+          },
+          "tier": {
+            "type": "integer",
+            "format": "int32"
+          },
+          "set": {
+            "type": "integer",
+            "format": "int32"
+          },
+          "encounterIndex": {
+            "type": "integer",
+            "format": "int32"
+          },
+          "encounterType": {
+            "$ref": "#/components/schemas/GuildRaidEncounterType"
+          },
+          "unitSetId": {
+            "type": "string"
+          },
+          "progressionIndex": {
+            "type": [
+              "null",
+              "integer"
+            ],
+            "format": "int32"
+          },
+          "difficulty": {
+            "$ref": "#/components/schemas/GuildRaidDifficulty"
+          },
+          "damageDealt": {
+            "type": "integer",
+            "format": "int32"
+          },
+          "damageType": {
+            "$ref": "#/components/schemas/GuildRaidDamageType"
+          },
+          "remainingHp": {
+            "type": "integer",
+            "format": "int32"
+          },
+          "maximumHp": {
+            "type": "integer",
+            "format": "int32"
+          },
+          "startedAt": {
+            "type": [
+              "null",
+              "string"
+            ],
+            "format": "date-time"
+          },
+          "completedAt": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "units": {
+            "$ref": "#/components/schemas/IReadOnlyListOfGuildRaidHitUnit"
+          }
+        }
+      },
+      "GuildRaidHitsResponse": {
+        "required": [
+          "season",
+          "hits"
+        ],
+        "type": "object",
+        "properties": {
+          "season": {
+            "type": "integer",
+            "format": "int32"
+          },
+          "hits": {
+            "$ref": "#/components/schemas/IReadOnlyListOfGuildRaidHit"
+          }
+        }
+      },
+      "GuildRaidHitUnit": {
+        "required": [
+          "unitId",
+          "kind",
+          "position",
+          "power"
+        ],
+        "type": "object",
+        "properties": {
+          "unitId": {
+            "type": "string"
+          },
+          "kind": {
+            "$ref": "#/components/schemas/GuildRaidAttackUnitKind"
+          },
+          "position": {
+            "type": "integer",
+            "format": "int32"
+          },
+          "power": {
+            "type": "integer",
+            "format": "int32"
+          }
+        }
+      },
+      "GuildRaidKillsFilter": {
+        "enum": [
+          "Include",
+          "Exclude"
+        ],
+        "type": "string"
+      },
+      "GuildRaidLoopSummary": {
+        "required": [
+          "loop",
+          "unitSetId",
+          "difficulty",
+          "set",
+          "bossHits",
+          "leftPrimeHits",
+          "rightPrimeHits"
+        ],
+        "type": "object",
+        "properties": {
+          "loop": {
+            "type": "integer",
+            "format": "int32"
+          },
+          "unitSetId": {
+            "type": [
+              "null",
+              "string"
+            ]
+          },
+          "difficulty": {
+            "$ref": "#/components/schemas/GuildRaidDifficulty"
+          },
+          "set": {
+            "type": "integer",
+            "format": "int32"
+          },
+          "bossHits": {
+            "type": "integer",
+            "format": "int32"
+          },
+          "leftPrimeHits": {
+            "type": "integer",
+            "format": "int32"
+          },
+          "rightPrimeHits": {
+            "type": "integer",
+            "format": "int32"
+          }
+        }
       },
       "GuildRaidModifierStatusResponse": {
         "required": [
@@ -17449,6 +18078,114 @@
         ],
         "type": "string"
       },
+      "GuildRaidPlayerEnemyFigures": {
+        "required": [
+          "unitSetId",
+          "difficulty",
+          "hits",
+          "averageDamage",
+          "maxDamage",
+          "pi"
+        ],
+        "type": "object",
+        "properties": {
+          "unitSetId": {
+            "type": "string"
+          },
+          "difficulty": {
+            "$ref": "#/components/schemas/GuildRaidDifficulty"
+          },
+          "hits": {
+            "type": "integer",
+            "format": "int32"
+          },
+          "averageDamage": {
+            "type": "number",
+            "format": "double"
+          },
+          "maxDamage": {
+            "type": "integer",
+            "format": "int32"
+          },
+          "pi": {
+            "type": [
+              "null",
+              "number"
+            ],
+            "format": "double"
+          }
+        }
+      },
+      "GuildRaidPlayerFigures": {
+        "required": [
+          "player",
+          "hits",
+          "damage",
+          "averageDamage",
+          "maxDamage",
+          "pi",
+          "enemies"
+        ],
+        "type": "object",
+        "properties": {
+          "player": {
+            "$ref": "#/components/schemas/GuildRaidPlayerRef"
+          },
+          "hits": {
+            "type": "integer",
+            "format": "int32"
+          },
+          "damage": {
+            "type": "integer",
+            "format": "int64"
+          },
+          "averageDamage": {
+            "type": "number",
+            "format": "double"
+          },
+          "maxDamage": {
+            "type": "integer",
+            "format": "int32"
+          },
+          "pi": {
+            "type": [
+              "null",
+              "number"
+            ],
+            "format": "double"
+          },
+          "enemies": {
+            "$ref": "#/components/schemas/IReadOnlyListOfGuildRaidPlayerEnemyFigures"
+          }
+        }
+      },
+      "GuildRaidPlayerRef": {
+        "required": [
+          "playerId",
+          "label",
+          "isCaller",
+          "isFormer"
+        ],
+        "type": "object",
+        "properties": {
+          "playerId": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "label": {
+            "type": [
+              "null",
+              "string"
+            ]
+          },
+          "isCaller": {
+            "type": "boolean"
+          },
+          "isFormer": {
+            "type": "boolean"
+          }
+        }
+      },
       "GuildRaidPrimeStatusResponse": {
         "required": [
           "encounterIndex",
@@ -17487,6 +18224,22 @@
           },
           "modifiers": {
             "$ref": "#/components/schemas/IReadOnlyListOfGuildRaidModifierStatusResponse"
+          }
+        }
+      },
+      "GuildRaidSeasonRef": {
+        "required": [
+          "season",
+          "final"
+        ],
+        "type": "object",
+        "properties": {
+          "season": {
+            "type": "integer",
+            "format": "int32"
+          },
+          "final": {
+            "type": "boolean"
           }
         }
       },
@@ -17574,6 +18327,165 @@
                 "$ref": "#/components/schemas/GuildRaidSeasonStatusResponse"
               }
             ]
+          }
+        }
+      },
+      "GuildRaidSummaryFilter": {
+        "required": [
+          "difficulties",
+          "encounters",
+          "damage",
+          "kills"
+        ],
+        "type": "object",
+        "properties": {
+          "difficulties": {
+            "$ref": "#/components/schemas/IReadOnlyListOfGuildRaidDifficulty"
+          },
+          "encounters": {
+            "$ref": "#/components/schemas/GuildRaidEncounterFilter"
+          },
+          "damage": {
+            "$ref": "#/components/schemas/GuildRaidDamageFilter"
+          },
+          "kills": {
+            "$ref": "#/components/schemas/GuildRaidKillsFilter"
+          }
+        }
+      },
+      "GuildRaidSummaryResponse": {
+        "required": [
+          "season",
+          "seasons",
+          "filter",
+          "totals",
+          "enemies",
+          "loops",
+          "comps",
+          "players"
+        ],
+        "type": "object",
+        "properties": {
+          "season": {
+            "type": "integer",
+            "format": "int32"
+          },
+          "seasons": {
+            "$ref": "#/components/schemas/IReadOnlyListOfGuildRaidSeasonRef"
+          },
+          "filter": {
+            "$ref": "#/components/schemas/GuildRaidSummaryFilter"
+          },
+          "totals": {
+            "oneOf": [
+              {
+                "type": "null"
+              },
+              {
+                "$ref": "#/components/schemas/GuildRaidTotals"
+              }
+            ]
+          },
+          "enemies": {
+            "const": null,
+            "type": [
+              "null",
+              "array"
+            ],
+            "items": {
+              "$ref": "#/components/schemas/GuildRaidEnemySummary"
+            }
+          },
+          "loops": {
+            "const": null,
+            "type": [
+              "null",
+              "array"
+            ],
+            "items": {
+              "$ref": "#/components/schemas/GuildRaidLoopSummary"
+            }
+          },
+          "comps": {
+            "const": null,
+            "type": [
+              "null",
+              "array"
+            ],
+            "items": {
+              "$ref": "#/components/schemas/GuildRaidCompSummary"
+            }
+          },
+          "players": {
+            "const": null,
+            "type": [
+              "null",
+              "array"
+            ],
+            "items": {
+              "$ref": "#/components/schemas/GuildRaidPlayerFigures"
+            }
+          }
+        }
+      },
+      "GuildRaidTopHit": {
+        "required": [
+          "damage",
+          "units",
+          "player"
+        ],
+        "type": "object",
+        "properties": {
+          "damage": {
+            "type": "integer",
+            "format": "int32"
+          },
+          "units": {
+            "const": null,
+            "type": [
+              "null",
+              "array"
+            ],
+            "items": {
+              "$ref": "#/components/schemas/GuildRaidHitUnit"
+            }
+          },
+          "player": {
+            "oneOf": [
+              {
+                "type": "null"
+              },
+              {
+                "$ref": "#/components/schemas/GuildRaidPlayerRef"
+              }
+            ]
+          }
+        }
+      },
+      "GuildRaidTotals": {
+        "required": [
+          "battleDamage",
+          "battleHits",
+          "bombs",
+          "mainBossKills"
+        ],
+        "type": "object",
+        "properties": {
+          "battleDamage": {
+            "type": "integer",
+            "format": "int64"
+          },
+          "battleHits": {
+            "type": "integer",
+            "format": "int32"
+          },
+          "bombs": {
+            "type": "integer",
+            "format": "int32"
+          },
+          "mainBossKills": {
+            "type": "integer",
+            "format": "int32"
           }
         }
       },
@@ -18837,16 +19749,52 @@
           "$ref": "#/components/schemas/GuildPlayerSummary"
         }
       },
+      "IReadOnlyListOfGuildRaidDifficulty": {
+        "type": "array",
+        "items": {
+          "$ref": "#/components/schemas/GuildRaidDifficulty"
+        }
+      },
+      "IReadOnlyListOfGuildRaidHit": {
+        "type": "array",
+        "items": {
+          "$ref": "#/components/schemas/GuildRaidHit"
+        }
+      },
+      "IReadOnlyListOfGuildRaidHitUnit": {
+        "type": "array",
+        "items": {
+          "$ref": "#/components/schemas/GuildRaidHitUnit"
+        }
+      },
       "IReadOnlyListOfGuildRaidModifierStatusResponse": {
         "type": "array",
         "items": {
           "$ref": "#/components/schemas/GuildRaidModifierStatusResponse"
         }
       },
+      "IReadOnlyListOfGuildRaidPlayerEnemyFigures": {
+        "type": "array",
+        "items": {
+          "$ref": "#/components/schemas/GuildRaidPlayerEnemyFigures"
+        }
+      },
       "IReadOnlyListOfGuildRaidPrimeStatusResponse": {
         "type": "array",
         "items": {
           "$ref": "#/components/schemas/GuildRaidPrimeStatusResponse"
+        }
+      },
+      "IReadOnlyListOfGuildRaidSeasonRef": {
+        "type": "array",
+        "items": {
+          "$ref": "#/components/schemas/GuildRaidSeasonRef"
+        }
+      },
+      "IReadOnlyListOfGuildRaidTopHit": {
+        "type": "array",
+        "items": {
+          "$ref": "#/components/schemas/GuildRaidTopHit"
         }
       },
       "IReadOnlyListOfGuildWarAttackResponse": {
@@ -20224,7 +21172,9 @@
           "members",
           "callerClaimState",
           "canManageMembers",
-          "pendingClaimCount"
+          "pendingClaimCount",
+          "raidAccess",
+          "callerRaidAccess"
         ],
         "type": "object",
         "properties": {
@@ -20271,6 +21221,12 @@
           "pendingClaimCount": {
             "type": "integer",
             "format": "int32"
+          },
+          "raidAccess": {
+            "$ref": "#/components/schemas/GuildRaidAccessSettings"
+          },
+          "callerRaidAccess": {
+            "$ref": "#/components/schemas/GuildRaidAccess"
           }
         }
       },
@@ -20497,6 +21453,35 @@
             "type": [
               "null",
               "string"
+            ]
+          }
+        }
+      },
+      "SetGuildRaidAccessRequest": {
+        "required": [
+          "officer",
+          "member"
+        ],
+        "type": "object",
+        "properties": {
+          "officer": {
+            "oneOf": [
+              {
+                "type": "null"
+              },
+              {
+                "$ref": "#/components/schemas/GuildRaidAccessLevel"
+              }
+            ]
+          },
+          "member": {
+            "oneOf": [
+              {
+                "type": "null"
+              },
+              {
+                "$ref": "#/components/schemas/GuildRaidAccessLevel"
+              }
             ]
           }
         }
@@ -21783,7 +22768,8 @@
       "UserPreference": {
         "enum": [
           "LegendaryEventShowPaidOptions",
-          "LegendaryEventSkipDailyAds"
+          "LegendaryEventSkipDailyAds",
+          "GuildRaidHideReadiness"
         ],
         "type": "string"
       },

@@ -34,6 +34,20 @@ public sealed class GuildConfiguration : IEntityTypeConfiguration<Guild>
                 value => value.HasValue ? ProfileId.From(value.Value) : (ProfileId?)null);
         builder.Property(entity => entity.LastSyncAttemptedAt);
         builder.Property(entity => entity.LastSyncSucceededAt);
+        // The database defaults only fill rows that predate the columns. A sentinel no level takes makes EF always
+        // write the value, so a stored None (the enum's 0) is never swapped for the default.
+        builder.Property(entity => entity.RaidAccessOfficer)
+            .HasConversion<string>()
+            .HasMaxLength(32)
+            .HasDefaultValue(GuildRaidAccessLevel.WholeGuild)
+            .HasSentinel((GuildRaidAccessLevel)(-1))
+            .IsRequired();
+        builder.Property(entity => entity.RaidAccessMember)
+            .HasConversion<string>()
+            .HasMaxLength(32)
+            .HasDefaultValue(GuildRaidAccessLevel.OwnAndAggregates)
+            .HasSentinel((GuildRaidAccessLevel)(-1))
+            .IsRequired();
         builder.Property(entity => entity.Revision).IsConcurrencyToken();
         builder.Property(entity => entity.CreatedAt).IsRequired();
         builder.Property(entity => entity.UpdatedAt).IsRequired();
