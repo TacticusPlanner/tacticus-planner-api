@@ -334,7 +334,7 @@ public sealed class HandlerCommandCeilingTests(PlannerApiFactory factory) : ICla
                 guildId, season.Attacks.Select(attack => (attack.TacticusUserIdHash, attack.TacticusUserIdSuffix)).Distinct(), ct);
         }
 
-        var hits = await client.GetAsync("/api/v1/guild/raid/seasons/114/hits", ct);
+        var hits = await client.GetAsync("/api/v1/guild/raid/seasons/114/hits?encounters=All", ct);
         Assert.Equal(3000, (await hits.Content.ReadFromJsonAsync<GuildRaidHitsResponse>(ct))!.Hits.Count);
         AssertWithin(GuildRaidHits, hits);
 

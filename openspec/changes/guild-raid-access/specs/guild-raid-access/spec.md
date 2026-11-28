@@ -9,7 +9,7 @@ Lets a guild's confirmed leaders decide how much of the guild's stored raid hits
 Each registered guild SHALL store a raid access level for Officers and one for Members. A level SHALL be exactly one of `None`, `Own`, `OwnAndAggregates` or `WholeGuild`:
 
 - `None`: no hits and no aggregates;
-- `Own`: the caller's own hits and figures only;
+- `Own`: the caller's own hits and figures, and the guild's average per enemy to compare them with, but no other guild figure;
 - `OwnAndAggregates`: the caller's own hits and figures, and the guild's aggregates;
 - `WholeGuild`: every hit and every player's figures.
 

@@ -1,19 +1,22 @@
 using FastEndpoints;
 using Microsoft.EntityFrameworkCore;
 using TacticusPlanner.Api.Features.Auth;
-using TacticusPlanner.Domain.GuildRaids.Enums;
+using TacticusPlanner.Domain.GuildRaids;
+using TacticusPlanner.GameCatalog;
 using TacticusPlanner.Persistence;
 
 namespace TacticusPlanner.Api.Features.Guilds;
 
-/// <summary>The summary's filter, from the query string; every part is optional and defaults to V1's live rule.</summary>
-public sealed class GuildRaidSummaryRequest
+/// <summary>The filter shared by the hits and summary reads, from the query string; every part is optional.</summary>
+public class GuildRaidFilterRequest
 {
     public int Season { get; set; }
 
-    /// <summary>Rarities to include; default the two highest with a main-boss hit in the season.</summary>
+    /// <summary>Boss × rarity pairs as <c>&lt;bossId&gt;:&lt;difficulty&gt;</c>, repeated or comma-separated; a pair
+    /// covers the boss and its two primes. Default: every boss fought at the two highest rarities with a main-boss
+    /// hit.</summary>
     [QueryParam]
-    public List<GuildRaidDifficulty>? Difficulties { get; set; }
+    public List<string>? Bosses { get; set; }
 
     /// <summary>Default <c>Boss</c>.</summary>
     [QueryParam]
@@ -28,12 +31,68 @@ public sealed class GuildRaidSummaryRequest
     public GuildRaidKillsFilter? Kills { get; set; }
 }
 
+public sealed class GuildRaidSummaryRequest : GuildRaidFilterRequest;
+
+/// <summary>Turns a <see cref="GuildRaidFilterRequest"/> into the applied filter (spec: guild-raid-performance).</summary>
+internal static class GuildRaidFilterQuery
+{
+    /// <summary>The pairs sent, or null when none was; false when any value is malformed.</summary>
+    public static bool TryParseBosses(List<string>? values, out List<GuildRaidBossPick>? picks)
+    {
+        picks = null;
+        var parts = (values ?? [])
+            .SelectMany(value => value.Split(',', StringSplitOptions.RemoveEmptyEntries | StringSplitOptions.TrimEntries))
+            .ToList();
+        if (parts.Count == 0)
+        {
+            return true;
+        }
+
+        var parsed = new List<GuildRaidBossPick>();
+        foreach (var part in parts)
+        {
+            if (!GuildRaidBossPick.TryParse(part, out var pick))
+            {
+                return false;
+            }
+
+            parsed.Add(pick);
+        }
+
+        picks = parsed;
+        return true;
+    }
+
+    /// <summary>Each hit's boss, from the season's catalog configuration when the catalog knows it.</summary>
+    public static Func<GuildRaidAttack, string?> BossOf(
+        IGameCatalogProvider catalog, GuildRaidSeason season, IReadOnlyList<GuildRaidAttack> attacks) =>
+        GuildRaidBosses.BossOf(
+            attacks, catalog.Current.RaidBossesView.Seasons.GetValueOrDefault(season.SeasonConfigId));
+
+    public static GuildRaidSummaryFilter Resolve(
+        GuildRaidFilterRequest req,
+        List<GuildRaidBossPick>? picks,
+        IReadOnlyList<GuildRaidAttack> attacks,
+        Func<GuildRaidAttack, string?> bossOf) =>
+        new(
+            picks is null ? GuildRaidBosses.Automatic(attacks, bossOf) : GuildRaidBosses.Sorted(picks),
+            picks is null,
+            req.Encounters ?? GuildRaidEncounterFilter.Boss,
+            req.Damage ?? GuildRaidDamageFilter.Battle,
+            req.Kills ?? GuildRaidKillsFilter.Exclude);
+
+    public const string MalformedBossesMessage =
+        "Each boss pick must be <bossId>:<difficulty>, with a difficulty from Common to Mythic.";
+}
+
 /// <param name="Seasons">Every season the guild stored, newest first.</param>
 /// <param name="Filter">The applied filter, with the defaults resolved.</param>
+/// <param name="AvailableBosses">Every boss × rarity pair with a hit in the season, whatever the filter.</param>
 public sealed record GuildRaidSummaryResponse(
     int Season,
     IReadOnlyList<GuildRaidSeasonRef> Seasons,
     GuildRaidSummaryFilter Filter,
+    IReadOnlyList<GuildRaidBossPick> AvailableBosses,
     GuildRaidTotals? Totals,
     IReadOnlyList<GuildRaidEnemySummary>? Enemies,
     IReadOnlyList<GuildRaidLoopSummary>? Loops,
@@ -50,9 +109,10 @@ public sealed class GetGuildRaidSummaryEndpoint : Endpoint<GuildRaidSummaryReque
             summary.Summary = "Summarizes a stored raid season over a filter, as far as the caller's raid access allows.";
             summary.Description = "Computed from stored hits at read time; nothing derived is stored. The guild figures "
                 + "and every PI use every hit in the filter; the caller's level only decides which sections and rows "
-                + "come back. A lineup fewer than three players used is never in comps. Never calls the Tacticus API.";
+                + "come back. Own gets the guild's average per enemy but no other guild figure. A lineup fewer than "
+                + "three players used is never in comps. Never calls the Tacticus API.";
             summary.Response<GuildRaidSummaryResponse>(StatusCodes.Status200OK, "The season's summary.");
-            summary.Response(StatusCodes.Status400BadRequest, "A filter value is unknown.");
+            summary.Response(StatusCodes.Status400BadRequest, "A filter value is unknown or a boss pick is malformed.");
             summary.Response(StatusCodes.Status401Unauthorized, "The request is missing required identity claims.");
             summary.Response(StatusCodes.Status403Forbidden, "guildRaidAccessDenied: None.");
             summary.Response(StatusCodes.Status404NotFound,
@@ -63,6 +123,13 @@ public sealed class GetGuildRaidSummaryEndpoint : Endpoint<GuildRaidSummaryReque
 
     public override async Task HandleAsync(GuildRaidSummaryRequest req, CancellationToken ct)
     {
+        if (!GuildRaidFilterQuery.TryParseBosses(req.Bosses, out var picks))
+        {
+            AddError(request => request.Bosses!, GuildRaidFilterQuery.MalformedBossesMessage);
+            await Send.ErrorsAsync(StatusCodes.Status400BadRequest, ct);
+            return;
+        }
+
         var db = Resolve<PlannerDbContext>();
         if (await GuildRaidReadAccess.ResolveAsync(
                 this, db, ProcessorState<CurrentUserState>().ProfileId, req.Season,
@@ -77,15 +144,10 @@ public sealed class GetGuildRaidSummaryEndpoint : Endpoint<GuildRaidSummaryReque
         var players = await GuildRaidReadAccess.PlayersAsync(
             db, Resolve<GuildPlayerRegistry>(), context,
             [.. attacks.Select(attack => (attack.TacticusUserIdHash, attack.TacticusUserIdSuffix)).Distinct()], ct);
-        var filter = new GuildRaidSummaryFilter(
-            req.Difficulties is { Count: > 0 } chosen
-                ? [.. chosen.Distinct().Order()]
-                : GuildRaidSummaryCalculator.DefaultDifficulties(attacks),
-            req.Encounters ?? GuildRaidEncounterFilter.Boss,
-            req.Damage ?? GuildRaidDamageFilter.Battle,
-            req.Kills ?? GuildRaidKillsFilter.Exclude);
+        var bossOf = GuildRaidFilterQuery.BossOf(Resolve<IGameCatalogProvider>(), context.Season, attacks);
+        var filter = GuildRaidFilterQuery.Resolve(req, picks, attacks, bossOf);
         var sections = GuildRaidSummaryCalculator.Compute(
-            attacks, attack => players[GuildClaimEvaluator.Key(attack.TacticusUserIdHash)], context.Access, filter);
+            attacks, attack => players[GuildClaimEvaluator.Key(attack.TacticusUserIdHash)], context.Access, filter, bossOf);
         var seasons = await db.GuildRaidSeasons.AsNoTracking()
             .Where(season => season.GuildId == context.Guild.Id)
             .OrderByDescending(season => season.SeasonNumber)
@@ -93,7 +155,7 @@ public sealed class GetGuildRaidSummaryEndpoint : Endpoint<GuildRaidSummaryReque
             .ToListAsync(ct);
 
         await Send.OkAsync(new GuildRaidSummaryResponse(
-            context.Season.SeasonNumber, seasons, filter,
+            context.Season.SeasonNumber, seasons, filter, GuildRaidBosses.Available(attacks, bossOf),
             sections.Totals, sections.Enemies, sections.Loops, sections.Comps, sections.Players), ct);
     }
 }

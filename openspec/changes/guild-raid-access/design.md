@@ -55,6 +55,18 @@ One query loads the season's hits with their units, along with the guild's playe
 - **Loop:** V1's rule, on Legendary and Mythic hits only, in completion order: a new loop starts when the rarity goes back, or the set goes back within a rarity. Hits on lower rarities are left out of `loops` only. This replaces the catalog lookup planned earlier, so loops match V1's Loops tab.
 - **Lineup:** the hero ids sorted ordinally, then the Machine of War id, joined with `|`.
 
+### Boss × rarity pairs (amended after the Guild Performance V2 build handout)
+
+The web's filter picks boss × rarity pairs, so `bosses` replaces `difficulties`. A pair is the main boss's `unitSetId` (the suffix-free catalog key) and a difficulty, and covers that boss's three encounters. A prime hit names the prime, not its boss, so the hit's boss comes from the season's catalog configuration (tier → set → the main-boss encounter's unit, suffix removed). When the catalog lacks the configuration, the boss is the `unitSetId` of a main-boss hit on the same difficulty and set. A hit with neither matches no pair, but still counts in `totals` and `loops`, which ignore the filter.
+
+The default stays V1's live rule, now expressed as pairs: every boss fought at the two highest rarities with a main-boss hit. The echo lists the pairs used and `automatic`, so the web can say "Legendary + Mythic bosses" without recomputing. `availableBosses` lists every pair fought, for the picker's grid. The hits read takes the same filter, so the Damage table follows the shell.
+
+*Alternative:* keeping `difficulties` beside `bosses` gives two ways to say the same thing and an intersection rule nobody needs.
+
+### `Own` sees the guild's averages
+
+The handout shows a member at `Own` their PI and the guild baseline. An average per enemy compares without revealing who hit what; counts, maxima, top hits and comps are guild totals and stay hidden. So at `Own`, `enemies` carries `averageDamage` only, `players` the caller's row with PI, and `totals`, `loops` and `comps` are null.
+
 ### Fixtures shared with the web
 
 `tests/TacticusPlanner.Api.Tests/Fixtures/GuildRaidSummary/*.json` hold input hits, a filter, a level and the expected summary. The calculator test reads them all. The apps change pulls the same files at the pinned API commit, for any figure the web derives itself (Slice 5's damage-versus-average colors). One of the fixtures is the PI worked example from the spec.
@@ -73,7 +85,8 @@ The season list rides on the summary as `seasons`. The earlier review asked for 
 - [A Member's own PI tells them roughly where they stand] → intended: that is what `OwnAndAggregates` means, and the guild chose it.
 - [Departed members keep their access until the next sync (`guild-authority`)] → the daily roster refresh bounds it to about a day.
 - [Summary cost grows with loops] → a ceiling test with 30 members and 3,000 hits keeps the command count and a time budget in check.
-- [`difficulties` default depends on main-boss hits] → a season with no main-boss hit defaults to every rarity present, and the response echoes the filter, so the web never guesses.
+- [The automatic default depends on main-boss hits] → a season with no main-boss hit defaults to every pair fought, and the response echoes the pairs, so the web never guesses.
+- [A prime hit whose boss the catalog and the season cannot name] → it matches no pair; with a known catalog configuration this cannot happen.
 
 ## Migration Plan
 

@@ -6,6 +6,7 @@ using TacticusPlanner.Domain.GuildRaids;
 using TacticusPlanner.Domain.GuildRaids.Enums;
 using TacticusPlanner.Domain.Guilds;
 using TacticusPlanner.Domain.Profiles;
+using TacticusPlanner.GameCatalog;
 using TacticusPlanner.Persistence;
 
 namespace TacticusPlanner.Api.Features.Guilds;
@@ -105,19 +106,24 @@ public sealed record GuildRaidHit(
     DateTimeOffset CompletedAt,
     IReadOnlyList<GuildRaidHitUnit> Units);
 
-public sealed record GuildRaidHitsResponse(int Season, IReadOnlyList<GuildRaidHit> Hits);
+/// <param name="Filter">The applied filter, with the defaults resolved.</param>
+public sealed record GuildRaidHitsResponse(int Season, GuildRaidSummaryFilter Filter, IReadOnlyList<GuildRaidHit> Hits);
 
-public sealed class GetGuildRaidHitsEndpoint : EndpointWithoutRequest<GuildRaidHitsResponse>
+public sealed class GuildRaidHitsRequest : GuildRaidFilterRequest;
+
+public sealed class GetGuildRaidHitsEndpoint : Endpoint<GuildRaidHitsRequest, GuildRaidHitsResponse>
 {
     public override void Configure()
     {
         Get("guild/raid/seasons/{season}/hits");
         Summary(summary =>
         {
-            summary.Summary = "Lists a stored raid season's hits, as far as the caller's raid access allows.";
-            summary.Description = "WholeGuild: every hit. Own and OwnAndAggregates: the caller's own. Completion order. "
-                + "Never calls the Tacticus API and returns no hash, full Tacticus user id or profile id.";
-            summary.Response<GuildRaidHitsResponse>(StatusCodes.Status200OK, "The season's hits.");
+            summary.Summary = "Lists a stored raid season's hits in a filter, as far as the caller's raid access allows.";
+            summary.Description = "Takes the summary's filter, with the same defaults. WholeGuild: every hit in the "
+                + "filter. Own and OwnAndAggregates: the caller's own. Completion order. Never calls the Tacticus API and "
+                + "returns no hash, full Tacticus user id or profile id.";
+            summary.Response<GuildRaidHitsResponse>(StatusCodes.Status200OK, "The season's hits in the filter.");
+            summary.Response(StatusCodes.Status400BadRequest, "A filter value is unknown or a boss pick is malformed.");
             summary.Response(StatusCodes.Status401Unauthorized, "The request is missing required identity claims.");
             summary.Response(StatusCodes.Status403Forbidden, "guildRaidAccessDenied: GuildAggregates or None.");
             summary.Response(StatusCodes.Status404NotFound,
@@ -126,27 +132,35 @@ public sealed class GetGuildRaidHitsEndpoint : EndpointWithoutRequest<GuildRaidH
         });
     }
 
-    public override async Task HandleAsync(CancellationToken ct)
+    public override async Task HandleAsync(GuildRaidHitsRequest req, CancellationToken ct)
     {
+        if (!GuildRaidFilterQuery.TryParseBosses(req.Bosses, out var picks))
+        {
+            AddError(request => request.Bosses!, GuildRaidFilterQuery.MalformedBossesMessage);
+            await Send.ErrorsAsync(StatusCodes.Status400BadRequest, ct);
+            return;
+        }
+
         var db = Resolve<PlannerDbContext>();
         if (await GuildRaidReadAccess.ResolveAsync(
-                this, db, ProcessorState<CurrentUserState>().ProfileId, Route<int>("season"),
+                this, db, ProcessorState<CurrentUserState>().ProfileId, req.Season,
                 GuildRaidAccessPolicy.ReadsOwn, ct) is not { } context)
         {
             return;
         }
 
-        var query = db.GuildRaidAttacks.AsNoTracking().Where(attack => attack.GuildRaidSeasonId == context.Season.Id);
-        var attacks = new List<GuildRaidAttack>();
-        if (context.Access == GuildRaidAccess.WholeGuild)
-        {
-            attacks = await query.OrderBy(attack => attack.CompletedAt).ToListAsync(ct);
-        }
-        else if (context.Caller.TacticusUserIdHash is { } callerHash)
-        {
-            attacks = await query.Where(attack => attack.TacticusUserIdHash == callerHash)
-                .OrderBy(attack => attack.CompletedAt).ToListAsync(ct);
-        }
+        // The whole season decides each hit's boss and the automatic default; the level then narrows the rows.
+        var season = await db.GuildRaidAttacks.AsNoTracking()
+            .Where(attack => attack.GuildRaidSeasonId == context.Season.Id)
+            .OrderBy(attack => attack.CompletedAt)
+            .ToListAsync(ct);
+        var bossOf = GuildRaidFilterQuery.BossOf(Resolve<IGameCatalogProvider>(), context.Season, season);
+        var filter = GuildRaidFilterQuery.Resolve(req, picks, season, bossOf);
+        var callerKey = context.Caller.TacticusUserIdHash is { } callerHash ? GuildClaimEvaluator.Key(callerHash) : null;
+        var attacks = season.Where(GuildRaidSummaryCalculator.Matcher(filter, bossOf))
+            .Where(attack => context.Access == GuildRaidAccess.WholeGuild
+                || (callerKey is not null && GuildClaimEvaluator.Key(attack.TacticusUserIdHash) == callerKey))
+            .ToList();
 
         var players = await GuildRaidReadAccess.PlayersAsync(
             db, Resolve<GuildPlayerRegistry>(), context,
@@ -170,6 +184,6 @@ public sealed class GetGuildRaidHitsEndpoint : EndpointWithoutRequest<GuildRaidH
                     .Select(unit => new GuildRaidHitUnit(unit.UnitId, unit.Kind, unit.Position, unit.Power))]))
             .ToList();
 
-        await Send.OkAsync(new GuildRaidHitsResponse(context.Season.SeasonNumber, hits), ct);
+        await Send.OkAsync(new GuildRaidHitsResponse(context.Season.SeasonNumber, filter, hits), ct);
     }
 }

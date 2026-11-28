@@ -32,6 +32,14 @@
 - [x] 6.1 Run `dotnet format TacticusPlanner.slnx --verify-no-changes --no-restore`, `dotnet build TacticusPlanner.slnx -c Release --no-restore` and `dotnet test TacticusPlanner.slnx -c Release --no-build`; verify all pass
 - [ ] 6.2 Rebase onto `main` once `guild-raid-members` merges; verify the migration still sorts after `AddGuildMemberRosterPosition` and the gates pass again
 
+## 8. Amendment: boss × rarity filter and `Own` averages
+
+- [x] 8.1 Replace `difficulties` with `bosses` pairs: parse and validate, find each hit's boss from the season's catalog configuration with the main-boss-hit fallback, resolve the automatic default, echo `bosses` and `automatic`, and list `availableBosses`; verify unit tests for a prime hit matched to its boss, the fallback, the automatic default with and without main-boss hits, and integration tests for a pick and a 400 per malformed pair
+- [x] 8.2 Apply the same filter to the hits read and echo it; verify tests that the default narrows to the default filter and a pick narrows further
+- [x] 8.3 At `Own`, return `enemies` with `averageDamage` only and `totals` null; verify the summary test for `Own` and that the fields are nullable in the contract
+- [x] 8.4 Regenerate `artifacts/openapi` under an en-US culture; verify the diff replaces `difficulties` with `bosses` and adds `automatic`, `availableBosses` and the hits `filter`
+- [x] 8.5 Run the gates of 6.1 again; verify all pass
+
 ## Deferred / out-of-session
 
 - [ ] 7.1 With the user's agreement, compare the summary for a real stored season with V1's Guild Performance for the same guild and filter, and record in the PR, without ids or names, which figures match and why any differ

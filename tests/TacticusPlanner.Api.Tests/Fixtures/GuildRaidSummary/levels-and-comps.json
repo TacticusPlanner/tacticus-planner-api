@@ -2,7 +2,7 @@
   "description": "A Member with OwnAndAggregates: only their own row, a PI against the whole guild, others' top hits unnamed, and a lineup used by fewer than three players hidden. Kills and primes are outside the default filter.",
   "access": "OwnAndAggregates",
   "caller": "D",
-  "filter": { "difficulties": ["Legendary"], "encounters": "Boss", "damage": "Battle", "kills": "Exclude" },
+  "filter": { "bosses": [{ "bossId": "guildBossAvatarMortarion", "difficulty": "Legendary" }], "encounters": "Boss", "damage": "Battle", "kills": "Exclude" },
   "hits": [
     { "player": "A", "unitSetId": "guildBossAvatarMortarion", "difficulty": "Legendary", "damage": 400, "heroes": ["x1", "x2", "x3", "x4", "x5"] },
     { "player": "B", "unitSetId": "guildBossAvatarMortarion", "difficulty": "Legendary", "damage": 300, "heroes": ["x5", "x4", "x3", "x2", "x1"] },

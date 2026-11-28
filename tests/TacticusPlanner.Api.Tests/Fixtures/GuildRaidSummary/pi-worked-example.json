@@ -2,7 +2,7 @@
   "description": "The PI worked example of the guild-raid-performance spec: guild averages 100 and 200; A's ratios 1.2, 0.8 and 1.5; B's 1.0 and 0.5.",
   "access": "WholeGuild",
   "caller": "A",
-  "filter": { "difficulties": ["Legendary", "Mythic"], "encounters": "Boss", "damage": "Battle", "kills": "Exclude" },
+  "filter": { "bosses": [{ "bossId": "guildBossAvatarMortarion", "difficulty": "Legendary" }, { "bossId": "guildBossAvatarMortarion", "difficulty": "Mythic" }], "encounters": "Boss", "damage": "Battle", "kills": "Exclude" },
   "hits": [
     { "player": "A", "unitSetId": "guildBossAvatarMortarion", "difficulty": "Legendary", "damage": 120 },
     { "player": "A", "unitSetId": "guildBossAvatarMortarion", "difficulty": "Legendary", "damage": 80 },

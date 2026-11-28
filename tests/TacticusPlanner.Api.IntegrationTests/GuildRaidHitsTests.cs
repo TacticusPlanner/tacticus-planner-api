@@ -1,5 +1,6 @@
 using System.Net;
 using TacticusPlanner.Api.Features.Guilds;
+using TacticusPlanner.TacticusApi.Models.Shared;
 using Hit = TacticusPlanner.Api.IntegrationTests.GuildRaidScenario.Hit;
 using UpstreamRole = TacticusPlanner.TacticusApi.Models.Guild.GuildRole;
 
@@ -37,6 +38,28 @@ public sealed class GuildRaidHitsTests(PlannerApiFactory factory) : IClassFixtur
 
         Assert.Equal(100, Assert.Single(hits).DamageDealt);
         Assert.True(hits[0].Player.IsCaller);
+    }
+
+    [Fact]
+    public async Task TheFilterDefaultsLikeTheSummaryAndAPickNarrowsIt()
+    {
+        var (guild, _) = await SeededAsync();
+        var client = guild.Members[0].Client;
+        await guild.SeedSeasonAsync(115, [
+            new Hit(guild.Leader.TacticusUserId, 300),
+            new Hit(guild.Leader.TacticusUserId, 5000, RemainingHp: 0),
+            new Hit(guild.Leader.TacticusUserId, 80, Rarity.Mythic, UnitId: "guildBossAvatarMagnus:1", Set: 1),
+        ]);
+
+        var defaults = (await client.GetFromJsonAsync<GuildRaidHitsResponse>(Path(115), Ct))!;
+        var picked = (await client.GetFromJsonAsync<GuildRaidHitsResponse>(
+            Path(115) + "?bosses=guildBossAvatarMagnus:Mythic", Ct))!;
+
+        Assert.True(defaults.Filter.Automatic);
+        Assert.Equal([300, 80], defaults.Hits.Select(hit => hit.DamageDealt));
+        Assert.False(picked.Filter.Automatic);
+        Assert.Equal(80, Assert.Single(picked.Hits).DamageDealt);
+        Assert.Equal(HttpStatusCode.BadRequest, (await client.GetAsync(Path(115) + "?bosses=Magnus", Ct)).StatusCode);
     }
 
     [Fact]

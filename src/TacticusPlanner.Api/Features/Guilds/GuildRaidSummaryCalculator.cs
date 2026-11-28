@@ -23,9 +23,12 @@ public enum GuildRaidKillsFilter
     Exclude,
 }
 
-/// <summary>Which hits the summary's filtered sections and the PI count (spec: guild-raid-performance).</summary>
+/// <summary>Which hits the summary's filtered sections, the PI and the hits read count (spec: guild-raid-performance).</summary>
+/// <param name="Bosses">The boss × rarity pairs used, sorted by difficulty and boss id.</param>
+/// <param name="Automatic">True when no pair was sent and <paramref name="Bosses"/> is the automatic default.</param>
 public sealed record GuildRaidSummaryFilter(
-    IReadOnlyList<GuildRaidDifficulty> Difficulties,
+    IReadOnlyList<GuildRaidBossPick> Bosses,
+    bool Automatic,
     GuildRaidEncounterFilter Encounters,
     GuildRaidDamageFilter Damage,
     GuildRaidKillsFilter Kills);
@@ -39,15 +42,19 @@ public sealed record GuildRaidTotals(long BattleDamage, int BattleHits, int Bomb
 /// <param name="Player">Null below WholeGuild for another player's hit.</param>
 public sealed record GuildRaidTopHit(int Damage, IReadOnlyList<GuildRaidHitUnit>? Units, GuildRaidPlayerRef? Player);
 
+/// <param name="Hits">Null at Own, where only the average is shown.</param>
+/// <param name="Players">Null at Own.</param>
+/// <param name="MaxDamage">Null at Own.</param>
+/// <param name="TopHits">Null at Own.</param>
 public sealed record GuildRaidEnemySummary(
     string UnitSetId,
     GuildRaidDifficulty Difficulty,
     GuildRaidEncounterType EncounterType,
-    int Hits,
-    int Players,
+    int? Hits,
+    int? Players,
     double AverageDamage,
-    int MaxDamage,
-    IReadOnlyList<GuildRaidTopHit> TopHits);
+    int? MaxDamage,
+    IReadOnlyList<GuildRaidTopHit>? TopHits);
 
 /// <summary>Battle hits per loop on one boss and its primes (encounter indexes 1 and 2).</summary>
 /// <param name="UnitSetId">The boss's unit set; null when only its primes were hit.</param>
@@ -105,9 +112,20 @@ public static class GuildRaidSummaryCalculator
         return [.. (boss.Count > 0 ? boss : list.Select(attack => attack.Difficulty).Distinct()).Order()];
     }
 
+    /// <summary>Whether a hit is in the filter; <paramref name="bossOf"/> names each hit's boss
+    /// (<see cref="GuildRaidBosses.BossOf"/>).</summary>
+    public static Func<GuildRaidAttack, bool> Matcher(GuildRaidSummaryFilter filter, Func<GuildRaidAttack, string?> bossOf)
+    {
+        var picks = filter.Bosses.ToHashSet();
+        return attack => bossOf(attack) is { } boss
+            && picks.Contains(new GuildRaidBossPick(boss, attack.Difficulty))
+            && Matches(attack, filter);
+    }
+
+    /// <summary>Whether a hit passes the filter's encounters, damage and kills; the boss pick is
+    /// <see cref="Matcher"/>'s.</summary>
     public static bool Matches(GuildRaidAttack attack, GuildRaidSummaryFilter filter) =>
-        filter.Difficulties.Contains(attack.Difficulty)
-        && filter.Encounters switch
+        filter.Encounters switch
         {
             GuildRaidEncounterFilter.Boss => attack.EncounterType == GuildRaidEncounterType.Boss,
             GuildRaidEncounterFilter.Primes => attack.EncounterType != GuildRaidEncounterType.Boss,
@@ -126,7 +144,8 @@ public static class GuildRaidSummaryCalculator
         IReadOnlyList<GuildRaidAttack> attacks,
         Func<GuildRaidAttack, GuildRaidPlayerRef> playerOf,
         GuildRaidAccess access,
-        GuildRaidSummaryFilter filter)
+        GuildRaidSummaryFilter filter,
+        Func<GuildRaidAttack, string?> bossOf)
     {
         if (access == GuildRaidAccess.None)
         {
@@ -135,8 +154,7 @@ public static class GuildRaidSummaryCalculator
 
         var readsOwn = GuildRaidAccessPolicy.ReadsOwn(access);
         var whole = access == GuildRaidAccess.WholeGuild;
-        var own = attacks.Where(attack => playerOf(attack).IsCaller).ToList();
-        var filtered = attacks.Where(attack => Matches(attack, filter)).ToList();
+        var filtered = attacks.Where(Matcher(filter, bossOf)).ToList();
         var averages = filtered.GroupBy(EnemyKey).ToDictionary(group => group.Key, group => group.Average(attack => (double)attack.DamageDealt));
         var lineupPlayers = filtered
             .GroupBy(attack => (EnemyKey(attack), Lineup(attack)))
@@ -156,7 +174,16 @@ public static class GuildRaidSummaryCalculator
 
         if (access == GuildRaidAccess.Own)
         {
-            return new GuildRaidSummarySections(Totals(own), null, null, null, players);
+            // An average compares without revealing who hit what; counts, maxima and top hits are guild totals.
+            var averagesOnly = filtered
+                .GroupBy(EnemyKey)
+                .Select(group => new GuildRaidEnemySummary(
+                    group.Key.UnitSetId, group.Key.Difficulty, group.First().EncounterType, null, null, averages[group.Key], null, null))
+                .OrderBy(enemy => enemy.Difficulty)
+                .ThenBy(enemy => enemy.EncounterType)
+                .ThenBy(enemy => enemy.UnitSetId, StringComparer.Ordinal)
+                .ToList();
+            return new GuildRaidSummarySections(null, averagesOnly, null, null, players);
         }
 
         var enemies = filtered

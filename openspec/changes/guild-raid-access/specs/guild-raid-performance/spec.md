@@ -35,10 +35,10 @@ Wherever a response names a player, it SHALL use `player`: `{ playerId, label, i
 
 ### Requirement: Hits follow the effective level
 
-`GET guild/raid/seasons/{season}/hits` SHALL return `hits` in completion order:
+`GET guild/raid/seasons/{season}/hits` SHALL accept the summary's filter, with the same defaults and validation, and SHALL echo the applied `filter`. It SHALL return `hits` in the filter, in completion order:
 
-- `WholeGuild`: every hit of the season;
-- `Own` and `OwnAndAggregates`: only the hits of the caller's own Tacticus user id;
+- `WholeGuild`: every such hit of the season;
+- `Own` and `OwnAndAggregates`: only such hits of the caller's own Tacticus user id;
 - `GuildAggregates` and `None`: 403 `guildRaidAccessDenied`.
 
 Each hit SHALL carry `player`, `tier`, `set`, `encounterIndex`, `encounterType`, `unitSetId`, `progressionIndex` (nullable), `difficulty`, `damageDealt`, `damageType`, `remainingHp`, `maximumHp`, `startedAt` (nullable), `completedAt`, and `units`: each `{ unitId, kind, position, power }`. Values are stable ids and numbers; display names and icons are the client's.
@@ -65,22 +65,30 @@ Each hit SHALL carry `player`, `tier`, `set`, `encounterIndex`, `encounterType`,
 
 `GET guild/raid/seasons/{season}/summary` SHALL accept a filter as query parameters:
 
-- `difficulties`: rarities to include; default the two highest rarities with a main-boss hit in the season, or every rarity with a hit when there is no main-boss hit;
+- `bosses`: boss × rarity pairs to include, one per value, as `<bossId>:<difficulty>`; a pair covers that boss's encounters (the boss and its two primes) at that rarity. Default ("automatic"): every boss fought at the two highest rarities with a main-boss hit in the season, or every pair fought when there is no main-boss hit;
 - `encounters`: `Boss`, `Primes` or `All`; default `Boss`;
 - `damage`: `Battle`, `Bomb` or `All`; default `Battle`;
 - `kills`: `Include` or `Exclude`; default `Exclude`. A kill is a hit that leaves the encounter at 0 HP.
 
-Values are read case-insensitively and returned in PascalCase, like every enum (see `openapi-contract`). An unknown value SHALL answer 400. The response SHALL echo the applied `filter`, with the defaults resolved.
+A hit's boss SHALL be the main-boss unit set of its tier and set in the season's catalog configuration, else the `unitSetId` of a main-boss hit on the same difficulty and set in the season. A hit whose boss cannot be found SHALL match no pair. Enum values are read case-insensitively and returned in PascalCase, like every enum (see `openapi-contract`). An unknown value or a malformed pair SHALL answer 400; a well-formed pair the season never fought SHALL match nothing. The response SHALL echo the applied `filter`, with the defaults resolved: `bosses` as the pairs used, sorted by difficulty and boss id, and `automatic` true when no pair was sent.
+
+At every level other than `None`, the summary SHALL list `availableBosses`: every boss × rarity pair with a hit in the season, whatever the filter, each `{ bossId, difficulty }`, sorted by difficulty and boss id.
 
 #### Scenario: Defaults are V1's live rule
 
 - **GIVEN** a season whose main-boss hits reach Epic, Legendary and Mythic
 - **WHEN** a caller reads the summary without a filter
-- **THEN** `filter` is Legendary and Mythic, `Boss`, `Battle` and `Exclude`
+- **THEN** `filter.bosses` is every boss fought at Legendary and Mythic, `automatic` is true, and the rest is `Boss`, `Battle` and `Exclude`
+
+#### Scenario: A pick includes the boss's primes
+
+- **GIVEN** hits on Legendary Mortarion and on its left prime, and on Legendary Magnus
+- **WHEN** a caller reads the summary with `bosses=<Mortarion>:Legendary&encounters=All`
+- **THEN** the figures count the Mortarion and left-prime hits and none on Magnus
 
 #### Scenario: Unknown filter value
 
-- **WHEN** a caller sends `encounters=Minions`
+- **WHEN** a caller sends `encounters=Minions`, or `bosses=Mortarion` without a rarity
 - **THEN** the response is 400
 
 ### Requirement: The performance index has one definition
@@ -99,13 +107,13 @@ The summary SHALL carry these sections, each null where the table says so:
 
 | Section | Content | `Own` | `OwnAndAggregates` | `GuildAggregates` | `WholeGuild` |
 |---|---|---|---|---|---|
-| `totals` | season-wide, ignoring the filter: battle damage, battle hits, bombs, and battle kills of a main boss | own | guild | guild | guild |
-| `enemies` | per enemy in the filter: hits, players, average damage, max damage, and up to five top hits | null | guild | guild | guild |
+| `totals` | season-wide, ignoring the filter: battle damage, battle hits, bombs, and battle kills of a main boss | null | guild | guild | guild |
+| `enemies` | per enemy in the filter: hits, players, average damage, max damage, and up to five top hits | average only | guild | guild | guild |
 | `loops` | season-wide, per loop and boss: battle hits on the boss and on each prime | null | guild | guild | guild |
 | `comps` | per enemy in the filter and lineup: hits, players, average damage | null | guild | guild | guild |
 | `players` | per player with hits in the filter: hits, damage, average and max damage, `pi`, and the same per enemy | own row | own row | null | every row |
 
-`players`' guild averages and `pi` SHALL always be computed over every hit in the filter, whatever the level. A top hit SHALL carry `damage`, `units` and `player`; `player` SHALL be null for another player's hit below `WholeGuild`. A lineup SHALL be the sorted hero ids and the Machine of War id of a hit. A lineup used by fewer than three distinct players on an enemy SHALL be left out of `comps`, and a top hit's `units` SHALL be null for such a lineup below `WholeGuild`. `None` SHALL answer 403 `guildRaidAccessDenied`.
+"Average only" SHALL mean each enemy with its `averageDamage`, and `hits`, `players`, `maxDamage` and `topHits` null: an average compares, while a count, a maximum or a top hit is a guild total. `players`' guild averages and `pi` SHALL always be computed over every hit in the filter, whatever the level. A top hit SHALL carry `damage`, `units` and `player`; `player` SHALL be null for another player's hit below `WholeGuild`. A lineup SHALL be the sorted hero ids and the Machine of War id of a hit. A lineup used by fewer than three distinct players on an enemy SHALL be left out of `comps`, and a top hit's `units` SHALL be null for such a lineup below `WholeGuild`. `None` SHALL answer 403 `guildRaidAccessDenied`.
 
 #### Scenario: Member sees their place without others' rows
 
@@ -129,7 +137,7 @@ The summary SHALL carry these sections, each null where the table says so:
 
 - **GIVEN** a verified Officer whose level is `Own`
 - **WHEN** they read the summary
-- **THEN** `totals` and `players` are their own, and `enemies`, `loops` and `comps` are null
+- **THEN** `players` is their own row with its `pi`, `enemies` carries only the guild's average per enemy, and `totals`, `loops` and `comps` are null
 
 ### Requirement: Aggregates are not retained
 

@@ -1,6 +1,8 @@
 using System.Net;
+using Microsoft.Extensions.DependencyInjection;
 using TacticusPlanner.Api.Features.Guilds;
 using TacticusPlanner.Domain.GuildRaids.Enums;
+using TacticusPlanner.GameCatalog;
 using TacticusPlanner.TacticusApi.Models.Shared;
 using Hit = TacticusPlanner.Api.IntegrationTests.GuildRaidScenario.Hit;
 using UpstreamRole = TacticusPlanner.TacticusApi.Models.Guild.GuildRole;
@@ -25,7 +27,14 @@ public sealed class GuildRaidSummaryTests(PlannerApiFactory factory) : IClassFix
         var summary = await SummaryAsync(guild.Members[0].Client);
 
         Assert.Equal([new GuildRaidSeasonRef(114, false), new GuildRaidSeasonRef(113, true)], summary.Seasons);
-        Assert.Equal([GuildRaidDifficulty.Legendary, GuildRaidDifficulty.Mythic], summary.Filter.Difficulties);
+        GuildRaidBossPick[] automatic =
+        [
+            new("guildBossAvatarMortarion", GuildRaidDifficulty.Legendary),
+            new("guildBossAvatarMortarion", GuildRaidDifficulty.Mythic),
+        ];
+        Assert.Equal(automatic, summary.Filter.Bosses);
+        Assert.True(summary.Filter.Automatic);
+        Assert.Equal(automatic, summary.AvailableBosses);
         Assert.Equal((GuildRaidEncounterFilter.Boss, GuildRaidDamageFilter.Battle, GuildRaidKillsFilter.Exclude),
             (summary.Filter.Encounters, summary.Filter.Damage, summary.Filter.Kills));
         Assert.Equal(4, summary.Players!.Count);
@@ -33,7 +42,7 @@ public sealed class GuildRaidSummaryTests(PlannerApiFactory factory) : IClassFix
         Assert.Equal((5730L, 6, 1, 1),
             (summary.Totals!.BattleDamage, summary.Totals.BattleHits, summary.Totals.Bombs, summary.Totals.MainBossKills));
         Assert.Equal(2, summary.Enemies!.Count);
-        Assert.All(Legendary(summary).TopHits, hit => Assert.NotNull(hit.Player));
+        Assert.All(Legendary(summary).TopHits!, hit => Assert.NotNull(hit.Player));
         Assert.Equal(3, Assert.Single(summary.Comps!).Players);
         Assert.NotEmpty(summary.Loops!);
     }
@@ -50,9 +59,9 @@ public sealed class GuildRaidSummaryTests(PlannerApiFactory factory) : IClassFix
         Assert.Equal(100.0 / (650.0 / 4), row.Pi!.Value, 5);
         var enemy = Legendary(summary);
         Assert.Equal(4, enemy.Players);
-        Assert.All(enemy.TopHits.Where(hit => hit.Damage != 100), hit => Assert.Null(hit.Player));
+        Assert.All(enemy.TopHits!.Where(hit => hit.Damage != 100), hit => Assert.Null(hit.Player));
         // The former member's lineup was used by one player only.
-        Assert.Null(enemy.TopHits.Single(hit => hit.Damage == 50).Units);
+        Assert.Null(enemy.TopHits!.Single(hit => hit.Damage == 50).Units);
         Assert.NotNull(summary.Totals);
     }
 
@@ -65,7 +74,7 @@ public sealed class GuildRaidSummaryTests(PlannerApiFactory factory) : IClassFix
 
         Assert.Null(summary.Players);
         Assert.NotNull(summary.Enemies);
-        Assert.All(Legendary(summary).TopHits, hit => Assert.Null(hit.Player));
+        Assert.All(Legendary(summary).TopHits!, hit => Assert.Null(hit.Player));
     }
 
     [Fact]
@@ -75,9 +84,12 @@ public sealed class GuildRaidSummaryTests(PlannerApiFactory factory) : IClassFix
         (await GuildRaidScenario.SetAccessAsync(guild.Leader.Client, "Own", "None")).EnsureSuccessStatusCode();
 
         var own = await SummaryAsync(guild.Members[0].Client);
-        Assert.Equal((null, null, null), (own.Enemies, own.Loops, own.Comps));
-        Assert.Equal(200L, own.Totals!.BattleDamage);
-        Assert.Single(own.Players!);
+        Assert.Equal((null, null, null), (own.Totals, own.Loops, own.Comps));
+        var average = Legendary(own);
+        Assert.Equal(650.0 / 4, average.AverageDamage, 5);
+        Assert.Equal(((int?)null, (int?)null, (int?)null, true),
+            (average.Hits, average.Players, average.MaxDamage, average.TopHits is null));
+        Assert.Equal(200.0 / (650.0 / 4), Assert.Single(own.Players!).Pi!.Value, 5);
 
         var refused = await guild.Members[1].Client.GetAsync(Path(Season), Ct);
         Assert.Equal(HttpStatusCode.Forbidden, refused.StatusCode);
@@ -91,16 +103,54 @@ public sealed class GuildRaidSummaryTests(PlannerApiFactory factory) : IClassFix
         var client = guild.Members[0].Client;
 
         var filtered = (await client.GetFromJsonAsync<GuildRaidSummaryResponse>(
-            Path(Season) + "?difficulties=mythic&encounters=All&damage=All&kills=Include", Ct))!;
-        Assert.Equal([GuildRaidDifficulty.Mythic], filtered.Filter.Difficulties);
+            Path(Season) + "?bosses=guildBossAvatarMortarion:mythic&encounters=All&damage=All&kills=Include", Ct))!;
+        Assert.Equal([new GuildRaidBossPick("guildBossAvatarMortarion", GuildRaidDifficulty.Mythic)], filtered.Filter.Bosses);
+        Assert.False(filtered.Filter.Automatic);
         Assert.Equal(1, Assert.Single(filtered.Enemies!).Hits);
 
-        foreach (var query in new[] { "encounters=Minions", "difficulties=Godly", "damage=Nuke", "kills=Some" })
+        foreach (var query in new[]
+        {
+            "encounters=Minions", "damage=Nuke", "kills=Some",
+            "bosses=guildBossAvatarMortarion", "bosses=guildBossAvatarMortarion:Godly", "bosses=:Legendary",
+        })
         {
             Assert.Equal(HttpStatusCode.BadRequest, (await client.GetAsync($"{Path(Season)}?{query}", Ct)).StatusCode);
         }
 
         Assert.Equal(HttpStatusCode.NotFound, (await client.GetAsync(Path(90), Ct)).StatusCode);
+    }
+
+    [Fact]
+    public async Task APickCountsTheBossAndItsPrimesAndNothingElse()
+    {
+        var guild = await GuildRaidScenario.CreateAsync(factory, UpstreamRole.OFFICER);
+        await guild.ConfirmAsync(guild.Members[0]);
+        // The real catalog line-up for the scenario's season config: tier 3, set 0, and the next set.
+        var config = factory.Services.GetRequiredService<IGameCatalogProvider>().Current.RaidBossesView
+            .Seasons["guild_boss_season_config_1"];
+        var sets = config.Tiers.Single(tier => tier.Tier == 3).Sets.OrderBy(set => set.Set).ToList();
+        var boss = sets[0].Encounters.Single(encounter => encounter.EncounterType == "Boss");
+        var prime = sets[0].Encounters.First(encounter => encounter.EncounterType != "Boss");
+        var otherBoss = sets[1].Encounters.Single(encounter => encounter.EncounterType == "Boss");
+        var leader = guild.Leader.TacticusUserId;
+        await guild.SeedSeasonAsync(Season, [
+            new Hit(leader, 300, UnitId: boss.UnitSetId),
+            new Hit(leader, 100, UnitId: prime.UnitSetId, Encounter: TacticusApi.Models.GuildRaid.EncounterType.SideBoss,
+                EncounterIndex: prime.EncounterIndex),
+            new Hit(leader, 900, UnitId: otherBoss.UnitSetId, Set: sets[1].Set),
+        ]);
+
+        var picked = (await guild.Members[0].Client.GetFromJsonAsync<GuildRaidSummaryResponse>(
+            Path(Season) + $"?bosses={boss.UnitSetId}:Legendary&encounters=All", Ct))!;
+
+        Assert.Equal(
+            new[] { boss.UnitSetId, prime.UnitSetId }.Order(StringComparer.Ordinal),
+            picked.Enemies!.Select(enemy => enemy.UnitSetId).Order(StringComparer.Ordinal));
+        Assert.Equal(400L, picked.Players!.Single().Damage);
+        Assert.Equal(
+            new[] { boss.UnitSetId, otherBoss.UnitSetId }.Order(StringComparer.Ordinal)
+                .Select(id => new GuildRaidBossPick(id, GuildRaidDifficulty.Legendary)),
+            picked.AvailableBosses);
     }
 
     [Fact]
