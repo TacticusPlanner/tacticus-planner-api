@@ -10,7 +10,8 @@ namespace TacticusPlanner.Api.Features.Guilds;
 /// <summary>The filter shared by the hits and summary reads, from the query string; every part is optional.</summary>
 public class GuildRaidFilterRequest
 {
-    public int Season { get; set; }
+    /// <summary>A stored season number, or <c>latest</c> for the newest stored season.</summary>
+    public string Season { get; set; } = string.Empty;
 
     /// <summary>Boss × rarity pairs as <c>&lt;bossId&gt;:&lt;difficulty&gt;</c>, repeated or comma-separated; a pair
     /// covers the boss and its two primes. Default: every boss fought at the two highest rarities with a main-boss
@@ -36,6 +37,26 @@ public sealed class GuildRaidSummaryRequest : GuildRaidFilterRequest;
 /// <summary>Turns a <see cref="GuildRaidFilterRequest"/> into the applied filter (spec: guild-raid-performance).</summary>
 internal static class GuildRaidFilterQuery
 {
+    public const string MalformedSeasonMessage = "The season must be a stored season number or latest.";
+
+    /// <summary>A season number, or null for <c>latest</c>; false for anything else.</summary>
+    public static bool TryParseSeason(string? value, out int? seasonNumber)
+    {
+        seasonNumber = null;
+        if (string.Equals(value, "latest", StringComparison.OrdinalIgnoreCase))
+        {
+            return true;
+        }
+
+        if (int.TryParse(value, System.Globalization.NumberStyles.None, System.Globalization.CultureInfo.InvariantCulture, out var number))
+        {
+            seasonNumber = number;
+            return true;
+        }
+
+        return false;
+    }
+
     /// <summary>The pairs sent, or null when none was; false when any value is malformed.</summary>
     public static bool TryParseBosses(List<string>? values, out List<GuildRaidBossPick>? picks)
     {
@@ -92,8 +113,9 @@ public sealed record GuildRaidSummaryResponse(
     int Season,
     IReadOnlyList<GuildRaidSeasonRef> Seasons,
     GuildRaidSummaryFilter Filter,
-    IReadOnlyList<GuildRaidBossPick> AvailableBosses,
+    IReadOnlyList<GuildRaidAvailableBoss> AvailableBosses,
     GuildRaidTotals? Totals,
+    GuildRaidOverall? Overall,
     IReadOnlyList<GuildRaidEnemySummary>? Enemies,
     IReadOnlyList<GuildRaidLoopSummary>? Loops,
     IReadOnlyList<GuildRaidCompSummary>? Comps,
@@ -123,6 +145,13 @@ public sealed class GetGuildRaidSummaryEndpoint : Endpoint<GuildRaidSummaryReque
 
     public override async Task HandleAsync(GuildRaidSummaryRequest req, CancellationToken ct)
     {
+        if (!GuildRaidFilterQuery.TryParseSeason(req.Season, out var seasonNumber))
+        {
+            AddError(request => request.Season, GuildRaidFilterQuery.MalformedSeasonMessage);
+            await Send.ErrorsAsync(StatusCodes.Status400BadRequest, ct);
+            return;
+        }
+
         if (!GuildRaidFilterQuery.TryParseBosses(req.Bosses, out var picks))
         {
             AddError(request => request.Bosses!, GuildRaidFilterQuery.MalformedBossesMessage);
@@ -132,7 +161,7 @@ public sealed class GetGuildRaidSummaryEndpoint : Endpoint<GuildRaidSummaryReque
 
         var db = Resolve<PlannerDbContext>();
         if (await GuildRaidReadAccess.ResolveAsync(
-                this, db, ProcessorState<CurrentUserState>().ProfileId, req.Season,
+                this, db, ProcessorState<CurrentUserState>().ProfileId, seasonNumber,
                 access => access != GuildRaidAccess.None, ct) is not { } context)
         {
             return;
@@ -156,6 +185,6 @@ public sealed class GetGuildRaidSummaryEndpoint : Endpoint<GuildRaidSummaryReque
 
         await Send.OkAsync(new GuildRaidSummaryResponse(
             context.Season.SeasonNumber, seasons, filter, GuildRaidBosses.Available(attacks, bossOf),
-            sections.Totals, sections.Enemies, sections.Loops, sections.Comps, sections.Players), ct);
+            sections.Totals, sections.Overall, sections.Enemies, sections.Loops, sections.Comps, sections.Players), ct);
     }
 }

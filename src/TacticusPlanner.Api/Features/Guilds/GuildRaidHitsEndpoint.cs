@@ -21,9 +21,10 @@ internal static class GuildRaidReadAccess
     public sealed record Context(Guild Guild, GuildMember Caller, GuildRaidAccess Access, GuildRaidSeason Season);
 
     /// <summary>Answers the request and returns <see langword="null"/> when the caller may not read
-    /// <paramref name="seasonNumber"/>; <paramref name="allowed"/> decides which levels may.</summary>
+    /// <paramref name="seasonNumber"/> (null: the newest stored season); <paramref name="allowed"/> decides which levels
+    /// may.</summary>
     public static async Task<Context?> ResolveAsync(
-        IEndpoint endpoint, PlannerDbContext db, ProfileId? profileId, int seasonNumber,
+        IEndpoint endpoint, PlannerDbContext db, ProfileId? profileId, int? seasonNumber,
         Func<GuildRaidAccess, bool> allowed, CancellationToken ct)
     {
         if (profileId is not { } callerId || !await db.Profiles.AnyAsync(profile => profile.Id == callerId, ct))
@@ -56,8 +57,10 @@ internal static class GuildRaidReadAccess
             return null;
         }
 
-        var season = await db.GuildRaidSeasons.AsNoTracking()
-            .SingleOrDefaultAsync(entity => entity.GuildId == guild.Id && entity.SeasonNumber == seasonNumber, ct);
+        var seasons = db.GuildRaidSeasons.AsNoTracking().Where(entity => entity.GuildId == guild.Id);
+        var season = seasonNumber is { } number
+            ? await seasons.SingleOrDefaultAsync(entity => entity.SeasonNumber == number, ct)
+            : await seasons.OrderByDescending(entity => entity.SeasonNumber).FirstOrDefaultAsync(ct);
         if (season is null)
         {
             await endpoint.SendProblemAsync(
@@ -134,6 +137,13 @@ public sealed class GetGuildRaidHitsEndpoint : Endpoint<GuildRaidHitsRequest, Gu
 
     public override async Task HandleAsync(GuildRaidHitsRequest req, CancellationToken ct)
     {
+        if (!GuildRaidFilterQuery.TryParseSeason(req.Season, out var seasonNumber))
+        {
+            AddError(request => request.Season, GuildRaidFilterQuery.MalformedSeasonMessage);
+            await Send.ErrorsAsync(StatusCodes.Status400BadRequest, ct);
+            return;
+        }
+
         if (!GuildRaidFilterQuery.TryParseBosses(req.Bosses, out var picks))
         {
             AddError(request => request.Bosses!, GuildRaidFilterQuery.MalformedBossesMessage);
@@ -143,7 +153,7 @@ public sealed class GetGuildRaidHitsEndpoint : Endpoint<GuildRaidHitsRequest, Gu
 
         var db = Resolve<PlannerDbContext>();
         if (await GuildRaidReadAccess.ResolveAsync(
-                this, db, ProcessorState<CurrentUserState>().ProfileId, req.Season,
+                this, db, ProcessorState<CurrentUserState>().ProfileId, seasonNumber,
                 GuildRaidAccessPolicy.ReadsOwn, ct) is not { } context)
         {
             return;

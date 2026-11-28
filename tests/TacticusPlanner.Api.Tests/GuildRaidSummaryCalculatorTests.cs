@@ -170,7 +170,7 @@ public sealed class GuildRaidSummaryCalculatorTests
         var bossOf = GuildRaidBosses.BossOf([boss, prime, otherSet], null);
 
         Assert.Equal(("guildBossMagnus", "guildBossMagnus", (string?)null), (bossOf(boss), bossOf(prime), bossOf(otherSet)));
-        Assert.Equal([new GuildRaidBossPick("guildBossMagnus", GuildRaidDifficulty.Legendary)],
+        Assert.Equal([new GuildRaidAvailableBoss("guildBossMagnus", GuildRaidDifficulty.Legendary, 2)],
             GuildRaidBosses.Available([boss, prime, otherSet], bossOf));
     }
 
@@ -239,6 +239,109 @@ public sealed class GuildRaidSummaryCalculatorTests
     }
 
     [Fact]
+    public void EnemiesComeInFightOrderWithEachPrimeUnderItsBoss()
+    {
+        var attacks = new[]
+        {
+            Attack(new Hit("A", "primeLeft", GuildRaidDifficulty.Legendary, 100)
+            {
+                Set = 2, EncounterType = GuildRaidEncounterType.SideBoss, EncounterIndex = 1,
+            }, 0),
+            Attack(new Hit("A", "guildBossAvatarMagnus", GuildRaidDifficulty.Legendary, 200) { Set = 2 }, 1),
+            Attack(new Hit("A", "guildBossAvatarMortarion", GuildRaidDifficulty.Legendary, 300), 2),
+            // The same prime again in a later set: the lowest set wins.
+            Attack(new Hit("A", "primeLeft", GuildRaidDifficulty.Legendary, 100)
+            {
+                Set = 4, EncounterType = GuildRaidEncounterType.SideBoss, EncounterIndex = 1,
+            }, 3),
+        };
+        var bossOf = GuildRaidBosses.BossOf(attacks, null);
+        var filter = new GuildRaidSummaryFilter(
+            GuildRaidBosses.Automatic(attacks, bossOf), true,
+            GuildRaidEncounterFilter.All, GuildRaidDamageFilter.All, GuildRaidKillsFilter.Include);
+        var me = new GuildRaidPlayerRef(Guid.NewGuid(), "A", true, false);
+
+        var enemies = GuildRaidSummaryCalculator.Compute(attacks, _ => me, GuildRaidAccess.WholeGuild, filter, bossOf).Enemies!;
+
+        Assert.Equal(
+            [
+                ("guildBossAvatarMortarion", "guildBossAvatarMortarion", 0, 0),
+                ("guildBossAvatarMagnus", "guildBossAvatarMagnus", 2, 0),
+                ("primeLeft", "guildBossAvatarMagnus", 2, 1),
+            ],
+            enemies.Select(enemy => (enemy.UnitSetId, enemy.BossId, enemy.Set, enemy.EncounterIndex)));
+    }
+
+    [Fact]
+    public void OverallIsTheWholeFilterAndAverageOnlyAtOwn()
+    {
+        var attacks = new[]
+        {
+            Attack(new Hit("A", "boss", GuildRaidDifficulty.Legendary, 100), 0),
+            Attack(new Hit("B", "boss", GuildRaidDifficulty.Legendary, 200), 1),
+            Attack(new Hit("A", "boss2", GuildRaidDifficulty.Legendary, 600) { Set = 1 }, 2),
+        };
+        var bossOf = GuildRaidBosses.BossOf(attacks, null);
+        var filter = new GuildRaidSummaryFilter(
+            GuildRaidBosses.Automatic(attacks, bossOf), true,
+            GuildRaidEncounterFilter.Boss, GuildRaidDamageFilter.Battle, GuildRaidKillsFilter.Exclude);
+        var a = new GuildRaidPlayerRef(Guid.NewGuid(), "A", true, false);
+        var b = new GuildRaidPlayerRef(Guid.NewGuid(), "B", false, false);
+        GuildRaidPlayerRef PlayerOf(GuildRaidAttack attack) => attack == attacks[1] ? b : a;
+
+        var whole = GuildRaidSummaryCalculator.Compute(attacks, PlayerOf, GuildRaidAccess.WholeGuild, filter, bossOf).Overall!;
+        var own = GuildRaidSummaryCalculator.Compute(attacks, PlayerOf, GuildRaidAccess.Own, filter, bossOf).Overall!;
+
+        Assert.Equal(((int?)3, (int?)2, 300.0, (int?)600), (whole.Hits, whole.Players, whole.AverageDamage, whole.MaxDamage));
+        Assert.Equal(((int?)null, (int?)null, 300.0, (int?)null, true), (own.Hits, own.Players, own.AverageDamage, own.MaxDamage, own.TopHits is null));
+    }
+
+    [Fact]
+    public void ALoopRowCarriesOutcomesBombsMembersHpAndTimes()
+    {
+        Hit Magnus(string player, GuildRaidEncounterType type, int index) =>
+            new(player, type == GuildRaidEncounterType.Boss ? "guildBossAvatarMagnus" : "primeLeft", GuildRaidDifficulty.Legendary, 1_000_000)
+            {
+                Set = 2,
+                EncounterType = type,
+                EncounterIndex = index,
+                MaximumHp = 37_500_000,
+            };
+        var attacks = new[]
+        {
+            Attack(Magnus("A", GuildRaidEncounterType.SideBoss, 1) with { RemainingHp = 4_000_000 }, 0),
+            Attack(Magnus("A", GuildRaidEncounterType.SideBoss, 1) with { RemainingHp = 0 }, 1),
+            Attack(Magnus("B", GuildRaidEncounterType.Boss, 0) with { DamageType = GuildRaidDamageType.Bomb, RemainingHp = 30_100_000 }, 2),
+            Attack(Magnus("C", GuildRaidEncounterType.Boss, 0) with { RemainingHp = 21_400_000 }, 3),
+        };
+
+        var row = Assert.Single(GuildRaidSummaryCalculator.Loops(attacks));
+
+        Assert.Equal((1, 2, 0), (row.BossHits, row.LeftPrimeHits, row.RightPrimeHits));
+        Assert.Equal(
+            (GuildRaidLoopOutcome.Alive, GuildRaidLoopOutcome.Killed, GuildRaidLoopOutcome.Skipped),
+            (row.BossOutcome, row.LeftPrimeOutcome, row.RightPrimeOutcome));
+        Assert.Equal((1, 3, (int?)21_400_000, (int?)37_500_000), (row.Bombs, row.Members, row.BossRemainingHp, row.BossMaximumHp));
+        Assert.Equal((attacks[0].CompletedAt, attacks[3].CompletedAt), (row.FirstHitAt, row.LastHitAt));
+    }
+
+    [Fact]
+    public void PrimesHitBeforeTheBossLeaveTheBossNotStarted()
+    {
+        var prime = Attack(new Hit("A", "primeRight", GuildRaidDifficulty.Mythic, 10)
+        {
+            EncounterType = GuildRaidEncounterType.SideBoss,
+            EncounterIndex = 2,
+        }, 0);
+
+        var row = Assert.Single(GuildRaidSummaryCalculator.Loops([prime]));
+
+        Assert.Equal(
+            (GuildRaidLoopOutcome.NotStarted, GuildRaidLoopOutcome.NotStarted, GuildRaidLoopOutcome.Alive, (int?)null, (string?)null),
+            (row.BossOutcome, row.LeftPrimeOutcome, row.RightPrimeOutcome, row.BossMaximumHp, row.UnitSetId));
+    }
+
+    [Fact]
     public void OwnOnlyGetsTheGuildsAveragesAndNoOtherGuildFigure()
     {
         var attacks = new[] { Attack(new Hit("A", "boss", GuildRaidDifficulty.Legendary, 10), 0), Attack(new Hit("B", "boss", GuildRaidDifficulty.Legendary, 30), 1) };
@@ -278,7 +381,7 @@ public sealed class GuildRaidSummaryCalculatorTests
             Set = hit.Set,
             EncounterIndex = hit.EncounterIndex,
             RemainingHp = hit.RemainingHp,
-            MaximumHp = 1_000_000,
+            MaximumHp = hit.MaximumHp,
             EncounterType = hit.EncounterType,
             UnitSetId = hit.UnitSetId,
             Difficulty = hit.Difficulty,
@@ -305,6 +408,8 @@ public sealed class GuildRaidSummaryCalculatorTests
         public GuildRaidDamageType DamageType { get; init; } = GuildRaidDamageType.Battle;
 
         public int RemainingHp { get; init; } = 1;
+
+        public int MaximumHp { get; init; } = 1_000_000;
 
         public string[]? Heroes { get; init; }
     }

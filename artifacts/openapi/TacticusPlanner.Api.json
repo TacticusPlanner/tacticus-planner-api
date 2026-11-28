@@ -6232,8 +6232,7 @@
             "in": "path",
             "required": true,
             "schema": {
-              "type": "integer",
-              "format": "int32"
+              "type": "string"
             }
           },
           {
@@ -6354,8 +6353,7 @@
             "in": "path",
             "required": true,
             "schema": {
-              "type": "integer",
-              "format": "int32"
+              "type": "string"
             }
           },
           {
@@ -17812,6 +17810,26 @@
         ],
         "type": "string"
       },
+      "GuildRaidAvailableBoss": {
+        "required": [
+          "bossId",
+          "difficulty",
+          "set"
+        ],
+        "type": "object",
+        "properties": {
+          "bossId": {
+            "type": "string"
+          },
+          "difficulty": {
+            "$ref": "#/components/schemas/GuildRaidDifficulty"
+          },
+          "set": {
+            "type": "integer",
+            "format": "int32"
+          }
+        }
+      },
       "GuildRaidBossPick": {
         "required": [
           "bossId",
@@ -17944,6 +17962,9 @@
           "unitSetId",
           "difficulty",
           "encounterType",
+          "bossId",
+          "set",
+          "encounterIndex",
           "hits",
           "players",
           "averageDamage",
@@ -17960,6 +17981,17 @@
           },
           "encounterType": {
             "$ref": "#/components/schemas/GuildRaidEncounterType"
+          },
+          "bossId": {
+            "type": "string"
+          },
+          "set": {
+            "type": "integer",
+            "format": "int32"
+          },
+          "encounterIndex": {
+            "type": "integer",
+            "format": "int32"
           },
           "hits": {
             "type": [
@@ -18139,6 +18171,15 @@
         ],
         "type": "string"
       },
+      "GuildRaidLoopOutcome": {
+        "enum": [
+          "Killed",
+          "Alive",
+          "Skipped",
+          "NotStarted"
+        ],
+        "type": "string"
+      },
       "GuildRaidLoopSummary": {
         "required": [
           "loop",
@@ -18147,7 +18188,16 @@
           "set",
           "bossHits",
           "leftPrimeHits",
-          "rightPrimeHits"
+          "rightPrimeHits",
+          "bossOutcome",
+          "leftPrimeOutcome",
+          "rightPrimeOutcome",
+          "bombs",
+          "members",
+          "bossRemainingHp",
+          "bossMaximumHp",
+          "firstHitAt",
+          "lastHitAt"
         ],
         "type": "object",
         "properties": {
@@ -18179,6 +18229,45 @@
           "rightPrimeHits": {
             "type": "integer",
             "format": "int32"
+          },
+          "bossOutcome": {
+            "$ref": "#/components/schemas/GuildRaidLoopOutcome"
+          },
+          "leftPrimeOutcome": {
+            "$ref": "#/components/schemas/GuildRaidLoopOutcome"
+          },
+          "rightPrimeOutcome": {
+            "$ref": "#/components/schemas/GuildRaidLoopOutcome"
+          },
+          "bombs": {
+            "type": "integer",
+            "format": "int32"
+          },
+          "members": {
+            "type": "integer",
+            "format": "int32"
+          },
+          "bossRemainingHp": {
+            "type": [
+              "null",
+              "integer"
+            ],
+            "format": "int32"
+          },
+          "bossMaximumHp": {
+            "type": [
+              "null",
+              "integer"
+            ],
+            "format": "int32"
+          },
+          "firstHitAt": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "lastHitAt": {
+            "type": "string",
+            "format": "date-time"
           }
         }
       },
@@ -18234,6 +18323,53 @@
           "noActiveSeason"
         ],
         "type": "string"
+      },
+      "GuildRaidOverall": {
+        "required": [
+          "hits",
+          "players",
+          "averageDamage",
+          "maxDamage",
+          "topHits"
+        ],
+        "type": "object",
+        "properties": {
+          "hits": {
+            "type": [
+              "null",
+              "integer"
+            ],
+            "format": "int32"
+          },
+          "players": {
+            "type": [
+              "null",
+              "integer"
+            ],
+            "format": "int32"
+          },
+          "averageDamage": {
+            "type": "number",
+            "format": "double"
+          },
+          "maxDamage": {
+            "type": [
+              "null",
+              "integer"
+            ],
+            "format": "int32"
+          },
+          "topHits": {
+            "const": null,
+            "type": [
+              "null",
+              "array"
+            ],
+            "items": {
+              "$ref": "#/components/schemas/GuildRaidTopHit"
+            }
+          }
+        }
       },
       "GuildRaidPlayerEnemyFigures": {
         "required": [
@@ -18521,6 +18657,7 @@
           "filter",
           "availableBosses",
           "totals",
+          "overall",
           "enemies",
           "loops",
           "comps",
@@ -18539,7 +18676,7 @@
             "$ref": "#/components/schemas/GuildRaidSummaryFilter"
           },
           "availableBosses": {
-            "$ref": "#/components/schemas/IReadOnlyListOfGuildRaidBossPick"
+            "$ref": "#/components/schemas/IReadOnlyListOfGuildRaidAvailableBoss"
           },
           "totals": {
             "oneOf": [
@@ -18548,6 +18685,16 @@
               },
               {
                 "$ref": "#/components/schemas/GuildRaidTotals"
+              }
+            ]
+          },
+          "overall": {
+            "oneOf": [
+              {
+                "type": "null"
+              },
+              {
+                "$ref": "#/components/schemas/GuildRaidOverall"
               }
             ]
           },
@@ -19912,6 +20059,12 @@
         "type": "array",
         "items": {
           "$ref": "#/components/schemas/GuildPlayerSummary"
+        }
+      },
+      "IReadOnlyListOfGuildRaidAvailableBoss": {
+        "type": "array",
+        "items": {
+          "$ref": "#/components/schemas/GuildRaidAvailableBoss"
         }
       },
       "IReadOnlyListOfGuildRaidBossPick": {

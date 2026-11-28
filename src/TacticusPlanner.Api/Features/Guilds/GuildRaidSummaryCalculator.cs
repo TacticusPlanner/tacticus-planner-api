@@ -42,6 +42,18 @@ public sealed record GuildRaidTotals(long BattleDamage, int BattleHits, int Bomb
 /// <param name="Player">Null below WholeGuild for another player's hit.</param>
 public sealed record GuildRaidTopHit(int Damage, IReadOnlyList<GuildRaidHitUnit>? Units, GuildRaidPlayerRef? Player);
 
+/// <summary>The figures of every hit in the filter (the Damage tab's "All encounters").</summary>
+/// <param name="Hits">Null at Own, where only the average is shown.</param>
+/// <param name="Players">Null at Own.</param>
+/// <param name="AverageDamage">The mean damage of every hit in the filter.</param>
+/// <param name="MaxDamage">Null at Own.</param>
+/// <param name="TopHits">Null at Own.</param>
+public sealed record GuildRaidOverall(
+    int? Hits, int? Players, double AverageDamage, int? MaxDamage, IReadOnlyList<GuildRaidTopHit>? TopHits);
+
+/// <param name="BossId">The boss of the encounter's set; the encounter's own unit set for a main boss.</param>
+/// <param name="Set">The lowest set the encounter was hit in at this difficulty.</param>
+/// <param name="EncounterIndex">0 boss, 1 left prime, 2 right prime.</param>
 /// <param name="Hits">Null at Own, where only the average is shown.</param>
 /// <param name="Players">Null at Own.</param>
 /// <param name="MaxDamage">Null at Own.</param>
@@ -50,16 +62,57 @@ public sealed record GuildRaidEnemySummary(
     string UnitSetId,
     GuildRaidDifficulty Difficulty,
     GuildRaidEncounterType EncounterType,
+    string BossId,
+    int Set,
+    int EncounterIndex,
     int? Hits,
     int? Players,
     double AverageDamage,
     int? MaxDamage,
     IReadOnlyList<GuildRaidTopHit>? TopHits);
 
-/// <summary>Battle hits per loop on one boss and its primes (encounter indexes 1 and 2).</summary>
+/// <summary>What happened to one encounter in a loop (spec: guild-raid-performance).</summary>
+public enum GuildRaidLoopOutcome
+{
+    /// <summary>A hit, battle or bomb, left it at 0 HP.</summary>
+    Killed,
+
+    /// <summary>It has hits, none of them a kill.</summary>
+    Alive,
+
+    /// <summary>A prime with no hits while the loop's boss has one.</summary>
+    Skipped,
+
+    /// <summary>No hits, and (for a prime) none on the boss either.</summary>
+    NotStarted,
+}
+
+/// <summary>One loop of one boss: battle hits (tokens) on the boss and its primes (encounter indexes 1 and 2), and
+/// what happened there.</summary>
 /// <param name="UnitSetId">The boss's unit set; null when only its primes were hit.</param>
+/// <param name="Bombs">Bomb hits on the three encounters; bombs spend no token.</param>
+/// <param name="Members">Distinct players with any hit on the three encounters.</param>
+/// <param name="BossRemainingHp">The lowest remaining HP a hit on the boss reported; null without one.</param>
+/// <param name="BossMaximumHp">The highest maximum HP a hit on the boss reported; null without one.</param>
+/// <param name="FirstHitAt">Completion time of the loop row's earliest hit, battle or bomb.</param>
+/// <param name="LastHitAt">Completion time of the loop row's latest hit, battle or bomb.</param>
 public sealed record GuildRaidLoopSummary(
-    int Loop, string? UnitSetId, GuildRaidDifficulty Difficulty, int Set, int BossHits, int LeftPrimeHits, int RightPrimeHits);
+    int Loop,
+    string? UnitSetId,
+    GuildRaidDifficulty Difficulty,
+    int Set,
+    int BossHits,
+    int LeftPrimeHits,
+    int RightPrimeHits,
+    GuildRaidLoopOutcome BossOutcome,
+    GuildRaidLoopOutcome LeftPrimeOutcome,
+    GuildRaidLoopOutcome RightPrimeOutcome,
+    int Bombs,
+    int Members,
+    int? BossRemainingHp,
+    int? BossMaximumHp,
+    DateTimeOffset FirstHitAt,
+    DateTimeOffset LastHitAt);
 
 /// <param name="Heroes">The lineup's hero ids, sorted ordinally.</param>
 public sealed record GuildRaidCompSummary(
@@ -86,6 +139,7 @@ public sealed record GuildRaidPlayerFigures(
 /// <summary>A summary's sections, each null where the caller's level leaves it out.</summary>
 public sealed record GuildRaidSummarySections(
     GuildRaidTotals? Totals,
+    GuildRaidOverall? Overall,
     IReadOnlyList<GuildRaidEnemySummary>? Enemies,
     IReadOnlyList<GuildRaidLoopSummary>? Loops,
     IReadOnlyList<GuildRaidCompSummary>? Comps,
@@ -149,7 +203,7 @@ public static class GuildRaidSummaryCalculator
     {
         if (access == GuildRaidAccess.None)
         {
-            return new GuildRaidSummarySections(null, null, null, null, null);
+            return new GuildRaidSummarySections(null, null, null, null, null, null);
         }
 
         var readsOwn = GuildRaidAccessPolicy.ReadsOwn(access);
@@ -172,40 +226,52 @@ public static class GuildRaidSummaryCalculator
             .ThenBy(player => player.Player.PlayerId)
             .ToList();
 
-        if (access == GuildRaidAccess.Own)
-        {
-            // An average compares without revealing who hit what; counts, maxima and top hits are guild totals.
-            var averagesOnly = filtered
-                .GroupBy(EnemyKey)
-                .Select(group => new GuildRaidEnemySummary(
-                    group.Key.UnitSetId, group.Key.Difficulty, group.First().EncounterType, null, null, averages[group.Key], null, null))
-                .OrderBy(enemy => enemy.Difficulty)
-                .ThenBy(enemy => enemy.EncounterType)
-                .ThenBy(enemy => enemy.UnitSetId, StringComparer.Ordinal)
-                .ToList();
-            return new GuildRaidSummarySections(null, averagesOnly, null, null, players);
-        }
-
-        var enemies = filtered
-            .GroupBy(EnemyKey)
-            .Select(group => new GuildRaidEnemySummary(
-                group.Key.UnitSetId,
-                group.Key.Difficulty,
-                group.First().EncounterType,
-                group.Count(),
-                group.Select(attack => playerOf(attack).PlayerId).Distinct().Count(),
-                averages[group.Key],
-                group.Max(attack => attack.DamageDealt),
-                [.. group.OrderByDescending(attack => attack.DamageDealt).ThenBy(attack => attack.CompletedAt)
+        // An average compares without revealing who hit what; at Own, counts, maxima and top hits (guild totals) stay out.
+        var averageOnly = access == GuildRaidAccess.Own;
+        GuildRaidOverall Figures(IReadOnlyCollection<GuildRaidAttack> hits) => averageOnly
+            ? new GuildRaidOverall(null, null, hits.Average(attack => (double)attack.DamageDealt), null, null)
+            : new GuildRaidOverall(
+                hits.Count,
+                hits.Select(attack => playerOf(attack).PlayerId).Distinct().Count(),
+                hits.Average(attack => (double)attack.DamageDealt),
+                hits.Max(attack => attack.DamageDealt),
+                [.. hits.OrderByDescending(attack => attack.DamageDealt).ThenBy(attack => attack.CompletedAt)
                     .Take(TopHitCount)
                     .Select(attack => new GuildRaidTopHit(
                         attack.DamageDealt,
                         LineupShown(attack) ? Units(attack) : null,
-                        Visible(attack) ? playerOf(attack) : null))]))
+                        Visible(attack) ? playerOf(attack) : null))]);
+
+        var enemies = filtered
+            .GroupBy(EnemyKey)
+            .Select(group =>
+            {
+                var first = group.OrderBy(attack => attack.Set).ThenBy(attack => attack.EncounterIndex).First();
+                var figures = Figures([.. group]);
+                return new GuildRaidEnemySummary(
+                    group.Key.UnitSetId,
+                    group.Key.Difficulty,
+                    first.EncounterType,
+                    bossOf(first) ?? group.Key.UnitSetId,
+                    first.Set,
+                    first.EncounterIndex,
+                    figures.Hits,
+                    figures.Players,
+                    figures.AverageDamage,
+                    figures.MaxDamage,
+                    figures.TopHits);
+            })
             .OrderBy(enemy => enemy.Difficulty)
-            .ThenBy(enemy => enemy.EncounterType)
+            .ThenBy(enemy => enemy.Set)
+            .ThenBy(enemy => enemy.EncounterIndex)
             .ThenBy(enemy => enemy.UnitSetId, StringComparer.Ordinal)
             .ToList();
+        var overall = filtered.Count > 0 ? Figures(filtered) : null;
+
+        if (averageOnly)
+        {
+            return new GuildRaidSummarySections(null, overall, enemies, null, null, players);
+        }
 
         var comps = filtered
             .GroupBy(attack => (Enemy: EnemyKey(attack), Lineup: Lineup(attack)))
@@ -223,7 +289,7 @@ public static class GuildRaidSummaryCalculator
             .ThenByDescending(comp => comp.AverageDamage)
             .ToList();
 
-        return new GuildRaidSummarySections(Totals(attacks), enemies, Loops(attacks), comps, access == GuildRaidAccess.GuildAggregates ? null : players);
+        return new GuildRaidSummarySections(Totals(attacks), overall, enemies, Loops(attacks), comps, access == GuildRaidAccess.GuildAggregates ? null : players);
     }
 
     /// <summary>
@@ -254,40 +320,12 @@ public static class GuildRaidSummaryCalculator
                 counts[key] = entry;
             }
 
-            if (attack.EncounterType == GuildRaidEncounterType.Boss)
-            {
-                entry.BossUnitSetId ??= attack.UnitSetId;
-            }
-
-            if (attack.DamageType != GuildRaidDamageType.Battle)
-            {
-                continue;
-            }
-
-            if (attack.EncounterType == GuildRaidEncounterType.Boss)
-            {
-                entry.Boss++;
-            }
-            else if (attack.EncounterIndex == LeftPrimeIndex)
-            {
-                entry.Left++;
-            }
-            else if (attack.EncounterIndex == RightPrimeIndex)
-            {
-                entry.Right++;
-            }
+            entry.Record(attack);
         }
 
         return [.. counts
             .OrderBy(pair => pair.Key.Loop).ThenBy(pair => pair.Key.Difficulty).ThenBy(pair => pair.Key.Set)
-            .Select(pair => new GuildRaidLoopSummary(
-                pair.Key.Loop,
-                pair.Value.BossUnitSetId,
-                pair.Key.Difficulty,
-                pair.Key.Set,
-                pair.Value.Boss,
-                pair.Value.Left,
-                pair.Value.Right))];
+            .Select(pair => pair.Value.ToSummary(pair.Key.Loop, pair.Key.Difficulty, pair.Key.Set))];
     }
 
     private static GuildRaidTotals Totals(IReadOnlyList<GuildRaidAttack> attacks)
@@ -355,14 +393,90 @@ public static class GuildRaidSummaryCalculator
         [.. attack.Units.OrderBy(unit => unit.Kind).ThenBy(unit => unit.Position)
             .Select(unit => new GuildRaidHitUnit(unit.UnitId, unit.Kind, unit.Position, unit.Power))];
 
+    /// <summary>One loop row's running figures; outcomes are resolved in <see cref="ToSummary"/>, because a prime's
+    /// <see cref="GuildRaidLoopOutcome.Skipped"/> depends on the boss's hits.</summary>
     private sealed class LoopCounts
     {
-        public string? BossUnitSetId { get; set; }
+        private readonly EncounterState boss = new();
+        private readonly EncounterState left = new();
+        private readonly EncounterState right = new();
+        private readonly HashSet<string> members = new(StringComparer.Ordinal);
+        private string? bossUnitSetId;
+        private int bombs;
+        private int? bossRemainingHp;
+        private int? bossMaximumHp;
+        private DateTimeOffset firstHitAt = DateTimeOffset.MaxValue;
+        private DateTimeOffset lastHitAt = DateTimeOffset.MinValue;
 
-        public int Boss { get; set; }
+        public void Record(GuildRaidAttack attack)
+        {
+            var isBoss = attack.EncounterType == GuildRaidEncounterType.Boss;
+            var encounter = isBoss
+                ? boss
+                : attack.EncounterIndex switch
+                {
+                    LeftPrimeIndex => left,
+                    RightPrimeIndex => right,
+                    _ => null,
+                };
+            if (encounter is null)
+            {
+                return;
+            }
 
-        public int Left { get; set; }
+            members.Add(GuildClaimEvaluator.Key(attack.TacticusUserIdHash));
+            firstHitAt = attack.CompletedAt < firstHitAt ? attack.CompletedAt : firstHitAt;
+            lastHitAt = attack.CompletedAt > lastHitAt ? attack.CompletedAt : lastHitAt;
+            encounter.Hit = true;
+            encounter.Killed |= attack.RemainingHp == 0;
+            if (attack.DamageType == GuildRaidDamageType.Battle)
+            {
+                encounter.Tokens++;
+            }
+            else if (attack.DamageType == GuildRaidDamageType.Bomb)
+            {
+                bombs++;
+            }
 
-        public int Right { get; set; }
+            if (isBoss)
+            {
+                bossUnitSetId ??= attack.UnitSetId;
+                bossRemainingHp = Math.Min(bossRemainingHp ?? int.MaxValue, attack.RemainingHp);
+                bossMaximumHp = Math.Max(bossMaximumHp ?? 0, attack.MaximumHp);
+            }
+        }
+
+        public GuildRaidLoopSummary ToSummary(int loop, GuildRaidDifficulty difficulty, int set) => new(
+            loop,
+            bossUnitSetId,
+            difficulty,
+            set,
+            boss.Tokens,
+            left.Tokens,
+            right.Tokens,
+            Outcome(boss, isPrime: false),
+            Outcome(left, isPrime: true),
+            Outcome(right, isPrime: true),
+            bombs,
+            members.Count,
+            bossRemainingHp,
+            bossMaximumHp,
+            firstHitAt,
+            lastHitAt);
+
+        private GuildRaidLoopOutcome Outcome(EncounterState encounter, bool isPrime) =>
+            encounter.Killed ? GuildRaidLoopOutcome.Killed
+            : encounter.Hit ? GuildRaidLoopOutcome.Alive
+            : isPrime && boss.Hit ? GuildRaidLoopOutcome.Skipped
+            : GuildRaidLoopOutcome.NotStarted;
+
+        private sealed class EncounterState
+        {
+            public bool Hit { get; set; }
+
+            public bool Killed { get; set; }
+
+            public int Tokens { get; set; }
+        }
     }
 }

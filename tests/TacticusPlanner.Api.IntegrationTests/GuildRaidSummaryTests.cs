@@ -34,7 +34,7 @@ public sealed class GuildRaidSummaryTests(PlannerApiFactory factory) : IClassFix
         ];
         Assert.Equal(automatic, summary.Filter.Bosses);
         Assert.True(summary.Filter.Automatic);
-        Assert.Equal(automatic, summary.AvailableBosses);
+        Assert.Equal(automatic, summary.AvailableBosses.Select(pair => new GuildRaidBossPick(pair.BossId, pair.Difficulty)));
         Assert.Equal((GuildRaidEncounterFilter.Boss, GuildRaidDamageFilter.Battle, GuildRaidKillsFilter.Exclude),
             (summary.Filter.Encounters, summary.Filter.Damage, summary.Filter.Kills));
         Assert.Equal(4, summary.Players!.Count);
@@ -63,6 +63,13 @@ public sealed class GuildRaidSummaryTests(PlannerApiFactory factory) : IClassFix
         // The former member's lineup was used by one player only.
         Assert.Null(enemy.TopHits!.Single(hit => hit.Damage == 50).Units);
         Assert.NotNull(summary.Totals);
+        // Season-wide: the kill and the bomb count here even though the default filter leaves them out.
+        var legendary = summary.Loops!.Single(loop => loop.Difficulty == GuildRaidDifficulty.Legendary);
+        Assert.Equal(
+            (5, GuildRaidLoopOutcome.Killed, GuildRaidLoopOutcome.Skipped, GuildRaidLoopOutcome.Skipped, 1, 4, (int?)0),
+            (legendary.BossHits, legendary.BossOutcome, legendary.LeftPrimeOutcome, legendary.RightPrimeOutcome,
+                legendary.Bombs, legendary.Members, legendary.BossRemainingHp));
+        Assert.Equal(GuildRaidLoopOutcome.Alive, summary.Loops!.Single(loop => loop.Difficulty == GuildRaidDifficulty.Mythic).BossOutcome);
     }
 
     [Fact]
@@ -148,9 +155,42 @@ public sealed class GuildRaidSummaryTests(PlannerApiFactory factory) : IClassFix
             picked.Enemies!.Select(enemy => enemy.UnitSetId).Order(StringComparer.Ordinal));
         Assert.Equal(400L, picked.Players!.Single().Damage);
         Assert.Equal(
-            new[] { boss.UnitSetId, otherBoss.UnitSetId }.Order(StringComparer.Ordinal)
-                .Select(id => new GuildRaidBossPick(id, GuildRaidDifficulty.Legendary)),
+            new[] { (boss.UnitSetId, sets[0].Set), (otherBoss.UnitSetId, sets[1].Set) }.OrderBy(pair => pair.UnitSetId, StringComparer.Ordinal)
+                .Select(pair => new GuildRaidAvailableBoss(pair.UnitSetId, GuildRaidDifficulty.Legendary, pair.Set)),
             picked.AvailableBosses);
+        var primeEntry = picked.Enemies!.Single(enemy => enemy.UnitSetId == prime.UnitSetId);
+        Assert.Equal((boss.UnitSetId, sets[0].Set, prime.EncounterIndex), (primeEntry.BossId, primeEntry.Set, primeEntry.EncounterIndex));
+        Assert.Equal(((int?)2, 200.0), (picked.Overall!.Hits, picked.Overall.AverageDamage));
+    }
+
+    [Fact]
+    public async Task LatestIsTheNewestStoredSeasonOnBothReads()
+    {
+        var (guild, _) = await SeededAsync();
+        var client = guild.Members[0].Client;
+
+        var summary = (await client.GetFromJsonAsync<GuildRaidSummaryResponse>(Path("latest"), Ct))!;
+        var hits = (await client.GetFromJsonAsync<GuildRaidHitsResponse>("/api/v1/guild/raid/seasons/LATEST/hits", Ct))!;
+
+        Assert.Equal((114, 114), (summary.Season, hits.Season));
+        Assert.Equal([114, 113], summary.Seasons.Select(season => season.Season));
+        foreach (var read in new[] { "summary", "hits" })
+        {
+            var response = await client.GetAsync($"/api/v1/guild/raid/seasons/newest/{read}", Ct);
+            Assert.Equal(HttpStatusCode.BadRequest, response.StatusCode);
+        }
+    }
+
+    [Fact]
+    public async Task LatestWithNothingStoredIsNotFound()
+    {
+        var guild = await GuildRaidScenario.CreateAsync(factory, UpstreamRole.OFFICER);
+        await guild.ConfirmAsync(guild.Members[0]);
+
+        var response = await guild.Members[0].Client.GetAsync(Path("latest"), Ct);
+
+        Assert.Equal(HttpStatusCode.NotFound, response.StatusCode);
+        Assert.Contains("\"guildRaidSeasonNotFound\"", await response.Content.ReadAsStringAsync(Ct));
     }
 
     [Fact]
@@ -189,7 +229,7 @@ public sealed class GuildRaidSummaryTests(PlannerApiFactory factory) : IClassFix
     private static GuildRaidEnemySummary Legendary(GuildRaidSummaryResponse summary) =>
         summary.Enemies!.Single(enemy => enemy.Difficulty == GuildRaidDifficulty.Legendary);
 
-    private static string Path(int season) => $"/api/v1/guild/raid/seasons/{season}/summary";
+    private static string Path(object season) => $"/api/v1/guild/raid/seasons/{season}/summary";
 
     private static async Task<GuildRaidSummaryResponse> SummaryAsync(HttpClient client)
     {

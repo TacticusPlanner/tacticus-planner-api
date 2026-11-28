@@ -30,6 +30,9 @@ public sealed record GuildRaidBossPick(string BossId, GuildRaidDifficulty Diffic
     }
 }
 
+/// <summary>A boss × rarity pair the season fought, with the lowest set it was fought in.</summary>
+public sealed record GuildRaidAvailableBoss(string BossId, GuildRaidDifficulty Difficulty, int Set);
+
 /// <summary>Which boss each stored hit belongs to, and the pairs a season offers.</summary>
 public static class GuildRaidBosses
 {
@@ -62,13 +65,17 @@ public static class GuildRaidBosses
                 : byHits.GetValueOrDefault((attack.Difficulty, attack.Set));
     }
 
-    /// <summary>Every pair with a hit in the season, sorted by difficulty and boss id.</summary>
-    public static IReadOnlyList<GuildRaidBossPick> Available(
+    /// <summary>Every pair with a hit in the season, with the lowest set it was fought in, sorted by difficulty and
+    /// boss id.</summary>
+    public static IReadOnlyList<GuildRaidAvailableBoss> Available(
         IEnumerable<GuildRaidAttack> attacks, Func<GuildRaidAttack, string?> bossOf) =>
-        Sorted(attacks
-            .Select(attack => (Boss: bossOf(attack), attack.Difficulty))
+        [.. attacks
+            .Select(attack => (Boss: bossOf(attack), attack.Difficulty, attack.Set))
             .Where(entry => entry.Boss is not null)
-            .Select(entry => new GuildRaidBossPick(entry.Boss!, entry.Difficulty)));
+            .GroupBy(entry => (entry.Boss!, entry.Difficulty))
+            .Select(group => new GuildRaidAvailableBoss(group.Key.Item1, group.Key.Difficulty, group.Min(entry => entry.Set)))
+            .OrderBy(pair => pair.Difficulty)
+            .ThenBy(pair => pair.BossId, StringComparer.Ordinal)];
 
     /// <summary>V1's live rule as pairs: every boss fought at the two highest rarities with a main-boss hit, or every
     /// pair fought without one.</summary>
@@ -76,7 +83,9 @@ public static class GuildRaidBosses
         IReadOnlyList<GuildRaidAttack> attacks, Func<GuildRaidAttack, string?> bossOf)
     {
         var rarities = GuildRaidSummaryCalculator.DefaultDifficulties(attacks).ToHashSet();
-        return [.. Available(attacks, bossOf).Where(pick => rarities.Contains(pick.Difficulty))];
+        return [.. Available(attacks, bossOf)
+            .Where(pair => rarities.Contains(pair.Difficulty))
+            .Select(pair => new GuildRaidBossPick(pair.BossId, pair.Difficulty))];
     }
 
     public static IReadOnlyList<GuildRaidBossPick> Sorted(IEnumerable<GuildRaidBossPick> picks) =>
