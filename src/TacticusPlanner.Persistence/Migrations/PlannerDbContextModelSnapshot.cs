@@ -600,6 +600,10 @@ namespace TacticusPlanner.Persistence.Migrations
                         .HasColumnType("text")
                         .HasColumnName("role");
 
+                    b.Property<int>("RosterPosition")
+                        .HasColumnType("integer")
+                        .HasColumnName("roster_position");
+
                     b.Property<string>("TacticusUserId")
                         .IsRequired()
                         .HasColumnType("text")

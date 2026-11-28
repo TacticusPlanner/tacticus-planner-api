@@ -46,9 +46,10 @@ public sealed class GuildMemberVerificationTests(PlannerApiFactory factory) : IC
         var players = (await response.Content.ReadFromJsonAsync<GuildPlayersResponse>(Ct))!.Players;
 
         Assert.Equal(4, players.Count);
-        Assert.Equal([Domain.Guilds.GuildRole.Leader, Domain.Guilds.GuildRole.Officer, Domain.Guilds.GuildRole.Member],
+        // The Officer comes last in the Tacticus response, so after the Member despite the higher role.
+        Assert.Equal([Domain.Guilds.GuildRole.Leader, Domain.Guilds.GuildRole.Member, Domain.Guilds.GuildRole.Officer],
             players.Take(3).Select(player => player.Member!.Role));
-        Assert.Null(players[1].Member!.Claim);
+        Assert.Null(players[2].Member!.Claim);
         Assert.Null(players[3].Member);
         Assert.NotNull(players[3].LastHitAt);
         Assert.EndsWith(former.ToString()[^4..], players[3].MaskedTacticusUserId);
@@ -350,14 +351,28 @@ public sealed class GuildMemberVerificationTests(PlannerApiFactory factory) : IC
         var robert = members.Single(member => member.AssignedName == "Robert");
         Assert.Equal(("Robert", "Bob"), (robert.DisplayLabel, robert.LinkedPlayerName));
 
-        // Officer before Members, and Members ordered by the label they show.
-        Assert.Equal(Domain.Guilds.GuildRole.Officer, members[1].Role);
+        // The Tacticus response's order: the Officer it lists last comes last.
+        Assert.Equal((Domain.Guilds.GuildRole.Officer, "Kraken"), (members[^1].Role, members[^1].DisplayLabel));
 
         (await guild.Leader.Client.PutAsJsonAsync($"/api/v1/guild/players/{kraken.PlayerId}/name",
             new SetGuildPlayerNameRequest(null), Ct)).EnsureSuccessStatusCode();
         var cleared = (await GuildOfAsync(guild.Members[0].Client)).Members
             .Single(member => member.MaskedTacticusUserId.EndsWith(unlinked.ToString()[^4..], StringComparison.Ordinal));
         Assert.Equal((null, cleared.MaskedTacticusUserId), (cleared.AssignedName, cleared.DisplayLabel));
+    }
+
+    [Fact]
+    public async Task MembersFollowTheTacticusResponseOrderOfTheLastSync()
+    {
+        var guild = await GuildAsync(UpstreamRole.MEMBER, UpstreamRole.OFFICER);
+        guild.Roster.Reverse();
+        await RosterAsync(guild);
+
+        var expected = guild.Roster.Select(entry => entry.Id.ToString()[^4..]).ToList();
+        var members = (await GuildOfAsync(guild.Leader.Client)).Members;
+        Assert.Equal(expected, members.Select(member => member.MaskedTacticusUserId[^4..]));
+        var players = (await guild.Leader.Client.GetFromJsonAsync<GuildPlayersResponse>(PlayersPath, Ct))!.Players;
+        Assert.Equal(expected, players.Select(player => player.MaskedTacticusUserId![^4..]));
     }
 
     [Fact]

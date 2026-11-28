@@ -63,10 +63,14 @@ public static class GuildProjection
         return named.ToDictionary(player => GuildClaimEvaluator.Key(player.TacticusUserIdHash), player => player.AssignedName!);
     }
 
-    /// <summary>The order the Guild page lists members in: by role, then by the label it shows.</summary>
+    /// <summary>
+    /// The order the Guild page lists members in: the Tacticus guild response's, as of the last sync, then by role
+    /// and the label shown for rows saved before positions were (all 0 until the next sync).
+    /// </summary>
     public static IOrderedEnumerable<GuildMember> InRosterOrder(
         IEnumerable<GuildMember> members, IReadOnlyDictionary<string, string> assignedNames) =>
-        members.OrderBy(RoleRank)
+        members.OrderBy(member => member.RosterPosition)
+            .ThenBy(RoleRank)
             .ThenBy(member => DisplayLabel(member, AssignedNameOf(member, assignedNames)), StringComparer.OrdinalIgnoreCase);
 
     private static string? AssignedNameOf(GuildMember member, IReadOnlyDictionary<string, string> assignedNames) =>

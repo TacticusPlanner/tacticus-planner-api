@@ -366,7 +366,7 @@ public sealed partial class GuildSyncService(
         );
         var now = timeProvider.GetUtcNow();
 
-        foreach (var upstreamMember in upstreamMembers)
+        foreach (var (upstreamMember, position) in upstreamMembers.Select((upstreamMember, position) => (upstreamMember, position)))
         {
             var upstreamUserId = TacticusUserId.From(upstreamMember.UserId.ToString());
             var hash = hashesByUserId[upstreamMember.UserId];
@@ -400,6 +400,7 @@ public sealed partial class GuildSyncService(
             member.LastActiveInPlannerOn = linkedProfile?.LastSeenAt;
             member.LinkedPlayerName = linkedName;
             member.LastSyncedAt = now;
+            member.RosterPosition = position;
         }
 
         // Members absent from the latest successful upstream response are deleted, not retained — the

@@ -149,7 +149,7 @@ Every Tacticus player seen on a guild's roster or in its stored raid hits SHALL 
 
 ### Requirement: Verified leaders can read the guild's players
 
-`GET /api/v1/guild/players` SHALL return `players`, current members first in roster order and then former ones by last hit, newest first, each with:
+`GET /api/v1/guild/players` SHALL return `players`, current members first in roster order (see "Members follow the Tacticus roster order") and then former ones by last hit, newest first, each with:
 
 - `playerId`: GUID;
 - `maskedTacticusUserId`: string, or null when the last four characters are unknown;
@@ -186,7 +186,7 @@ No profile id, display name, hash, full Tacticus user id or key SHALL be returne
 
 ### Requirement: Guildmates see the names leaders assigned
 
-Each member of `GET guild`, register and sync responses SHALL carry `assignedName` (string or null). Its `displayLabel` SHALL be the assigned name, else the linked player name, else the masked id, and members of one role SHALL be ordered by that label. Every linked member of the guild SHALL see them, whatever their claim state. No hash, profile id or full Tacticus user id SHALL be added.
+Each member of `GET guild`, register and sync responses SHALL carry `assignedName` (string or null). Its `displayLabel` SHALL be the assigned name, else the linked player name, else the masked id. Every linked member of the guild SHALL see them, whatever their claim state. No hash, profile id or full Tacticus user id SHALL be added.
 
 #### Scenario: Member without an account
 - **GIVEN** a leader named an unlinked member "Kraken"
@@ -197,6 +197,20 @@ Each member of `GET guild`, register and sync responses SHALL carry `assignedNam
 - **GIVEN** a linked member whose player name is "Bob" and whom a leader named "Robert"
 - **WHEN** any linked member reads `GET guild`
 - **THEN** that member's `displayLabel` is "Robert" and `linkedPlayerName` stays "Bob"
+
+### Requirement: Members follow the Tacticus roster order
+
+Every sync and roster refresh SHALL store each member's 0-based position in the Tacticus guild response. `GET guild`, register and sync responses and the current members of `GET guild/players` SHALL list members in roster order: by that position, then by role from Leader to Member, then by `displayLabel` ignoring case. Members saved before positions existed SHALL all have position 0 until the next sync.
+
+#### Scenario: The response's order wins over role
+- **GIVEN** a sync whose Tacticus response lists a Member before an Officer
+- **WHEN** a leader reads `GET guild` or `GET guild/players`
+- **THEN** the Member comes before the Officer
+
+#### Scenario: A reordered response reorders the list
+- **GIVEN** a later sync whose Tacticus response lists the guild's members in reverse
+- **WHEN** a leader reads `GET guild` or `GET guild/players`
+- **THEN** the members are listed in that reversed order
 
 ### Requirement: The roster refreshes itself daily
 

@@ -50,6 +50,10 @@ public class GuildMember : BaseEntity<GuildMemberId>, IRevisionedEntity
 
     public DateTimeOffset LastSyncedAt { get; set; }
 
+    /// <summary>The member's 0-based place in the Tacticus guild response of the last sync, which the Guild page
+    /// lists members in. 0 for every member until a sync after this field was added.</summary>
+    public int RosterPosition { get; set; }
+
     /// <summary>The profile whose claim on this member is verified. The claim counts as verified only while it equals
     /// <see cref="ProfileId"/>, so any path that changes or severs the link ends verification at once.</summary>
     public ProfileId? VerifiedProfileId { get; set; }

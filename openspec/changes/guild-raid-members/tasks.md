@@ -36,6 +36,7 @@
 - [x] 6.2 Add the name endpoint; verify tests for limits, clearing, duplicates, another guild's player, and automatic verification
 - [x] 6.3 Add confirm, bulk confirm and reject; verify tests for a changed claimant, own claim, Co-Leader against Leader, skipped ids, a rejected claim confirmed later, and the real owner claiming after a rejection
 - [x] 6.4a Return `assignedName` on guild members and use it first in `displayLabel` and their order; verify tests for a plain Member seeing a name, an assigned name before the synced one, and a name cleared again
+- [x] 6.4b Store each member's position in the Tacticus guild response (migration `AddGuildMemberRosterPosition`) and order by it, then role and label; verify tests for an Officer listed after a Member and a reversed response
 - [x] 6.4 Add the caller fields to the guild, register and sync responses; verify tests for pending, verified and rejected callers and the count for a non-manager
 - [x] 6.5 Add `GuildRosterRefreshService` to the refresh operation; verify tests for 24 hours, one hour between attempts, the guild sync cooldown it opens, two instances, another guild's key, 401, timeout, a kicked member, and no active season
 - [x] 6.6 Add the new reads to `HandlerCommandCeilingTests`; verify the ceiling holds with 30 members and 50 former players
