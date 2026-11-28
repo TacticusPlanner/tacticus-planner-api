@@ -1,0 +1,79 @@
+using FastEndpoints;
+using Microsoft.EntityFrameworkCore;
+using TacticusPlanner.Api.Features.Auth;
+using TacticusPlanner.Api.Http;
+using TacticusPlanner.Domain.Guilds;
+using TacticusPlanner.Persistence;
+
+namespace TacticusPlanner.Api.Features.Guilds;
+
+/// <param name="Role">The role to see the guild as, or null for the caller's game role.</param>
+public sealed record SetGuildDevelopmentRoleRequest(GuildRole? Role);
+
+public sealed class SetGuildDevelopmentRoleEndpoint : Endpoint<SetGuildDevelopmentRoleRequest, RegisteredGuildResponse>
+{
+    public override void Configure()
+    {
+        Put("guild/development/role");
+        Summary(summary =>
+        {
+            summary.Summary = "Development only: stores the role the caller sees their guild as.";
+            summary.Description = "Answers 404 unless the API runs in Development with Guilds:Development:RoleSwitch on. "
+                + "The pick is kept in memory across roster saves until the caller picks their game role (null) or the API "
+                + "restarts. Claims are re-evaluated, so the key holder picking Leader is confirmed by the key. Never calls "
+                + "the Tacticus API.";
+            summary.Response<RegisteredGuildResponse>(StatusCodes.Status200OK, "The guild as the caller now sees it.");
+            summary.Response(StatusCodes.Status401Unauthorized, "The request is missing required identity claims.");
+            summary.Response(StatusCodes.Status404NotFound,
+                "The role switch is off, or the authenticated account/profile has not been provisioned.");
+            summary.Response(StatusCodes.Status409Conflict, "guildNotLinked, or concurrency.");
+        });
+    }
+
+    public override async Task HandleAsync(SetGuildDevelopmentRoleRequest req, CancellationToken ct)
+    {
+        // Off outside Development whatever the configuration says (GuildDevelopmentSwitches): nothing changes.
+        if (!Resolve<GuildDevelopmentSwitches>().RoleSwitch)
+        {
+            await Send.NotFoundAsync(ct);
+            return;
+        }
+
+        var db = Resolve<PlannerDbContext>();
+        if (ProcessorState<CurrentUserState>().ProfileId is not { } profileId
+            || !await db.Profiles.AnyAsync(profile => profile.Id == profileId, ct))
+        {
+            await this.SendNotFoundProblemAsync(ct);
+            return;
+        }
+
+        var guild = await db.Guilds.Include(entity => entity.Members)
+            .SingleOrDefaultAsync(entity => entity.Members.Any(member => member.ProfileId == profileId), ct);
+        if (guild is null)
+        {
+            await this.SendProblemAsync(
+                StatusCodes.Status409Conflict, ct, "No registered guild is linked to this profile.",
+                GuildManagerAccess.NotLinkedIssueCode);
+            return;
+        }
+
+        var caller = guild.Members.First(member => member.ProfileId == profileId);
+        var roles = Resolve<GuildDevelopmentRoles>();
+        if (req.Role is { } role)
+        {
+            roles.Pick(profileId, role, caller.Role);
+            caller.Role = role;
+        }
+        else if (roles.Clear(profileId) is { } gameRole)
+        {
+            caller.Role = gameRole;
+        }
+
+        await Resolve<GuildClaimEvaluator>().ApplyAsync(guild, ct);
+        if (await GuildManagerAccess.TrySaveAsync(this, db, ct))
+        {
+            await Send.OkAsync(
+                GuildProjection.Build(guild, caller, await GuildProjection.LoadAssignedNamesAsync(db, guild.Id, ct)), ct);
+        }
+    }
+}

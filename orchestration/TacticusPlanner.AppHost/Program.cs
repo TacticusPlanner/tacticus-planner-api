@@ -29,7 +29,11 @@ var api = builder
     .AddProject<Projects.TacticusPlanner_Api>("api")
     .WithReference(plannerDatabase)
     .WaitFor(plannerDatabase)
-    .WithHttpHealthCheck("/health/ready");
+    .WithHttpHealthCheck("/health/ready")
+    // Local stack only (the API honours these only in Development): any roster member may register or sync a
+    // guild, and the guild pages offer a switch to see the guild as any role.
+    .WithEnvironment("Guilds__Development__SkipLeaderCheck", "true")
+    .WithEnvironment("Guilds__Development__RoleSwitch", "true");
 
 api.AddEFMigrations(
     "api-migrations",

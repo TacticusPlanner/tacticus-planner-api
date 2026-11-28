@@ -84,7 +84,7 @@ builder.Services.AddAuthFeature(builder.Configuration);
 builder.AddFeatureFlagsFeature();
 builder.Services.AddEventShopPlansFeature();
 builder.Services.AddGoalsFeature();
-builder.Services.AddGuildsFeature();
+builder.Services.AddGuildsFeature(builder.Environment, builder.Configuration);
 builder.Services.AddGuildWarsFeature();
 builder.Services.AddLegendaryEventPlansFeature();
 builder.Services.AddPlayerDataFeature();

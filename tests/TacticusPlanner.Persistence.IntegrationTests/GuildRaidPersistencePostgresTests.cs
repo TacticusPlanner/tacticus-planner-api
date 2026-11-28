@@ -2,6 +2,8 @@ using Microsoft.EntityFrameworkCore;
 using Microsoft.EntityFrameworkCore.Infrastructure;
 using Microsoft.EntityFrameworkCore.Migrations;
 using Microsoft.Extensions.DependencyInjection;
+using Microsoft.Extensions.Hosting;
+using Microsoft.Extensions.Hosting.Internal;
 using TacticusPlanner.Api.Features.Guilds;
 using TacticusPlanner.Domain.GuildRaids;
 using TacticusPlanner.Domain.GuildRaids.Enums;
@@ -63,6 +65,9 @@ public sealed class GuildRaidPersistencePostgresTests
             .AddScoped<GuildPlayerRegistry>()
             .AddScoped<GuildClaimEvaluator>()
             .AddScoped<GuildSyncService>()
+            .AddSingleton<GuildDevelopmentRoles>()
+            .AddSingleton<GuildDevelopmentSwitches>()
+            .AddSingleton<IHostEnvironment>(new HostingEnvironment { EnvironmentName = Environments.Production })
             .AddScoped<GuildRosterRefreshService>()
             .BuildServiceProvider();
 

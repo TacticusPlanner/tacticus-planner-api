@@ -23,6 +23,8 @@ public sealed partial class GuildSyncService(
     GuildClaimEvaluator claimEvaluator,
     GuildPlayerRegistry playerRegistry,
     TimeProvider timeProvider,
+    GuildDevelopmentSwitches developmentSwitches,
+    GuildDevelopmentRoles developmentRoles,
     ILogger<GuildSyncService> logger
 )
 {
@@ -82,13 +84,18 @@ public sealed partial class GuildSyncService(
         }
 
         var callerUpstreamMember = upstream.Members.FirstOrDefault(member => member.UserId == callerTacticusGuid);
-        if (callerUpstreamMember is null
-            || callerUpstreamMember.Role
-                is not (TacticusApi.Models.Guild.GuildRole.LEADER or TacticusApi.Models.Guild.GuildRole.CO_LEADER))
+        var callerIsLeader = callerUpstreamMember?.Role
+            is TacticusApi.Models.Guild.GuildRole.LEADER or TacticusApi.Models.Guild.GuildRole.CO_LEADER;
+        if (callerUpstreamMember is null || (!callerIsLeader && !developmentSwitches.SkipLeaderCheck))
         {
             return new GuildSyncResult.CallerNotAuthorized(
                 "Only the guild's current Leader or Co-Leader can register or synchronize it."
             );
+        }
+
+        if (!callerIsLeader)
+        {
+            LogLeaderCheckSkipped(logger, callerUpstreamMember.Role);
         }
 
         // The guild id is encrypted at rest (non-deterministically, per ADR 0005), so it can't be matched
@@ -283,6 +290,20 @@ public sealed partial class GuildSyncService(
     )]
     private static partial void LogPlayersNotRecorded(ILogger logger, Exception exception, GuildId guildId);
 
+    [LoggerMessage(
+        EventId = 2,
+        Level = LogLevel.Warning,
+        Message = "Guilds:Development:SkipLeaderCheck let a caller with the {Role} role register or synchronize a guild."
+    )]
+    private static partial void LogLeaderCheckSkipped(ILogger logger, TacticusApi.Models.Guild.GuildRole role);
+
+    [LoggerMessage(
+        EventId = 3,
+        Level = LogLevel.Warning,
+        Message = "Guilds:Development:RoleSwitch kept the picked {Role} role for a member whose game role is {GameRole}."
+    )]
+    private static partial void LogPickedRoleKept(ILogger logger, GuildRole role, GuildRole gameRole);
+
     private async Task LinkAndUpsertMembersAsync(
         Guild guild,
         List<TacticusApi.Models.Guild.GuildMember> upstreamMembers,
@@ -394,7 +415,15 @@ public sealed partial class GuildSyncService(
 
             member.TacticusUserIdHash = hash;
             member.ProfileId = linkedProfile?.Id;
-            member.Role = MapRole(upstreamMember.Role);
+            var gameRole = MapRole(upstreamMember.Role);
+            member.Role = developmentSwitches.RoleSwitch
+                ? developmentRoles.Apply(member.ProfileId, gameRole)
+                : gameRole;
+            if (member.Role != gameRole)
+            {
+                LogPickedRoleKept(logger, member.Role, gameRole);
+            }
+
             member.Level = upstreamMember.Level;
             member.LastActiveInGameOn = upstreamMember.LastActivityOn;
             member.LastActiveInPlannerOn = linkedProfile?.LastSeenAt;

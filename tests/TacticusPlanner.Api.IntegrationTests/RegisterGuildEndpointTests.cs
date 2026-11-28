@@ -166,6 +166,74 @@ public sealed class RegisterGuildEndpointTests : IAsyncLifetime
     }
 
     [Fact]
+    public async Task SkipLeaderCheckLetsAnOfficerRegisterInDevelopment()
+    {
+        await using var developmentFactory = new PlannerApiFactory();
+        developmentFactory.ExtraSettings["Guilds:Development:SkipLeaderCheck"] = "true";
+        var (client, tacticusUserId) = await GuildTestHelpers.CreateGuildReadyClientAsync(developmentFactory);
+        var token = $"guild-token-{Guid.NewGuid()}";
+        developmentFactory.TacticusApi.ConfigureGuildResponse(
+            token,
+            FakeTacticusApi.BuildGuildResponse(
+                Guid.NewGuid(), "TAG", "Some Guild", 1, (tacticusUserId, GuildRole.OFFICER, 10, null))
+        );
+
+        var response = await client.PostAsJsonAsync(
+            "/api/v1/guild/register",
+            new RegisterGuildRequest(token),
+            TestContext.Current.CancellationToken
+        );
+
+        Assert.Equal(HttpStatusCode.OK, response.StatusCode);
+    }
+
+    [Fact]
+    public async Task SkipLeaderCheckLeavesTheOfficerAnUnconfirmedOfficer()
+    {
+        await using var developmentFactory = new PlannerApiFactory();
+        developmentFactory.ExtraSettings["Guilds:Development:SkipLeaderCheck"] = "true";
+        var (client, tacticusUserId) = await GuildTestHelpers.CreateGuildReadyClientAsync(developmentFactory);
+        var token = $"guild-token-{Guid.NewGuid()}";
+        developmentFactory.TacticusApi.ConfigureGuildResponse(
+            token,
+            FakeTacticusApi.BuildGuildResponse(
+                Guid.NewGuid(), "TAG", "Some Guild", 1, (tacticusUserId, GuildRole.OFFICER, 10, null))
+        );
+
+        var guild = (await (await client.PostAsJsonAsync(
+                "/api/v1/guild/register",
+                new RegisterGuildRequest(token),
+                TestContext.Current.CancellationToken
+            )).Content.ReadFromJsonAsync<RegisteredGuildResponse>(TestContext.Current.CancellationToken))!;
+
+        Assert.Equal(
+            (DomainGuildRole.Officer, GuildClaimStatus.Pending, false),
+            (guild.CallerRole, guild.CallerClaimState, guild.CanManageMembers));
+    }
+
+    [Fact]
+    public async Task SkipLeaderCheckStillRefusesACallerAbsentFromTheRoster()
+    {
+        await using var developmentFactory = new PlannerApiFactory();
+        developmentFactory.ExtraSettings["Guilds:Development:SkipLeaderCheck"] = "true";
+        var (client, _) = await GuildTestHelpers.CreateGuildReadyClientAsync(developmentFactory);
+        var token = $"guild-token-{Guid.NewGuid()}";
+        developmentFactory.TacticusApi.ConfigureGuildResponse(
+            token,
+            FakeTacticusApi.BuildGuildResponse(
+                Guid.NewGuid(), "TAG", "Some Guild", 1, (Guid.NewGuid(), GuildRole.LEADER, 10, null))
+        );
+
+        var response = await client.PostAsJsonAsync(
+            "/api/v1/guild/register",
+            new RegisterGuildRequest(token),
+            TestContext.Current.CancellationToken
+        );
+
+        Assert.Equal(HttpStatusCode.Forbidden, response.StatusCode);
+    }
+
+    [Fact]
     public async Task MalformedUpstreamDataIsRejected()
     {
         var (client, tacticusUserId) = await GuildTestHelpers.CreateGuildReadyClientAsync(factory);
