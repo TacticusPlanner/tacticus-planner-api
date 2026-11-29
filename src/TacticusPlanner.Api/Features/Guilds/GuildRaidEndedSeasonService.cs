@@ -1,3 +1,4 @@
+using System.Data.Common;
 using System.Net;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.EntityFrameworkCore.Query;
@@ -96,9 +97,15 @@ public sealed partial class GuildRaidEndedSeasonService(
             return;
         }
 
-        if (response.Season != seasonNumber || string.IsNullOrWhiteSpace(response.SeasonConfigId))
+        if (response.Season != seasonNumber)
         {
             LogSeasonMismatch(logger, guildId, seasonNumber, response.Season);
+            return;
+        }
+
+        if (string.IsNullOrWhiteSpace(response.SeasonConfigId))
+        {
+            LogSeasonWithoutConfig(logger, guildId, seasonNumber);
             return;
         }
 
@@ -141,6 +148,18 @@ public sealed partial class GuildRaidEndedSeasonService(
         catch (DbUpdateException exception)
         {
             LogSeasonNotStored(logger, exception, guildId, seasonNumber);
+            return;
+        }
+
+        // After the commit and best effort, as on a live refresh: idempotent, and it must not undo the stored season.
+        try
+        {
+            await playerRegistry.AddAsync(
+                guildId, attacks.Select(attack => (attack.TacticusUserIdHash, attack.TacticusUserIdSuffix)), ct);
+        }
+        catch (DbException exception)
+        {
+            LogPlayersNotRecorded(logger, exception, guildId, seasonNumber);
         }
     }
 
@@ -211,8 +230,6 @@ public sealed partial class GuildRaidEndedSeasonService(
             }
         }
 
-        await playerRegistry.AddAsync(
-            guildId, attacks.Select(attack => (attack.TacticusUserIdHash, attack.TacticusUserIdSuffix)), ct);
         await ClearAsync(guildId, response.Season, ct);
         return true;
     }
@@ -322,6 +339,20 @@ public sealed partial class GuildRaidEndedSeasonService(
         Message = "Ended Guild Raid season {SeasonNumber} of guild {GuildId} could not be read ({ErrorType})."
     )]
     private static partial void LogSeasonUnreadable(ILogger logger, GuildId guildId, int seasonNumber, string? errorType);
+
+    [LoggerMessage(
+        EventId = 7,
+        Level = LogLevel.Warning,
+        Message = "Guild {GuildId} asked for Guild Raid season {SeasonNumber} and got it without a season config."
+    )]
+    private static partial void LogSeasonWithoutConfig(ILogger logger, GuildId guildId, int seasonNumber);
+
+    [LoggerMessage(
+        EventId = 8,
+        Level = LogLevel.Warning,
+        Message = "The players of ended Guild Raid season {SeasonNumber} of guild {GuildId} could not be recorded."
+    )]
+    private static partial void LogPlayersNotRecorded(ILogger logger, Exception exception, GuildId guildId, int seasonNumber);
 
     /// <summary>
     /// What makes two reports the same hit. Unlike the content hash it leaves out the upstream config hash, which a

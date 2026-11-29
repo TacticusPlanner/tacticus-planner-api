@@ -170,6 +170,23 @@ public sealed class GuildMemberVerificationTests(PlannerApiFactory factory) : IC
     }
 
     [Fact]
+    public async Task ConfirmKeepsTheNameRulesForTheSyncedName()
+    {
+        var guild = await GuildAsync(UpstreamRole.MEMBER, UpstreamRole.MEMBER);
+        await SyncAsAsync(guild.Members[0], "Bad\u0007Name");
+        // 49 letters, then a character that takes two UTF-16 units: a cut at 50 units would split it.
+        await SyncAsAsync(guild.Members[1], new string('a', 49) + "\U0001F600");
+
+        await GuildTestHelpers.ConfirmClaimAsync(guild.Leader.Client, guild.Members[0].TacticusUserId);
+        await GuildTestHelpers.ConfirmClaimAsync(guild.Leader.Client, guild.Members[1].TacticusUserId);
+
+        var unnamed = await GuildTestHelpers.PlayerOfAsync(guild.Leader.Client, guild.Members[0].TacticusUserId);
+        Assert.Equal((null, GuildClaimStatus.Verified), (unnamed.AssignedName, unnamed.Member!.Claim!.State));
+        var cut = await GuildTestHelpers.PlayerOfAsync(guild.Leader.Client, guild.Members[1].TacticusUserId);
+        Assert.Equal(new string('a', 49), cut.AssignedName);
+    }
+
+    [Fact]
     public async Task ConfirmAllSkipsNamedPlayersAndChangedClaims()
     {
         var guild = await GuildAsync(UpstreamRole.MEMBER, UpstreamRole.MEMBER, UpstreamRole.MEMBER);
@@ -402,6 +419,47 @@ public sealed class GuildMemberVerificationTests(PlannerApiFactory factory) : IC
         Assert.Equal((null, null), (verified.AssignedName, verified.Member!.Claim));
         var pending = await GuildTestHelpers.PlayerOfAsync(guild.Leader.Client, guild.Members[1].TacticusUserId);
         Assert.Equal("Pending One", pending.AssignedName);
+    }
+
+    [Fact]
+    public async Task AccountPurgeClearsTheIdOfARejectedClaim()
+    {
+        var guild = await GuildAsync(UpstreamRole.MEMBER);
+        var impostor = guild.Members[0];
+        var claim = await MemberAsync(guild, impostor);
+        (await DecideAsync(guild.Leader.Client, claim.GuildMemberId, "reject", claim.Claim!.ProfileClaimId)).EnsureSuccessStatusCode();
+        await using (var db = Db())
+        {
+            Assert.True(await db.GuildMembers.AnyAsync(member => member.RejectedProfileId == ProfileId.From(impostor.ProfileId), Ct));
+        }
+
+        Assert.Equal(HttpStatusCode.NoContent, (await impostor.Client.DeleteAsync("/api/v1/account", Ct)).StatusCode);
+
+        await using (var db = Db())
+        {
+            Assert.False(await db.GuildMembers.AnyAsync(member => member.RejectedProfileId == ProfileId.From(impostor.ProfileId)
+                || member.VerifiedProfileId == ProfileId.From(impostor.ProfileId), Ct));
+        }
+    }
+
+    [Fact]
+    public async Task TheRegistrarOfAGuildFromBeforeVerificationIsToldToSyncBeforeDeletingIt()
+    {
+        var guild = await GuildAsync(UpstreamRole.MEMBER);
+        await using (var db = Db())
+        {
+            await db.GuildMembers.Where(member => member.Guild!.Tag == guild.Tag).ExecuteUpdateAsync(set => set
+                .SetProperty(member => member.VerifiedProfileId, (ProfileId?)null)
+                .SetProperty(member => member.VerificationMethod, (Domain.Guilds.GuildClaimVerificationMethod?)null)
+                .SetProperty(member => member.VerifiedAt, (DateTimeOffset?)null), Ct);
+        }
+
+        var refused = await guild.Leader.Client.DeleteAsync(GuildPath, Ct);
+        await AssertProblemAsync(refused, HttpStatusCode.Forbidden, "guildVerificationRequired");
+        Assert.Contains("Sync the guild first", await refused.Content.ReadAsStringAsync(Ct));
+
+        await SyncGuildAsync(guild);
+        Assert.Equal(HttpStatusCode.NoContent, (await guild.Leader.Client.DeleteAsync(GuildPath, Ct)).StatusCode);
     }
 
     [Fact]
