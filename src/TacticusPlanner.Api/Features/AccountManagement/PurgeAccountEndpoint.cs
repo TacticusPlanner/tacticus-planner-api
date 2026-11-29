@@ -77,6 +77,21 @@ public sealed class PurgeAccountEndpoint : Endpoint<PurgeAccountRequest>
                         .SetProperty(entity => entity.VerifiedAt, (DateTimeOffset?)null)
                         .SetProperty(entity => entity.RejectedProfileId, (ProfileId?)null)
                         .SetProperty(entity => entity.Revision, entity => entity.Revision + 1), ct);
+                // A claim the profile no longer holds can still carry its id: a rejection keeps the rejected id after
+                // unlinking the member, and a verification can outlive a relink until the next evaluation. Neither
+                // column has a foreign key, so both are cleared here.
+                await db.GuildMembers
+                    .Where(entity => entity.RejectedProfileId == profileId)
+                    .ExecuteUpdateAsync(setters => setters
+                        .SetProperty(entity => entity.RejectedProfileId, (ProfileId?)null)
+                        .SetProperty(entity => entity.Revision, entity => entity.Revision + 1), ct);
+                await db.GuildMembers
+                    .Where(entity => entity.VerifiedProfileId == profileId)
+                    .ExecuteUpdateAsync(setters => setters
+                        .SetProperty(entity => entity.VerifiedProfileId, (ProfileId?)null)
+                        .SetProperty(entity => entity.VerificationMethod, (GuildClaimVerificationMethod?)null)
+                        .SetProperty(entity => entity.VerifiedAt, (DateTimeOffset?)null)
+                        .SetProperty(entity => entity.Revision, entity => entity.Revision + 1), ct);
                 await db.Profiles
                     .Where(entity => entity.Id == profileId)
                     .ExecuteDeleteAsync(ct);

@@ -1,3 +1,4 @@
+using System.Data.Common;
 using Microsoft.EntityFrameworkCore;
 using Refit;
 using TacticusPlanner.Domain.GuildRaids;
@@ -202,6 +203,13 @@ public sealed partial class GuildRaidStatusService(
     )]
     private static partial void LogObservationRejected(ILogger logger, Exception exception, GuildId guildId);
 
+    [LoggerMessage(
+        EventId = 4,
+        Level = LogLevel.Warning,
+        Message = "The players of guild {GuildId}'s Guild Raid hits could not be recorded; the next save retries."
+    )]
+    private static partial void LogPlayersNotRecorded(ILogger logger, Exception exception, GuildId guildId);
+
     private async Task<RetainedObservation?> LoadRetainedAsync(GuildId guildId, CancellationToken ct)
     {
         var state = await db.GuildRaidSyncStates.AsNoTracking()
@@ -270,13 +278,32 @@ public sealed partial class GuildRaidStatusService(
         CancellationToken ct)
     {
         var strategy = db.Database.CreateExecutionStrategy();
-        return await strategy.ExecuteAsync(async () =>
+        var persisted = await strategy.ExecuteAsync(async () =>
         {
             await using var transaction = await db.Database.BeginTransactionAsync(ct);
-            var persisted = await PersistCoreAsync(guildId, response, observedAt, ct);
+            var observation = await PersistCoreAsync(guildId, response, observedAt, ct);
             await transaction.CommitAsync(ct);
-            return persisted;
+            return observation;
         });
+
+        // After the commit and best effort: idempotent, so a failure only waits for the next save, and it must not
+        // roll back the observation and its hits.
+        if (persisted.Season is { } season)
+        {
+            try
+            {
+                await playerRegistry.AddAsync(
+                    guildId,
+                    season.Attacks.Select(attack => (attack.TacticusUserIdHash, attack.TacticusUserIdSuffix)),
+                    ct);
+            }
+            catch (DbException exception)
+            {
+                LogPlayersNotRecorded(logger, exception, guildId);
+            }
+        }
+
+        return persisted;
     }
 
     private async Task<RetainedObservation> PersistCoreAsync(
@@ -349,10 +376,6 @@ public sealed partial class GuildRaidStatusService(
         state.State = GuildRaidObservationState.Active;
         state.ActiveSeasonId = season.Id;
         await db.SaveChangesAsync(ct);
-        await playerRegistry.AddAsync(
-            guildId,
-            season.Attacks.Select(attack => (attack.TacticusUserIdHash, attack.TacticusUserIdSuffix)),
-            ct);
         return new RetainedObservation(state, season);
     }
 

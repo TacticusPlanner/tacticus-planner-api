@@ -36,6 +36,8 @@ public sealed class HandlerCommandCeilingTests(PlannerApiFactory factory) : ICla
     // The caller and guild checks, recording current members, players, last hits, assigned and synced names: the same
     // however many members or former players there are.
     private const int GuildPlayers = 10;
+    // The caller and guild checks, the names, the players once, and the save: the same however many claims.
+    private const int ConfirmGuildClaims = 8;
     // Teams: the caller lookup, then (writes) the profile lock, one count or set read, and one write or list read.
     private const int ListTeams = 2;
     private const int CreateTeam = 5;
@@ -271,6 +273,38 @@ public sealed class HandlerCommandCeilingTests(PlannerApiFactory factory) : ICla
         var response = await client.GetAsync("/api/v1/guild/players", ct);
         Assert.Equal(80, (await response.Content.ReadFromJsonAsync<GuildPlayersResponse>(ct))!.Players.Count);
         AssertWithin(GuildPlayers, response);
+    }
+
+    [Fact]
+    public async Task ConfirmingClaimsInBulkStaysWithinCeiling()
+    {
+        var ct = TestContext.Current.CancellationToken;
+        var (leader, leaderId) = await GuildTestHelpers.CreateGuildReadyClientAsync(factory);
+        var claimants = new List<Guid>();
+        for (var index = 0; index < 6; index++)
+        {
+            claimants.Add((await GuildTestHelpers.CreateGuildReadyClientAsync(factory)).TacticusUserId);
+        }
+
+        var token = $"ceiling-token-{Guid.NewGuid()}";
+        var tag = $"C{Guid.NewGuid():N}"[..10];
+        factory.TacticusApi.ConfigureGuildResponse(
+            token,
+            FakeTacticusApi.BuildGuildResponse(
+                Guid.NewGuid(), tag, "Ceiling Claims", 10,
+                [(leaderId, GuildRole.LEADER, 50, null), .. claimants.Select(id => (id, GuildRole.MEMBER, 30, (long?)null))]));
+        (await leader.PostAsJsonAsync("/api/v1/guild/register", new RegisterGuildRequest(token), ct)).EnsureSuccessStatusCode();
+
+        var players = (await leader.GetFromJsonAsync<GuildPlayersResponse>("/api/v1/guild/players", ct))!.Players;
+        var claims = players
+            .Where(player => player.Member?.Claim is { State: GuildClaimStatus.Pending })
+            .Select(player => new GuildClaimReference(player.Member!.GuildMemberId, player.Member.Claim!.ProfileClaimId))
+            .ToList();
+        Assert.Equal(6, claims.Count);
+
+        var response = await leader.PostAsJsonAsync("/api/v1/guild/members/confirm", new ConfirmGuildClaimsRequest(claims), ct);
+        Assert.Equal(6, (await response.Content.ReadFromJsonAsync<ConfirmGuildClaimsResponse>(ct))!.Confirmed.Count);
+        AssertWithin(ConfirmGuildClaims, response);
     }
 
     private void AssertWithin(int ceiling, HttpResponseMessage response)

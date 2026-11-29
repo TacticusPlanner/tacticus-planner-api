@@ -76,20 +76,27 @@ internal static class GuildManagerAccess
     public static Guid? RouteGuid(IEndpoint endpoint, string name) =>
         Guid.TryParse(endpoint.HttpContext.GetRouteValue(name)?.ToString(), out var value) ? value : null;
 
+    /// <summary>The guild's players, tracked and keyed by their hashed Tacticus user id, for <see cref="Confirm"/>.</summary>
+    public static async Task<Dictionary<string, GuildPlayer>> LoadPlayersAsync(
+        PlannerDbContext db, GuildId guildId, CancellationToken ct) =>
+        (await db.GuildPlayers.Where(player => player.GuildId == guildId).ToListAsync(ct))
+            .ToDictionary(player => Convert.ToHexString(player.TacticusUserIdHash.Value), StringComparer.Ordinal);
+
     /// <summary>
-    /// Verifies the claim, and gives the player the claimant's Tacticus name when it has none and the name is known.
+    /// Verifies the claim, and gives the player the claimant's Tacticus name when it has none and the name is known
+    /// and passes the name rules.
     /// </summary>
-    public static async Task ConfirmAsync(
-        PlannerDbContext db, GuildClaimNames names, GuildMember member, DateTimeOffset now, CancellationToken ct)
+    public static void Confirm(
+        GuildClaimNames names, IReadOnlyDictionary<string, GuildPlayer> players, GuildMember member, DateTimeOffset now)
     {
         GuildClaimEvaluator.Verify(member, GuildClaimVerificationMethod.Leader, now);
         if (names.AssignedNameOf(member) is null
             && names.TacticusNameOf(member.ProfileId!.Value) is { } tacticusName
+            && GuildPlayerNames.FromTacticus(tacticusName) is { } name
             && member.TacticusUserIdHash is { } hash
-            && await db.GuildPlayers.SingleOrDefaultAsync(
-                player => player.GuildId == member.GuildId && player.TacticusUserIdHash == hash, ct) is { } player)
+            && players.TryGetValue(Convert.ToHexString(hash.Value), out var player))
         {
-            player.AssignedName = tacticusName.Trim()[..Math.Min(tacticusName.Trim().Length, GuildPlayerNames.MaxLength)];
+            player.AssignedName = name;
         }
     }
 
@@ -128,6 +135,33 @@ internal static class GuildPlayerNames
 
         valid = trimmed.Length <= MaxLength && !trimmed.Any(char.IsControl);
         return trimmed;
+    }
+
+    /// <summary>
+    /// A synced Tacticus name as a player name: cut to <see cref="MaxLength"/> without splitting a character, or
+    /// <see langword="null"/> when it is blank or breaks the name rules.
+    /// </summary>
+    public static string? FromTacticus(string tacticusName)
+    {
+        var trimmed = tacticusName.Trim();
+        if (trimmed.Length > MaxLength)
+        {
+            var length = 0;
+            foreach (var rune in trimmed.EnumerateRunes())
+            {
+                if (length + rune.Utf16SequenceLength > MaxLength)
+                {
+                    break;
+                }
+
+                length += rune.Utf16SequenceLength;
+            }
+
+            trimmed = trimmed[..length];
+        }
+
+        var name = Normalize(trimmed, out var valid);
+        return valid ? name : null;
     }
 }
 
@@ -282,10 +316,28 @@ public sealed class SetGuildPlayerNameEndpoint : Endpoint<SetGuildPlayerNameRequ
             return;
         }
 
-        player.AssignedName = name;
-        await db.SaveChangesAsync(ct);
-        await Resolve<GuildClaimEvaluator>().ApplyAsync(guild, ct);
-        if (await GuildManagerAccess.TrySaveAsync(this, db, ct))
+        // The evaluator reads saved names, so the name is saved first; one transaction keeps it with the claims it
+        // verifies, and a conflict on either save answers 409 with nothing stored.
+        var evaluator = Resolve<GuildClaimEvaluator>();
+        var saved = await db.Database.CreateExecutionStrategy().ExecuteAsync(async () =>
+        {
+            await using var transaction = await db.Database.BeginTransactionAsync(ct);
+            player.AssignedName = name;
+            if (!await GuildManagerAccess.TrySaveAsync(this, db, ct))
+            {
+                return false;
+            }
+
+            await evaluator.ApplyAsync(guild, ct);
+            if (!await GuildManagerAccess.TrySaveAsync(this, db, ct))
+            {
+                return false;
+            }
+
+            await transaction.CommitAsync(ct);
+            return true;
+        });
+        if (saved)
         {
             await Send.NoContentAsync(ct);
         }
@@ -325,7 +377,8 @@ public sealed class ConfirmGuildClaimEndpoint : Endpoint<GuildClaimDecisionReque
         var (guild, _, member) = decision;
 
         var names = await Resolve<GuildClaimEvaluator>().LoadNamesAsync(guild.Id, guild.Members.ToList(), ct);
-        await GuildManagerAccess.ConfirmAsync(db, names, member, Resolve<TimeProvider>().GetUtcNow(), ct);
+        var players = await GuildManagerAccess.LoadPlayersAsync(db, guild.Id, ct);
+        GuildManagerAccess.Confirm(names, players, member, Resolve<TimeProvider>().GetUtcNow());
         if (await GuildManagerAccess.TrySaveAsync(this, db, ct))
         {
             await Send.NoContentAsync(ct);
@@ -487,6 +540,7 @@ public sealed class ConfirmGuildClaimsEndpoint : Endpoint<ConfirmGuildClaimsRequ
 
         var hashService = Resolve<IColumnHashService>();
         var names = await Resolve<GuildClaimEvaluator>().LoadNamesAsync(guild.Id, guild.Members.ToList(), ct);
+        var players = await GuildManagerAccess.LoadPlayersAsync(db, guild.Id, ct);
         var now = Resolve<TimeProvider>().GetUtcNow();
         var confirmed = new List<Guid>();
         var skipped = new List<Guid>();
@@ -499,7 +553,7 @@ public sealed class ConfirmGuildClaimsEndpoint : Endpoint<ConfirmGuildClaimsRequ
                 && names.AssignedNameOf(member) is null
                 && string.Equals(GuildManagerAccess.ClaimId(hashService, member), claim.ProfileClaimId, StringComparison.Ordinal))
             {
-                await GuildManagerAccess.ConfirmAsync(db, names, member, now, ct);
+                GuildManagerAccess.Confirm(names, players, member, now);
                 confirmed.Add(claim.GuildMemberId);
             }
             else

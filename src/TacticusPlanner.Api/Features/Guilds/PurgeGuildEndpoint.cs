@@ -58,6 +58,9 @@ public sealed class PurgeGuildEndpoint : EndpointWithoutRequest
         });
     }
 
+    private const string SyncFirstMessage =
+        "Sync the guild first: that confirms you as the Leader who registered it, and then you can delete it.";
+
     private const string VerificationRequiredMessage =
         "A confirmed Leader or Co-Leader must confirm you in Planner before you can delete this guild's registration.";
 
@@ -89,7 +92,16 @@ public sealed class PurgeGuildEndpoint : EndpointWithoutRequest
         var membership = await db.GuildMembers
             .AsNoTracking()
             .Where(entity => entity.ProfileId == profileId)
-            .Select(entity => new { entity.GuildId, entity.Role, entity.VerifiedProfileId, entity.Guild!.GuildApiToken })
+            .Select(entity => new
+            {
+                entity.GuildId,
+                entity.Role,
+                entity.VerifiedProfileId,
+                entity.Guild!.GuildApiToken,
+                RegisteredByCaller = entity.Guild.ConfiguredByProfileId == profileId,
+                HasVerifiedLeader = entity.Guild.Members.Any(member => member.ProfileId != null && member.VerifiedProfileId == member.ProfileId
+                    && (member.Role == GuildRole.Leader || member.Role == GuildRole.CoLeader)),
+            })
             .SingleOrDefaultAsync(ct);
 
         if (membership is null)
@@ -117,7 +129,12 @@ public sealed class PurgeGuildEndpoint : EndpointWithoutRequest
         // Someone who entered a leader's id is linked as that leader, but only a confirmed claim may delete.
         if (membership.VerifiedProfileId != profileId)
         {
-            AddError(VerificationRequiredMessage, GuildSyncResult.VerificationRequired.IssueCode);
+            // A leader who stored the key before claims were verified is confirmed by the key on their next sync.
+            AddError(
+                membership is { RegisteredByCaller: true, HasVerifiedLeader: false }
+                    ? SyncFirstMessage
+                    : VerificationRequiredMessage,
+                GuildSyncResult.VerificationRequired.IssueCode);
             await Send.ErrorsAsync(StatusCodes.Status403Forbidden, ct);
             return;
         }
