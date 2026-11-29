@@ -342,6 +342,24 @@ public sealed class GuildRaidSummaryCalculatorTests
     }
 
     [Fact]
+    public void AHitOnNoKnownEncounterMakesNoLoopRow()
+    {
+        var stray = Attack(new Hit("A", "stray", GuildRaidDifficulty.Legendary, 10)
+        {
+            Set = 3,
+            EncounterType = GuildRaidEncounterType.SideBoss,
+            EncounterIndex = 5,
+        }, 0);
+        var boss = Attack(new Hit("B", "boss", GuildRaidDifficulty.Legendary, 10) { Set = 1 }, 1);
+
+        var loops = GuildRaidSummaryCalculator.Loops([stray, boss]);
+
+        // The stray hit still marks the loop boundary (set 3, then set 1 starts loop 2), but has no row of its own.
+        var row = Assert.Single(loops);
+        Assert.Equal((2, 1, boss.CompletedAt), (row.Loop, row.Set, row.FirstHitAt));
+    }
+
+    [Fact]
     public void OwnOnlyGetsTheGuildsAveragesAndNoOtherGuildFigure()
     {
         var attacks = new[] { Attack(new Hit("A", "boss", GuildRaidDifficulty.Legendary, 10), 0), Attack(new Hit("B", "boss", GuildRaidDifficulty.Legendary, 30), 1) };

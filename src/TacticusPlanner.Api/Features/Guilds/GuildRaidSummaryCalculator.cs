@@ -313,6 +313,11 @@ public static class GuildRaidSummaryCalculator
             }
 
             previous = attack;
+            if (!LoopCounts.Tracks(attack))
+            {
+                continue;
+            }
+
             var key = (loop, attack.Difficulty, attack.Set);
             if (!counts.TryGetValue(key, out var entry))
             {
@@ -407,6 +412,11 @@ public static class GuildRaidSummaryCalculator
         private int? bossMaximumHp;
         private DateTimeOffset firstHitAt = DateTimeOffset.MaxValue;
         private DateTimeOffset lastHitAt = DateTimeOffset.MinValue;
+
+        /// <summary>Whether a hit is on the boss or one of its two primes: only those make a loop row.</summary>
+        public static bool Tracks(GuildRaidAttack attack) =>
+            attack.EncounterType == GuildRaidEncounterType.Boss
+            || attack.EncounterIndex is LeftPrimeIndex or RightPrimeIndex;
 
         public void Record(GuildRaidAttack attack)
         {
