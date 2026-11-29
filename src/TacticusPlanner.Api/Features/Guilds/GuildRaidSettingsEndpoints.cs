@@ -1,0 +1,309 @@
+using System.Text.Json.Serialization;
+using FastEndpoints;
+using Microsoft.EntityFrameworkCore;
+using Npgsql;
+using TacticusPlanner.Api.Features.Auth;
+using TacticusPlanner.Api.Http;
+using TacticusPlanner.Domain.GuildRaids;
+using TacticusPlanner.Domain.GuildRaids.Enums;
+using TacticusPlanner.Domain.Guilds;
+using TacticusPlanner.Persistence;
+
+namespace TacticusPlanner.Api.Features.Guilds;
+
+/// <summary>A Guild Raid page a role group can land on. Every handout page is listed, built or not; the client picks
+/// a fallback for one it lacks.</summary>
+[JsonConverter(typeof(JsonStringEnumConverter<GuildRaidPage>))]
+public enum GuildRaidPage
+{
+    [JsonStringEnumMemberName("overview")]
+    Overview,
+
+    [JsonStringEnumMemberName("yourOverview")]
+    YourOverview,
+
+    [JsonStringEnumMemberName("damage")]
+    Damage,
+
+    [JsonStringEnumMemberName("leaderboard")]
+    Leaderboard,
+
+    [JsonStringEnumMemberName("loops")]
+    Loops,
+
+    [JsonStringEnumMemberName("performance")]
+    Performance,
+
+    [JsonStringEnumMemberName("history")]
+    History,
+
+    [JsonStringEnumMemberName("tokens")]
+    Tokens,
+
+    [JsonStringEnumMemberName("readiness")]
+    Readiness,
+}
+
+/// <param name="Leaders">For Leaders, Co-Leaders and Officers.</param>
+/// <param name="Members">For Members.</param>
+public sealed record GuildRaidFirstPage(GuildRaidPage Leaders, GuildRaidPage Members);
+
+/// <param name="Bosses">The default boss × rarity pairs; <see langword="null"/> for the summary's automatic pick.</param>
+public sealed record GuildRaidDefaultFilter(
+    IReadOnlyList<GuildRaidBossPick>? Bosses,
+    GuildRaidEncounterFilter Encounters,
+    GuildRaidDamageFilter Damage,
+    GuildRaidKillsFilter Kills);
+
+/// <param name="Label">The label every guildmate already sees for that player.</param>
+public sealed record GuildRaidSettingsChange(Guid PlayerId, string? Label);
+
+/// <param name="Revision">0 while nothing is stored; send it back to save.</param>
+/// <param name="UpdatedAt">When the settings were saved last; <see langword="null"/> before the first save.</param>
+/// <param name="UpdatedBy">The guild player who saved last; <see langword="null"/> before the first save or once that
+/// player is gone.</param>
+public sealed record GuildRaidSettingsResponse(
+    GuildRaidFirstPage FirstPage,
+    GuildRaidDefaultFilter DefaultFilter,
+    long Revision,
+    DateTimeOffset? UpdatedAt,
+    GuildRaidSettingsChange? UpdatedBy);
+
+/// <summary>Maps the stored row to and from the contract, with the defaults for a guild without one.</summary>
+internal static class GuildRaidSettingsView
+{
+    public static readonly GuildRaidFirstPage DefaultFirstPage = new(GuildRaidPage.Overview, GuildRaidPage.YourOverview);
+
+    public static readonly GuildRaidDefaultFilter DefaultFilter = new(
+        null, GuildRaidEncounterFilter.Boss, GuildRaidDamageFilter.Battle, GuildRaidKillsFilter.Exclude);
+
+    /// <param name="settings">The stored row with <see cref="GuildRaidSettings.UpdatedByPlayer"/> loaded, or
+    /// <see langword="null"/> for the defaults.</param>
+    public static GuildRaidSettingsResponse Response(Guild guild, GuildMember caller, GuildRaidSettings? settings)
+    {
+        if (settings is null)
+        {
+            return new GuildRaidSettingsResponse(DefaultFirstPage, DefaultFilter, 0, null, null);
+        }
+
+        var updatedBy = settings.UpdatedByPlayer is { } player
+            ? new GuildRaidSettingsChange(
+                player.Id.Value,
+                GuildRaidPlayers.Resolve([player], guild.Members, caller.TacticusUserIdHash).Values.Single().Label)
+            : null;
+
+        return new GuildRaidSettingsResponse(
+            new GuildRaidFirstPage(
+                Parse(settings.FirstPageLeaders, DefaultFirstPage.Leaders),
+                Parse(settings.FirstPageMembers, DefaultFirstPage.Members)),
+            new GuildRaidDefaultFilter(
+                settings.FilterBosses?.Select(pick => new GuildRaidBossPick(pick.BossId, pick.Difficulty)).ToList(),
+                Parse(settings.FilterEncounters, DefaultFilter.Encounters),
+                Parse(settings.FilterDamage, DefaultFilter.Damage),
+                Parse(settings.FilterKills, DefaultFilter.Kills)),
+            settings.Revision,
+            settings.UpdatedAt,
+            updatedBy);
+    }
+
+    private static T Parse<T>(string value, T fallback)
+        where T : struct, Enum => Enum.TryParse<T>(value, out var parsed) ? parsed : fallback;
+}
+
+public sealed class GetGuildRaidSettingsEndpoint : EndpointWithoutRequest<GuildRaidSettingsResponse>
+{
+    public override void Configure()
+    {
+        Get("guild/raid/settings");
+        Summary(summary =>
+        {
+            summary.Summary = "Reads the guild's Guild Raid settings: the first page per role group and the default filters.";
+            summary.Description = "For any linked member, whatever their role, claim or raid access: the defaults while "
+                + "none are stored. Never calls the Tacticus API.";
+            summary.Response<GuildRaidSettingsResponse>(StatusCodes.Status200OK, "The effective settings.");
+            summary.Response(StatusCodes.Status401Unauthorized, "The request is missing required identity claims.");
+            summary.Response(StatusCodes.Status404NotFound, "The authenticated account/profile has not been provisioned.");
+            summary.Response(StatusCodes.Status409Conflict, "guildNotLinked: no registered guild is linked to the caller.");
+        });
+    }
+
+    public override async Task HandleAsync(CancellationToken ct)
+    {
+        var db = Resolve<PlannerDbContext>();
+        if (await GuildRaidReadAccess.ResolveCallerAsync(this, db, ProcessorState<CurrentUserState>().ProfileId, ct)
+            is not { } linked)
+        {
+            return;
+        }
+
+        var (guild, caller) = linked;
+
+        var settings = await db.GuildRaidSettings.AsNoTracking()
+            .Include(entity => entity.UpdatedByPlayer)
+            .SingleOrDefaultAsync(entity => entity.GuildId == guild.Id, ct);
+        await Send.OkAsync(GuildRaidSettingsView.Response(guild, caller, settings), ct);
+    }
+}
+
+/// <param name="Leaders">Required.</param>
+/// <param name="Members">Required.</param>
+public sealed record GuildRaidFirstPageRequest(GuildRaidPage? Leaders, GuildRaidPage? Members);
+
+/// <param name="BossId">The main boss's unit set; required.</param>
+/// <param name="Difficulty">Required.</param>
+public sealed record GuildRaidBossPickRequest(string? BossId, GuildRaidDifficulty? Difficulty);
+
+/// <param name="Bosses"><see langword="null"/> for the automatic pick, else 1 to 40 distinct pairs.</param>
+/// <param name="Encounters">Required.</param>
+/// <param name="Damage">Required.</param>
+/// <param name="Kills">Required.</param>
+public sealed record GuildRaidDefaultFilterRequest(
+    List<GuildRaidBossPickRequest>? Bosses,
+    GuildRaidEncounterFilter? Encounters,
+    GuildRaidDamageFilter? Damage,
+    GuildRaidKillsFilter? Kills);
+
+/// <param name="Revision">The revision the caller read; required.</param>
+/// <param name="FirstPage">Required.</param>
+/// <param name="DefaultFilter">Required.</param>
+public sealed record SetGuildRaidSettingsRequest(
+    long? Revision, GuildRaidFirstPageRequest? FirstPage, GuildRaidDefaultFilterRequest? DefaultFilter);
+
+public sealed class SetGuildRaidSettingsEndpoint : Endpoint<SetGuildRaidSettingsRequest, GuildRaidSettingsResponse>
+{
+    public const int MaxBosses = 40;
+
+    public override void Configure()
+    {
+        Put("guild/raid/settings");
+        Summary(summary =>
+        {
+            summary.Summary = "Replaces the guild's Guild Raid settings.";
+            summary.Description = "For a confirmed Leader or Co-Leader. Send the revision you read; another change since "
+                + "answers 409 concurrency. Records the time and the caller's guild player. A boss pair is not checked "
+                + "against the stored seasons. Applies to the next read and never calls the Tacticus API.";
+            summary.Response<GuildRaidSettingsResponse>(StatusCodes.Status200OK, "The stored settings.");
+            summary.Response(StatusCodes.Status400BadRequest,
+                "A field is missing or unknown, or the boss pairs are empty, over 40, duplicated or have a blank boss id.");
+            summary.Response(StatusCodes.Status401Unauthorized, "The request is missing required identity claims.");
+            summary.Response(StatusCodes.Status403Forbidden,
+                "guildVerificationRequired: the caller is not a confirmed Leader or Co-Leader.");
+            summary.Response(StatusCodes.Status404NotFound, "The authenticated account/profile has not been provisioned.");
+            summary.Response(StatusCodes.Status409Conflict, "guildNotLinked, or concurrency.");
+        });
+    }
+
+    public override async Task HandleAsync(SetGuildRaidSettingsRequest req, CancellationToken ct)
+    {
+        Validate(req);
+        if (ValidationFailed)
+        {
+            await Send.ErrorsAsync(StatusCodes.Status400BadRequest, ct);
+            return;
+        }
+
+        var db = Resolve<PlannerDbContext>();
+        if (await GuildManagerAccess.ResolveAsync(this, db, ProcessorState<CurrentUserState>().ProfileId, ct) is not { } access)
+        {
+            return;
+        }
+
+        var (guild, caller) = access;
+
+        var settings = await db.GuildRaidSettings.SingleOrDefaultAsync(entity => entity.GuildId == guild.Id, ct);
+        if (req.Revision != (settings?.Revision ?? 0))
+        {
+            await SendConcurrencyAsync(ct);
+            return;
+        }
+
+        var (firstPage, filter) = (req.FirstPage!, req.DefaultFilter!);
+        if (settings is null)
+        {
+            settings = new GuildRaidSettings
+            {
+                GuildId = guild.Id,
+                FirstPageLeaders = string.Empty,
+                FirstPageMembers = string.Empty,
+                FilterEncounters = string.Empty,
+                FilterDamage = string.Empty,
+                FilterKills = string.Empty,
+            };
+            db.GuildRaidSettings.Add(settings);
+        }
+
+        settings.FirstPageLeaders = firstPage.Leaders!.Value.ToString();
+        settings.FirstPageMembers = firstPage.Members!.Value.ToString();
+        settings.FilterBosses = filter.Bosses?.Select(pick => new GuildRaidSettingsBossPick(pick.BossId!.Trim(), pick.Difficulty!.Value))
+            .ToList();
+        settings.FilterEncounters = filter.Encounters!.Value.ToString();
+        settings.FilterDamage = filter.Damage!.Value.ToString();
+        settings.FilterKills = filter.Kills!.Value.ToString();
+        settings.UpdatedByPlayer = caller.TacticusUserIdHash is { } hash
+            ? await db.GuildPlayers.SingleOrDefaultAsync(player => player.GuildId == guild.Id && player.TacticusUserIdHash == hash, ct)
+            : null;
+        settings.UpdatedByPlayerId = settings.UpdatedByPlayer?.Id;
+        // A save always counts as a change, so the revision and the time move even when every value is the same.
+        if (db.Entry(settings).State == EntityState.Unchanged)
+        {
+            db.Entry(settings).State = EntityState.Modified;
+        }
+
+        try
+        {
+            await db.SaveChangesAsync(ct);
+        }
+        catch (Exception exception) when (exception is DbUpdateConcurrencyException
+            || exception is DbUpdateException { InnerException: PostgresException { SqlState: PostgresErrorCodes.UniqueViolation } })
+        {
+            // Another leader saved first: a newer revision, or the first row inserted meanwhile.
+            db.ChangeTracker.Clear();
+            await SendConcurrencyAsync(ct);
+            return;
+        }
+
+        await Send.OkAsync(GuildRaidSettingsView.Response(guild, caller, settings), ct);
+    }
+
+    private Task SendConcurrencyAsync(CancellationToken ct) =>
+        this.SendProblemAsync(
+            StatusCodes.Status409Conflict, ct, "The Guild Raid settings changed since they were read. Reload and retry.",
+            GuildManagerAccess.ConcurrencyIssueCode);
+
+    private void Validate(SetGuildRaidSettingsRequest req)
+    {
+        if (req.Revision is not >= 0)
+        {
+            AddError(request => request.Revision!, "Revision is required.");
+        }
+
+        if (req.FirstPage is not { Leaders: not null, Members: not null })
+        {
+            AddError(request => request.FirstPage!, "First page needs a page for Leaders and for Members.");
+        }
+
+        if (req.DefaultFilter is not { Encounters: not null, Damage: not null, Kills: not null } filter)
+        {
+            AddError(request => request.DefaultFilter!, "Default filter needs Encounters, Damage and Kills.");
+            return;
+        }
+
+        if (filter.Bosses is not { } bosses)
+        {
+            return;
+        }
+
+        if (bosses.Count is 0 or > MaxBosses)
+        {
+            AddError(request => request.DefaultFilter!.Bosses!, $"Send null for the automatic pick, or 1 to {MaxBosses} boss pairs.");
+        }
+        else if (bosses.Any(pick => string.IsNullOrWhiteSpace(pick?.BossId) || pick.Difficulty is null))
+        {
+            AddError(request => request.DefaultFilter!.Bosses!, "Each boss pair needs a boss id and a difficulty.");
+        }
+        else if (bosses.DistinctBy(pick => (pick.BossId!.Trim(), pick.Difficulty)).Count() != bosses.Count)
+        {
+            AddError(request => request.DefaultFilter!.Bosses!, "Each boss pair can be listed once.");
+        }
+    }
+}

@@ -27,27 +27,13 @@ internal static class GuildRaidReadAccess
         IEndpoint endpoint, PlannerDbContext db, ProfileId? profileId, int? seasonNumber,
         Func<GuildRaidAccess, bool> allowed, CancellationToken ct)
     {
-        if (profileId is not { } callerId || !await db.Profiles.AnyAsync(profile => profile.Id == callerId, ct))
+        if (await ResolveCallerAsync(endpoint, db, profileId, ct) is not { } linked)
         {
-            await endpoint.SendNotFoundProblemAsync(ct);
             return null;
         }
 
-        var guildId = await db.GuildMembers.AsNoTracking()
-            .Where(member => member.ProfileId == callerId)
-            .Select(member => (GuildId?)member.GuildId)
-            .SingleOrDefaultAsync(ct);
-        if (guildId is null)
-        {
-            await endpoint.SendProblemAsync(
-                StatusCodes.Status409Conflict, ct, "No registered guild is linked to this profile.",
-                GuildManagerAccess.NotLinkedIssueCode);
-            return null;
-        }
+        var (guild, caller) = linked;
 
-        var guild = await db.Guilds.AsNoTracking().Include(entity => entity.Members)
-            .SingleAsync(entity => entity.Id == guildId, ct);
-        var caller = guild.Members.First(member => member.ProfileId == callerId);
         var access = GuildRaidAccessPolicy.Effective(caller, guild);
         if (!allowed(access))
         {
@@ -69,6 +55,34 @@ internal static class GuildRaidReadAccess
         }
 
         return new Context(guild, caller, access, season);
+    }
+
+    /// <summary>The caller's guild, untracked with its members, whatever their role, claim or access; answers the
+    /// request and returns <see langword="null"/> when the profile is not provisioned or no guild is linked.</summary>
+    public static async Task<(Guild Guild, GuildMember Caller)?> ResolveCallerAsync(
+        IEndpoint endpoint, PlannerDbContext db, ProfileId? profileId, CancellationToken ct)
+    {
+        if (profileId is not { } callerId || !await db.Profiles.AnyAsync(profile => profile.Id == callerId, ct))
+        {
+            await endpoint.SendNotFoundProblemAsync(ct);
+            return null;
+        }
+
+        var guildId = await db.GuildMembers.AsNoTracking()
+            .Where(member => member.ProfileId == callerId)
+            .Select(member => (GuildId?)member.GuildId)
+            .SingleOrDefaultAsync(ct);
+        if (guildId is null)
+        {
+            await endpoint.SendProblemAsync(
+                StatusCodes.Status409Conflict, ct, "No registered guild is linked to this profile.",
+                GuildManagerAccess.NotLinkedIssueCode);
+            return null;
+        }
+
+        var guild = await db.Guilds.AsNoTracking().Include(entity => entity.Members)
+            .SingleAsync(entity => entity.Id == guildId, ct);
+        return (guild, guild.Members.First(member => member.ProfileId == callerId));
     }
 
     /// <summary>The guild's players for <paramref name="hashes"/>, recording any a hit names that is missing so every

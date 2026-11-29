@@ -93,3 +93,31 @@ public static class GuildRaidBosses
     public static IReadOnlyList<GuildRaidBossPick> Sorted(IEnumerable<GuildRaidBossPick> picks) =>
         [.. picks.Distinct().OrderBy(pick => pick.Difficulty).ThenBy(pick => pick.BossId, StringComparer.Ordinal)];
 }
+
+/// <summary>One encounter of a season's catalog configuration, by its position: the same difficulty, set and encounter
+/// index the summary's enemies and the loop rows carry.</summary>
+public sealed record GuildRaidEncounterPosition(
+    GuildRaidDifficulty Difficulty, int Set, int EncounterIndex, GuildRaidEncounterType EncounterType, string UnitSetId);
+
+/// <summary>The encounters a guild can note modifiers on (spec: guild-raid-settings).</summary>
+public static class GuildRaidEncounters
+{
+    /// <summary>Every encounter of the Legendary and Mythic sets in <paramref name="catalogSeason"/>, in fight order:
+    /// difficulty, then set, then encounter index. Empty when the catalog lacks the season's configuration.</summary>
+    /// <remarks>A configuration tier is its rarity, as the raid status reads it: tier 4 is Legendary, tier 5
+    /// Mythic.</remarks>
+    public static IReadOnlyList<GuildRaidEncounterPosition> LegendaryAndMythic(GameCatalogRaidBossSeasonView? catalogSeason) =>
+        [.. (catalogSeason?.Tiers ?? [])
+            .Where(tier => tier.Tier is (int)GuildRaidDifficulty.Legendary or (int)GuildRaidDifficulty.Mythic)
+            .SelectMany(tier => tier.Sets.SelectMany(set => set.Encounters.Select(encounter => new GuildRaidEncounterPosition(
+                (GuildRaidDifficulty)tier.Tier,
+                set.Set,
+                encounter.EncounterIndex,
+                string.Equals(encounter.EncounterType, "Boss", StringComparison.OrdinalIgnoreCase)
+                    ? GuildRaidEncounterType.Boss
+                    : GuildRaidEncounterType.SideBoss,
+                encounter.UnitSetId))))
+            .OrderBy(encounter => encounter.Difficulty)
+            .ThenBy(encounter => encounter.Set)
+            .ThenBy(encounter => encounter.EncounterIndex)];
+}
