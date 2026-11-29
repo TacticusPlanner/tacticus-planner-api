@@ -88,21 +88,27 @@ A season whose config the catalog no longer has SHALL list no encounters and kee
 - **WHEN** a Member whose access is `None` reads the modifiers
 - **THEN** the response is 403 `guildRaidAccessDenied`
 
-### Requirement: Confirmed leaders replace a season's modifiers
+### Requirement: Confirmed leaders change a season's modifiers
 
-`PUT guild/raid/seasons/{season}/modifiers` with `{ modifiers: [{ difficulty, set, encounterIndex, text }] }` SHALL replace the season's stored texts with the given ones and answer 200 with the season's modifiers as `GET` returns them. A text SHALL be trimmed; a blank text clears that encounter. Only a verified Leader or Co-Leader SHALL write. It SHALL answer:
+`PUT guild/raid/seasons/{season}/modifiers` with `{ modifiers: [{ difficulty, set, encounterIndex, text }] }` SHALL set the text of each listed encounter, leave every other encounter of the season as stored, and answer 200 with the season's modifiers as `GET` returns them. The list SHALL hold at least one item. A text SHALL be trimmed; a blank text clears that encounter. Only a verified Leader or Co-Leader SHALL write. It SHALL answer:
 
-- 400 when an item names an encounter that is not one of the season's Legendary or Mythic encounters, names one twice, or has a text over 60 characters or with control characters; storing nothing;
+- 400 when the list is empty, or an item names an encounter that is not one of the season's Legendary or Mythic encounters, names one twice, or has a text over 60 characters or with control characters; storing nothing;
 - 403 `guildVerificationRequired` for any other caller;
 - 404 `guildRaidSeasonNotFound` when the season is not stored; 404 when the profile is not provisioned; 409 `guildNotLinked` when no guild is linked.
 
-Encounters left out of the list SHALL be cleared. Copying a previous season's texts is the client's: it reads that season and sends the texts for the encounters both seasons share.
+Copying a previous season's texts is the client's: it reads that season and sends the texts for the encounters both seasons share in one request. A request changes only what it lists, so two leaders editing different encounters never overwrite each other; on the same encounter the later save wins.
 
 #### Scenario: Leader types a modifier
 
 - **GIVEN** a verified Co-Leader and stored season 114
 - **WHEN** they send `{ difficulty: "Legendary", set: 2, encounterIndex: 0, text: " +50% crit damage " }`
-- **THEN** the response is 200 and that encounter's text is "+50% crit damage"; every other encounter of season 114 reads `null`
+- **THEN** the response is 200 and that encounter's text is "+50% crit damage"; every other encounter of season 114 keeps its stored text
+
+#### Scenario: Two leaders, two encounters
+
+- **GIVEN** stored season 114 with no modifiers
+- **WHEN** one Leader sends the boss's text and another then sends only the left prime's
+- **THEN** both texts are stored
 
 #### Scenario: Text too long
 

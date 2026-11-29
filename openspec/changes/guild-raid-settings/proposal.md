@@ -9,7 +9,7 @@ The Guild Raid pages need guild-wide defaults that only leaders should set: whic
 - `PUT guild/raid/settings` replaces them, for a confirmed Leader or Co-Leader only. It carries the revision it read and answers 409 `concurrency` when another change came first.
 - New per-season **boss and prime modifiers**: free text, at most 60 characters, per encounter of the season's Legendary and Mythic sets.
 - `GET guild/raid/seasons/{season}/modifiers` (also `latest`) lists those encounters in fight order with their text, for any caller whose raid access is not `None`.
-- `PUT guild/raid/seasons/{season}/modifiers` replaces a season's texts, for a confirmed Leader or Co-Leader.
+- `PUT guild/raid/seasons/{season}/modifiers` sets the texts of the encounters it lists and keeps the rest, for a confirmed Leader or Co-Leader.
 - A migration adds `guild_raid_settings` (one row per guild) and `guild_raid_modifiers` (one row per guild, season and encounter). Both cascade with the guild.
 - Out of scope here: the token and readiness settings, which ship with the Tokens and Readiness pages in Slice 6 (6b). Raid access levels keep their own `PUT guild/raid-access` from `guild-raid-access`.
 

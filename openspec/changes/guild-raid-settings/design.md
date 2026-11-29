@@ -48,7 +48,7 @@ An encounter is `(difficulty, set, encounterIndex)`, the same position the summa
 
 ### Concurrency
 
-The settings write compares the request's `revision` with the stored one before changing anything, then saves. EF's concurrency token catches the race in between. Both cases answer 409 `concurrency` through `GuildManagerAccess.TrySaveAsync`. The modifiers write is a replace-all inside one transaction: delete the season's rows, insert the given ones. Two leaders typing at once means the last save wins, which suits free-text notes.
+The settings write compares the request's `revision` with the stored one before changing anything, then saves. EF's concurrency token catches the race in between. Both cases answer 409 `concurrency` through `GuildManagerAccess.TrySaveAsync`. The modifiers write is a merge inside one transaction: it upserts each listed encounter's row and deletes the row of one whose text is blank, leaving the rest untouched. The web saves a field on its own (the apps style guide saves settings as they change), so a replace-all would let one leader's save wipe another's edits elsewhere. On the same encounter the later save wins, which suits free-text notes.
 
 ## Risks / Trade-offs
 

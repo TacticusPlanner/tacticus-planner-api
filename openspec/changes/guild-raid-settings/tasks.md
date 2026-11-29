@@ -12,7 +12,7 @@
 
 - [ ] 3.1 Add the encounter-listing helper next to `GuildRaidBosses` (Legendary and Mythic sets of a season config, in fight order); verify unit tests on a catalog season, including a config the catalog lacks
 - [ ] 3.2 Add `GET guild/raid/seasons/{season}/modifiers` (number or `latest`) behind the raid access gate; verify tests for `latest`, a stored text among `null`s, `None` → 403 `guildRaidAccessDenied` and an unknown season → 404 `guildRaidSeasonNotFound`
-- [ ] 3.3 Add `PUT guild/raid/seasons/{season}/modifiers` as a replace-all in one transaction, trimming texts and clearing blanks; verify tests for a Co-Leader saving, an encounter outside the season, a duplicate, a 61-character text, a control character, and a Member's 403
+- [ ] 3.3 Add `PUT guild/raid/seasons/{season}/modifiers` as a merge in one transaction (upsert listed encounters, delete blanks, keep the rest), trimming texts; verify tests for a Co-Leader saving, two leaders on two encounters, an empty list, an encounter outside the season, a duplicate, a 61-character text, a control character, and a Member's 403
 
 ## 4. Contract and gates
 
