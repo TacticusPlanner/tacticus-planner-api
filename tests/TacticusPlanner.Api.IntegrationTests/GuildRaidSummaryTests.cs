@@ -132,10 +132,10 @@ public sealed class GuildRaidSummaryTests(PlannerApiFactory factory) : IClassFix
     {
         var guild = await GuildRaidScenario.CreateAsync(factory, UpstreamRole.OFFICER);
         await guild.ConfirmAsync(guild.Members[0]);
-        // The real catalog line-up for the scenario's season config: tier 3, set 0, and the next set.
+        // The real catalog line-up for the scenario's season config: the Legendary tier, set 0, and the next set.
         var config = factory.Services.GetRequiredService<IGameCatalogProvider>().Current.RaidBossesView
             .Seasons["guild_boss_season_config_1"];
-        var sets = config.Tiers.Single(tier => tier.Tier == 3).Sets.OrderBy(set => set.Set).ToList();
+        var sets = config.Tiers.Single(tier => tier.Tier == (int)GuildRaidDifficulty.Legendary).Sets.OrderBy(set => set.Set).ToList();
         var boss = sets[0].Encounters.Single(encounter => encounter.EncounterType == "Boss");
         var prime = sets[0].Encounters.First(encounter => encounter.EncounterType != "Boss");
         var otherBoss = sets[1].Encounters.Single(encounter => encounter.EncounterType == "Boss");

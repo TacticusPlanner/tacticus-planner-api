@@ -137,8 +137,14 @@ public sealed class GuildRaidSummaryCalculatorTests
             EncounterType = GuildRaidEncounterType.SideBoss,
             EncounterIndex = 1,
         }, 0);
+        // The configuration tier is the rarity: the hit's loop-counting tier (3) must not pick the Epic set.
         var catalog = new GameCatalogRaidBossSeasonView("cfg", [
-            new GameCatalogRaidBossTierView(3, [
+            new GameCatalogRaidBossTierView((int)GuildRaidDifficulty.Epic, [
+                new GameCatalogRaidBossSetView(2, "chest", 0, [
+                    new GameCatalogRaidBossEncounterView(0, "Boss", "board", 0, "guildBossEpic", 1, null, [], [], []),
+                ]),
+            ]),
+            new GameCatalogRaidBossTierView((int)GuildRaidDifficulty.Legendary, [
                 new GameCatalogRaidBossSetView(2, "chest", 0, [
                     new GameCatalogRaidBossEncounterView(1, "SideBoss", "board", 0, "primeLeft", 1, null, [], [], []),
                     new GameCatalogRaidBossEncounterView(0, "Boss", "board", 0, "guildBossMagnus", 1, null, [], [], []),

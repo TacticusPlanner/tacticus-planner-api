@@ -39,9 +39,11 @@ public static class GuildRaidBosses
     private const string BossEncounterType = "Boss";
 
     /// <summary>
-    /// A hit's boss: its own unit set for a main-boss hit; otherwise the main boss of its tier and set in the season's
-    /// catalog configuration, else the unit set of a main-boss hit on the same difficulty and set; else null.
+    /// A hit's boss: its own unit set for a main-boss hit; otherwise the main boss of its difficulty and set in the
+    /// season's catalog configuration, else the unit set of a main-boss hit on the same difficulty and set; else null.
     /// </summary>
+    /// <remarks>A configuration tier is its rarity; <see cref="GuildRaidAttack.Tier"/> is the API's loop-counting
+    /// tier, so the position is the hit's difficulty and set.</remarks>
     public static Func<GuildRaidAttack, string?> BossOf(
         IReadOnlyList<GuildRaidAttack> attacks, GameCatalogRaidBossSeasonView? catalogSeason)
     {
@@ -60,7 +62,7 @@ public static class GuildRaidBosses
 
         return attack => attack.EncounterType == GuildRaidEncounterType.Boss
             ? attack.UnitSetId
-            : byPosition.TryGetValue((attack.Tier, attack.Set), out var boss)
+            : byPosition.TryGetValue(((int)attack.Difficulty, attack.Set), out var boss)
                 ? boss
                 : byHits.GetValueOrDefault((attack.Difficulty, attack.Set));
     }
