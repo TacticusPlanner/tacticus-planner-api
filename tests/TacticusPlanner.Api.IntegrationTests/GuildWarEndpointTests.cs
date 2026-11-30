@@ -37,14 +37,18 @@ public sealed class GuildWarEndpointTests(PlannerApiFactory factory) : IClassFix
         GuildWarAttackResult? result = null,
         string[]? lostUnitIds = null,
         GuildWarEnemyDto? enemy = null,
-        string? notes = null) =>
+        string? notes = null,
+        Guid? previousAttackId = null,
+        int? row = null,
+        int? column = null) =>
         new(zoneId, slot, [.. characters.Select(id => Unit(id))], mow is null ? null : Unit(mow, rank: null), result,
-            lostUnitIds, enemy, notes, null);
+            lostUnitIds, enemy, notes, null, previousAttackId, row, column);
 
     private static UpdateGuildWarAttackRequest Update(
         GuildWarAttackResponse attack, string[]? characters = null, string? zoneId = null, int? slot = null) =>
         new(zoneId ?? attack.ZoneId, slot ?? attack.Slot, characters is null ? attack.Characters : [.. characters.Select(id => Unit(id))],
-            attack.Mow, attack.Result, attack.LostUnitIds, attack.Enemy, attack.Notes, attack.Revision);
+            attack.Mow, attack.Result, attack.LostUnitIds, attack.Enemy, attack.Notes, attack.Revision,
+            attack.PreviousAttackId, attack.Row, attack.Column);
 
     private static async Task<GuildWarResponse> OkWarAsync(HttpResponseMessage response)
     {
@@ -223,8 +227,12 @@ public sealed class GuildWarEndpointTests(PlannerApiFactory factory) : IClassFix
         await SetCurrentAsync(client, "guildWarSeasonA", 5);
 
         var enemy = new GuildWarEnemyDto(
-            [new GuildWarEnemyUnitDto("tauAunShi", GuildWarRarity.Epic, UnitRank.Gold2, GuildWarEnemyUnitState.Killed)],
-            null, ["EnvArmourSupplies_Regional"], null);
+            [
+                new GuildWarEnemyUnitDto("tauAunShi", GuildWarRarity.Epic, UnitRank.Gold2, GuildWarEnemyUnitState.Killed, 0, 1206),
+                new GuildWarEnemyUnitDto("tauCrisis", null, null, GuildWarEnemyUnitState.KilledEarlier, null, null),
+                new GuildWarEnemyUnitDto("tauMarksman", null, null, GuildWarEnemyUnitState.Untouched, 240, 980),
+            ],
+            null, ["EnvArmourSupplies_Regional"], null, [new GuildWarEnemyBuffDto("EnvArmourSupplies_Regional", 2)]);
         await LogAsync(client, Attack(["ultraCalgar", "ultraTitus"], "ultraDreadnought", result: GuildWarAttackResult.Won, lostUnitIds: ["ultraTitus"], enemy: enemy, notes: "  Focus the Broadside.  "));
         var war = await LogAsync(client, Attack(["bloodDante", "bloodMephiston", "ultraApothecary"], zoneId: "Armoury", slot: 0));
 
@@ -238,6 +246,79 @@ public sealed class GuildWarEndpointTests(PlannerApiFactory factory) : IClassFix
         AssertSame(enemy, logged.Enemy);
         Assert.Null(logged.Mow!.Rank);
         AssertSame(war, await CurrentAsync(client));
+    }
+
+    [Fact]
+    public async Task BuffIdsAloneAreStoredAtACountOfOne()
+    {
+        var (client, _) = await ClientAsync();
+        await SetCurrentAsync(client);
+
+        var war = await LogAsync(client, Attack(
+            ["ultraCalgar"], enemy: new GuildWarEnemyDto([], null, ["EnvArmourSupplies_Regional"], null, null)));
+
+        var enemy = war.Attacks[0].Enemy!;
+        Assert.Equal(["EnvArmourSupplies_Regional"], enemy.BuffIds);
+        Assert.Equal([new GuildWarEnemyBuffDto("EnvArmourSupplies_Regional", 1)], enemy.Buffs);
+    }
+
+    [Fact]
+    public async Task AnAttackContinuesAnEarlierOneAndKeepsItsCell()
+    {
+        var (client, _) = await ClientAsync();
+        await SetCurrentAsync(client);
+        var first = (await LogAsync(client, Attack(["ultraCalgar"], row: 3, column: 2))).Attacks[0];
+
+        var war = await LogAsync(client, Attack(["ultraTitus"], slot: 3, previousAttackId: first.Id, row: 3, column: 2));
+
+        var second = war.Attacks[1];
+        Assert.Equal((first.Id, 3, 2), (second.PreviousAttackId!.Value, second.Row!.Value, second.Column!.Value));
+
+        // Undoing the earlier attack unlinks the later one.
+        var undone = await OkWarAsync(await client.DeleteAsync(AttackUrl(war, first), Ct));
+        Assert.Null(Assert.Single(undone.Attacks).PreviousAttackId);
+    }
+
+    [Theory]
+    [InlineData("Armoury", 0, 1, "guildWarPositionConflict")]
+    [InlineData("Trenches1", 2, 1, "guildWarPositionConflict")]
+    public async Task ACellMustFitTheBattlefield(string zoneId, int row, int column, string issueCode)
+    {
+        var (client, _) = await ClientAsync();
+        await SetCurrentAsync(client);
+
+        await AssertProblemAsync(
+            await client.PostAsJsonAsync(AttacksUrl, Attack(["ultraCalgar"], zoneId: zoneId, slot: 0, row: row, column: column), Ct),
+            HttpStatusCode.BadRequest, issueCode);
+    }
+
+    [Fact]
+    public async Task AnUnknownPreviousAttackIsRefused()
+    {
+        var (client, _) = await ClientAsync();
+        await SetCurrentAsync(client);
+
+        await AssertProblemAsync(
+            await client.PostAsJsonAsync(AttacksUrl, Attack(["ultraCalgar"], previousAttackId: Guid.CreateVersion7()), Ct),
+            HttpStatusCode.BadRequest, "guildWarUnknownPreviousAttack");
+    }
+
+    [Theory]
+    [InlineData(3, null, null, null)]
+    [InlineData(5, 0, null, null)]
+    [InlineData(0, 3, null, null)]
+    [InlineData(null, null, 1207, 1206)]
+    [InlineData(null, null, 10, null)]
+    public async Task AnInvalidCellOrHealthIsAValidationError(int? row, int? column, int? healthLeft, int? healthMax)
+    {
+        var (client, _) = await ClientAsync();
+        await SetCurrentAsync(client);
+        var enemy = new GuildWarEnemyDto(
+            [new GuildWarEnemyUnitDto("tauAunShi", null, null, GuildWarEnemyUnitState.Damaged, healthLeft, healthMax)], null, [], null, null);
+
+        await AssertProblemAsync(
+            await client.PostAsJsonAsync(AttacksUrl, Attack(["ultraCalgar"], enemy: enemy, row: row, column: column), Ct),
+            HttpStatusCode.BadRequest, "validation");
     }
 
     [Fact]

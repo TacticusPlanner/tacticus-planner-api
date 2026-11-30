@@ -29,12 +29,15 @@ public sealed class GuildWarRulesTests
     };
 
     private static GuildWarAttackDraft Draft(
-        string[] characters, string? mow = null, string zoneId = "Armoury", int slot = 2, GuildWarEnemy? enemy = null) =>
+        string[] characters, string? mow = null, string zoneId = "Armoury", int slot = 2, GuildWarEnemy? enemy = null,
+        GuildWarAttackId? previous = null, int? row = null, int? column = null) =>
         new(zoneId, slot, new GuildWarLineup
         {
             Characters = [.. characters.Select(id => Unit(id))],
             Mow = mow is null ? null : Unit(mow, rank: null),
-        }, enemy);
+        }, enemy, previous, row, column);
+
+    private static List<GuildWarEnemyBuff> Buffs(params string[] ids) => [.. ids.Select(id => new GuildWarEnemyBuff { Id = id })];
 
     private static GuildWarAttack Logged(GuildWar war, GuildWarAttackDraft draft) => new()
     {
@@ -46,6 +49,9 @@ public sealed class GuildWarRulesTests
         Slot = draft.Slot,
         RarityCap = GuildWarRules.RarityCap(Facts, war, draft.ZoneId, draft.Slot)!.Value,
         Lineup = draft.Lineup,
+        PreviousAttackId = draft.PreviousAttackId,
+        Row = draft.Row,
+        Column = draft.Column,
     };
 
     [Fact]
@@ -85,8 +91,8 @@ public sealed class GuildWarRulesTests
         {
             Characters = [new GuildWarEnemyUnit { UnitId = "tauAunShi" }, new GuildWarEnemyUnit { UnitId = "tauAunShi" }],
         }),
-        Draft(["ultraCalgar"], enemy: new GuildWarEnemy { BuffIds = ["NoSuchBuff"] }),
-        Draft(["ultraCalgar"], enemy: new GuildWarEnemy { BuffIds = ["EnvArmourSupplies_Regional", "EnvArmourSupplies_Regional"] }),
+        Draft(["ultraCalgar"], enemy: new GuildWarEnemy { Buffs = Buffs("NoSuchBuff") }),
+        Draft(["ultraCalgar"], enemy: new GuildWarEnemy { Buffs = Buffs("EnvArmourSupplies_Regional", "EnvArmourSupplies_Regional") }),
         Draft(["ultraCalgar"], enemy: new GuildWarEnemy { BoardId = "noSuchBoard" }),
     };
 
@@ -103,7 +109,7 @@ public sealed class GuildWarRulesTests
         {
             Characters = [new GuildWarEnemyUnit { UnitId = "tauAunShi", Rarity = GuildWarRarity.Epic, State = GuildWarEnemyUnitState.Killed }],
             Mow = new GuildWarEnemyUnit { UnitId = "tauBroadside" },
-            BuffIds = ["EnvArmourSupplies_Regional"],
+            Buffs = Buffs("EnvArmourSupplies_Regional"),
             BoardId = season.Maps[0].BoardId,
         };
 
@@ -167,7 +173,7 @@ public sealed class GuildWarRulesTests
     {
         // The attack was logged while season A was served; the war's season is then no longer served.
         var war = War();
-        var enemy = new GuildWarEnemy { BuffIds = ["EnvArmourSupplies_Regional"] };
+        var enemy = new GuildWarEnemy { Buffs = Buffs("EnvArmourSupplies_Regional") };
         var attack = Logged(war, Draft(["ultraCalgar"], enemy: enemy));
         attack.Enemy = enemy;
         war.Attacks.Add(attack);
@@ -181,7 +187,7 @@ public sealed class GuildWarRulesTests
         Assert.Equal(
             GuildWarAttackRuleCode.UnknownUnit,
             GuildWarRules.Evaluate(
-                Draft(["ultraCalgar"], enemy: new GuildWarEnemy { BuffIds = ["EnvMedicaeSupplies_Regional"] }),
+                Draft(["ultraCalgar"], enemy: new GuildWarEnemy { Buffs = Buffs("EnvMedicaeSupplies_Regional") }),
                 war, attack, Facts));
         Assert.Equal(
             GuildWarAttackRuleCode.UnknownUnit,
@@ -199,6 +205,85 @@ public sealed class GuildWarRulesTests
 
         Assert.Null(GuildWarRules.Evaluate(Draft(["ultraTitus"], zoneId: "RemovedZone"), war, attack, Facts));
         Assert.Null(GuildWarRules.Evaluate(Draft(["ultraTitus"], zoneId: "Armoury", slot: 0), war, attack, Facts));
+    }
+
+    [Fact]
+    public void APreviousAttackIsAnotherAttackOfTheWar()
+    {
+        var war = War();
+        var first = Logged(war, Draft(["ultraCalgar"]));
+        war.Attacks.Add(first);
+
+        Assert.Null(GuildWarRules.Evaluate(Draft(["ultraTitus"], previous: first.Id), war, null, Facts));
+        Assert.Equal(
+            GuildWarAttackRuleCode.UnknownPreviousAttack,
+            GuildWarRules.Evaluate(
+                Draft(["ultraTitus"], previous: GuildWarAttackId.From(Guid.CreateVersion7())), war, null, Facts));
+        Assert.Equal(
+            GuildWarAttackRuleCode.UnknownPreviousAttack,
+            GuildWarRules.Evaluate(Draft(["ultraCalgar"], previous: first.Id), war, first, Facts));
+    }
+
+    [Fact]
+    public void AChainOfAttacksCannotLoopBack()
+    {
+        var war = War();
+        var first = Logged(war, Draft(["ultraCalgar"]));
+        var second = Logged(war, Draft(["ultraTitus"], previous: first.Id));
+        war.Attacks.AddRange([first, second]);
+
+        Assert.Equal(
+            GuildWarAttackRuleCode.UnknownPreviousAttack,
+            GuildWarRules.Evaluate(Draft(["ultraCalgar"], previous: second.Id), war, first, Facts));
+        Assert.Null(GuildWarRules.Evaluate(Draft(["bloodDante"], previous: second.Id), war, null, Facts));
+    }
+
+    [Theory]
+    [InlineData("Trenches1", 0, 1, null)]
+    [InlineData("Trenches1", 1, 1, GuildWarAttackRuleCode.PositionConflict)]
+    [InlineData("Armoury", 0, 1, GuildWarAttackRuleCode.PositionConflict)]
+    [InlineData("Armoury", 3, 2, null)]
+    [InlineData("NoSuchZone", 3, 2, GuildWarAttackRuleCode.UnknownZone)]
+    public void TheFrontlineTrenchesSitInRowZeroAndOnlyThere(string zoneId, int row, int column, GuildWarAttackRuleCode? code) =>
+        Assert.Equal(code, GuildWarRules.Evaluate(Draft(["ultraCalgar"], zoneId: zoneId, row: row, column: column), War(), null, Facts));
+
+    [Fact]
+    public void ACellHoldsOneZoneKindAndAKindNoMoreCellsThanItHasCopies()
+    {
+        var war = War();
+        war.Attacks.Add(Logged(war, Draft(["ultraCalgar"], zoneId: "Armoury", row: 3, column: 2)));
+        war.Attacks.Add(Logged(war, Draft(["ultraTitus"], zoneId: "Bunker1", row: 1, column: 0)));
+
+        // Another attack on the same Armoury cell fits; a second Armoury cell or another kind in its cell does not.
+        Assert.Null(GuildWarRules.Evaluate(Draft(["bloodDante"], zoneId: "Armoury", slot: 3, row: 3, column: 2), war, null, Facts));
+        Assert.Equal(
+            GuildWarAttackRuleCode.PositionConflict,
+            GuildWarRules.Evaluate(Draft(["bloodDante"], zoneId: "Armoury", row: 3, column: 0), war, null, Facts));
+        Assert.Equal(
+            GuildWarAttackRuleCode.PositionConflict,
+            GuildWarRules.Evaluate(Draft(["bloodDante"], zoneId: "HQ", row: 3, column: 2), war, null, Facts));
+
+        // The twin Bunkers fill two cells, not three.
+        war.Attacks.Add(Logged(war, Draft(["bloodDante"], zoneId: "Bunker2", row: 1, column: 2)));
+        Assert.Equal(
+            GuildWarAttackRuleCode.PositionConflict,
+            GuildWarRules.Evaluate(Draft(["ultraTigurius"], zoneId: "Bunker1", row: 2, column: 0), war, null, Facts));
+        Assert.Null(GuildWarRules.Evaluate(Draft(["ultraTigurius"], zoneId: "Bunker1", row: 1, column: 2), war, null, Facts));
+    }
+
+    [Fact]
+    public void AnAttackKeepsOnlyItsCellAfterItsSeasonLeavesTheCatalog()
+    {
+        var war = War();
+        var attack = Logged(war, Draft(["ultraCalgar"], row: 3, column: 2));
+        war.Attacks.Add(attack);
+        war.SeasonId = "guildWarSeasonGone";
+
+        Assert.Null(GuildWarRules.Evaluate(Draft(["ultraTitus"], row: 3, column: 2), war, attack, Facts));
+        Assert.Null(GuildWarRules.Evaluate(Draft(["ultraTitus"]), war, attack, Facts));
+        Assert.Equal(
+            GuildWarAttackRuleCode.PositionConflict,
+            GuildWarRules.Evaluate(Draft(["ultraTitus"], row: 4, column: 2), war, attack, Facts));
     }
 
     [Theory]

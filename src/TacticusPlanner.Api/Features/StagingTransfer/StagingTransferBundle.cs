@@ -242,4 +242,12 @@ public sealed record StagingTransferGuildWarAttack
     public GuildWarEnemy? Enemy { get; init; }
 
     public string? Notes { get; init; }
+
+    /// <summary>The index in the war's <see cref="StagingTransferGuildWar.Attacks"/> of the attack this one continues,
+    /// or null. Ids are not kept across environments, so the link travels as a position.</summary>
+    public int? PreviousAttackIndex { get; init; }
+
+    public int? Row { get; init; }
+
+    public int? Column { get; init; }
 }

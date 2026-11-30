@@ -37,5 +37,7 @@ public static class GuildWarCatalogFacts
             StringComparer.Ordinal),
         season.Zones.Select(zone => zone.Id).ToHashSet(StringComparer.Ordinal),
         season.Buffs.Select(buff => buff.Id).ToHashSet(StringComparer.Ordinal),
-        season.Maps.Select(map => map.BoardId).ToHashSet(StringComparer.Ordinal));
+        season.Maps.Select(map => map.BoardId).ToHashSet(StringComparer.Ordinal),
+        season.Zones.ToDictionary(zone => zone.Id, zone => zone.VisualId, StringComparer.Ordinal),
+        season.Zones.Where(zone => !zone.CanBeMoved).Select(zone => zone.Id).ToHashSet(StringComparer.Ordinal));
 }

@@ -93,6 +93,17 @@ public class GuildWarAttack : BaseEntity<GuildWarAttackId>, IRevisionedEntity
 
     public GuildWarEnemy? Enemy { get; set; }
 
+    /// <summary>The earlier attack of the same war on the same defenders that this one continues ("Attack again"),
+    /// or null. Cleared when that attack is deleted.</summary>
+    public GuildWarAttackId? PreviousAttackId { get; set; }
+
+    /// <summary>The attacked zone's row on the enemy battlefield, 0 (the Frontline trenches) to 4; null when not
+    /// recorded. Set together with <see cref="Column"/>.</summary>
+    public int? Row { get; set; }
+
+    /// <summary>The attacked zone's column, 0 (left) to 2; null when not recorded.</summary>
+    public int? Column { get; set; }
+
     public virtual GuildWar? War { get; set; }
 }
 
@@ -128,8 +139,9 @@ public sealed class GuildWarEnemy
 
     public GuildWarEnemyUnit? Mow { get; set; }
 
-    /// <summary>Buff ids of the war's season that were active.</summary>
-    public List<string> BuffIds { get; set; } = [];
+    /// <summary>The war's season buffs that were active, each once, with how many zones gave it (the level shown on
+    /// the in-game icon).</summary>
+    public List<GuildWarEnemyBuff> Buffs { get; set; } = [];
 
     /// <summary>A board id of the season's map pool.</summary>
     public string? BoardId { get; set; }
@@ -144,4 +156,19 @@ public sealed class GuildWarEnemyUnit
     public GameDomain.UnitRank? Rank { get; set; }
 
     public GuildWarEnemyUnitState? State { get; set; }
+
+    /// <summary>Health the unit was left on, from the result screen; null when not noted. Sent with
+    /// <see cref="HealthMax"/>.</summary>
+    public int? HealthLeft { get; set; }
+
+    /// <summary>The unit's maximum Health on the result screen; null when not noted.</summary>
+    public int? HealthMax { get; set; }
+}
+
+/// <summary>An active buff and how many of the enemy's zones gave it (each adds a level, and the levels stack).</summary>
+public sealed class GuildWarEnemyBuff
+{
+    public string Id { get; set; } = string.Empty;
+
+    public int Count { get; set; } = 1;
 }

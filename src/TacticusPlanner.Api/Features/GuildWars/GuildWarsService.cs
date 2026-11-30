@@ -47,6 +47,8 @@ public sealed class GuildWarsService(PlannerDbContext db, IGameCatalogProvider c
     {
         GuildWarAttackRuleCode.UnknownZone => "guildWarUnknownZone",
         GuildWarAttackRuleCode.UnknownUnit => "guildWarUnknownUnit",
+        GuildWarAttackRuleCode.UnknownPreviousAttack => "guildWarUnknownPreviousAttack",
+        GuildWarAttackRuleCode.PositionConflict => "guildWarPositionConflict",
         GuildWarAttackRuleCode.UnitDeployed => "guildWarUnitDeployed",
         GuildWarAttackRuleCode.TokensSpent => "guildWarTokensSpent",
         _ => throw new ArgumentOutOfRangeException(nameof(code), code, null),
