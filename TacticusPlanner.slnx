@@ -7,6 +7,7 @@
     <Project Path="src/TacticusPlanner.GameCatalog.Compiler/TacticusPlanner.GameCatalog.Compiler.csproj" />
     <Project Path="src/TacticusPlanner.GameCatalog.Models/TacticusPlanner.GameCatalog.Models.csproj" />
     <Project Path="src/TacticusPlanner.GameDomain/TacticusPlanner.GameDomain.csproj" />
+    <Project Path="src/TacticusPlanner.Jobs/TacticusPlanner.Jobs.csproj" />
     <Project Path="src/TacticusPlanner.Persistence/TacticusPlanner.Persistence.csproj" />
     <Project Path="src/TacticusPlanner.TacticusApi/TacticusPlanner.TacticusApi.csproj" />
   </Folder>
@@ -18,6 +19,7 @@
     <Project Path="tests/TacticusPlanner.Api.IntegrationTests/TacticusPlanner.Api.IntegrationTests.csproj" />
     <Project Path="tests/TacticusPlanner.Api.Tests/TacticusPlanner.Api.Tests.csproj" />
     <Project Path="tests/TacticusPlanner.GameCatalog.Tests/TacticusPlanner.GameCatalog.Tests.csproj" />
+    <Project Path="tests/TacticusPlanner.Jobs.Tests/TacticusPlanner.Jobs.Tests.csproj" />
     <Project Path="tests/TacticusPlanner.Persistence.IntegrationTests/TacticusPlanner.Persistence.IntegrationTests.csproj" />
   </Folder>
 </Solution>
