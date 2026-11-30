@@ -13,7 +13,7 @@ using TacticusPlanner.Persistence;
 namespace TacticusPlanner.Persistence.Migrations
 {
     [DbContext(typeof(PlannerDbContext))]
-    [Migration("20261130034018_AddProjectSortOrder")]
+    [Migration("20261130043905_AddProjectSortOrder")]
     partial class AddProjectSortOrder
     {
         /// <inheritdoc />
@@ -3004,6 +3004,8 @@ namespace TacticusPlanner.Persistence.Migrations
                             b1.Property<Guid>("PlayerDataSnapshotId");
 
                             b1.Property<string>("ActiveCampaignEventId");
+
+                            b1.Property<bool>("BattleAttemptsStale");
 
                             b1.HasKey("PlayerDataSnapshotId");
 
