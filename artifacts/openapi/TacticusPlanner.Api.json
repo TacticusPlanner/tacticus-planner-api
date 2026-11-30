@@ -5721,7 +5721,7 @@
             }
           },
           "502": {
-            "description": "The upstream credential (issueCode guildRaidTokenRejected) or response was rejected.",
+            "description": "The upstream credential (issueCode guildRaidTokenRejected), the credential's owner's guild membership (issueCode guildRaidKeyOwnerNotInGuild) or the upstream response was rejected.",
             "content": {
               "application/problem+json": {
                 "schema": {

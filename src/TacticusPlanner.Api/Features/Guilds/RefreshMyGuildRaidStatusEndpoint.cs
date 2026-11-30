@@ -20,7 +20,8 @@ public sealed class RefreshMyGuildRaidStatusEndpoint : EndpointWithoutRequest<Gu
             summary.Response<GuildRaidStatusResponse>(StatusCodes.Status200OK, "Current Guild Raid status after refresh.");
             summary.Response(StatusCodes.Status404NotFound, "The authenticated profile has not been provisioned.");
             summary.Response(StatusCodes.Status409Conflict, "Guild access, synchronization, or token is not ready.");
-            summary.Response(StatusCodes.Status502BadGateway, "The upstream credential (issueCode guildRaidTokenRejected) or response was rejected.");
+            summary.Response(StatusCodes.Status502BadGateway, "The upstream credential (issueCode guildRaidTokenRejected), the credential's owner's guild membership "
+                + "(issueCode guildRaidKeyOwnerNotInGuild) or the upstream response was rejected.");
             summary.Response(StatusCodes.Status503ServiceUnavailable, "The upstream service is unavailable and no retained status exists.");
         });
     }
