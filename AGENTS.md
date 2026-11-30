@@ -114,7 +114,15 @@ guards it). Keep
 database constraints to keys, foreign keys, uniqueness and nullability (plus
 `ck_goals_global_priority_in_flight`); put range/enum invariants in validators.
 Mark nothing under `Migrations/` by hand: it is generated code (see its
-`.editorconfig`). Through Aspire, use the `api-migrations` resource's
+`.editorconfig`). The one exception is an empty migration: when
+`migrations add` generates an empty `Up`/`Down` because the change has no DDL
+(for example a property added inside an owned JSON column), keep the migration,
+since it records the model snapshot and startup refuses pending model changes.
+Write a comment in `Up` saying what model change it records and why no DDL is
+needed, how rows written before it read the change, and how to remove it
+(delete the property and add another migration; EF ignores a stored JSON key
+the model no longer has). Write a comment in `Down` saying there is nothing to
+undo. `20261130033210_AddLiveProgressBattleAttemptsStale` is the example. Through Aspire, use the `api-migrations` resource's
 `Update Database`/`Reset Database`/`Drop Database` commands (dashboard or
 `aspire resource api-migrations <command> --apphost ...`) instead of manual
 SQL against the local database.

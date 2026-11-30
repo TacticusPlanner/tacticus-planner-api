@@ -62,7 +62,9 @@ See AGENTS.md "Database Migrations".
   or a backfill, and nothing drops data users still need.
 - Database constraints are keys, foreign keys, uniqueness and nullability
   only. Range and enum rules go in validators.
-- Nothing under `Migrations/` is edited by hand.
+- Nothing under `Migrations/` is edited by hand, except the comments an
+  empty migration needs: an empty `Up`/`Down` without a comment saying what
+  model change it records and how to remove it is a finding.
 
 ## 3. Security and auth
 

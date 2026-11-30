@@ -2998,6 +2998,8 @@ namespace TacticusPlanner.Persistence.Migrations
 
                             b1.Property<string>("ActiveCampaignEventId");
 
+                            b1.Property<bool>("BattleAttemptsStale");
+
                             b1.HasKey("PlayerDataSnapshotId");
 
                             b1.ToTable("player_data_snapshots");
