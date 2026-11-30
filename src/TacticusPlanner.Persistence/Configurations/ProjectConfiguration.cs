@@ -24,6 +24,7 @@ public sealed class ProjectConfiguration : IEntityTypeConfiguration<Project>
         builder.Property(entity => entity.Type).HasConversion<string>().IsRequired();
         builder.Property(entity => entity.TargetKind).HasConversion<string>();
         builder.Property(entity => entity.TargetEventId).HasMaxLength(ProjectValidation.MaxTargetEventIdLength);
+        builder.Property(entity => entity.SortOrder).IsRequired();
         builder.Property(entity => entity.Revision).IsConcurrencyToken();
         builder.Property(entity => entity.CreatedAt).IsRequired();
         builder.Property(entity => entity.UpdatedAt).IsRequired();

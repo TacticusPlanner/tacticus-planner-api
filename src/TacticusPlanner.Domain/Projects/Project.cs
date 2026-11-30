@@ -32,6 +32,12 @@ public class Project : BaseEntity<ProjectId>, IRevisionedEntity
 
     public string? TargetEventId { get; set; }
 
+    /// <summary>Where the project sits in the profile's project list, ascending (ties by creation time). The
+    /// Default project is always listed first whatever its value. A new project goes to the bottom; archiving keeps
+    /// the value, so a restored project returns near where it was. Display order only: it never changes goal
+    /// priority.</summary>
+    public int SortOrder { get; set; }
+
     public virtual Profile? Profile { get; set; }
 
     public virtual ICollection<ProjectGoal> ProjectGoals { get; set; } = new List<ProjectGoal>();

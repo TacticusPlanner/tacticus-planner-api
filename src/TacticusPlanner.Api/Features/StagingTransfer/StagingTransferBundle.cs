@@ -110,6 +110,9 @@ public sealed record StagingTransferProject
 
     public string? TargetEventId { get; init; }
 
+    /// <summary>The project's place in the list; absent (0) in bundles exported before project ordering.</summary>
+    public int SortOrder { get; init; }
+
     public List<Guid> GoalIds { get; init; } = [];
 
     public DateTimeOffset CreatedAt { get; init; }

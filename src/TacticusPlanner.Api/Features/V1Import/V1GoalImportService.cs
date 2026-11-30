@@ -1047,6 +1047,7 @@ public sealed class V1GoalImportService(
 
             if (pending.Count > 0)
             {
+                project.SortOrder = await db.NextProjectSortOrderAsync(ct);
                 db.Projects.Add(project);
             }
 

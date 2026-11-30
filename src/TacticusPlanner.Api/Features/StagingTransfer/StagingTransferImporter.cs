@@ -125,6 +125,7 @@ public sealed class StagingTransferImporter(PlannerDbContext db, TimeProvider ti
                     Type = source.Type,
                     TargetKind = source.TargetKind,
                     TargetEventId = source.TargetEventId,
+                    SortOrder = source.SortOrder,
                 };
                 var linkedAt = now;
                 foreach (var goalId in source.GoalIds.Distinct().Where(goalIds.ContainsKey))

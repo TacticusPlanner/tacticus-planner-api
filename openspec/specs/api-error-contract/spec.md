@@ -45,7 +45,7 @@ After headers start, the API SHALL NOT append a problem document or rewrite stat
 
 ### Requirement: Conflicts carry the current state
 
-Every 409 SHALL carry `issueCode` naming the conflict (`goalRevisionStale`, `goalOrderStale`, `slotOccupied`, `membershipStale`, `projectRevisionStale`, `legendaryEventPlanStale`, `legendaryEventOrderSetMismatch`, `tacticusUserIdInUse`, `concurrency`) and, where the conflicting resource is known, its current representation under `current` as its read endpoint returns, so the client can resynchronise without a second read.
+Every 409 SHALL carry `issueCode` naming the conflict (`goalRevisionStale`, `goalOrderStale`, `slotOccupied`, `membershipStale`, `projectRevisionStale`, `legendaryEventPlanStale`, `legendaryEventOrderSetMismatch`, `projectOrderSetMismatch`, `projectOrderDuplicate`, `tacticusUserIdInUse`, `concurrency`) and, where the conflicting resource is known, its current representation under `current` as its read endpoint returns, so the client can resynchronise without a second read.
 
 #### Scenario: Stale goal revision
 
