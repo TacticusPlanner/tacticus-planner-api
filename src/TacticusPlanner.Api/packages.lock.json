@@ -731,6 +731,7 @@
       "tacticusplanner.tacticusapi": {
         "type": "Project",
         "dependencies": {
+          "Microsoft.Extensions.Http.Resilience": "[10.11.1, )",
           "Refit": "[17.0.0, )",
           "Refit.HttpClientFactory": "[17.0.0, )"
         }
