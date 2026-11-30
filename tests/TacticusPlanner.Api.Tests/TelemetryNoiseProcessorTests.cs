@@ -255,11 +255,30 @@ public sealed class TelemetryNoiseProcessorTests
         Assert.Equal(ActivityStatusCode.Error, Assert.Single(exported, activity => activity.Kind == ActivityKind.Client).Status);
     }
 
+    [Fact]
+    public async Task TheDeadlineComesFromTheTotalTimeoutsOwnGenerator()
+    {
+        using var upstream = new Upstream(respondFrom: int.MaxValue);
+        // The total timeout comes from a generator (700 ms) instead of its 30 s default: the deadline must follow
+        // what the generator returned when the timer started, so retried attempts are still dropped.
+        var (exported, host) = BuildHost(totalTimeoutGenerator: TimeSpan.FromMilliseconds(700));
+        using (host)
+        {
+            var client = host.Services.GetRequiredService<IHttpClientFactory>().CreateClient("upstream");
+
+            await Assert.ThrowsAsync<Polly.Timeout.TimeoutRejectedException>(
+                () => client.GetAsync(upstream.Uri, TestContext.Current.CancellationToken));
+        }
+
+        Assert.True(upstream.Connections > 1);
+        Assert.Equal(ActivityStatusCode.Error, Assert.Single(exported, activity => activity.Kind == ActivityKind.Client).Status);
+    }
+
     /// <summary>The real ServiceDefaults pipeline (resilience handler, HttpClient tracing, this processor) with short
     /// timeouts: 200 ms per attempt, 700 ms in total, and a constant <paramref name="retryDelay"/> (none by default)
     /// between attempts; <paramref name="configure"/> adjusts the retry options further.</summary>
     private static (List<Activity> Exported, IHost Host) BuildHost(
-        TimeSpan retryDelay = default, Action<HttpRetryStrategyOptions>? configure = null)
+        TimeSpan retryDelay = default, Action<HttpRetryStrategyOptions>? configure = null, TimeSpan? totalTimeoutGenerator = null)
     {
         var exported = new List<Activity>();
         var builder = Host.CreateApplicationBuilder();
@@ -268,10 +287,17 @@ public sealed class TelemetryNoiseProcessorTests
         builder.Services.ConfigureOpenTelemetryTracerProvider(tracing => tracing
             .AddProcessor(_ => new SimpleActivityExportProcessor(new CollectingExporter(exported))));
         builder.Services.AddHttpClient("upstream");
+        if (totalTimeoutGenerator is { } generated)
+        {
+            // Configured before ServiceDefaults' post-configuration, the way a client's own handler options are.
+            builder.Services.ConfigureAll<HttpStandardResilienceOptions>(options =>
+                options.TotalRequestTimeout.TimeoutGenerator = _ => ValueTask.FromResult(generated));
+        }
+
         builder.Services.PostConfigureAll<HttpStandardResilienceOptions>(options =>
         {
             options.AttemptTimeout.Timeout = TimeSpan.FromMilliseconds(200);
-            options.TotalRequestTimeout.Timeout = TimeSpan.FromMilliseconds(700);
+            options.TotalRequestTimeout.Timeout = totalTimeoutGenerator is null ? TimeSpan.FromMilliseconds(700) : TimeSpan.FromSeconds(30);
             options.Retry.Delay = retryDelay;
             options.Retry.BackoffType = DelayBackoffType.Constant;
             options.Retry.UseJitter = false;
