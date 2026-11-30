@@ -142,10 +142,11 @@ public static class GuildWarRules
     {
         var byId = war.Attacks.ToDictionary(attack => attack.Id);
         var seen = new HashSet<GuildWarAttackId>();
-        for (GuildWarAttackId? id = previousId; id is { } current; id = byId[current].PreviousAttackId)
+        for (GuildWarAttackId? id = previousId; id is { } current;)
         {
-            if (!byId.ContainsKey(current) || current == replacing?.Id || !seen.Add(current))
+            if (!byId.TryGetValue(current, out var attack) || current == replacing?.Id || !seen.Add(current))
                 return false;
+            id = attack.PreviousAttackId;
         }
 
         return true;
