@@ -1,5 +1,11 @@
 using System.Diagnostics;
+using System.Net;
+using System.Net.Sockets;
+using System.Text;
 using Microsoft.AspNetCore.Http;
+using Microsoft.Extensions.DependencyInjection;
+using Microsoft.Extensions.Hosting;
+using Microsoft.Extensions.Http.Resilience;
 using OpenTelemetry;
 using OpenTelemetry.Trace;
 using TacticusPlanner.ServiceDefaults;
@@ -152,5 +158,149 @@ public sealed class TelemetryNoiseProcessorTests
         }, accessor);
 
         Assert.Equal("failed", Assert.Single(exported).DisplayName);
+    }
+
+    [Fact]
+    public async Task AttemptsThatTimedOutAndWereRetriedAreDroppedAndTheLastOneIsKept()
+    {
+        using var upstream = new Upstream(respondFrom: int.MaxValue);
+        var (exported, host) = BuildHost();
+        using (host)
+        {
+            var client = host.Services.GetRequiredService<IHttpClientFactory>().CreateClient("upstream");
+
+            await Assert.ThrowsAsync<Polly.Timeout.TimeoutRejectedException>(
+                () => client.GetAsync(upstream.Uri, TestContext.Current.CancellationToken));
+        }
+
+        // Several attempts timed out before the total timeout cut the last one; only that one is reported.
+        Assert.True(upstream.Connections > 1);
+        var span = Assert.Single(exported, activity => activity.Kind == ActivityKind.Client);
+        Assert.Equal(ActivityStatusCode.Error, span.Status);
+    }
+
+    [Fact]
+    public async Task AnAttemptThatTimedOutBeforeARetrySucceededIsDropped()
+    {
+        using var upstream = new Upstream(respondFrom: 2);
+        var (exported, host) = BuildHost();
+        using (host)
+        {
+            var client = host.Services.GetRequiredService<IHttpClientFactory>().CreateClient("upstream");
+
+            using var response = await client.GetAsync(upstream.Uri, TestContext.Current.CancellationToken);
+            Assert.Equal(HttpStatusCode.OK, response.StatusCode);
+        }
+
+        var span = Assert.Single(exported, activity => activity.Kind == ActivityKind.Client);
+        Assert.NotEqual(ActivityStatusCode.Error, span.Status);
+    }
+
+    [Fact]
+    public async Task ATimedOutAttemptThatIsNotRetriedIsKept()
+    {
+        using var upstream = new Upstream(respondFrom: int.MaxValue);
+        var (exported, host) = BuildHost();
+        using (host)
+        {
+            var client = host.Services.GetRequiredService<IHttpClientFactory>().CreateClient("upstream");
+
+            // ServiceDefaults never retries an unsafe method, so its attempt timeout is the final outcome.
+            using var content = new StringContent("{}");
+            await Assert.ThrowsAsync<Polly.Timeout.TimeoutRejectedException>(
+                () => client.PostAsync(upstream.Uri, content, TestContext.Current.CancellationToken));
+        }
+
+        Assert.Equal(1, upstream.Connections);
+        Assert.Equal(ActivityStatusCode.Error, Assert.Single(exported, activity => activity.Kind == ActivityKind.Client).Status);
+    }
+
+    /// <summary>The real ServiceDefaults pipeline (resilience handler, HttpClient tracing, this processor) with short
+    /// timeouts: 200 ms per attempt, 700 ms in total, no delay between attempts.</summary>
+    private static (List<Activity> Exported, IHost Host) BuildHost()
+    {
+        var exported = new List<Activity>();
+        var builder = Host.CreateApplicationBuilder();
+        builder.AddServiceDefaults();
+        builder.Services.ConfigureOpenTelemetryTracerProvider(tracing => tracing
+            .AddProcessor(new SimpleActivityExportProcessor(new CollectingExporter(exported))));
+        builder.Services.AddHttpClient("upstream");
+        builder.Services.PostConfigureAll<HttpStandardResilienceOptions>(options =>
+        {
+            options.AttemptTimeout.Timeout = TimeSpan.FromMilliseconds(200);
+            options.TotalRequestTimeout.Timeout = TimeSpan.FromMilliseconds(700);
+            options.Retry.Delay = TimeSpan.Zero;
+        });
+        var host = builder.Build();
+        host.Services.GetRequiredService<TracerProvider>();
+        return (exported, host);
+    }
+
+    /// <summary>A loopback HTTP server that never answers its first connections and answers 200 from connection
+    /// number <c>respondFrom</c> on.</summary>
+    private sealed class Upstream : IDisposable
+    {
+        private readonly TcpListener listener = new(IPAddress.Loopback, 0);
+        private readonly CancellationTokenSource stop = new();
+        private readonly List<TcpClient> clients = [];
+        private int connections;
+
+        public Upstream(int respondFrom)
+        {
+            listener.Start();
+            Uri = new Uri($"http://127.0.0.1:{((IPEndPoint)listener.LocalEndpoint).Port}/resource");
+            _ = AcceptAsync(respondFrom);
+        }
+
+        public Uri Uri { get; }
+
+        public int Connections => Volatile.Read(ref connections);
+
+        public void Dispose()
+        {
+            stop.Cancel();
+            listener.Stop();
+            lock (clients)
+            {
+                clients.ForEach(client => client.Dispose());
+            }
+
+            stop.Dispose();
+        }
+
+        private async Task AcceptAsync(int respondFrom)
+        {
+            try
+            {
+                while (true)
+                {
+                    var client = await listener.AcceptTcpClientAsync(stop.Token);
+                    lock (clients)
+                    {
+                        clients.Add(client);
+                    }
+
+                    if (Interlocked.Increment(ref connections) >= respondFrom)
+                    {
+                        _ = RespondAsync(client);
+                    }
+                }
+            }
+            catch (OperationCanceledException)
+            {
+            }
+        }
+
+        private async Task RespondAsync(TcpClient client)
+        {
+            var stream = client.GetStream();
+            // The request headers end with a blank line; the body (if any) is not read.
+            using var reader = new StreamReader(stream, Encoding.ASCII, leaveOpen: true);
+            while (!string.IsNullOrEmpty(await reader.ReadLineAsync(stop.Token)))
+            {
+            }
+
+            await stream.WriteAsync("HTTP/1.1 200 OK\r\nContent-Length: 0\r\n\r\n"u8.ToArray(), stop.Token);
+        }
     }
 }

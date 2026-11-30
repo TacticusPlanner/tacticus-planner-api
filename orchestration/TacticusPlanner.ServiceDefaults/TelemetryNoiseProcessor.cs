@@ -14,6 +14,9 @@ namespace TacticusPlanner.ServiceDefaults;
 /// <item>Database spans that succeeded faster than <see cref="SlowDatabaseSpan"/> are dropped. Failed and slow ones are kept.</item>
 /// <item>An outgoing span that failed by cancellation is dropped when the caller had already closed the request, since
 /// the cancellation is the caller's doing. The request itself is still exported (as a 499).</item>
+/// <item>An outgoing span that failed by cancellation is dropped when its resilience attempt timed out and the attempt
+/// will be retried (see <see cref="ResilienceAttemptScope"/>): a retry that recovers left nothing to report, and one
+/// that doesn't ends in a total timeout whose last attempt is kept.</item>
 /// </list>
 /// </summary>
 public sealed class TelemetryNoiseProcessor(IHttpContextAccessor? httpContextAccessor) : BaseProcessor<Activity>
@@ -46,7 +49,8 @@ public sealed class TelemetryNoiseProcessor(IHttpContextAccessor? httpContextAcc
         if (data.Status == ActivityStatusCode.Error)
         {
             if (FailedFromCancellation(data)
-                && httpContextAccessor?.HttpContext?.RequestAborted.IsCancellationRequested == true)
+                && (httpContextAccessor?.HttpContext?.RequestAborted.IsCancellationRequested == true
+                    || WillBeRetried(data)))
             {
                 Drop(data);
             }
@@ -66,6 +70,13 @@ public sealed class TelemetryNoiseProcessor(IHttpContextAccessor? httpContextAcc
         IsCancellation(activity.GetTagItem("error.type") as string)
         || activity.Events.Any(spanEvent => spanEvent.Name == "exception"
             && IsCancellation(spanEvent.Tags.FirstOrDefault(tag => tag.Key == "exception.type").Value as string));
+
+    /// <summary>A cancelled attempt whose request still has budget and retries left was cut by its attempt timeout,
+    /// and the retry strategy repeats it when the method is safe (ServiceDefaults disables retries for the others).</summary>
+    private static bool WillBeRetried(Activity activity) =>
+        ResilienceAttemptScope.RetryFollowsTimeout
+        && activity.GetTagItem("http.request.method") is string method
+        && (HttpMethods.IsGet(method) || HttpMethods.IsHead(method) || HttpMethods.IsOptions(method) || HttpMethods.IsTrace(method));
 
     private static bool IsCancellation(string? type) =>
         type is not null && type.Contains("Cancel", StringComparison.OrdinalIgnoreCase);
