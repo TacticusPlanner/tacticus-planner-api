@@ -126,6 +126,7 @@ public sealed partial class PlayerDataSyncService(
         catch (Exception exception) when (exception is ApiExceptionBase or HttpRequestException
             || (exception is TaskCanceledException && !ct.IsCancellationRequested))
         {
+            LogUpstreamUnavailable(logger, exception);
             await db.SaveChangesAsync(ct);
             return new PlayerDataSyncResult.UpstreamUnavailable();
         }
@@ -276,6 +277,9 @@ public sealed partial class PlayerDataSyncService(
 
     [LoggerMessage(Level = LogLevel.Warning, Message = "Post-sync step {Step} failed; the sync was kept.")]
     private static partial void DefaultStepFailed(ILogger logger, Exception exception, string step);
+
+    [LoggerMessage(Level = LogLevel.Warning, Message = "The Tacticus player fetch failed; the sync is answered as upstream unavailable.")]
+    private static partial void LogUpstreamUnavailable(ILogger logger, Exception exception);
 
     /// <summary>Writes only the chunks whose hash changed, plus the metadata, as one statement predicated on the
     /// revision read before the upstream fetch. <c>ExecuteUpdateAsync</c> cannot set the owned-JSON chunk columns
