@@ -8,6 +8,13 @@ public sealed class LiveProgressChunk
     /// used to live on <see cref="CampaignProgressRecord"/> — this changes daily, that doesn't.</summary>
     public List<BattleAttemptRecord> BattleAttempts { get; set; } = [];
 
+    /// <summary>True when <see cref="BattleAttempts"/> are the counters of a day before the last daily reset
+    /// (00:00 UTC): until the player opens the game after the reset, the Tacticus API keeps returning the
+    /// previous day's counters, which carry no date. Set when a sync after the reset returns exactly the
+    /// counters the last sync before it stored, and kept while they stay unchanged. Clients count no
+    /// battle attempts for today while it is set.</summary>
+    public bool BattleAttemptsStale { get; set; }
+
     /// <summary>The <see cref="CampaignProgressRecord.TacticusCampaignId"/> of whichever event-type
     /// campaign is currently present in the synced response, if any.</summary>
     public CampaignId? ActiveCampaignEventId { get; set; }

@@ -130,8 +130,11 @@ public sealed partial class PlayerDataSyncService(
             return new PlayerDataSyncResult.UpstreamUnavailable();
         }
 
-        var transformed = transformer.Transform(response);
         var syncedAt = timeProvider.GetUtcNow();
+        var battleAttemptsBaseline = stored is null
+            ? BattleAttemptsBaseline.None(syncedAt)
+            : BattleAttemptsBaseline.From(stored.LiveProgress, stored.SyncedAt, syncedAt);
+        var transformed = transformer.Transform(response, battleAttemptsBaseline);
 
         try
         {
@@ -160,9 +163,9 @@ public sealed partial class PlayerDataSyncService(
     {
         var row = await db.PlayerDataSnapshots.AsNoTracking()
             .Where(entity => entity.Id == profileId)
-            .Select(entity => new { entity.Revision, entity.ChunkHashes })
+            .Select(entity => new { entity.Revision, entity.ChunkHashes, entity.SyncedAt, entity.LiveProgress })
             .FirstOrDefaultAsync(ct);
-        return row is null ? null : new StoredSnapshot(row.Revision, row.ChunkHashes);
+        return row is null ? null : new StoredSnapshot(row.Revision, row.ChunkHashes, row.SyncedAt, row.LiveProgress);
     }
 
     private async Task<Domain.Profiles.TacticusIntegration?> LoadIntegrationAsync(ProfileId profileId, DateTimeOffset attemptedAt, CancellationToken ct)
@@ -385,7 +388,10 @@ public interface IPlayerDataSyncPostWriteStep
     void Discard();
 }
 
-internal sealed record StoredSnapshot(long Revision, Dictionary<string, string> ChunkHashes);
+/// <summary>What a sync reads of the stored snapshot before its upstream fetch: the revision its write is predicated on,
+/// the chunk hashes it diffs against, and the live progress and sync time that tell a replayed pre-reset day apart.</summary>
+internal sealed record StoredSnapshot(
+    long Revision, Dictionary<string, string> ChunkHashes, DateTimeOffset SyncedAt, LiveProgressChunk LiveProgress);
 
 public abstract record PlayerDataSyncResult
 {
