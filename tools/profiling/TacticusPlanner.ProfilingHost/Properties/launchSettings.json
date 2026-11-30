@@ -1,0 +1,13 @@
+{
+  "profiles": {
+    "Profiling": {
+      "commandName": "Project",
+      "environmentVariables": {
+        "DOTNET_PROCESSOR_COUNT": "1",
+        "DOTNET_GCHeapHardLimit": "0x28000000",
+        "DOTNET_GCConserveMemory": "5",
+        "DOTNET_EnableDiagnostics": "1"
+      }
+    }
+  }
+}
