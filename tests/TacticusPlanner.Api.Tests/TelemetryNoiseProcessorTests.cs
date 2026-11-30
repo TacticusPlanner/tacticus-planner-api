@@ -256,6 +256,25 @@ public sealed class TelemetryNoiseProcessorTests
     }
 
     [Fact]
+    public async Task ATimedOutAttemptIsKeptWhenARetryCallbackCanOutlastTheTotalTimeout()
+    {
+        using var upstream = new Upstream(respondFrom: int.MaxValue);
+        // No backoff, but a client's own OnRetry waits 1 s on the request's token, so the total timeout ends the
+        // request inside the callback before a second attempt starts.
+        var (exported, host) = BuildHost(configure: retry =>
+            retry.OnRetry = arguments => new ValueTask(Task.Delay(TimeSpan.FromSeconds(1), arguments.Context.CancellationToken)));
+        using (host)
+        {
+            var client = host.Services.GetRequiredService<IHttpClientFactory>().CreateClient("upstream");
+
+            await Assert.ThrowsAnyAsync<Exception>(() => client.GetAsync(upstream.Uri, TestContext.Current.CancellationToken));
+        }
+
+        Assert.Equal(1, upstream.Connections);
+        Assert.Equal(ActivityStatusCode.Error, Assert.Single(exported, activity => activity.Kind == ActivityKind.Client).Status);
+    }
+
+    [Fact]
     public async Task TheDeadlineComesFromTheTotalTimeoutsOwnGenerator()
     {
         using var upstream = new Upstream(respondFrom: int.MaxValue);

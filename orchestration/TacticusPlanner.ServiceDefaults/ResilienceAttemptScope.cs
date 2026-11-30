@@ -75,7 +75,11 @@ internal static class ResilienceAttemptScope
             Current.Value = new Attempt(
                 hasRetriesLeft,
                 context.Properties.TryGetValue(DeadlineKey, out var deadline) ? deadline : null,
-                hasRetriesLeft ? NextDelayBound(options.Retry, number) : null,
+                // Polly awaits these callbacks between a timed-out attempt and the next one; a client's own can take
+                // any time, so the wait can't be bounded with them in place.
+                hasRetriesLeft && options.Retry.OnRetry is null && options.AttemptTimeout.OnTimeout is null
+                    ? NextDelayBound(options.Retry, number)
+                    : null,
                 context.CancellationToken);
             return configured?.Invoke(arguments) ?? ValueTask.FromResult(attemptTimeout.Timeout);
         };
