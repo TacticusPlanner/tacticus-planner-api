@@ -58,6 +58,10 @@ public static class Extensions
             // memory grew with uptime in prod (Microsoft.Extensions.ServiceDiscovery 10.11.1).
         });
 
+        // Every standard handler, including one a client adds in place of the default above, marks its attempts so
+        // the telemetry noise processor can drop an attempt that timed out and is retried.
+        builder.Services.PostConfigureAll<HttpStandardResilienceOptions>(ResilienceAttemptScope.Track);
+
         return builder;
     }
 
