@@ -292,6 +292,117 @@ public sealed class PlayerDataTransformerTests
             b.Type == "Extremis" && b.BattleIndex == 0 && b.AttemptsUsed == 2);
     }
 
+    private static readonly DateTimeOffset AfterReset = new(2026, 11, 21, 0, 30, 0, TimeSpan.Zero);
+
+    private static BattleAttemptsBaseline BaselineOf(
+        PlayerDataTransformResult stored, DateTimeOffset storedSyncedAt, DateTimeOffset now) =>
+        BattleAttemptsBaseline.From(stored.LiveProgress, storedSyncedAt, now);
+
+    [Fact]
+    public void FlagsBattleAttemptsStaleWhenASyncAfterTheResetReplaysThePreviousDaysCounters()
+    {
+        var transformer = CreateTransformer();
+        var lastSyncYesterday = transformer.Transform(BuildResponse());
+
+        var result = transformer.Transform(
+            BuildResponse(), BaselineOf(lastSyncYesterday, AfterReset.AddHours(-1), AfterReset));
+
+        Assert.True(result.LiveProgress.BattleAttemptsStale);
+        // The raw counters are kept: the next sync compares against them.
+        Assert.Equal(lastSyncYesterday.LiveProgress.BattleAttempts.Count, result.LiveProgress.BattleAttempts.Count);
+        Assert.NotEqual(
+            lastSyncYesterday.ChunkHashes[PlayerDataChunkKeys.LiveProgress],
+            result.ChunkHashes[PlayerDataChunkKeys.LiveProgress]);
+    }
+
+    [Fact]
+    public void ComparesBattleAttemptsRegardlessOfTheOrderTheTacticusApiListsThem()
+    {
+        var transformer = CreateTransformer();
+        var lastSyncYesterday = transformer.Transform(BuildResponse());
+        var reordered = DefaultCampaigns();
+        reordered.Reverse();
+        foreach (var campaign in reordered)
+        {
+            campaign.Battles!.Reverse();
+        }
+
+        var result = transformer.Transform(
+            BuildResponse("hash-1", reordered), BaselineOf(lastSyncYesterday, AfterReset.AddHours(-1), AfterReset));
+
+        Assert.True(result.LiveProgress.BattleAttemptsStale);
+    }
+
+    [Fact]
+    public void KeepsBattleAttemptsStaleWhileTheyStayUnchangedOnLaterSyncsTheSameDay()
+    {
+        var transformer = CreateTransformer();
+        var lastSyncYesterday = transformer.Transform(BuildResponse());
+        var firstAfterReset = transformer.Transform(
+            BuildResponse(), BaselineOf(lastSyncYesterday, AfterReset.AddHours(-1), AfterReset));
+
+        var result = transformer.Transform(
+            BuildResponse(), BaselineOf(firstAfterReset, AfterReset, AfterReset.AddHours(1)));
+
+        Assert.True(result.LiveProgress.BattleAttemptsStale);
+    }
+
+    [Fact]
+    public void TreatsChangedCountersAfterTheResetAsTodays()
+    {
+        var transformer = CreateTransformer();
+        var lastSyncYesterday = transformer.Transform(BuildResponse());
+        var raidedToday = DefaultCampaigns();
+        raidedToday[0].Battles![1] = new CampaignLevel { BattleIndex = 2, AttemptsLeft = 1, AttemptsUsed = 2 };
+
+        var result = transformer.Transform(
+            BuildResponse("hash-1", raidedToday), BaselineOf(lastSyncYesterday, AfterReset.AddHours(-1), AfterReset));
+
+        Assert.False(result.LiveProgress.BattleAttemptsStale);
+    }
+
+    [Fact]
+    public void DoesNotFlagUnchangedCountersWhenThePreviousSyncWasAlreadyToday()
+    {
+        var transformer = CreateTransformer();
+        var earlierToday = transformer.Transform(BuildResponse());
+
+        var result = transformer.Transform(
+            BuildResponse(), BaselineOf(earlierToday, AfterReset.AddMinutes(-20), AfterReset.AddHours(2)));
+
+        Assert.False(result.LiveProgress.BattleAttemptsStale);
+    }
+
+    [Fact]
+    public void NeverFlagsAnEmptyListOfBattleAttempts()
+    {
+        var transformer = CreateTransformer();
+        var noAttempts = transformer.Transform(BuildResponse("hash-1", []));
+
+        var result = transformer.Transform(
+            BuildResponse("hash-1", []), BaselineOf(noAttempts, AfterReset.AddHours(-1), AfterReset));
+
+        Assert.False(result.LiveProgress.BattleAttemptsStale);
+    }
+
+    [Fact]
+    public void DoesNotFlagBattleAttemptsWithoutAPreviousSync()
+    {
+        var result = CreateTransformer().Transform(BuildResponse());
+
+        Assert.False(result.LiveProgress.BattleAttemptsStale);
+    }
+
+    [Theory]
+    [InlineData("2026-11-21T00:00:00+00:00", "2026-11-21T00:00:00+00:00")]
+    [InlineData("2026-11-21T23:59:59+00:00", "2026-11-21T00:00:00+00:00")]
+    // A non-UTC offset still resets at midnight UTC: 01:30 at +02:00 is 23:30 UTC the day before.
+    [InlineData("2026-11-21T01:30:00+02:00", "2026-11-20T00:00:00+00:00")]
+    public void TheDailyResetIsMidnightUtc(string now, string expected) =>
+        Assert.Equal(
+            DateTimeOffset.Parse(expected, System.Globalization.CultureInfo.InvariantCulture),
+            BattleAttemptsBaseline.LastDailyResetAt(DateTimeOffset.Parse(now, System.Globalization.CultureInfo.InvariantCulture)));
+
     [Fact]
     public void MapsLreLanesOntoNamedAlphaBetaGammaTracksMatchingTheCatalogsLreModel()
     {

@@ -80,3 +80,31 @@ This applies uniformly to every campaign, not only campaign events: a standing c
 - **GIVEN** an upstream synchronization response contains a standing (non-event) campaign's progress entry with `type` `Elite`
 - **WHEN** battle-attempt records are derived from that entry
 - **THEN** each derived battle-attempt record carries `type: "Elite"`
+
+### Requirement: Battle attempts replayed from a day before the daily reset are flagged stale
+
+The `live-progress` chunk SHALL carry `battleAttemptsStale`. Upstream battle-attempt counters carry no date, and until the player opens the game after the daily reset (00:00 UTC) the upstream keeps returning the previous day's counters. A sync SHALL set `battleAttemptsStale` to true when its battle attempts are non-empty and identical (same campaign id, type, battle index, attempts left and attempts used, in any order) to the stored ones, and the stored ones were either synced before the most recent 00:00 UTC or already flagged stale. Any other sync, including the first one, SHALL set it to false. The battle attempts themselves SHALL still be stored as returned, so the next sync can compare against them. Clients SHALL count no battle attempts for today while the flag is set.
+
+#### Scenario: The first sync after the reset replays yesterday's counters
+
+- **GIVEN** the stored snapshot was synced at 23:30 UTC with battle attempts `A`
+- **WHEN** a sync at 00:30 UTC the next day returns exactly the battle attempts `A`
+- **THEN** the stored `live-progress` keeps the battle attempts `A` and has `battleAttemptsStale: true`
+
+#### Scenario: The counters stay unchanged on a later sync the same day
+
+- **GIVEN** the stored `live-progress` has `battleAttemptsStale: true` and was synced after the last reset
+- **WHEN** a sync returns the same battle attempts again
+- **THEN** `battleAttemptsStale` stays true
+
+#### Scenario: The player has raided since the reset
+
+- **GIVEN** the stored snapshot was synced before the last reset, or is flagged stale
+- **WHEN** a sync returns battle attempts that differ in any counter
+- **THEN** `battleAttemptsStale` is false
+
+#### Scenario: Unchanged counters on the same day are today's
+
+- **GIVEN** the stored snapshot was synced after the last reset and is not flagged stale
+- **WHEN** a sync returns the same battle attempts
+- **THEN** `battleAttemptsStale` is false

@@ -394,6 +394,70 @@ public sealed class PlayerDataSyncEndpointTests(PlannerApiFactory factory) : ICl
         }
     }
 
+    [Fact]
+    public async Task SyncAfterTheDailyResetFlagsReplayedPreviousDayBattleAttemptsStaleUntilTheyChange()
+    {
+        var subject = NewSubject();
+        var token = $"stale-attempts-{Guid.NewGuid()}";
+        factory.TacticusApi.ConfigurePlayerResponse(token, PlayerResponseWithAttemptsUsed(1));
+        var client = await CreateProvisionedClientAsync(subject);
+        await ConfigureTacticusKeyAsync(client, token);
+        await client.PostAsync("/api/v1/player-data/sync", null, TestContext.Current.CancellationToken);
+        Assert.False((await GetStoredLiveProgressAsync(subject)).BattleAttemptsStale);
+
+        // The last sync was yesterday, written before the stale flag existed; today's sync replays its counters.
+        await MoveSyncBeforeTheLastResetAndDropTheStaleFlagAsync(subject);
+        await client.PostAsync("/api/v1/player-data/sync", null, TestContext.Current.CancellationToken);
+        var replayed = await GetStoredLiveProgressAsync(subject);
+        Assert.True(replayed.BattleAttemptsStale);
+        Assert.Equal(1, Assert.Single(replayed.BattleAttempts).AttemptsUsed);
+
+        // Still unchanged on a later sync the same day: still yesterday's.
+        await client.PostAsync("/api/v1/player-data/sync", null, TestContext.Current.CancellationToken);
+        Assert.True((await GetStoredLiveProgressAsync(subject)).BattleAttemptsStale);
+
+        // The player opened the game and raided: the counters are today's.
+        factory.TacticusApi.ConfigurePlayerResponse(token, PlayerResponseWithAttemptsUsed(2));
+        await client.PostAsync("/api/v1/player-data/sync", null, TestContext.Current.CancellationToken);
+        var today = await GetStoredLiveProgressAsync(subject);
+        Assert.False(today.BattleAttemptsStale);
+        Assert.Equal(2, Assert.Single(today.BattleAttempts).AttemptsUsed);
+    }
+
+    private static PlayerResponse PlayerResponseWithAttemptsUsed(int attemptsUsed)
+    {
+        var response = FakeTacticusApi.BuildPlayerResponse();
+        var battle = response.Player!.Progress!.Campaigns!
+            .Single(campaign => campaign.Id == FakeTacticusApi.CampaignId)
+            .Battles!.Single();
+        battle.AttemptsUsed = attemptsUsed;
+        battle.AttemptsLeft = 3 - attemptsUsed;
+        return response;
+    }
+
+    private async Task MoveSyncBeforeTheLastResetAndDropTheStaleFlagAsync(string subject)
+    {
+        using var scope = factory.Services.CreateScope();
+        var db = scope.ServiceProvider.GetRequiredService<PlannerDbContext>();
+        var id = await db.PlayerDataSnapshots.IgnoreQueryFilters()
+            .Where(entity => entity.Profile!.Subject == subject)
+            .Select(entity => entity.Id)
+            .SingleAsync(TestContext.Current.CancellationToken);
+        var yesterday = BattleAttemptsBaseline.LastDailyResetAt(DateTimeOffset.UtcNow).AddHours(-1);
+        await db.Database.ExecuteSqlAsync(
+            $"UPDATE player_data_snapshots SET synced_at = {yesterday}, live_progress = live_progress - 'BattleAttemptsStale' WHERE id = {id.Value}",
+            TestContext.Current.CancellationToken);
+    }
+
+    private async Task<Domain.PlayerData.Chunks.LiveProgressChunk> GetStoredLiveProgressAsync(string subject)
+    {
+        using var scope = factory.Services.CreateScope();
+        var db = scope.ServiceProvider.GetRequiredService<PlannerDbContext>();
+        var snapshot = await db.PlayerDataSnapshots.IgnoreQueryFilters().AsNoTracking()
+            .SingleAsync(entity => entity.Profile!.Subject == subject, TestContext.Current.CancellationToken);
+        return snapshot.LiveProgress;
+    }
+
     private async Task<int> StoredRankAsync(string subject)
     {
         using var scope = factory.Services.CreateScope();
