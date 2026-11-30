@@ -132,7 +132,7 @@ public sealed partial class PlayerDataSyncService(
 
         var syncedAt = timeProvider.GetUtcNow();
         var battleAttemptsBaseline = stored is null
-            ? null
+            ? BattleAttemptsBaseline.None(syncedAt)
             : BattleAttemptsBaseline.From(stored.LiveProgress, stored.SyncedAt, syncedAt);
         var transformed = transformer.Transform(response, battleAttemptsBaseline);
 

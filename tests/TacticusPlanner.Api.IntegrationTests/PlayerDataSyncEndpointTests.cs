@@ -426,13 +426,31 @@ public sealed class PlayerDataSyncEndpointTests(PlannerApiFactory factory) : ICl
 
     private static PlayerResponse PlayerResponseWithAttemptsUsed(int attemptsUsed)
     {
-        var response = FakeTacticusApi.BuildPlayerResponse();
+        // Fetched from the game server just now, so lastUpdatedOn alone never marks these attempts stale.
+        var response = FakeTacticusApi.BuildPlayerResponse(lastUpdatedOn: DateTimeOffset.UtcNow.ToUnixTimeSeconds());
         var battle = response.Player!.Progress!.Campaigns!
             .Single(campaign => campaign.Id == FakeTacticusApi.CampaignId)
             .Battles!.Single();
         battle.AttemptsUsed = attemptsUsed;
         battle.AttemptsLeft = 3 - attemptsUsed;
         return response;
+    }
+
+    [Fact]
+    public async Task SyncFlagsBattleAttemptsTheTacticusApiFetchedBeforeTheDailyResetStale()
+    {
+        var subject = NewSubject();
+        var token = $"fetched-before-reset-{Guid.NewGuid()}";
+        var response = PlayerResponseWithAttemptsUsed(1);
+        response.Metadata!.LastUpdatedOn =
+            BattleAttemptsBaseline.LastDailyResetAt(DateTimeOffset.UtcNow).AddHours(-1).ToUnixTimeSeconds();
+        factory.TacticusApi.ConfigurePlayerResponse(token, response);
+        var client = await CreateProvisionedClientAsync(subject);
+        await ConfigureTacticusKeyAsync(client, token);
+
+        await client.PostAsync("/api/v1/player-data/sync", null, TestContext.Current.CancellationToken);
+
+        Assert.True((await GetStoredLiveProgressAsync(subject)).BattleAttemptsStale);
     }
 
     private async Task MoveSyncBeforeTheLastResetAndDropTheStaleFlagAsync(string subject)

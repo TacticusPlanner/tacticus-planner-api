@@ -294,6 +294,15 @@ public sealed class PlayerDataTransformerTests
 
     private static readonly DateTimeOffset AfterReset = new(2026, 11, 21, 0, 30, 0, TimeSpan.Zero);
 
+    /// <summary>The response as the Tacticus API serves it after fetching the player from the game server at
+    /// <paramref name="fetchedAt"/> (<c>lastUpdatedOn</c>).</summary>
+    private static PlayerResponse FetchedAt(DateTimeOffset fetchedAt, List<CampaignProgress>? campaigns = null)
+    {
+        var response = BuildResponse("hash-1", campaigns ?? DefaultCampaigns());
+        response.Metadata!.LastUpdatedOn = fetchedAt.ToUnixTimeSeconds();
+        return response;
+    }
+
     private static BattleAttemptsBaseline BaselineOf(
         PlayerDataTransformResult stored, DateTimeOffset storedSyncedAt, DateTimeOffset now) =>
         BattleAttemptsBaseline.From(stored.LiveProgress, storedSyncedAt, now);
@@ -302,10 +311,10 @@ public sealed class PlayerDataTransformerTests
     public void FlagsBattleAttemptsStaleWhenASyncAfterTheResetReplaysThePreviousDaysCounters()
     {
         var transformer = CreateTransformer();
-        var lastSyncYesterday = transformer.Transform(BuildResponse());
+        var lastSyncYesterday = transformer.Transform(FetchedAt(AfterReset.AddHours(-1)));
 
         var result = transformer.Transform(
-            BuildResponse(), BaselineOf(lastSyncYesterday, AfterReset.AddHours(-1), AfterReset));
+            FetchedAt(AfterReset), BaselineOf(lastSyncYesterday, AfterReset.AddHours(-1), AfterReset));
 
         Assert.True(result.LiveProgress.BattleAttemptsStale);
         // The raw counters are kept: the next sync compares against them.
@@ -319,7 +328,7 @@ public sealed class PlayerDataTransformerTests
     public void ComparesBattleAttemptsRegardlessOfTheOrderTheTacticusApiListsThem()
     {
         var transformer = CreateTransformer();
-        var lastSyncYesterday = transformer.Transform(BuildResponse());
+        var lastSyncYesterday = transformer.Transform(FetchedAt(AfterReset.AddHours(-1)));
         var reordered = DefaultCampaigns();
         reordered.Reverse();
         foreach (var campaign in reordered)
@@ -328,7 +337,7 @@ public sealed class PlayerDataTransformerTests
         }
 
         var result = transformer.Transform(
-            BuildResponse("hash-1", reordered), BaselineOf(lastSyncYesterday, AfterReset.AddHours(-1), AfterReset));
+            FetchedAt(AfterReset, reordered), BaselineOf(lastSyncYesterday, AfterReset.AddHours(-1), AfterReset));
 
         Assert.True(result.LiveProgress.BattleAttemptsStale);
     }
@@ -337,12 +346,12 @@ public sealed class PlayerDataTransformerTests
     public void KeepsBattleAttemptsStaleWhileTheyStayUnchangedOnLaterSyncsTheSameDay()
     {
         var transformer = CreateTransformer();
-        var lastSyncYesterday = transformer.Transform(BuildResponse());
+        var lastSyncYesterday = transformer.Transform(FetchedAt(AfterReset.AddHours(-1)));
         var firstAfterReset = transformer.Transform(
-            BuildResponse(), BaselineOf(lastSyncYesterday, AfterReset.AddHours(-1), AfterReset));
+            FetchedAt(AfterReset), BaselineOf(lastSyncYesterday, AfterReset.AddHours(-1), AfterReset));
 
         var result = transformer.Transform(
-            BuildResponse(), BaselineOf(firstAfterReset, AfterReset, AfterReset.AddHours(1)));
+            FetchedAt(AfterReset.AddHours(1)), BaselineOf(firstAfterReset, AfterReset, AfterReset.AddHours(1)));
 
         Assert.True(result.LiveProgress.BattleAttemptsStale);
     }
@@ -351,12 +360,12 @@ public sealed class PlayerDataTransformerTests
     public void TreatsChangedCountersAfterTheResetAsTodays()
     {
         var transformer = CreateTransformer();
-        var lastSyncYesterday = transformer.Transform(BuildResponse());
+        var lastSyncYesterday = transformer.Transform(FetchedAt(AfterReset.AddHours(-1)));
         var raidedToday = DefaultCampaigns();
         raidedToday[0].Battles![1] = new CampaignLevel { BattleIndex = 2, AttemptsLeft = 1, AttemptsUsed = 2 };
 
         var result = transformer.Transform(
-            BuildResponse("hash-1", raidedToday), BaselineOf(lastSyncYesterday, AfterReset.AddHours(-1), AfterReset));
+            FetchedAt(AfterReset, raidedToday), BaselineOf(lastSyncYesterday, AfterReset.AddHours(-1), AfterReset));
 
         Assert.False(result.LiveProgress.BattleAttemptsStale);
     }
@@ -365,10 +374,10 @@ public sealed class PlayerDataTransformerTests
     public void DoesNotFlagUnchangedCountersWhenThePreviousSyncWasAlreadyToday()
     {
         var transformer = CreateTransformer();
-        var earlierToday = transformer.Transform(BuildResponse());
+        var earlierToday = transformer.Transform(FetchedAt(AfterReset.AddMinutes(-20)));
 
         var result = transformer.Transform(
-            BuildResponse(), BaselineOf(earlierToday, AfterReset.AddMinutes(-20), AfterReset.AddHours(2)));
+            FetchedAt(AfterReset.AddHours(2)), BaselineOf(earlierToday, AfterReset.AddMinutes(-20), AfterReset.AddHours(2)));
 
         Assert.False(result.LiveProgress.BattleAttemptsStale);
     }
@@ -377,18 +386,53 @@ public sealed class PlayerDataTransformerTests
     public void NeverFlagsAnEmptyListOfBattleAttempts()
     {
         var transformer = CreateTransformer();
-        var noAttempts = transformer.Transform(BuildResponse("hash-1", []));
+        var noAttempts = transformer.Transform(FetchedAt(AfterReset.AddHours(-1), []));
 
         var result = transformer.Transform(
-            BuildResponse("hash-1", []), BaselineOf(noAttempts, AfterReset.AddHours(-1), AfterReset));
+            FetchedAt(AfterReset.AddHours(-1), []), BaselineOf(noAttempts, AfterReset.AddHours(-1), AfterReset));
 
         Assert.False(result.LiveProgress.BattleAttemptsStale);
     }
 
     [Fact]
-    public void DoesNotFlagBattleAttemptsWithoutAPreviousSync()
+    public void DoesNotFlagBattleAttemptsWithoutABaseline()
     {
-        var result = CreateTransformer().Transform(BuildResponse());
+        var result = CreateTransformer().Transform(FetchedAt(AfterReset.AddDays(-3)));
+
+        Assert.False(result.LiveProgress.BattleAttemptsStale);
+    }
+
+    [Fact]
+    public void FlagsBattleAttemptsStaleWhenTheTacticusApiFetchedThePlayerBeforeTheReset()
+    {
+        // The player raided after the last sync yesterday, so the replayed counters differ from the stored ones:
+        // only lastUpdatedOn shows they are still yesterday's.
+        var transformer = CreateTransformer();
+        var earlierYesterday = transformer.Transform(FetchedAt(AfterReset.AddHours(-6)));
+        var raidedLater = DefaultCampaigns();
+        raidedLater[0].Battles![1] = new CampaignLevel { BattleIndex = 2, AttemptsLeft = 0, AttemptsUsed = 3 };
+
+        var result = transformer.Transform(
+            FetchedAt(AfterReset.AddHours(-1), raidedLater),
+            BaselineOf(earlierYesterday, AfterReset.AddHours(-6), AfterReset));
+
+        Assert.True(result.LiveProgress.BattleAttemptsStale);
+    }
+
+    [Fact]
+    public void FlagsTheFirstSyncsAttemptsStaleWhenTheTacticusApiFetchedThePlayerBeforeTheReset()
+    {
+        var result = CreateTransformer().Transform(
+            FetchedAt(AfterReset.AddHours(-2)), BattleAttemptsBaseline.None(AfterReset));
+
+        Assert.True(result.LiveProgress.BattleAttemptsStale);
+    }
+
+    [Fact]
+    public void IgnoresAnUnknownLastUpdatedOn()
+    {
+        var result = CreateTransformer().Transform(
+            FetchedAt(DateTimeOffset.UnixEpoch), BattleAttemptsBaseline.None(AfterReset));
 
         Assert.False(result.LiveProgress.BattleAttemptsStale);
     }

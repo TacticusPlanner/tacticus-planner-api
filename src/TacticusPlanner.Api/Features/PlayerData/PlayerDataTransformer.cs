@@ -28,8 +28,9 @@ public sealed partial class PlayerDataTransformer(IGameCatalogProvider catalog)
     private static readonly JsonSerializerOptions JsonOptions = new(JsonSerializerDefaults.Web);
 
     /// <param name="response">The Tacticus player endpoint response.</param>
-    /// <param name="battleAttemptsBaseline">The previous sync's battle attempts, when there is one: flags this
-    /// response's attempts stale when they replay a day already reset (see <see cref="BattleAttemptsBaseline"/>).</param>
+    /// <param name="battleAttemptsBaseline">The previous sync's battle attempts and the last daily reset: flags this
+    /// response's attempts stale when they are from a day already reset (see <see cref="BattleAttemptsBaseline"/>).
+    /// Without one, nothing is flagged.</param>
     public PlayerDataTransformResult Transform(
         TacticusApiPlayer.PlayerResponse response, BattleAttemptsBaseline? battleAttemptsBaseline = null)
     {
@@ -57,7 +58,7 @@ public sealed partial class PlayerDataTransformer(IGameCatalogProvider catalog)
         var liveProgress = new LiveProgressChunk
         {
             BattleAttempts = battleAttempts,
-            BattleAttemptsStale = battleAttemptsBaseline?.IsReplayedBy(battleAttempts) ?? false,
+            BattleAttemptsStale = battleAttemptsBaseline?.IsStale(battleAttempts, response.Metadata?.LastUpdatedOn ?? 0) ?? false,
             ActiveCampaignEventId = campaigns.FirstOrDefault(c => IsEventCampaign(c.Id))?.Id is { } activeCampaignId
                 ? CampaignId.From(activeCampaignId)
                 : null,
