@@ -8,6 +8,7 @@ using Microsoft.Extensions.Hosting;
 using Microsoft.Extensions.Http.Resilience;
 using OpenTelemetry;
 using OpenTelemetry.Trace;
+using Polly;
 using TacticusPlanner.ServiceDefaults;
 
 namespace TacticusPlanner.Api.Tests;
@@ -215,9 +216,29 @@ public sealed class TelemetryNoiseProcessorTests
         Assert.Equal(ActivityStatusCode.Error, Assert.Single(exported, activity => activity.Kind == ActivityKind.Client).Status);
     }
 
+    [Fact]
+    public async Task ATimedOutAttemptIsKeptWhenTheTotalTimeoutEndsBeforeTheRetryDelay()
+    {
+        using var upstream = new Upstream(respondFrom: int.MaxValue);
+        var (exported, host) = BuildHost(retryDelay: TimeSpan.FromSeconds(1));
+        using (host)
+        {
+            var client = host.Services.GetRequiredService<IHttpClientFactory>().CreateClient("upstream");
+
+            await Assert.ThrowsAsync<Polly.Timeout.TimeoutRejectedException>(
+                () => client.GetAsync(upstream.Uri, TestContext.Current.CancellationToken));
+        }
+
+        // The first attempt timed out with 500 ms left and a 1 s delay before the retry, so the total timeout ended
+        // the request during that delay: no second attempt ran, and the first one is the request's only record.
+        Assert.Equal(1, upstream.Connections);
+        Assert.Equal(ActivityStatusCode.Error, Assert.Single(exported, activity => activity.Kind == ActivityKind.Client).Status);
+    }
+
     /// <summary>The real ServiceDefaults pipeline (resilience handler, HttpClient tracing, this processor) with short
-    /// timeouts: 200 ms per attempt, 700 ms in total, no delay between attempts.</summary>
-    private static (List<Activity> Exported, IHost Host) BuildHost()
+    /// timeouts: 200 ms per attempt, 700 ms in total, and a constant <paramref name="retryDelay"/> (none by default)
+    /// between attempts.</summary>
+    private static (List<Activity> Exported, IHost Host) BuildHost(TimeSpan retryDelay = default)
     {
         var exported = new List<Activity>();
         var builder = Host.CreateApplicationBuilder();
@@ -230,7 +251,9 @@ public sealed class TelemetryNoiseProcessorTests
         {
             options.AttemptTimeout.Timeout = TimeSpan.FromMilliseconds(200);
             options.TotalRequestTimeout.Timeout = TimeSpan.FromMilliseconds(700);
-            options.Retry.Delay = TimeSpan.Zero;
+            options.Retry.Delay = retryDelay;
+            options.Retry.BackoffType = DelayBackoffType.Constant;
+            options.Retry.UseJitter = false;
         });
         var host = builder.Build();
         host.Services.GetRequiredService<TracerProvider>();
