@@ -253,11 +253,12 @@ public sealed class StagingTransferImporter(PlannerDbContext db, TimeProvider ti
             var war = GuildWar.Start(profileId, source.SeasonId, source.BattlefieldLevel, source.StartedAt);
             war.EndedAt = source.EndedAt ?? (ReferenceEquals(source, current) ? null : current!.StartedAt);
             db.GuildWars.Add(war);
-            foreach (var attack in source.Attacks)
+            var ids = source.Attacks.Select(_ => GuildWarAttackId.From(Guid.CreateVersion7())).ToList();
+            foreach (var (attack, index) in source.Attacks.Select((attack, index) => (attack, index)))
             {
                 db.GuildWarAttacks.Add(new GuildWarAttack
                 {
-                    Id = GuildWarAttackId.From(Guid.CreateVersion7()),
+                    Id = ids[index],
                     WarId = war.Id,
                     ProfileId = profileId,
                     AttackedAt = attack.AttackedAt,
@@ -269,6 +270,12 @@ public sealed class StagingTransferImporter(PlannerDbContext db, TimeProvider ti
                     LostUnitIds = attack.LostUnitIds,
                     Enemy = attack.Enemy,
                     Notes = attack.Notes,
+                    // Only an earlier attack of the same war can be linked; anything else is dropped.
+                    PreviousAttackId = attack.PreviousAttackIndex is { } previous && previous >= 0 && previous < index
+                        ? ids[previous]
+                        : null,
+                    Row = attack.Row,
+                    Column = attack.Column,
                 });
             }
         }

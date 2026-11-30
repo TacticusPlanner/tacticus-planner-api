@@ -5350,7 +5350,7 @@
             }
           },
           "400": {
-            "description": "The first broken rule (guildWarUnknownZone, guildWarUnknownUnit, guildWarUnitDeployed, guildWarTokensSpent), or an invalid shape.",
+            "description": "The first broken rule (guildWarUnknownZone, guildWarUnknownUnit, guildWarUnknownPreviousAttack, guildWarPositionConflict, guildWarUnitDeployed, guildWarTokensSpent), or an invalid shape.",
             "content": {
               "application/problem+json": {
                 "schema": {
@@ -5455,7 +5455,7 @@
             }
           },
           "400": {
-            "description": "The first broken rule (guildWarUnknownZone, guildWarUnknownUnit, guildWarUnitDeployed), or an invalid shape.",
+            "description": "The first broken rule (guildWarUnknownZone, guildWarUnknownUnit, guildWarUnknownPreviousAttack, guildWarPositionConflict, guildWarUnitDeployed), or an invalid shape.",
             "content": {
               "application/problem+json": {
                 "schema": {
@@ -9966,6 +9966,30 @@
               "string"
             ],
             "format": "date-time"
+          },
+          "previousAttackId": {
+            "const": null,
+            "type": [
+              "null",
+              "string"
+            ],
+            "format": "uuid"
+          },
+          "row": {
+            "const": null,
+            "type": [
+              "null",
+              "integer"
+            ],
+            "format": "int32"
+          },
+          "column": {
+            "const": null,
+            "type": [
+              "null",
+              "integer"
+            ],
+            "format": "int32"
           }
         }
       },
@@ -17864,7 +17888,10 @@
           "result",
           "lostUnitIds",
           "enemy",
-          "notes"
+          "notes",
+          "previousAttackId",
+          "row",
+          "column"
         ],
         "type": "object",
         "properties": {
@@ -17939,6 +17966,27 @@
               "null",
               "string"
             ]
+          },
+          "previousAttackId": {
+            "type": [
+              "null",
+              "string"
+            ],
+            "format": "uuid"
+          },
+          "row": {
+            "type": [
+              "null",
+              "integer"
+            ],
+            "format": "int32"
+          },
+          "column": {
+            "type": [
+              "null",
+              "integer"
+            ],
+            "format": "int32"
           }
         }
       },
@@ -17949,12 +17997,29 @@
         ],
         "type": "string"
       },
+      "GuildWarEnemyBuffDto": {
+        "required": [
+          "id",
+          "count"
+        ],
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string"
+          },
+          "count": {
+            "type": "integer",
+            "format": "int32"
+          }
+        }
+      },
       "GuildWarEnemyDto": {
         "required": [
           "characters",
           "mow",
           "buffIds",
-          "boardId"
+          "boardId",
+          "buffs"
         ],
         "type": "object",
         "properties": {
@@ -17972,13 +18037,31 @@
             ]
           },
           "buffIds": {
-            "$ref": "#/components/schemas/IReadOnlyListOfString"
+            "const": null,
+            "type": [
+              "null",
+              "array"
+            ],
+            "items": {
+              "const": null,
+              "type": "string"
+            }
           },
           "boardId": {
             "type": [
               "null",
               "string"
             ]
+          },
+          "buffs": {
+            "const": null,
+            "type": [
+              "null",
+              "array"
+            ],
+            "items": {
+              "$ref": "#/components/schemas/GuildWarEnemyBuffDto"
+            }
           }
         }
       },
@@ -17987,7 +18070,9 @@
           "unitId",
           "rarity",
           "rank",
-          "state"
+          "state",
+          "healthLeft",
+          "healthMax"
         ],
         "type": "object",
         "properties": {
@@ -18023,13 +18108,29 @@
                 "$ref": "#/components/schemas/GuildWarEnemyUnitState"
               }
             ]
+          },
+          "healthLeft": {
+            "type": [
+              "null",
+              "integer"
+            ],
+            "format": "int32"
+          },
+          "healthMax": {
+            "type": [
+              "null",
+              "integer"
+            ],
+            "format": "int32"
           }
         }
       },
       "GuildWarEnemyUnitState": {
         "enum": [
           "killed",
-          "damaged"
+          "damaged",
+          "killedEarlier",
+          "untouched"
         ],
         "type": "string"
       },
@@ -21318,6 +21419,30 @@
             "minimum": 0,
             "type": "integer",
             "format": "int64"
+          },
+          "previousAttackId": {
+            "const": null,
+            "type": [
+              "null",
+              "string"
+            ],
+            "format": "uuid"
+          },
+          "row": {
+            "const": null,
+            "type": [
+              "null",
+              "integer"
+            ],
+            "format": "int32"
+          },
+          "column": {
+            "const": null,
+            "type": [
+              "null",
+              "integer"
+            ],
+            "format": "int32"
           }
         }
       },

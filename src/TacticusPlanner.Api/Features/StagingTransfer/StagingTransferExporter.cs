@@ -176,6 +176,13 @@ public sealed class StagingTransferExporter(PlannerDbContext db, TimeProvider ti
                     LostUnitIds = attack.LostUnitIds,
                     Enemy = attack.Enemy,
                     Notes = attack.Notes,
+                    PreviousAttackIndex = attack.PreviousAttackId is { } previous
+                        ? war.OrderedAttacks().Select(other => other.Id).ToList().IndexOf(previous) is var index and >= 0
+                            ? index
+                            : null
+                        : null,
+                    Row = attack.Row,
+                    Column = attack.Column,
                 }).ToList(),
             }).ToList(),
         };

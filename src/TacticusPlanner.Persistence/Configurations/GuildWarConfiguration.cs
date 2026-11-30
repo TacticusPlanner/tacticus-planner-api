@@ -70,6 +70,14 @@ public sealed class GuildWarAttackConfiguration : IEntityTypeConfiguration<Guild
         builder.Property(entity => entity.Result).HasConversion<string>().HasMaxLength(16);
         builder.Property(entity => entity.LostUnitIds);
         builder.Property(entity => entity.Notes).HasMaxLength(GuildWarValidation.MaxNotesLength);
+        // HasVogenConversion() only targets the non-nullable struct, so the nullable id's converter is written out.
+        builder.Property(entity => entity.PreviousAttackId)
+            .HasConversion(
+                id => id.HasValue ? id.Value.Value : (Guid?)null,
+                value => value.HasValue ? GuildWarAttackId.From(value.Value) : (GuildWarAttackId?)null);
+        // "row" and "column" read badly in SQL (column is reserved), so the battlefield cell is grid_row/grid_column.
+        builder.Property(entity => entity.Row).HasColumnName("grid_row");
+        builder.Property(entity => entity.Column).HasColumnName("grid_column");
         builder.Property(entity => entity.CreatedAt).IsRequired();
         builder.Property(entity => entity.UpdatedAt).IsRequired();
 
@@ -94,9 +102,18 @@ public sealed class GuildWarAttackConfiguration : IEntityTypeConfiguration<Guild
                 unit.Property(value => value.Rarity).HasConversion<string>();
                 unit.Property(value => value.State).HasConversion<string>();
             });
+            enemy.OwnsMany(value => value.Buffs);
         });
 
         builder.HasIndex(entity => entity.WarId).HasDatabaseName("ix_guild_war_attacks_war_id");
+
+        // "Attack again": the earlier attack this one continues. Deleting that attack keeps this one, unlinked.
+        builder
+            .HasOne<GuildWarAttack>()
+            .WithMany()
+            .HasForeignKey(entity => entity.PreviousAttackId)
+            .OnDelete(DeleteBehavior.SetNull);
+        builder.HasIndex(entity => entity.PreviousAttackId).HasDatabaseName("ix_guild_war_attacks_previous_attack_id");
 
         builder
             .HasOne<Domain.Profiles.Profile>()
