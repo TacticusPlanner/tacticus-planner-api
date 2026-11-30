@@ -19,6 +19,11 @@ internal static class ResilienceAttemptScope
     private static readonly ResiliencePropertyKey<long> DeadlineKey = new("TacticusPlanner.ResilienceDeadline");
     private static readonly AsyncLocal<Attempt?> Current = new();
 
+    /// <summary>The generator <see cref="HttpRetryStrategyOptions.ShouldRetryAfterHeader"/> installs: a cached
+    /// delegate, so equality recognizes it and tells it apart from a generator a client set itself.</summary>
+    private static readonly Func<Polly.Retry.RetryDelayGeneratorArguments<HttpResponseMessage>, ValueTask<TimeSpan?>>? RetryAfterGenerator =
+        new HttpRetryStrategyOptions { ShouldRetryAfterHeader = true }.DelayGenerator;
+
     /// <summary>
     /// Whether the outgoing call that just ended belongs to an attempt that the retry strategy will follow with
     /// another one, provided it failed from its attempt timeout: the request's token is not cancelled, retries are
@@ -65,12 +70,12 @@ internal static class ResilienceAttemptScope
     /// <summary>
     /// The longest delay the retry strategy can wait after attempt <paramref name="attempt"/> (1-based) timed out, or
     /// null when it can't be bounded. A timed-out attempt has no response, so a <c>Retry-After</c> header can't set
-    /// that delay and the backoff applies; any other custom delay generator is unknown. Polly's jittered exponential
+    /// that delay and the backoff applies; any other delay generator is unknown. Polly's jittered exponential
     /// backoff stays under <c>Delay × 2^attempt / 1.4</c>; the bounds below leave margin on top.
     /// </summary>
     private static TimeSpan? NextDelayBound(HttpRetryStrategyOptions retry, int attempt)
     {
-        if (retry.DelayGenerator is not null && !retry.ShouldRetryAfterHeader)
+        if (retry.DelayGenerator is { } generator && !Equals(generator, RetryAfterGenerator))
             return null;
 
         var factor = retry.BackoffType switch
