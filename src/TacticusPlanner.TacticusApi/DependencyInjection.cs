@@ -1,5 +1,6 @@
 using System.Text.Json;
 using System.Text.Json.Serialization;
+using System.Text.Json.Serialization.Metadata;
 using Microsoft.Extensions.DependencyInjection;
 using Refit;
 
@@ -22,7 +23,12 @@ public static class DependencyInjection
         // The Tacticus API serializes enums (rarity, encounterType, damageType) as strings,
         // which System.Text.Json does not bind by default. Add a string-enum converter on top
         // of Refit's Web defaults (camelCase, case-insensitive) so typed models populate correctly.
-        var jsonOptions = new JsonSerializerOptions(JsonSerializerDefaults.Web);
+        // Refit 17 no longer falls back to reflection-based metadata: options without a TypeInfoResolver
+        // fail every deserialization with NotSupportedException (wrapped in an ApiException), so set it.
+        var jsonOptions = new JsonSerializerOptions(JsonSerializerDefaults.Web)
+        {
+            TypeInfoResolver = new DefaultJsonTypeInfoResolver(),
+        };
         jsonOptions.Converters.Add(new JsonStringEnumConverter());
 
         var refitSettings = new RefitSettings
