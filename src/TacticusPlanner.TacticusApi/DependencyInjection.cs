@@ -1,5 +1,3 @@
-using System.Text.Json;
-using System.Text.Json.Serialization;
 using Microsoft.Extensions.DependencyInjection;
 using Refit;
 
@@ -19,18 +17,9 @@ public static class DependencyInjection
             throw new ArgumentException("The baseUrl must be an absolute URI.", nameof(baseUrl));
         }
 
-        // The Tacticus API serializes enums (rarity, encounterType, damageType) as strings,
-        // which System.Text.Json does not bind by default. Add a string-enum converter on top
-        // of Refit's Web defaults (camelCase, case-insensitive) so typed models populate correctly.
-        var jsonOptions = new JsonSerializerOptions(JsonSerializerDefaults.Web);
-        jsonOptions.Converters.Add(new JsonStringEnumConverter());
-
-        var refitSettings = new RefitSettings
-        {
-            ContentSerializer = new SystemTextJsonContentSerializer(jsonOptions)
-        };
-
-        services.AddRefitGeneratedClient<ITacticusApi>(refitSettings)
+        // Refit 17 has no reflection-based JSON by default; the source-generated context supplies the
+        // metadata and options (Web defaults plus string enums) for every response type.
+        services.AddRefitGeneratedClient<ITacticusApi>(TacticusApiJsonContext.Default)
             .ConfigureHttpClient(c => c.BaseAddress = baseUri);
 
         return services;

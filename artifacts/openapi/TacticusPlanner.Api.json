@@ -9937,7 +9937,6 @@
             "format": "date-time"
           },
           "previousAttackId": {
-            "const": null,
             "type": [
               "null",
               "string"
@@ -9945,7 +9944,6 @@
             "format": "uuid"
           },
           "row": {
-            "const": null,
             "type": [
               "null",
               "integer"
@@ -9953,7 +9951,6 @@
             "format": "int32"
           },
           "column": {
-            "const": null,
             "type": [
               "null",
               "integer"
@@ -17921,13 +17918,11 @@
             ]
           },
           "buffIds": {
-            "const": null,
             "type": [
               "null",
               "array"
             ],
             "items": {
-              "const": null,
               "type": "string"
             }
           },
@@ -17938,7 +17933,6 @@
             ]
           },
           "buffs": {
-            "const": null,
             "type": [
               "null",
               "array"
@@ -21254,7 +21248,6 @@
             "format": "int64"
           },
           "previousAttackId": {
-            "const": null,
             "type": [
               "null",
               "string"
@@ -21262,7 +21255,6 @@
             "format": "uuid"
           },
           "row": {
-            "const": null,
             "type": [
               "null",
               "integer"
@@ -21270,7 +21262,6 @@
             "format": "int32"
           },
           "column": {
-            "const": null,
             "type": [
               "null",
               "integer"
