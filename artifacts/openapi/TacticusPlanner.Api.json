@@ -9556,13 +9556,11 @@
             "format": "int32"
           },
           "completedChallengeBattlesIds": {
-            "const": null,
             "type": [
               "null",
               "array"
             ],
             "items": {
-              "const": null,
               "type": "string"
             }
           }
@@ -9591,13 +9589,11 @@
             "format": "int32"
           },
           "completedChallengeBattlesIds": {
-            "const": null,
             "type": [
               "null",
               "array"
             ],
             "items": {
-              "const": null,
               "type": "string"
             }
           }
@@ -9647,13 +9643,11 @@
             ]
           },
           "dependsOnGoalIds": {
-            "const": null,
             "type": [
               "null",
               "array"
             ],
             "items": {
-              "const": null,
               "type": "string",
               "format": "uuid"
             }
@@ -9665,13 +9659,11 @@
             ]
           },
           "linkedGoalIds": {
-            "const": null,
             "type": [
               "null",
               "array"
             ],
             "items": {
-              "const": null,
               "type": "string",
               "format": "uuid"
             }
@@ -9680,7 +9672,6 @@
         "additionalProperties": false
       },
       "CreateCombinedGoalsRequest": {
-        "const": null,
         "required": [
           "entityType",
           "entityId",
@@ -9693,13 +9684,11 @@
             "$ref": "#/components/schemas/GoalEntityType"
           },
           "entityId": {
-            "const": null,
             "maxLength": 128,
-            "minLength": 0,
+            "minLength": 1,
             "type": "string"
           },
           "projects": {
-            "const": null,
             "type": [
               "null",
               "array"
@@ -9712,12 +9701,10 @@
             "$ref": "#/components/schemas/ListOfCombinedGoalSpec"
           },
           "startPaused": {
-            "const": null,
             "type": "boolean",
             "default": false
           },
           "position": {
-            "const": null,
             "type": [
               "null",
               "integer"
@@ -9771,13 +9758,11 @@
             ]
           },
           "farmingLocationIds": {
-            "const": null,
             "type": [
               "null",
               "array"
             ],
             "items": {
-              "const": null,
               "type": "string"
             }
           },
@@ -9792,7 +9777,6 @@
             ]
           },
           "acquisitionSources": {
-            "const": null,
             "type": [
               "null",
               "array"
@@ -9851,7 +9835,6 @@
             "format": "int32"
           },
           "initialRequirement": {
-            "const": null,
             "type": [
               "null",
               "array"
@@ -9861,7 +9844,6 @@
             }
           },
           "initialInventoryContribution": {
-            "const": null,
             "type": [
               "null",
               "array"
@@ -9873,7 +9855,6 @@
         }
       },
       "CreateGuildWarAttackRequest": {
-        "const": null,
         "required": [
           "zoneId",
           "slot",
@@ -9888,13 +9869,11 @@
         "type": "object",
         "properties": {
           "zoneId": {
-            "const": null,
             "maxLength": 64,
-            "minLength": 0,
+            "minLength": 1,
             "type": "string"
           },
           "slot": {
-            "const": null,
             "maximum": 4,
             "minimum": 0,
             "type": "integer",
@@ -9904,10 +9883,8 @@
             "$ref": "#/components/schemas/IReadOnlyListOfGuildWarLineupUnitDto"
           },
           "mow": {
-            "const": null,
             "oneOf": [
               {
-                "const": null,
                 "type": "null"
               },
               {
@@ -9916,10 +9893,8 @@
             ]
           },
           "result": {
-            "const": null,
             "oneOf": [
               {
-                "const": null,
                 "type": "null"
               },
               {
@@ -9928,21 +9903,17 @@
             ]
           },
           "lostUnitIds": {
-            "const": null,
             "type": [
               "null",
               "array"
             ],
             "items": {
-              "const": null,
               "type": "string"
             }
           },
           "enemy": {
-            "const": null,
             "oneOf": [
               {
-                "const": null,
                 "type": "null"
               },
               {
@@ -9951,7 +9922,6 @@
             ]
           },
           "notes": {
-            "const": null,
             "maxLength": 200,
             "minLength": 0,
             "type": [
@@ -9960,7 +9930,6 @@
             ]
           },
           "attackedAt": {
-            "const": null,
             "type": [
               "null",
               "string"
@@ -9970,7 +9939,6 @@
         }
       },
       "CreateLegendaryEventTeamRequest": {
-        "const": null,
         "required": [
           "expectedRevision",
           "laneId",
@@ -9985,7 +9953,6 @@
         "type": "object",
         "properties": {
           "expectedRevision": {
-            "const": null,
             "minimum": 0,
             "type": "integer",
             "format": "int64"
@@ -9994,14 +9961,12 @@
             "$ref": "#/components/schemas/LegendaryEventLaneId"
           },
           "name": {
-            "const": null,
             "type": "string"
           },
           "memberUnitIds": {
             "$ref": "#/components/schemas/IReadOnlyListOfString"
           },
           "reserveUnitId": {
-            "const": null,
             "type": [
               "null",
               "string"
@@ -10011,12 +9976,10 @@
             "$ref": "#/components/schemas/IReadOnlyListOfInt32"
           },
           "run": {
-            "const": null,
             "type": "integer",
             "format": "int32"
           },
           "expectedBattleClears": {
-            "const": null,
             "type": [
               "null",
               "integer"
@@ -10024,10 +9987,8 @@
             "format": "int32"
           },
           "expectedBattleClearsSource": {
-            "const": null,
             "oneOf": [
               {
-                "const": null,
                 "type": "null"
               },
               {
@@ -10038,11 +9999,9 @@
         }
       },
       "CreatePersonalRosterSnapshotRequest": {
-        "const": null,
         "type": "object",
         "properties": {
           "name": {
-            "const": null,
             "type": [
               "null",
               "string"
@@ -10051,7 +10010,6 @@
         }
       },
       "CreateProjectRequest": {
-        "const": null,
         "required": [
           "name",
           "description",
@@ -10060,13 +10018,11 @@
         "type": "object",
         "properties": {
           "name": {
-            "const": null,
             "maxLength": 120,
             "minLength": 0,
             "type": "string"
           },
           "description": {
-            "const": null,
             "maxLength": 2000,
             "minLength": 0,
             "type": [
@@ -10075,7 +10031,6 @@
             ]
           },
           "color": {
-            "const": null,
             "maxLength": 16,
             "minLength": 0,
             "type": [
@@ -10084,10 +10039,8 @@
             ]
           },
           "target": {
-            "const": null,
             "oneOf": [
               {
-                "const": null,
                 "type": "null"
               },
               {
@@ -10114,7 +10067,6 @@
         }
       },
       "CreateTeamRequest": {
-        "const": null,
         "required": [
           "name",
           "modes",
@@ -10130,7 +10082,6 @@
         "type": "object",
         "properties": {
           "name": {
-            "const": null,
             "maxLength": 200,
             "minLength": 0,
             "type": "string"
@@ -10142,7 +10093,6 @@
             "$ref": "#/components/schemas/IReadOnlyListOfString"
           },
           "flexStartIndex": {
-            "const": null,
             "type": [
               "null",
               "integer"
@@ -10153,7 +10103,6 @@
             "$ref": "#/components/schemas/IReadOnlyListOfString"
           },
           "mowFlexStartIndex": {
-            "const": null,
             "type": [
               "null",
               "integer"
@@ -10161,7 +10110,6 @@
             "format": "int32"
           },
           "campaignGroupId": {
-            "const": null,
             "maxLength": 64,
             "minLength": 0,
             "type": [
@@ -10173,7 +10121,6 @@
             "$ref": "#/components/schemas/IReadOnlyListOfString"
           },
           "notes": {
-            "const": null,
             "maxLength": 300,
             "minLength": 0,
             "type": [
@@ -10182,10 +10129,8 @@
             ]
           },
           "rarityCap": {
-            "const": null,
             "oneOf": [
               {
-                "const": null,
                 "type": "null"
               },
               {
@@ -10194,7 +10139,6 @@
             ]
           },
           "survivalEventKey": {
-            "const": null,
             "maxLength": 64,
             "minLength": 0,
             "type": [
@@ -10295,14 +10239,11 @@
         }
       },
       "EditGoalRequest": {
-        "const": null,
         "type": "object",
         "properties": {
           "target": {
-            "const": null,
             "oneOf": [
               {
-                "const": null,
                 "type": "null"
               },
               {
@@ -10311,10 +10252,8 @@
             ]
           },
           "details": {
-            "const": null,
             "oneOf": [
               {
-                "const": null,
                 "type": "null"
               },
               {
@@ -10323,22 +10262,18 @@
             ]
           },
           "projectIds": {
-            "const": null,
             "type": [
               "null",
               "array"
             ],
             "items": {
-              "const": null,
               "type": "string",
               "format": "uuid"
             }
           },
           "priority": {
-            "const": null,
             "oneOf": [
               {
-                "const": null,
                 "type": "null"
               },
               {
@@ -10347,13 +10282,11 @@
             ]
           },
           "linkedGoalIds": {
-            "const": null,
             "type": [
               "null",
               "array"
             ],
             "items": {
-              "const": null,
               "type": "string",
               "format": "uuid"
             }
@@ -10403,7 +10336,8 @@
               "items": {
                 "type": "string"
               }
-            }
+            },
+            "description": "the collection of errors for the current context"
           }
         },
         "description": "the dto used to send an error response to the client"
@@ -11307,7 +11241,6 @@
             "type": "string"
           },
           "data": {
-            "const": null,
             "type": [
               "null",
               "array"
@@ -11349,7 +11282,6 @@
             "type": "string"
           },
           "data": {
-            "const": null,
             "type": [
               "null",
               "array"
@@ -11391,7 +11323,6 @@
             "type": "string"
           },
           "data": {
-            "const": null,
             "type": [
               "null",
               "array"
@@ -11433,7 +11364,6 @@
             "type": "string"
           },
           "data": {
-            "const": null,
             "type": [
               "null",
               "array"
@@ -11475,7 +11405,6 @@
             "type": "string"
           },
           "data": {
-            "const": null,
             "type": [
               "null",
               "array"
@@ -11517,7 +11446,6 @@
             "type": "string"
           },
           "data": {
-            "const": null,
             "type": [
               "null",
               "array"
@@ -11559,7 +11487,6 @@
             "type": "string"
           },
           "data": {
-            "const": null,
             "type": [
               "null",
               "array"
@@ -11601,7 +11528,6 @@
             "type": "string"
           },
           "data": {
-            "const": null,
             "type": [
               "null",
               "array"
@@ -11643,7 +11569,6 @@
             "type": "string"
           },
           "data": {
-            "const": null,
             "type": [
               "null",
               "array"
@@ -11685,7 +11610,6 @@
             "type": "string"
           },
           "data": {
-            "const": null,
             "type": [
               "null",
               "array"
@@ -11727,7 +11651,6 @@
             "type": "string"
           },
           "data": {
-            "const": null,
             "type": [
               "null",
               "array"
@@ -11769,7 +11692,6 @@
             "type": "string"
           },
           "data": {
-            "const": null,
             "type": [
               "null",
               "array"
@@ -11811,7 +11733,6 @@
             "type": "string"
           },
           "data": {
-            "const": null,
             "type": [
               "null",
               "array"
@@ -11853,7 +11774,6 @@
             "type": "string"
           },
           "data": {
-            "const": null,
             "type": [
               "null",
               "array"
@@ -11895,7 +11815,6 @@
             "type": "string"
           },
           "data": {
-            "const": null,
             "type": [
               "null",
               "array"
@@ -11937,7 +11856,6 @@
             "type": "string"
           },
           "data": {
-            "const": null,
             "type": [
               "null",
               "array"
@@ -11979,7 +11897,6 @@
             "type": "string"
           },
           "data": {
-            "const": null,
             "type": [
               "null",
               "array"
@@ -12021,7 +11938,6 @@
             "type": "string"
           },
           "data": {
-            "const": null,
             "type": [
               "null",
               "array"
@@ -12063,7 +11979,6 @@
             "type": "string"
           },
           "data": {
-            "const": null,
             "type": [
               "null",
               "array"
@@ -12105,7 +12020,6 @@
             "type": "string"
           },
           "data": {
-            "const": null,
             "type": [
               "null",
               "array"
@@ -12147,7 +12061,6 @@
             "type": "string"
           },
           "data": {
-            "const": null,
             "type": [
               "null",
               "array"
@@ -12189,7 +12102,6 @@
             "type": "string"
           },
           "data": {
-            "const": null,
             "type": [
               "null",
               "array"
@@ -12231,7 +12143,6 @@
             "type": "string"
           },
           "data": {
-            "const": null,
             "type": [
               "null",
               "array"
@@ -12273,7 +12184,6 @@
             "type": "string"
           },
           "data": {
-            "const": null,
             "type": [
               "null",
               "array"
@@ -12315,7 +12225,6 @@
             "type": "string"
           },
           "data": {
-            "const": null,
             "type": [
               "null",
               "array"
@@ -12357,7 +12266,6 @@
             "type": "string"
           },
           "data": {
-            "const": null,
             "type": [
               "null",
               "array"
@@ -12399,7 +12307,6 @@
             "type": "string"
           },
           "data": {
-            "const": null,
             "type": [
               "null",
               "array"
@@ -12441,7 +12348,6 @@
             "type": "string"
           },
           "data": {
-            "const": null,
             "type": [
               "null",
               "array"
@@ -12483,7 +12389,6 @@
             "type": "string"
           },
           "data": {
-            "const": null,
             "type": [
               "null",
               "array"
@@ -12525,7 +12430,6 @@
             "type": "string"
           },
           "data": {
-            "const": null,
             "type": [
               "null",
               "array"
@@ -12567,7 +12471,6 @@
             "type": "string"
           },
           "data": {
-            "const": null,
             "type": [
               "null",
               "array"
@@ -12609,7 +12512,6 @@
             "type": "string"
           },
           "data": {
-            "const": null,
             "type": [
               "null",
               "array"
@@ -13790,18 +13692,15 @@
             "format": "double"
           },
           "synergies": {
-            "const": null,
             "type": [
               "null",
               "array"
             ],
             "items": {
-              "const": null,
               "type": "string"
             }
           },
           "relics": {
-            "const": null,
             "type": [
               "null",
               "array"
@@ -16099,7 +15998,6 @@
             "$ref": "#/components/schemas/IReadOnlyListOfGameCatalogRaidBossStatStepView"
           },
           "weapons": {
-            "const": null,
             "type": [
               "null",
               "array"
@@ -16109,46 +16007,38 @@
             }
           },
           "activeAbilityIds": {
-            "const": null,
             "type": [
               "null",
               "array"
             ],
             "items": {
-              "const": null,
               "type": "string"
             }
           },
           "passiveAbilityIds": {
-            "const": null,
             "type": [
               "null",
               "array"
             ],
             "items": {
-              "const": null,
               "type": "string"
             }
           },
           "relicAbilityIds": {
-            "const": null,
             "type": [
               "null",
               "array"
             ],
             "items": {
-              "const": null,
               "type": "string"
             }
           },
           "traitIds": {
-            "const": null,
             "type": [
               "null",
               "array"
             ],
             "items": {
-              "const": null,
               "type": "string"
             }
           },
@@ -17127,7 +17017,6 @@
             "format": "int32"
           },
           "recipe": {
-            "const": null,
             "type": [
               "null",
               "array"
@@ -17264,13 +17153,11 @@
             ]
           },
           "farmingLocationIds": {
-            "const": null,
             "type": [
               "null",
               "array"
             ],
             "items": {
-              "const": null,
               "type": "string"
             }
           },
@@ -17278,7 +17165,6 @@
             "$ref": "#/components/schemas/FarmingStrategy"
           },
           "acquisitionSources": {
-            "const": null,
             "type": [
               "null",
               "array"
@@ -17914,13 +17800,11 @@
             ]
           },
           "lostUnitIds": {
-            "const": null,
             "type": [
               "null",
               "array"
             ],
             "items": {
-              "const": null,
               "type": "string"
             }
           },
@@ -18132,16 +18016,14 @@
         }
       },
       "ImportFromProductionRequest": {
-        "const": null,
         "required": [
           "code"
         ],
         "type": "object",
         "properties": {
           "code": {
-            "const": null,
             "maxLength": 1024,
-            "minLength": 0,
+            "minLength": 1,
             "type": "string"
           }
         }
@@ -18235,7 +18117,6 @@
         "type": "string"
       },
       "ImportV1ProfileRequest": {
-        "const": null,
         "required": [
           "username",
           "password",
@@ -18244,20 +18125,16 @@
         "type": "object",
         "properties": {
           "username": {
-            "const": null,
             "minLength": 1,
             "type": "string"
           },
           "password": {
-            "const": null,
             "minLength": 1,
             "type": "string"
           },
           "import": {
-            "const": null,
             "oneOf": [
               {
-                "const": null,
                 "type": "null"
               },
               {
@@ -19561,7 +19438,6 @@
         "type": "object",
         "properties": {
           "alpha": {
-            "const": null,
             "type": [
               "null",
               "array"
@@ -19571,7 +19447,6 @@
             }
           },
           "beta": {
-            "const": null,
             "type": [
               "null",
               "array"
@@ -19581,7 +19456,6 @@
             }
           },
           "gamma": {
-            "const": null,
             "type": [
               "null",
               "array"
@@ -19862,7 +19736,6 @@
         }
       },
       "ListOfCombinedGoalSpec": {
-        "const": null,
         "minItems": 1,
         "type": "array",
         "items": {
@@ -19889,11 +19762,9 @@
         }
       },
       "ListOfGuid__op9477E6AA2E5A": {
-        "const": null,
         "minItems": 1,
         "type": "array",
         "items": {
-          "const": null,
           "type": "string",
           "format": "uuid"
         }
@@ -19995,7 +19866,6 @@
       },
       "NullableOfJsonElement": { },
       "OnslaughtAllianceProgressRequest": {
-        "const": null,
         "required": [
           "sector",
           "tier"
@@ -20006,7 +19876,6 @@
             "$ref": "#/components/schemas/OnslaughtSector"
           },
           "tier": {
-            "const": null,
             "maximum": 4,
             "minimum": 1,
             "type": "integer",
@@ -20451,7 +20320,6 @@
             "format": "int64"
           },
           "entries": {
-            "const": null,
             "type": [
               "null",
               "array"
@@ -20791,7 +20659,6 @@
         "type": "string"
       },
       "SetCurrentGuildWarRequest": {
-        "const": null,
         "required": [
           "seasonId",
           "battlefieldLevel",
@@ -20800,16 +20667,13 @@
         "type": "object",
         "properties": {
           "seasonId": {
-            "const": null,
             "type": "string"
           },
           "battlefieldLevel": {
-            "const": null,
             "type": "integer",
             "format": "int32"
           },
           "revision": {
-            "const": null,
             "minimum": 0,
             "type": "integer",
             "format": "int64"
@@ -21036,7 +20900,6 @@
         "type": "string"
       },
       "UpdateBattleProgressRequest": {
-        "const": null,
         "required": [
           "battles",
           "revision"
@@ -21047,7 +20910,6 @@
             "$ref": "#/components/schemas/IReadOnlyListOfBattleProgressOverrideRequest"
           },
           "revision": {
-            "const": null,
             "minimum": 0,
             "type": "integer",
             "format": "int64"
@@ -21055,7 +20917,6 @@
         }
       },
       "UpdateCampaignEventProgressRequest": {
-        "const": null,
         "required": [
           "progress",
           "revision"
@@ -21066,7 +20927,6 @@
             "$ref": "#/components/schemas/IReadOnlyListOfCampaignEventProgressOverrideRequest"
           },
           "revision": {
-            "const": null,
             "minimum": 0,
             "type": "integer",
             "format": "int64"
@@ -21096,7 +20956,6 @@
         }
       },
       "UpdateGoalOrderRequest": {
-        "const": null,
         "required": [
           "goalIds",
           "expectedRevision"
@@ -21107,7 +20966,6 @@
             "$ref": "#/components/schemas/ListOfGuid"
           },
           "expectedRevision": {
-            "const": null,
             "minimum": 0,
             "type": "integer",
             "format": "int64"
@@ -21115,7 +20973,6 @@
         }
       },
       "UpdateGoalRequest": {
-        "const": null,
         "required": [
           "notes",
           "farmingLocationIds"
@@ -21123,7 +20980,6 @@
         "type": "object",
         "properties": {
           "notes": {
-            "const": null,
             "maxLength": 2000,
             "minLength": 0,
             "type": [
@@ -21132,21 +20988,17 @@
             ]
           },
           "farmingLocationIds": {
-            "const": null,
             "type": [
               "null",
               "array"
             ],
             "items": {
-              "const": null,
               "type": "string"
             }
           },
           "farmingStrategy": {
-            "const": null,
             "oneOf": [
               {
-                "const": null,
                 "type": "null"
               },
               {
@@ -21155,7 +21007,6 @@
             ]
           },
           "acquisitionSources": {
-            "const": null,
             "type": [
               "null",
               "array"
@@ -21167,7 +21018,6 @@
         }
       },
       "UpdateGoalsStatusRequest": {
-        "const": null,
         "required": [
           "goalIds",
           "status"
@@ -21181,8 +21031,6 @@
             "$ref": "#/components/schemas/GoalStatus"
           },
           "expectedOrderRevision": {
-            "const": null,
-            "minimum": 0,
             "type": [
               "null",
               "integer"
@@ -21208,7 +21056,6 @@
         }
       },
       "UpdateGoalTargetRequest": {
-        "const": null,
         "required": [
           "expectedRevision",
           "target"
@@ -21216,7 +21063,6 @@
         "type": "object",
         "properties": {
           "expectedRevision": {
-            "const": null,
             "minimum": 0,
             "type": "integer",
             "format": "int64"
@@ -21227,7 +21073,6 @@
         }
       },
       "UpdateGuildWarAttackRequest": {
-        "const": null,
         "required": [
           "zoneId",
           "slot",
@@ -21242,13 +21087,11 @@
         "type": "object",
         "properties": {
           "zoneId": {
-            "const": null,
             "maxLength": 64,
-            "minLength": 0,
+            "minLength": 1,
             "type": "string"
           },
           "slot": {
-            "const": null,
             "maximum": 4,
             "minimum": 0,
             "type": "integer",
@@ -21258,10 +21101,8 @@
             "$ref": "#/components/schemas/IReadOnlyListOfGuildWarLineupUnitDto"
           },
           "mow": {
-            "const": null,
             "oneOf": [
               {
-                "const": null,
                 "type": "null"
               },
               {
@@ -21270,10 +21111,8 @@
             ]
           },
           "result": {
-            "const": null,
             "oneOf": [
               {
-                "const": null,
                 "type": "null"
               },
               {
@@ -21282,21 +21121,17 @@
             ]
           },
           "lostUnitIds": {
-            "const": null,
             "type": [
               "null",
               "array"
             ],
             "items": {
-              "const": null,
               "type": "string"
             }
           },
           "enemy": {
-            "const": null,
             "oneOf": [
               {
-                "const": null,
                 "type": "null"
               },
               {
@@ -21305,7 +21140,6 @@
             ]
           },
           "notes": {
-            "const": null,
             "maxLength": 200,
             "minLength": 0,
             "type": [
@@ -21314,7 +21148,6 @@
             ]
           },
           "revision": {
-            "const": null,
             "minimum": 0,
             "type": "integer",
             "format": "int64"
@@ -21322,7 +21155,6 @@
         }
       },
       "UpdateIncursionProgressRequest": {
-        "const": null,
         "required": [
           "battles",
           "revision"
@@ -21333,7 +21165,6 @@
             "$ref": "#/components/schemas/IReadOnlyListOfIncursionBattleProgressOverrideRequest"
           },
           "revision": {
-            "const": null,
             "minimum": 0,
             "type": "integer",
             "format": "int64"
@@ -21341,7 +21172,6 @@
         }
       },
       "UpdateLegendaryEventAnnotationsRequest": {
-        "const": null,
         "required": [
           "expectedRevision",
           "laneId",
@@ -21352,7 +21182,6 @@
         "type": "object",
         "properties": {
           "expectedRevision": {
-            "const": null,
             "minimum": 0,
             "type": "integer",
             "format": "int64"
@@ -21361,7 +21190,6 @@
             "$ref": "#/components/schemas/LegendaryEventLaneId"
           },
           "battleIndex": {
-            "const": null,
             "type": "integer",
             "format": "int32"
           },
@@ -21369,10 +21197,8 @@
             "$ref": "#/components/schemas/IReadOnlyListOfInt32"
           },
           "status": {
-            "const": null,
             "oneOf": [
               {
-                "const": null,
                 "type": "null"
               },
               {
@@ -21383,7 +21209,6 @@
         }
       },
       "UpdateLegendaryEventPlanRequest": {
-        "const": null,
         "required": [
           "expectedRevision",
           "notes",
@@ -21392,26 +21217,22 @@
         "type": "object",
         "properties": {
           "expectedRevision": {
-            "const": null,
             "minimum": 0,
             "type": "integer",
             "format": "int64"
           },
           "notes": {
-            "const": null,
             "type": [
               "null",
               "string"
             ]
           },
           "showPaidOptions": {
-            "const": null,
             "type": "boolean"
           }
         }
       },
       "UpdateLegendaryEventRunInputsRequest": {
-        "const": null,
         "required": [
           "expectedRevision",
           "regularMissions",
@@ -21422,50 +21243,41 @@
         "type": "object",
         "properties": {
           "expectedRevision": {
-            "const": null,
             "minimum": 0,
             "type": "integer",
             "format": "int64"
           },
           "regularMissions": {
-            "const": null,
             "type": "integer",
             "format": "int32"
           },
           "premiumMissions": {
-            "const": null,
             "type": "integer",
             "format": "int32"
           },
           "bundlePurchased": {
-            "const": null,
             "type": "boolean"
           },
           "closeShards": {
-            "const": null,
             "type": "integer",
             "format": "int32"
           },
           "completedRegularMissions": {
-            "const": null,
             "type": [
               "null",
               "array"
             ],
             "items": {
-              "const": null,
               "type": "integer",
               "format": "int32"
             }
           },
           "completedPremiumMissions": {
-            "const": null,
             "type": [
               "null",
               "array"
             ],
             "items": {
-              "const": null,
               "type": "integer",
               "format": "int32"
             }
@@ -21473,7 +21285,6 @@
         }
       },
       "UpdateLegendaryEventTeamOrderRequest": {
-        "const": null,
         "required": [
           "expectedRevision",
           "laneId",
@@ -21482,7 +21293,6 @@
         "type": "object",
         "properties": {
           "expectedRevision": {
-            "const": null,
             "minimum": 0,
             "type": "integer",
             "format": "int64"
@@ -21496,7 +21306,6 @@
         }
       },
       "UpdateLegendaryEventTeamRequest": {
-        "const": null,
         "required": [
           "expectedRevision",
           "name",
@@ -21510,20 +21319,17 @@
         "type": "object",
         "properties": {
           "expectedRevision": {
-            "const": null,
             "minimum": 0,
             "type": "integer",
             "format": "int64"
           },
           "name": {
-            "const": null,
             "type": "string"
           },
           "memberUnitIds": {
             "$ref": "#/components/schemas/IReadOnlyListOfString"
           },
           "reserveUnitId": {
-            "const": null,
             "type": [
               "null",
               "string"
@@ -21533,12 +21339,10 @@
             "$ref": "#/components/schemas/IReadOnlyListOfInt32"
           },
           "run": {
-            "const": null,
             "type": "integer",
             "format": "int32"
           },
           "expectedBattleClears": {
-            "const": null,
             "type": [
               "null",
               "integer"
@@ -21546,10 +21350,8 @@
             "format": "int32"
           },
           "expectedBattleClearsSource": {
-            "const": null,
             "oneOf": [
               {
-                "const": null,
                 "type": "null"
               },
               {
@@ -21558,10 +21360,8 @@
             ]
           },
           "laneId": {
-            "const": null,
             "oneOf": [
               {
-                "const": null,
                 "type": "null"
               },
               {
@@ -21572,7 +21372,6 @@
         }
       },
       "UpdateOnslaughtProgressRequest": {
-        "const": null,
         "required": [
           "imperial",
           "xenos",
@@ -21582,10 +21381,8 @@
         "type": "object",
         "properties": {
           "imperial": {
-            "const": null,
             "oneOf": [
               {
-                "const": null,
                 "type": "null"
               },
               {
@@ -21594,10 +21391,8 @@
             ]
           },
           "xenos": {
-            "const": null,
             "oneOf": [
               {
-                "const": null,
                 "type": "null"
               },
               {
@@ -21606,10 +21401,8 @@
             ]
           },
           "chaos": {
-            "const": null,
             "oneOf": [
               {
-                "const": null,
                 "type": "null"
               },
               {
@@ -21618,7 +21411,6 @@
             ]
           },
           "revision": {
-            "const": null,
             "minimum": 0,
             "type": "integer",
             "format": "int64"
@@ -21626,7 +21418,6 @@
         }
       },
       "UpdateProjectGoalOrderRequest": {
-        "const": null,
         "required": [
           "goalId",
           "displacedGoalId",
@@ -21635,19 +21426,16 @@
         "type": "object",
         "properties": {
           "goalId": {
-            "const": null,
             "minLength": 1,
             "type": "string",
             "format": "uuid"
           },
           "displacedGoalId": {
-            "const": null,
             "minLength": 1,
             "type": "string",
             "format": "uuid"
           },
           "expectedRevision": {
-            "const": null,
             "minimum": 0,
             "type": "integer",
             "format": "int64"
@@ -21681,7 +21469,6 @@
         }
       },
       "UpdateProjectRequest": {
-        "const": null,
         "required": [
           "name",
           "description",
@@ -21692,19 +21479,16 @@
         "type": "object",
         "properties": {
           "name": {
-            "const": null,
             "minLength": 1,
             "type": "string"
           },
           "description": {
-            "const": null,
             "type": [
               "null",
               "string"
             ]
           },
           "color": {
-            "const": null,
             "type": [
               "null",
               "string"
@@ -21714,16 +21498,13 @@
             "$ref": "#/components/schemas/ProjectStatus"
           },
           "revision": {
-            "const": null,
             "minimum": 0,
             "type": "integer",
             "format": "int64"
           },
           "target": {
-            "const": null,
             "oneOf": [
               {
-                "const": null,
                 "type": "null"
               },
               {
@@ -21826,7 +21607,6 @@
         }
       },
       "UpdateTeamRequest": {
-        "const": null,
         "required": [
           "name",
           "modes",
@@ -21843,7 +21623,6 @@
         "type": "object",
         "properties": {
           "name": {
-            "const": null,
             "maxLength": 200,
             "minLength": 0,
             "type": "string"
@@ -21855,7 +21634,6 @@
             "$ref": "#/components/schemas/IReadOnlyListOfString"
           },
           "flexStartIndex": {
-            "const": null,
             "type": [
               "null",
               "integer"
@@ -21866,7 +21644,6 @@
             "$ref": "#/components/schemas/IReadOnlyListOfString"
           },
           "mowFlexStartIndex": {
-            "const": null,
             "type": [
               "null",
               "integer"
@@ -21874,7 +21651,6 @@
             "format": "int32"
           },
           "campaignGroupId": {
-            "const": null,
             "maxLength": 64,
             "minLength": 0,
             "type": [
@@ -21886,7 +21662,6 @@
             "$ref": "#/components/schemas/IReadOnlyListOfString"
           },
           "notes": {
-            "const": null,
             "maxLength": 300,
             "minLength": 0,
             "type": [
@@ -21895,10 +21670,8 @@
             ]
           },
           "rarityCap": {
-            "const": null,
             "oneOf": [
               {
-                "const": null,
                 "type": "null"
               },
               {
@@ -21907,13 +21680,11 @@
             ]
           },
           "revision": {
-            "const": null,
             "minimum": 0,
             "type": "integer",
             "format": "int64"
           },
           "survivalEventKey": {
-            "const": null,
             "maxLength": 64,
             "minLength": 0,
             "type": [
@@ -21924,7 +21695,6 @@
         }
       },
       "UpdateUserSettingsRequest": {
-        "const": null,
         "required": [
           "dailyEnergy",
           "xpBookRarity",
@@ -21933,7 +21703,6 @@
         "type": "object",
         "properties": {
           "dailyEnergy": {
-            "const": null,
             "type": "integer",
             "format": "int32"
           },
@@ -21941,13 +21710,11 @@
             "$ref": "#/components/schemas/XpBookRarity"
           },
           "revision": {
-            "const": null,
             "minimum": 0,
             "type": "integer",
             "format": "int64"
           },
           "preferences": {
-            "const": null,
             "type": [
               "null",
               "array"
@@ -22235,13 +22002,11 @@
             ]
           },
           "linkedSourceGoalIds": {
-            "const": null,
             "type": [
               "null",
               "array"
             ],
             "items": {
-              "const": null,
               "type": "string"
             }
           },
