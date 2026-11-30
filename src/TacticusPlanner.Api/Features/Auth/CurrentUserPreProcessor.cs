@@ -19,6 +19,20 @@ namespace TacticusPlanner.Api.Features.Auth;
 /// </summary>
 public sealed class CurrentUserPreProcessor : IGlobalPreProcessor
 {
+    /// <summary>
+    /// Compiled once: this runs on every authenticated request, and a LINQ query would otherwise be rebuilt and
+    /// looked up in EF's query cache (expression tree, closure and parameter extraction) each time.
+    /// IgnoreQueryFilters: the profile is not known yet — that's what this query is resolving — so the global
+    /// profile query filter (which would hide every profile) must not apply here.
+    /// </summary>
+    private static readonly Func<PlannerDbContext, string, string, CancellationToken, Task<ProfileId?>> FindProfileId =
+        EF.CompileAsyncQuery((PlannerDbContext db, string issuer, string subject, CancellationToken ct) => db.Profiles
+            .IgnoreQueryFilters()
+            .AsNoTracking()
+            .Where(profile => profile.Issuer == issuer && profile.Subject == subject)
+            .Select(profile => (ProfileId?)profile.Id)
+            .FirstOrDefault());
+
     public async Task PreProcessAsync(IPreProcessorContext context, CancellationToken ct)
     {
         var httpContext = context.HttpContext;
@@ -46,16 +60,7 @@ public sealed class CurrentUserPreProcessor : IGlobalPreProcessor
         state.Issuer = issuer;
         state.Subject = subject;
 
-        var db = httpContext.Resolve<PlannerDbContext>();
-        // IgnoreQueryFilters: the profile is not known yet — that's what this query is resolving — so the
-        // global profile query filter (which would hide every profile) must not apply here.
-        var profileId = await db.Profiles
-            .IgnoreQueryFilters()
-            .AsNoTracking()
-            .Where(profile => profile.Issuer == issuer && profile.Subject == subject)
-            .Select(profile => (ProfileId?)profile.Id)
-            .FirstOrDefaultAsync(ct);
-
+        var profileId = await FindProfileId(httpContext.Resolve<PlannerDbContext>(), issuer, subject, ct);
         if (profileId is { } id)
         {
             state.ProfileId = id;
