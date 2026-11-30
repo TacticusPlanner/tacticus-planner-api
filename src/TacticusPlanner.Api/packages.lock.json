@@ -114,12 +114,12 @@
       },
       "PostHog.AspNetCore": {
         "type": "Direct",
-        "requested": "[2.10.0, )",
-        "resolved": "2.10.0",
-        "contentHash": "tWIPob30vGiaSfjm+P6LCbOL8cZ9j5OfKojG61Y5AM6iaRPtUslz30bkvfZ4FAkrnYSMUqvbvPc++6OMIWPpGw==",
+        "requested": "[2.10.1, )",
+        "resolved": "2.10.1",
+        "contentHash": "Tp25/W9alb6JK932Xn7QB6259prcxKlJt2UgvEtjnMixGQDCqTU1YDwQuedRvpYLqA8D4oZ9KsfR76JoQnLc1w==",
         "dependencies": {
           "Microsoft.FeatureManagement": "4.8.0",
-          "PostHog": "2.23.0"
+          "PostHog": "2.26.6"
         }
       },
       "Scalar.AspNetCore": {
@@ -576,8 +576,8 @@
       },
       "PostHog": {
         "type": "Transitive",
-        "resolved": "2.23.0",
-        "contentHash": "Y7VB1L84l8cJL0FN4RATELKhnBYl12TUUidZrl/Yr3+/xd87/jIpyvTVi3JCfivx5jAet019p5bjGTSxjvQftA=="
+        "resolved": "2.26.6",
+        "contentHash": "NNUItqiW0bm7Wt87aKhKFsITMat51a+M2w/YwzfOLK3l/DRY7Do5LZQYxRr+VbfSXi5113Sdi4vkLpGDhTa7KA=="
       },
       "ReactiveUI.Disposables": {
         "type": "Transitive",
