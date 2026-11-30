@@ -65,6 +65,7 @@ public sealed class CreateProjectEndpoint : Endpoint<CreateProjectRequest, Proje
                 return;
             }
 
+            project.SortOrder = await db.NextProjectSortOrderAsync(ct);
             db.Projects.Add(project);
             await db.SaveChangesAsync(ct);
             await transaction.CommitAsync(ct);

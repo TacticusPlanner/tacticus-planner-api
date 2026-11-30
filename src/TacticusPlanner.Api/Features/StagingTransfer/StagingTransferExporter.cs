@@ -101,6 +101,7 @@ public sealed class StagingTransferExporter(PlannerDbContext db, TimeProvider ti
                 Type = project.Type,
                 TargetKind = project.TargetKind,
                 TargetEventId = project.TargetEventId,
+                SortOrder = project.SortOrder,
                 GoalIds = project.ProjectGoals
                     .OrderBy(link => link.CreatedAt).ThenBy(link => link.GoalId)
                     .Select(link => link.GoalId.Value)
