@@ -222,8 +222,9 @@ public sealed class TelemetryNoiseProcessorTests
         var exported = new List<Activity>();
         var builder = Host.CreateApplicationBuilder();
         builder.AddServiceDefaults();
+        // The tracer provider owns (and disposes) the processor it creates.
         builder.Services.ConfigureOpenTelemetryTracerProvider(tracing => tracing
-            .AddProcessor(new SimpleActivityExportProcessor(new CollectingExporter(exported))));
+            .AddProcessor(_ => new SimpleActivityExportProcessor(new CollectingExporter(exported))));
         builder.Services.AddHttpClient("upstream");
         builder.Services.PostConfigureAll<HttpStandardResilienceOptions>(options =>
         {
@@ -288,6 +289,7 @@ public sealed class TelemetryNoiseProcessorTests
             }
             catch (OperationCanceledException)
             {
+                // Dispose stopped the listener; nothing more to accept.
             }
         }
 
@@ -298,6 +300,7 @@ public sealed class TelemetryNoiseProcessorTests
             using var reader = new StreamReader(stream, Encoding.ASCII, leaveOpen: true);
             while (!string.IsNullOrEmpty(await reader.ReadLineAsync(stop.Token)))
             {
+                // Skip each header line.
             }
 
             await stream.WriteAsync("HTTP/1.1 200 OK\r\nContent-Length: 0\r\n\r\n"u8.ToArray(), stop.Token);
