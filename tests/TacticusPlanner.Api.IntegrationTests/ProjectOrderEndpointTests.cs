@@ -107,6 +107,9 @@ public sealed class ProjectOrderEndpointTests(PlannerApiFactory factory) : IClas
             var current = await response.ReadCurrentAsync<ProjectOrderResponse>();
             Assert.Equal([a.ProjectId, b.ProjectId], current.ProjectIds);
         }
+        Assert.Equal(
+            [a.ProjectId, b.ProjectId],
+            (await ListAsync(client)).Skip(1).Select(project => project.ProjectId));
     }
 
     [Fact]
@@ -114,12 +117,17 @@ public sealed class ProjectOrderEndpointTests(PlannerApiFactory factory) : IClas
     {
         var client = await GoalsTestHelpers.CreateProvisionedClientAsync(factory);
         var a = await CreateProjectAsync(client, "A");
-        await CreateProjectAsync(client, "B");
+        var b = await CreateProjectAsync(client, "B");
 
         var response = await ReorderAsync(client, a.ProjectId, a.ProjectId);
 
         Assert.Equal(HttpStatusCode.Conflict, response.StatusCode);
         Assert.Equal(UpdateProjectOrderEndpoint.ProjectOrderDuplicate, await response.ReadIssueCodeAsync());
+        var current = await response.ReadCurrentAsync<ProjectOrderResponse>();
+        Assert.Equal([a.ProjectId, b.ProjectId], current.ProjectIds);
+        Assert.Equal(
+            [a.ProjectId, b.ProjectId],
+            (await ListAsync(client)).Skip(1).Select(project => project.ProjectId));
     }
 
     [Fact]
