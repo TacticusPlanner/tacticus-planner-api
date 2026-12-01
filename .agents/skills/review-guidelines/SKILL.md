@@ -65,6 +65,10 @@ See AGENTS.md "Database Migrations".
 - Nothing under `Migrations/` is edited by hand, except the comments an
   empty migration needs: an empty `Up`/`Down` without a comment saying what
   model change it records and how to remove it is a finding.
+- Should fix: more than one migration in a PR, or a PR migration whose
+  timestamp sorts before a migration already on `main`. Ask the author to
+  remove the PR's migrations and generate one again on top of current `main`,
+  so the model snapshot and the order match what production will run.
 
 ## 3. Security and auth
 
@@ -116,3 +120,18 @@ See AGENTS.md "Testing Guidelines".
   and a new permission or secret reaching a job that runs PR code.
 - A new dependency needs a reason, and nothing in the solution already does
   the job.
+
+## 7. Background work and stored volume
+
+Maintainer decision on PR #262; there is no AGENTS.md section for it yet.
+
+- Should fix: a new in-process background worker for feature work, such as a
+  `BackgroundService` or hosted service, an in-memory `Channel` queue, or a
+  fire-and-forget `Task.Run`. Such work waits for a job library with job
+  management and traceability (Hangfire is the likely choice), which is not
+  set up yet. Until then, do the work in the request or defer the feature.
+  Startup tasks such as `DatabaseMigrationHostedService` are not affected.
+- Should fix: a feature that loads and stores bulk upstream data by default,
+  such as every past season of a guild. Ask for the storage per guild or
+  user in the PR. By default, store only what the feature needs now. Load
+  older data only when a user asks for it, and cap how much can be stored.
