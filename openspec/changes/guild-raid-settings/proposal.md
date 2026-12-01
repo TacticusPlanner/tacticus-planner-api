@@ -15,6 +15,7 @@ The Guild Raid pages need guild-wide defaults that only leaders should set: whic
 - The summary keys an **enemy by its position** (difficulty, set, encounter index) instead of its unit set. A set whose two primes are the same unit (Silent King's two Menhirs) now has two enemies instead of one that pooled both sides. `comps` and each player's per-enemy figures carry `set` and `encounterIndex` too.
 - The summary's and hits' **Encounters default becomes `All`** (the boss and its primes), and so does a guild's default filter until a leader changes it. Primes count unless a caller asks for Boss or Primes alone.
 - The summary and hits reads take `latest` as the **newest season with a hit**, else the newest stored season, so a season that has only just started does not open empty. The modifiers keep the newest stored season, where leaders note the new season's modifiers before the first hit.
+- **Feature flag:** `PUT guild/raid-access` and the settings, modifiers, summary and hits endpoints answer 404 until `GuildRaidPerformance` is on, so the work merges to `main` dark. The local AppHost turns it on.
 - Out of scope here: the token and readiness settings, which ship with the Tokens and Readiness pages in Slice 6 (6b). Raid access levels keep their own `PUT guild/raid-access` from `guild-raid-access`.
 
 ## Capabilities
