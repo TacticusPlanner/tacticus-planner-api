@@ -364,6 +364,7 @@ public sealed class HandlerCommandCeilingTests(PlannerApiFactory factory) : ICla
         {
             revision = 0,
             firstPage = new { leaders = "overview", members = "loops" },
+            hiddenPages = new { officers = Array.Empty<string>(), members = "damage".Split(',') },
             defaultFilter = new { bosses = (object[]?)null, encounters = "All", damage = "Battle", kills = "Exclude" },
         }, ct)).EnsureSuccessStatusCode();
         var encounters = GuildRaidEncounters.LegendaryAndMythic(factory.Services.GetRequiredService<IGameCatalogProvider>()

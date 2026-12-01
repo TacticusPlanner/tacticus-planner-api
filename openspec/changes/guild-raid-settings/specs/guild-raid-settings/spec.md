@@ -1,6 +1,6 @@
 ## Purpose
 
-The guild-wide Guild Raid defaults that a guild's Leaders and Co-Leaders set for everyone (the first page per role group and the default filters), and the per-season boss and prime modifiers a guild records.
+The guild-wide Guild Raid defaults that a guild's Leaders and Co-Leaders set for everyone (the first page and the hidden pages per role group, and the default filters), and the per-season boss and prime modifiers a guild records.
 
 ## ADDED Requirements
 
@@ -8,16 +8,18 @@ The guild-wide Guild Raid defaults that a guild's Leaders and Co-Leaders set for
 
 Every registered guild SHALL have Guild Raid settings. While none are stored, the guild SHALL have these effective values:
 
-| Field                                    | Values                                                                                                | Default        |
-| ---------------------------------------- | ----------------------------------------------------------------------------------------------------- | -------------- |
-| `firstPage.leaders`                      | `overview`, `yourOverview`, `damage`, `leaderboard`, `loops`, `performance`, `history`, `tokens`, `readiness` | `overview`     |
-| `firstPage.members`                      | the same values                                                                                       | `yourOverview` |
-| `defaultFilter.bosses`                   | `null` (the automatic pick) or a list of `{ bossId, difficulty }` pairs                               | `null`         |
-| `defaultFilter.encounters`               | `Boss`, `Primes`, `All`                                                                               | `All`          |
-| `defaultFilter.damage`                   | `Battle`, `Bomb`, `All`                                                                               | `Battle`       |
-| `defaultFilter.kills`                    | `Exclude`, `Include`                                                                                  | `Exclude`      |
+| Field                      | Values                                                                                                        | Default        |
+| -------------------------- | ------------------------------------------------------------------------------------------------------------- | -------------- |
+| `firstPage.leaders`        | `overview`, `yourOverview`, `damage`, `leaderboard`, `loops`, `performance`, `history`, `tokens`, `readiness` | `overview`     |
+| `firstPage.members`        | the same values                                                                                               | `yourOverview` |
+| `hiddenPages.officers`     | a list of the same values except `yourOverview`, each once                                                    | `[]`           |
+| `hiddenPages.members`      | the same                                                                                                      | `["overview"]` |
+| `defaultFilter.bosses`     | `null` (the automatic pick) or a list of `{ bossId, difficulty }` pairs                                       | `null`         |
+| `defaultFilter.encounters` | `Boss`, `Primes`, `All`                                                                                       | `All`          |
+| `defaultFilter.damage`     | `Battle`, `Bomb`, `All`                                                                                       | `Battle`       |
+| `defaultFilter.kills`      | `Exclude`, `Include`                                                                                          | `Exclude`      |
 
-`firstPage.leaders` applies to Leaders, Co-Leaders and Officers; `firstPage.members` to Members. Pages are stored by id whether or not the client has built them yet; choosing a fallback for a page it lacks is the client's. The settings SHALL be deleted with the guild.
+`firstPage.leaders` applies to Leaders, Co-Leaders and Officers; `firstPage.members` to Members. `hiddenPages` lists the pages Officers and Members do not see; Leaders and Co-Leaders see every page, and everyone sees Your overview. The API returns them in rail order; hiding a page from the nav and its route is the client's, and the reads the hidden pages share with visible ones stay open. Pages are stored by id whether or not the client has built them yet; choosing a fallback for a page it lacks is the client's. The settings SHALL be deleted with the guild.
 
 #### Scenario: New guild
 
@@ -27,7 +29,7 @@ Every registered guild SHALL have Guild Raid settings. While none are stored, th
 
 ### Requirement: Linked members read the effective settings
 
-`GET guild/raid/settings` SHALL answer 200 with `{ firstPage, defaultFilter, revision, updatedAt, updatedBy }` to any caller linked to a registered guild, whatever their role, claim state or raid access level. `updatedAt` and `updatedBy` (the guild player who saved last, as `{ playerId, label }` with the label every guildmate already sees for that player) SHALL be `null` until the first save. It SHALL answer 404 when the caller's profile is not provisioned and 409 `guildNotLinked` when no registered guild is linked. It SHALL NOT call the Tacticus API.
+`GET guild/raid/settings` SHALL answer 200 with `{ firstPage, hiddenPages, defaultFilter, revision, updatedAt, updatedBy }` to any caller linked to a registered guild, whatever their role, claim state or raid access level. `updatedAt` and `updatedBy` (the guild player who saved last, as `{ playerId, label }` with the label every guildmate already sees for that player) SHALL be `null` until the first save. It SHALL answer 404 when the caller's profile is not provisioned and 409 `guildNotLinked` when no registered guild is linked. It SHALL NOT call the Tacticus API.
 
 #### Scenario: Member reads the leaders' choices
 
@@ -37,9 +39,9 @@ Every registered guild SHALL have Guild Raid settings. While none are stored, th
 
 ### Requirement: Confirmed leaders replace the settings
 
-`PUT guild/raid/settings` with `{ revision, firstPage, defaultFilter }` SHALL replace the guild's settings, record the time and the caller's guild player as the last change, increase `revision`, and answer 200 with the stored settings. Only a verified Leader or Co-Leader SHALL write them. It SHALL answer:
+`PUT guild/raid/settings` with `{ revision, firstPage, hiddenPages, defaultFilter }` SHALL replace the guild's settings, record the time and the caller's guild player as the last change, increase `revision`, and answer 200 with the stored settings. Only a verified Leader or Co-Leader SHALL write them. It SHALL answer:
 
-- 400 when a field is missing or not one of its values, when `defaultFilter.bosses` is an empty list or holds more than 40 pairs or a duplicate pair, or when a pair has a blank `bossId`; storing nothing;
+- 400 when a field is missing or not one of its values, when a role group lists a hidden page twice or lists `yourOverview`, when `defaultFilter.bosses` is an empty list or holds more than 40 pairs or a duplicate pair, or when a pair has a blank `bossId`; storing nothing;
 - 403 `guildVerificationRequired` for any other caller, storing nothing;
 - 404 when the caller's profile is not provisioned;
 - 409 `guildNotLinked` when no registered guild is linked;
@@ -52,6 +54,18 @@ A boss pair is not checked against the guild's stored seasons: it names a boss a
 - **GIVEN** a verified Leader who read revision 3
 - **WHEN** they send revision 3 with `firstPage.members` `damage` and Encounters `All`
 - **THEN** the response is 200 with revision 4, `updatedBy` naming the Leader's player, and the next `GET guild/raid/settings` returns the same values
+
+#### Scenario: Leader hides a page from Members
+
+- **GIVEN** a verified Leader
+- **WHEN** they save `hiddenPages.members` `["loops", "overview"]`
+- **THEN** every linked member reads `hiddenPages.members` `["overview", "loops"]`, in rail order
+
+#### Scenario: Your overview stays visible
+
+- **GIVEN** a verified Leader
+- **WHEN** they save `hiddenPages.members` `["yourOverview"]`
+- **THEN** the response is 400 and nothing changes
 
 #### Scenario: Two leaders save the same revision
 

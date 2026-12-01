@@ -6647,7 +6647,7 @@
         "tags": [
           "Guild"
         ],
-        "summary": "Reads the guild's Guild Raid settings: the first page per role group and the default filters.",
+        "summary": "Reads the guild's Guild Raid settings: the first page and the hidden pages per role group, and the default filters.",
         "description": "For any linked member, whatever their role, claim or raid access: the defaults while none are stored. Never calls the Tacticus API.",
         "operationId": "TacticusPlannerApiFeaturesGuildsGetGuildRaidSettingsEndpoint",
         "responses": {
@@ -6737,7 +6737,7 @@
             }
           },
           "400": {
-            "description": "A field is missing or unknown, or the boss pairs are empty, over 40, duplicated or have a blank boss id.",
+            "description": "A field is missing or unknown, a hidden page is listed twice for a role group or is Your overview, or the boss pairs are empty, over 40, duplicated or have a blank boss id.",
             "content": {
               "application/problem+json": {
                 "schema": {
@@ -18567,6 +18567,50 @@
         ],
         "type": "string"
       },
+      "GuildRaidHiddenPages": {
+        "required": [
+          "officers",
+          "members"
+        ],
+        "type": "object",
+        "properties": {
+          "officers": {
+            "$ref": "#/components/schemas/IReadOnlyListOfGuildRaidPage"
+          },
+          "members": {
+            "$ref": "#/components/schemas/IReadOnlyListOfGuildRaidPage"
+          }
+        }
+      },
+      "GuildRaidHiddenPagesRequest": {
+        "required": [
+          "officers",
+          "members"
+        ],
+        "type": "object",
+        "properties": {
+          "officers": {
+            "const": null,
+            "type": [
+              "null",
+              "array"
+            ],
+            "items": {
+              "$ref": "#/components/schemas/GuildRaidPage"
+            }
+          },
+          "members": {
+            "const": null,
+            "type": [
+              "null",
+              "array"
+            ],
+            "items": {
+              "$ref": "#/components/schemas/GuildRaidPage"
+            }
+          }
+        }
+      },
       "GuildRaidHit": {
         "required": [
           "player",
@@ -19220,6 +19264,7 @@
       "GuildRaidSettingsResponse": {
         "required": [
           "firstPage",
+          "hiddenPages",
           "defaultFilter",
           "revision",
           "updatedAt",
@@ -19229,6 +19274,9 @@
         "properties": {
           "firstPage": {
             "$ref": "#/components/schemas/GuildRaidFirstPage"
+          },
+          "hiddenPages": {
+            "$ref": "#/components/schemas/GuildRaidHiddenPages"
           },
           "defaultFilter": {
             "$ref": "#/components/schemas/GuildRaidDefaultFilter"
@@ -20764,6 +20812,12 @@
         "type": "array",
         "items": {
           "$ref": "#/components/schemas/GuildRaidModifierStatusResponse"
+        }
+      },
+      "IReadOnlyListOfGuildRaidPage": {
+        "type": "array",
+        "items": {
+          "$ref": "#/components/schemas/GuildRaidPage"
         }
       },
       "IReadOnlyListOfGuildRaidPlayerEnemyFigures": {
@@ -22513,6 +22567,7 @@
         "required": [
           "revision",
           "firstPage",
+          "hiddenPages",
           "defaultFilter"
         ],
         "type": "object",
@@ -22531,6 +22586,16 @@
               },
               {
                 "$ref": "#/components/schemas/GuildRaidFirstPageRequest"
+              }
+            ]
+          },
+          "hiddenPages": {
+            "oneOf": [
+              {
+                "type": "null"
+              },
+              {
+                "$ref": "#/components/schemas/GuildRaidHiddenPagesRequest"
               }
             ]
           },

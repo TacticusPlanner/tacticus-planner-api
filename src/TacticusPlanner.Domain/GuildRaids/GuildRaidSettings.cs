@@ -5,8 +5,8 @@ using TacticusPlanner.Domain.Guilds;
 namespace TacticusPlanner.Domain.GuildRaids;
 
 /// <summary>
-/// The Guild Raid defaults a guild's confirmed leaders set for everyone: the first page per role group and the
-/// default filters. One row per guild; a guild without one reads the defaults.
+/// The Guild Raid defaults a guild's confirmed leaders set for everyone: the first page per role group, the pages each
+/// role group sees, and the default filters. One row per guild; a guild without one reads the defaults.
 /// </summary>
 /// <remarks>The page and filter values are the API's enum names, stored as strings: those enums live with the summary
 /// in the API project.</remarks>
@@ -23,6 +23,13 @@ public class GuildRaidSettings : BaseEntity, IRevisionedEntity
 
     /// <summary>The first Guild Raid page for Members.</summary>
     public required string FirstPageMembers { get; set; }
+
+    /// <summary>The pages Officers do not see; empty when they see every page. A page added later is shown until a
+    /// leader hides it.</summary>
+    public List<string> HiddenPagesOfficers { get; set; } = [];
+
+    /// <summary>The pages Members do not see; empty when they see every page.</summary>
+    public List<string> HiddenPagesMembers { get; set; } = [];
 
     /// <summary>The default boss × rarity pairs; <see langword="null"/> for the automatic pick.</summary>
     public IReadOnlyList<GuildRaidSettingsBossPick>? FilterBosses { get; set; }

@@ -25,6 +25,9 @@ public sealed class GuildRaidSettingsTests(PlannerApiFactory factory) : IClassFi
         {
             var settings = await ReadAsync(client);
             Assert.Equal(new GuildRaidFirstPage(GuildRaidPage.Overview, GuildRaidPage.YourOverview), settings.FirstPage);
+            // Officers see every page; the guild Overview is hidden from Members until a leader shows it.
+            Assert.Empty(settings.HiddenPages.Officers);
+            Assert.Equal([GuildRaidPage.Overview], settings.HiddenPages.Members);
             Assert.Equal(
                 new GuildRaidDefaultFilter(null, GuildRaidEncounterFilter.All, GuildRaidDamageFilter.Battle, GuildRaidKillsFilter.Exclude),
                 settings.DefaultFilter);
@@ -46,7 +49,8 @@ public sealed class GuildRaidSettingsTests(PlannerApiFactory factory) : IClassFi
         var leaderPlayer = await GuildTestHelpers.PlayerOfAsync(guild.Leader.Client, guild.Leader.TacticusUserId);
 
         var response = await SaveAsync(guild.Leader.Client, Body(0, members: "loops", encounters: "All",
-            bosses: [new { bossId = "guildBossMagnus", difficulty = "Mythic" }]));
+            bosses: [new { bossId = "guildBossMagnus", difficulty = "Mythic" }],
+            hidden: Hidden("loops", "loops,damage")));
 
         Assert.Equal(HttpStatusCode.OK, response.StatusCode);
         var saved = (await response.Content.ReadFromJsonAsync<GuildRaidSettingsResponse>(Ct))!;
@@ -58,6 +62,9 @@ public sealed class GuildRaidSettingsTests(PlannerApiFactory factory) : IClassFi
 
         var read = await ReadAsync(pending.Client);
         Assert.Equal(GuildRaidPage.Loops, read.FirstPage.Members);
+        // Stored and read back in rail order, whatever order they were sent in.
+        Assert.Equal([GuildRaidPage.Loops], read.HiddenPages.Officers);
+        Assert.Equal([GuildRaidPage.Damage, GuildRaidPage.Loops], read.HiddenPages.Members);
         Assert.Equal(GuildRaidEncounterFilter.All, read.DefaultFilter.Encounters);
         Assert.Equal([new GuildRaidBossPick("guildBossMagnus", GuildRaidDifficulty.Mythic)], read.DefaultFilter.Bosses);
         Assert.Equal((1L, leaderPlayer.PlayerId, saved.UpdatedBy.Label), (read.Revision, read.UpdatedBy!.PlayerId, read.UpdatedBy.Label));
@@ -111,6 +118,11 @@ public sealed class GuildRaidSettingsTests(PlannerApiFactory factory) : IClassFi
             new { revision = 0, firstPage = new { leaders = "overview" }, defaultFilter = Filter() },
             new { revision = 0, firstPage = new { leaders = "overview", members = "everywhere" }, defaultFilter = Filter() },
             new { revision = 0, firstPage = new { leaders = "overview", members = "overview" } },
+            new { revision = 0, firstPage = new { leaders = "overview", members = "overview" }, defaultFilter = Filter() },
+            Body(0, hidden: new { officers = Array.Empty<string>() }),
+            Body(0, hidden: Hidden("loops,loops", "")),
+            Body(0, hidden: Hidden("nowhere", "")),
+            Body(0, hidden: Hidden("", "yourOverview")),
             Body(0, encounters: "Some"),
             new { revision = 0, firstPage = new { leaders = "overview", members = "overview" },
                 defaultFilter = new { encounters = "Boss", damage = "Battle" } },
@@ -146,8 +158,22 @@ public sealed class GuildRaidSettingsTests(PlannerApiFactory factory) : IClassFi
     private static object Filter(string encounters = "Boss", object[]? bosses = null) =>
         new { bosses, encounters, damage = "Battle", kills = "Exclude" };
 
-    private static object Body(long revision, string members = "yourOverview", string encounters = "Boss", object[]? bosses = null) =>
-        new { revision, firstPage = new { leaders = "overview", members }, defaultFilter = Filter(encounters, bosses) };
+    /// <summary>Hidden pages from comma-separated page ids per role group.</summary>
+    private static object Hidden(string officers, string members) => new
+    {
+        officers = officers.Split(',', StringSplitOptions.RemoveEmptyEntries),
+        members = members.Split(',', StringSplitOptions.RemoveEmptyEntries),
+    };
+
+    private static object Body(
+        long revision, string members = "yourOverview", string encounters = "Boss", object[]? bosses = null, object? hidden = null) =>
+        new
+        {
+            revision,
+            firstPage = new { leaders = "overview", members },
+            hiddenPages = hidden ?? Hidden("", ""),
+            defaultFilter = Filter(encounters, bosses),
+        };
 
     private static async Task<GuildRaidSettingsResponse> ReadAsync(HttpClient client)
     {

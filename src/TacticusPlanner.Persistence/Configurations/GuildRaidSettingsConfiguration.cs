@@ -18,6 +18,9 @@ public sealed class GuildRaidSettingsConfiguration : IEntityTypeConfiguration<Gu
         builder.Property(entity => entity.Revision).IsConcurrencyToken();
         builder.Property(entity => entity.FirstPageLeaders).HasMaxLength(32).IsRequired();
         builder.Property(entity => entity.FirstPageMembers).HasMaxLength(32).IsRequired();
+        // The defaults match the API's for a guild without a row: Officers see every page, Members all but Overview.
+        builder.Property(entity => entity.HiddenPagesOfficers).HasColumnType("text[]").HasDefaultValueSql("'{}'").IsRequired();
+        builder.Property(entity => entity.HiddenPagesMembers).HasColumnType("text[]").HasDefaultValueSql("'{Overview}'").IsRequired();
         // A plain value converter, not an owned JSON collection: null (the automatic pick) and a list must stay apart.
         builder.Property(entity => entity.FilterBosses)
             .HasColumnType("jsonb")

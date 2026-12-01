@@ -49,6 +49,12 @@ public enum GuildRaidPage
 /// <param name="Members">For Members.</param>
 public sealed record GuildRaidFirstPage(GuildRaidPage Leaders, GuildRaidPage Members);
 
+/// <summary>The Guild Raid pages a role group does not see. Leaders and Co-Leaders see every page, and everyone sees
+/// Your overview.</summary>
+/// <param name="Officers">Hidden from Officers; empty when they see every page.</param>
+/// <param name="Members">Hidden from Members; empty when they see every page.</param>
+public sealed record GuildRaidHiddenPages(IReadOnlyList<GuildRaidPage> Officers, IReadOnlyList<GuildRaidPage> Members);
+
 /// <param name="Bosses">The default boss × rarity pairs; <see langword="null"/> for the summary's automatic pick.</param>
 public sealed record GuildRaidDefaultFilter(
     IReadOnlyList<GuildRaidBossPick>? Bosses,
@@ -63,8 +69,11 @@ public sealed record GuildRaidSettingsChange(Guid PlayerId, string? Label);
 /// <param name="UpdatedAt">When the settings were saved last; <see langword="null"/> before the first save.</param>
 /// <param name="UpdatedBy">The guild player who saved last; <see langword="null"/> before the first save or once that
 /// player is gone.</param>
+/// <param name="HiddenPages">The pages each role group does not see; the client leaves them out of the nav and sends
+/// their routes to the first page the role group does see.</param>
 public sealed record GuildRaidSettingsResponse(
     GuildRaidFirstPage FirstPage,
+    GuildRaidHiddenPages HiddenPages,
     GuildRaidDefaultFilter DefaultFilter,
     long Revision,
     DateTimeOffset? UpdatedAt,
@@ -75,6 +84,9 @@ internal static class GuildRaidSettingsView
 {
     public static readonly GuildRaidFirstPage DefaultFirstPage = new(GuildRaidPage.Overview, GuildRaidPage.YourOverview);
 
+    /// <summary>The guild Overview is for leaders and Officers until a leader shows it to Members.</summary>
+    public static readonly GuildRaidHiddenPages DefaultHiddenPages = new([], [GuildRaidPage.Overview]);
+
     public static readonly GuildRaidDefaultFilter DefaultFilter = new(
         null, GuildRaidEncounterFilter.All, GuildRaidDamageFilter.Battle, GuildRaidKillsFilter.Exclude);
 
@@ -84,7 +96,7 @@ internal static class GuildRaidSettingsView
     {
         if (settings is null)
         {
-            return new GuildRaidSettingsResponse(DefaultFirstPage, DefaultFilter, 0, null, null);
+            return new GuildRaidSettingsResponse(DefaultFirstPage, DefaultHiddenPages, DefaultFilter, 0, null, null);
         }
 
         var updatedBy = settings.UpdatedByPlayer is { } player
@@ -97,6 +109,7 @@ internal static class GuildRaidSettingsView
             new GuildRaidFirstPage(
                 Parse(settings.FirstPageLeaders, DefaultFirstPage.Leaders),
                 Parse(settings.FirstPageMembers, DefaultFirstPage.Members)),
+            new GuildRaidHiddenPages(Pages(settings.HiddenPagesOfficers), Pages(settings.HiddenPagesMembers)),
             new GuildRaidDefaultFilter(
                 settings.FilterBosses?.Select(pick => new GuildRaidBossPick(pick.BossId, pick.Difficulty)).ToList(),
                 Parse(settings.FilterEncounters, DefaultFilter.Encounters),
@@ -106,6 +119,11 @@ internal static class GuildRaidSettingsView
             settings.UpdatedAt,
             updatedBy);
     }
+
+    /// <summary>The stored pages this API still knows, in rail order.</summary>
+    private static List<GuildRaidPage> Pages(IEnumerable<string> stored) =>
+        [.. stored.Select(value => Enum.TryParse<GuildRaidPage>(value, out var page) ? page : (GuildRaidPage?)null)
+            .OfType<GuildRaidPage>().Distinct().Order()];
 
     private static T Parse<T>(string value, T fallback)
         where T : struct, Enum => Enum.TryParse<T>(value, out var parsed) ? parsed : fallback;
@@ -119,7 +137,8 @@ public sealed class GetGuildRaidSettingsEndpoint : EndpointWithoutRequest<GuildR
         this.RequireFeature(FeatureFlags.FeatureFlags.GuildRaidPerformance);
         Summary(summary =>
         {
-            summary.Summary = "Reads the guild's Guild Raid settings: the first page per role group and the default filters.";
+            summary.Summary = "Reads the guild's Guild Raid settings: the first page and the hidden pages per role group, and "
+                + "the default filters.";
             summary.Description = "For any linked member, whatever their role, claim or raid access: the defaults while "
                 + "none are stored. Never calls the Tacticus API.";
             summary.Response<GuildRaidSettingsResponse>(StatusCodes.Status200OK, "The effective settings.");
@@ -151,6 +170,10 @@ public sealed class GetGuildRaidSettingsEndpoint : EndpointWithoutRequest<GuildR
 /// <param name="Members">Required.</param>
 public sealed record GuildRaidFirstPageRequest(GuildRaidPage? Leaders, GuildRaidPage? Members);
 
+/// <param name="Officers">Required; empty when Officers see every page. Never Your overview.</param>
+/// <param name="Members">Required; empty when Members see every page. Never Your overview.</param>
+public sealed record GuildRaidHiddenPagesRequest(List<GuildRaidPage>? Officers, List<GuildRaidPage>? Members);
+
 /// <param name="BossId">The main boss's unit set; required.</param>
 /// <param name="Difficulty">Required.</param>
 public sealed record GuildRaidBossPickRequest(string? BossId, GuildRaidDifficulty? Difficulty);
@@ -167,9 +190,13 @@ public sealed record GuildRaidDefaultFilterRequest(
 
 /// <param name="Revision">The revision the caller read; required.</param>
 /// <param name="FirstPage">Required.</param>
+/// <param name="HiddenPages">Required.</param>
 /// <param name="DefaultFilter">Required.</param>
 public sealed record SetGuildRaidSettingsRequest(
-    long? Revision, GuildRaidFirstPageRequest? FirstPage, GuildRaidDefaultFilterRequest? DefaultFilter);
+    long? Revision,
+    GuildRaidFirstPageRequest? FirstPage,
+    GuildRaidHiddenPagesRequest? HiddenPages,
+    GuildRaidDefaultFilterRequest? DefaultFilter);
 
 public sealed class SetGuildRaidSettingsEndpoint : Endpoint<SetGuildRaidSettingsRequest, GuildRaidSettingsResponse>
 {
@@ -187,7 +214,9 @@ public sealed class SetGuildRaidSettingsEndpoint : Endpoint<SetGuildRaidSettings
                 + "against the stored seasons. Applies to the next read and never calls the Tacticus API.";
             summary.Response<GuildRaidSettingsResponse>(StatusCodes.Status200OK, "The stored settings.");
             summary.Response(StatusCodes.Status400BadRequest,
-                "A field is missing or unknown, or the boss pairs are empty, over 40, duplicated or have a blank boss id.");
+                "A field is missing or unknown, a hidden page is listed twice for a role group or is Your overview, "
+                + "or the boss pairs are "
+                + "empty, over 40, duplicated or have a blank boss id.");
             summary.Response(StatusCodes.Status401Unauthorized, "The request is missing required identity claims.");
             summary.Response(StatusCodes.Status403Forbidden,
                 "guildVerificationRequired: the caller is not a confirmed Leader or Co-Leader.");
@@ -237,6 +266,8 @@ public sealed class SetGuildRaidSettingsEndpoint : Endpoint<SetGuildRaidSettings
 
         settings.FirstPageLeaders = firstPage.Leaders!.Value.ToString();
         settings.FirstPageMembers = firstPage.Members!.Value.ToString();
+        settings.HiddenPagesOfficers = [.. req.HiddenPages!.Officers!.Order().Select(page => page.ToString())];
+        settings.HiddenPagesMembers = [.. req.HiddenPages.Members!.Order().Select(page => page.ToString())];
         settings.FilterBosses = filter.Bosses?.Select(pick => new GuildRaidSettingsBossPick(pick.BossId!.Trim(), pick.Difficulty!.Value))
             .ToList();
         settings.FilterEncounters = filter.Encounters!.Value.ToString();
@@ -283,6 +314,19 @@ public sealed class SetGuildRaidSettingsEndpoint : Endpoint<SetGuildRaidSettings
         if (req.FirstPage is not { Leaders: not null, Members: not null })
         {
             AddError(request => request.FirstPage!, "First page needs a page for Leaders and for Members.");
+        }
+
+        if (req.HiddenPages is not { Officers: { } officers, Members: { } members })
+        {
+            AddError(request => request.HiddenPages!, "Hidden pages needs a list for Officers and for Members (empty for none).");
+        }
+        else if (officers.Distinct().Count() != officers.Count || members.Distinct().Count() != members.Count)
+        {
+            AddError(request => request.HiddenPages!, "Each hidden page can be listed once per role group.");
+        }
+        else if (officers.Contains(GuildRaidPage.YourOverview) || members.Contains(GuildRaidPage.YourOverview))
+        {
+            AddError(request => request.HiddenPages!, "Your overview is shown to everyone and cannot be hidden.");
         }
 
         if (req.DefaultFilter is not { Encounters: not null, Damage: not null, Kills: not null } filter)

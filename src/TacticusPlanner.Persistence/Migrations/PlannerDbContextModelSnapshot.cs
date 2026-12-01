@@ -376,6 +376,20 @@ namespace TacticusPlanner.Persistence.Migrations
                         .HasColumnType("character varying(32)")
                         .HasColumnName("first_page_members");
 
+                    b.PrimitiveCollection<List<string>>("HiddenPagesMembers")
+                        .IsRequired()
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("text[]")
+                        .HasColumnName("hidden_pages_members")
+                        .HasDefaultValueSql("'{Overview}'");
+
+                    b.PrimitiveCollection<List<string>>("HiddenPagesOfficers")
+                        .IsRequired()
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("text[]")
+                        .HasColumnName("hidden_pages_officers")
+                        .HasDefaultValueSql("'{}'");
+
                     b.Property<long>("Revision")
                         .IsConcurrencyToken()
                         .HasColumnType("bigint")
