@@ -79,15 +79,39 @@ public static class GuildRaidBosses
             .OrderBy(pair => pair.Difficulty)
             .ThenBy(pair => pair.BossId, StringComparer.Ordinal)];
 
-    /// <summary>V1's live rule as pairs: every boss fought at the two highest rarities with a main-boss hit, or every
-    /// pair fought without one.</summary>
+    /// <summary>How many of a season's highest sets repeat after the first pass: the loop.</summary>
+    public const int LoopSets = 5;
+
+    /// <summary>
+    /// The loop as pairs: the main bosses of the <see cref="LoopSets"/> highest sets, by difficulty then set, both
+    /// descending. The sets come from the season's catalog configuration, else from the sets with a hit.
+    /// </summary>
+    /// <remarks>A configuration tier is its rarity, as in <see cref="BossOf"/>.</remarks>
     public static IReadOnlyList<GuildRaidBossPick> Automatic(
-        IReadOnlyList<GuildRaidAttack> attacks, Func<GuildRaidAttack, string?> bossOf)
+        IReadOnlyList<GuildRaidAttack> attacks,
+        Func<GuildRaidAttack, string?> bossOf,
+        GameCatalogRaidBossSeasonView? catalogSeason)
     {
-        var rarities = GuildRaidSummaryCalculator.DefaultDifficulties(attacks).ToHashSet();
-        return [.. Available(attacks, bossOf)
-            .Where(pair => rarities.Contains(pair.Difficulty))
-            .Select(pair => new GuildRaidBossPick(pair.BossId, pair.Difficulty))];
+        var configured = (catalogSeason?.Tiers ?? [])
+            .Where(tier => Enum.IsDefined((GuildRaidDifficulty)tier.Tier))
+            .SelectMany(tier => tier.Sets.Select(set => (
+                Difficulty: (GuildRaidDifficulty)tier.Tier,
+                set.Set,
+                Boss: set.Encounters.FirstOrDefault(encounter =>
+                    string.Equals(encounter.EncounterType, BossEncounterType, StringComparison.OrdinalIgnoreCase))?.UnitSetId)))
+            .Where(set => set.Boss is not null)
+            .ToList();
+        var sets = configured.Count > 0
+            ? configured
+            : [.. attacks
+                .Select(attack => (attack.Difficulty, attack.Set, Boss: bossOf(attack)))
+                .Where(set => set.Boss is not null)];
+        return Sorted(sets
+            .DistinctBy(set => (set.Difficulty, set.Set))
+            .OrderByDescending(set => set.Difficulty)
+            .ThenByDescending(set => set.Set)
+            .Take(LoopSets)
+            .Select(set => new GuildRaidBossPick(set.Boss!, set.Difficulty)));
     }
 
     public static IReadOnlyList<GuildRaidBossPick> Sorted(IEnumerable<GuildRaidBossPick> picks) =>

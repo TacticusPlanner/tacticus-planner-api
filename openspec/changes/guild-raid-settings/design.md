@@ -50,8 +50,21 @@ An encounter is `(difficulty, set, encounterIndex)`, the same position the summa
 
 The settings write compares the request's `revision` with the stored one before changing anything, then saves. EF's concurrency token catches the race in between. Both cases answer 409 `concurrency` through `GuildManagerAccess.TrySaveAsync`. The modifiers write is a merge inside one transaction: it upserts each listed encounter's row and deletes the row of one whose text is blank, leaving the rest untouched. The web saves a field on its own (the apps style guide saves settings as they change), so a replace-all would let one leader's save wipe another's edits elsewhere. On the same encounter the later save wins, which suits free-text notes.
 
+### The automatic pick is the loop
+
+A Guild Raid season fights every set once, then repeats only its highest sets: the loop. The automatic pick is the main bosses of the five highest sets, ordered by difficulty then set, both descending. It is read from the season's catalog configuration, so it is known before the first hit and a season with Mythic 4 or 5 moves it on its own. Without a catalog configuration it falls back to the sets that have hits. Five is a constant (`GuildRaidBosses.LoopSets`), not a setting. The old rule (every boss at the two highest rarities with a main-boss hit) took Legendary 1 to 3, which are fought only once.
+
+Alternatives considered:
+- **Derive the loop from the hits (the sets fought more than once):** empty or wrong early in a season, and it moves while loop 2 is in progress.
+- **Make the count a guild setting:** a custom default pick already covers a guild that wants something else.
+
+### An enemy is a position
+
+The summary groups hits by `(difficulty, set, encounterIndex)`, the same position the hits, the loop rows and the modifiers carry, and takes `unitSetId` from the hits. Grouping by `(unitSetId, difficulty)` pooled two slots that share a unit (Silent King's left and right Menhir) and the same unit in two sets of one rarity. The PI averages, `enemies`, `comps` and each player's `enemies` all use the position. `comps` and the player rows gain `set` and `encounterIndex` (additive), so the web can match them to `enemies` and to hits.
+
 ## Risks / Trade-offs
 
+- [A web build that still keys enemies by unit set] → it reads the new shape, since the fields are additive, but pools same-unit slots again. The companion apps change switches its key in the same release.
 - [A boss pair saved as a default does not exist in a later season] → it matches nothing there. The client shows that season's automatic pick and flags the stale default in the settings.
 - [A catalog season config disappears] → the modifiers read lists no encounters, and the rows stay until the guild is deleted. This is rare and harmless.
 - [`updatedBy` points at a player removed from the registry] → set-null makes the last change read as unknown instead of failing.

@@ -80,32 +80,89 @@ public sealed class GuildRaidSummaryCalculatorTests
     }
 
     [Fact]
-    public void DefaultRaritiesAreTheTwoHighestWithAMainBossHit()
+    public void TheAutomaticPickIsTheFiveHighestSetsOfTheCatalogSeason()
     {
-        var attacks = new[]
-        {
-            Attack(new Hit("A", "boss", GuildRaidDifficulty.Epic, 1), 0),
-            Attack(new Hit("A", "boss", GuildRaidDifficulty.Legendary, 1), 1),
-            Attack(new Hit("A", "boss", GuildRaidDifficulty.Mythic, 1), 2),
-            Attack(new Hit("A", "prime", GuildRaidDifficulty.Mythic, 1) { EncounterType = GuildRaidEncounterType.SideBoss }, 3),
-        };
+        // Legendary 1-5 and Mythic 1-3 (sets 0-based), plus an Epic set that never makes the loop.
+        var catalog = Season(
+            (GuildRaidDifficulty.Epic, 4), (GuildRaidDifficulty.Legendary, 5), (GuildRaidDifficulty.Mythic, 3));
 
-        Assert.Equal([GuildRaidDifficulty.Legendary, GuildRaidDifficulty.Mythic],
-            GuildRaidSummaryCalculator.DefaultDifficulties(attacks));
+        Assert.Equal(
+            [
+                new GuildRaidBossPick("Legendary-3", GuildRaidDifficulty.Legendary),
+                new GuildRaidBossPick("Legendary-4", GuildRaidDifficulty.Legendary),
+                new GuildRaidBossPick("Mythic-0", GuildRaidDifficulty.Mythic),
+                new GuildRaidBossPick("Mythic-1", GuildRaidDifficulty.Mythic),
+                new GuildRaidBossPick("Mythic-2", GuildRaidDifficulty.Mythic),
+            ],
+            GuildRaidBosses.Automatic([], _ => null, catalog));
     }
 
     [Fact]
-    public void WithoutAMainBossHitEveryRarityIsTheDefault()
+    public void AHigherMythicSetMovesTheLoop()
+    {
+        var catalog = Season((GuildRaidDifficulty.Legendary, 5), (GuildRaidDifficulty.Mythic, 4));
+
+        Assert.Equal(
+            ["Legendary-4", "Mythic-0", "Mythic-1", "Mythic-2", "Mythic-3"],
+            GuildRaidBosses.Automatic([], _ => null, catalog).Select(pick => pick.BossId));
+    }
+
+    [Fact]
+    public void WithoutTheCatalogTheSetsWithHitsMakeTheLoop()
     {
         var attacks = new[]
         {
-            Attack(new Hit("A", "prime", GuildRaidDifficulty.Rare, 1) { EncounterType = GuildRaidEncounterType.SideBoss }, 0),
-            Attack(new Hit("A", "prime", GuildRaidDifficulty.Epic, 1) { EncounterType = GuildRaidEncounterType.SideBoss }, 1),
+            Attack(new Hit("A", "b0", GuildRaidDifficulty.Legendary, 1), 0),
+            Attack(new Hit("A", "b1", GuildRaidDifficulty.Legendary, 1) { Set = 1 }, 1),
+            Attack(new Hit("A", "b1", GuildRaidDifficulty.Legendary, 1) { Set = 1 }, 2),
+            Attack(new Hit("A", "b2", GuildRaidDifficulty.Legendary, 1) { Set = 2 }, 3),
         };
 
-        Assert.Equal([GuildRaidDifficulty.Rare, GuildRaidDifficulty.Epic], GuildRaidSummaryCalculator.DefaultDifficulties(attacks));
-        Assert.Empty(GuildRaidSummaryCalculator.DefaultDifficulties([]));
+        Assert.Equal(
+            ["b0", "b1", "b2"],
+            GuildRaidBosses.Automatic(attacks, GuildRaidBosses.BossOf(attacks, null), null).Select(pick => pick.BossId));
+        Assert.Empty(GuildRaidBosses.Automatic([], _ => null, null));
     }
+
+    [Fact]
+    public void TwoPrimesWithTheSameUnitAreTwoEnemies()
+    {
+        Hit Menhir(int index, int damage) => new("A", "menhir", GuildRaidDifficulty.Mythic, damage)
+        {
+            Set = 1,
+            EncounterType = GuildRaidEncounterType.SideBoss,
+            EncounterIndex = index,
+        };
+        var attacks = new[]
+        {
+            Attack(new Hit("A", "silentKing", GuildRaidDifficulty.Mythic, 500) { Set = 1 }, 0),
+            Attack(Menhir(1, 100), 1),
+            Attack(Menhir(1, 300), 2),
+            Attack(Menhir(2, 50), 3),
+        };
+        var bossOf = GuildRaidBosses.BossOf(attacks, null);
+        var filter = new GuildRaidSummaryFilter(
+            [new GuildRaidBossPick("silentKing", GuildRaidDifficulty.Mythic)], false,
+            GuildRaidEncounterFilter.All, GuildRaidDamageFilter.All, GuildRaidKillsFilter.Include);
+        var me = new GuildRaidPlayerRef(Guid.NewGuid(), "A", true, false);
+
+        var sections = GuildRaidSummaryCalculator.Compute(attacks, _ => me, GuildRaidAccess.WholeGuild, filter, bossOf);
+
+        Assert.Equal(
+            [("silentKing", 0, 1, 500.0), ("menhir", 1, 2, 200.0), ("menhir", 2, 1, 50.0)],
+            sections.Enemies!.Select(enemy => (enemy.UnitSetId, enemy.EncounterIndex, enemy.Hits ?? 0, enemy.AverageDamage)));
+        Assert.Equal(
+            [(1, 0), (1, 1), (1, 2)],
+            sections.Players!.Single().Enemies.Select(enemy => (enemy.Set, enemy.EncounterIndex)));
+    }
+
+    /// <summary>A catalog season with sets 0 to count-1 per rarity, each led by a boss named after its position.</summary>
+    private static GameCatalogRaidBossSeasonView Season(params (GuildRaidDifficulty Difficulty, int Sets)[] tiers) =>
+        new("cfg", [.. tiers.Select(tier => new GameCatalogRaidBossTierView(
+            (int)tier.Difficulty,
+            [.. Enumerable.Range(0, tier.Sets).Select(set => new GameCatalogRaidBossSetView(set, "chest", 0, [
+                new GameCatalogRaidBossEncounterView(0, "Boss", "board", 0, $"{tier.Difficulty}-{set}", 1, null, [], [], []),
+            ]))]))]);
 
     [Fact]
     public void FilterSelectsEncountersDamageAndKills()
@@ -180,26 +237,6 @@ public sealed class GuildRaidSummaryCalculatorTests
             GuildRaidBosses.Available([boss, prime, otherSet], bossOf));
     }
 
-    [Fact]
-    public void TheAutomaticPickIsEveryBossAtTheTwoHighestRaritiesWithAMainBossHit()
-    {
-        var attacks = new[]
-        {
-            Attack(new Hit("A", "b1", GuildRaidDifficulty.Epic, 1), 0),
-            Attack(new Hit("A", "b2", GuildRaidDifficulty.Legendary, 1) { Set = 1 }, 1),
-            Attack(new Hit("A", "b1", GuildRaidDifficulty.Legendary, 1), 2),
-            Attack(new Hit("A", "b1", GuildRaidDifficulty.Mythic, 1), 3),
-        };
-
-        Assert.Equal(
-            [
-                new GuildRaidBossPick("b1", GuildRaidDifficulty.Legendary),
-                new GuildRaidBossPick("b2", GuildRaidDifficulty.Legendary),
-                new GuildRaidBossPick("b1", GuildRaidDifficulty.Mythic),
-            ],
-            GuildRaidBosses.Automatic(attacks, GuildRaidBosses.BossOf(attacks, null)));
-    }
-
     [Theory]
     [InlineData("guildBossMagnus:Legendary", true)]
     [InlineData("guildBossMagnus:mythic", true)]
@@ -255,7 +292,7 @@ public sealed class GuildRaidSummaryCalculatorTests
             }, 0),
             Attack(new Hit("A", "guildBossAvatarMagnus", GuildRaidDifficulty.Legendary, 200) { Set = 2 }, 1),
             Attack(new Hit("A", "guildBossAvatarMortarion", GuildRaidDifficulty.Legendary, 300), 2),
-            // The same prime again in a later set: the lowest set wins.
+            // The same prime in a later set without a known boss: its own position, which no pair matches.
             Attack(new Hit("A", "primeLeft", GuildRaidDifficulty.Legendary, 100)
             {
                 Set = 4, EncounterType = GuildRaidEncounterType.SideBoss, EncounterIndex = 1,
@@ -263,7 +300,7 @@ public sealed class GuildRaidSummaryCalculatorTests
         };
         var bossOf = GuildRaidBosses.BossOf(attacks, null);
         var filter = new GuildRaidSummaryFilter(
-            GuildRaidBosses.Automatic(attacks, bossOf), true,
+            GuildRaidBosses.Automatic(attacks, bossOf, null), true,
             GuildRaidEncounterFilter.All, GuildRaidDamageFilter.All, GuildRaidKillsFilter.Include);
         var me = new GuildRaidPlayerRef(Guid.NewGuid(), "A", true, false);
 
@@ -289,7 +326,7 @@ public sealed class GuildRaidSummaryCalculatorTests
         };
         var bossOf = GuildRaidBosses.BossOf(attacks, null);
         var filter = new GuildRaidSummaryFilter(
-            GuildRaidBosses.Automatic(attacks, bossOf), true,
+            GuildRaidBosses.Automatic(attacks, bossOf, null), true,
             GuildRaidEncounterFilter.Boss, GuildRaidDamageFilter.Battle, GuildRaidKillsFilter.Exclude);
         var a = new GuildRaidPlayerRef(Guid.NewGuid(), "A", true, false);
         var b = new GuildRaidPlayerRef(Guid.NewGuid(), "B", false, false);

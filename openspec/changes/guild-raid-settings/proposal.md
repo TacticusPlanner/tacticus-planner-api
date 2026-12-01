@@ -11,6 +11,8 @@ The Guild Raid pages need guild-wide defaults that only leaders should set: whic
 - `GET guild/raid/seasons/{season}/modifiers` (also `latest`) lists those encounters in fight order with their text, for any caller whose raid access is not `None`.
 - `PUT guild/raid/seasons/{season}/modifiers` sets the texts of the encounters it lists and keeps the rest, for a confirmed Leader or Co-Leader.
 - A migration adds `guild_raid_settings` (one row per guild) and `guild_raid_modifiers` (one row per guild, season and encounter). Both cascade with the guild.
+- The summary's **automatic boss pick becomes the loop**: the main bosses of the season's five highest sets (highest rarity first, then highest set), from the season's catalog configuration, else from the sets with hits. Today that is Mythic 3 to Legendary 4; a season with Mythic 4 or 5 moves it up. It replaces "every boss at the two highest rarities with a main-boss hit", which also took Legendary 1 to 3, the sets fought only on the first pass.
+- The summary keys an **enemy by its position** (difficulty, set, encounter index) instead of its unit set. A set whose two primes are the same unit (Silent King's two Menhirs) now has two enemies instead of one that pooled both sides. `comps` and each player's per-enemy figures carry `set` and `encounterIndex` too.
 - Out of scope here: the token and readiness settings, which ship with the Tokens and Readiness pages in Slice 6 (6b). Raid access levels keep their own `PUT guild/raid-access` from `guild-raid-access`.
 
 ## Capabilities
@@ -21,7 +23,7 @@ The Guild Raid pages need guild-wide defaults that only leaders should set: whic
 
 ### Modified Capabilities
 
-(none)
+- `guild-raid-performance` (added by `guild-raid-access`, which archives first): the automatic boss pick, what an enemy is, and the position fields on `comps` and on each player's enemies.
 
 ## Impact
 

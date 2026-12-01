@@ -19,3 +19,9 @@
 - [x] 4.1 Add both endpoints' reads to `HandlerCommandCeilingTests`; verify they stay within their ceilings
 - [x] 4.2 Rebuild under the en-US culture hook and verify `artifacts/openapi` gains the four endpoints and nothing else changes; hand the commit to the companion apps change `guild-raid-settings`
 - [x] 4.3 Run `dotnet format TacticusPlanner.slnx --verify-no-changes --no-restore`, `dotnet build TacticusPlanner.slnx -c Release --no-restore` and `dotnet test TacticusPlanner.slnx -c Release --no-build`; verify all pass
+
+## 5. The loop and enemy positions
+
+- [x] 5.1 Make `GuildRaidBosses.Automatic` the loop: the main bosses of the five highest sets (difficulty, then set, descending) from the season's catalog configuration, else from the sets with hits; pass the catalog season through `GuildRaidFilterQuery.Resolve` for the summary and hits reads; verify unit tests for Mythic 3 (M3 to L4), Mythic 4 (M4 to L5), no catalog configuration, and a season without hits
+- [x] 5.2 Key the summary's enemies, PI averages, `comps` and player enemies by `(difficulty, set, encounterIndex)`, and add `set` and `encounterIndex` to `GuildRaidCompSummary` and `GuildRaidPlayerEnemyFigures`; verify calculator tests for two same-unit primes and the PI worked example
+- [x] 5.3 Rebuild under the en-US culture hook, check `artifacts/openapi` changes only by the new fields, and run `dotnet format --verify-no-changes`, the Release build and `dotnet test`; hand the commit to the apps change

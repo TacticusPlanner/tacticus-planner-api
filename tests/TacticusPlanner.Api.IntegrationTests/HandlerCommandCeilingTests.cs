@@ -308,7 +308,7 @@ public sealed class HandlerCommandCeilingTests(PlannerApiFactory factory) : ICla
                 Id = Domain.GuildRaids.GuildRaidSeasonId.From(Guid.CreateVersion7()),
                 GuildId = guildId,
                 SeasonNumber = 114,
-                SeasonConfigId = "guild_boss_season_config_1",
+                SeasonConfigId = GuildRaidScenario.UncataloguedConfig,
                 ObservedAt = DateTimeOffset.UtcNow,
             };
             for (var index = 0; index < 3000; index++)
@@ -340,12 +340,14 @@ public sealed class HandlerCommandCeilingTests(PlannerApiFactory factory) : ICla
                 guildId, season.Attacks.Select(attack => (attack.TacticusUserIdHash, attack.TacticusUserIdSuffix)).Distinct(), ct);
         }
 
-        var hits = await client.GetAsync("/api/v1/guild/raid/seasons/114/hits?encounters=All", ct);
+        // Every boss at both rarities: the automatic pick (the loop) would cover only five of the ten sets.
+        var everyBoss = string.Join(',', Enumerable.Range(0, 5).SelectMany(boss => new[] { $"guildBoss{boss}:Legendary", $"guildBoss{boss}:Mythic" }));
+        var hits = await client.GetAsync($"/api/v1/guild/raid/seasons/114/hits?encounters=All&bosses={everyBoss}", ct);
         Assert.Equal(3000, (await hits.Content.ReadFromJsonAsync<GuildRaidHitsResponse>(ct))!.Hits.Count);
         AssertWithin(GuildRaidHits, hits);
 
         var started = System.Diagnostics.Stopwatch.GetTimestamp();
-        var summary = await client.GetAsync("/api/v1/guild/raid/seasons/114/summary?encounters=All", ct);
+        var summary = await client.GetAsync($"/api/v1/guild/raid/seasons/114/summary?encounters=All&bosses={everyBoss}", ct);
         Assert.Equal(30, (await summary.Content.ReadFromJsonAsync<GuildRaidSummaryResponse>(ct))!.Players!.Count);
         AssertWithin(GuildRaidSummary, summary);
         Assert.True(System.Diagnostics.Stopwatch.GetElapsedTime(started) < TimeSpan.FromSeconds(5),

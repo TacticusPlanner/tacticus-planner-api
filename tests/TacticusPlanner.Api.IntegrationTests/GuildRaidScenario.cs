@@ -103,9 +103,16 @@ internal sealed class GuildRaidScenario
     public static Task<HttpResponseMessage> SetAccessAsync(HttpClient client, string? officer, string? member) =>
         client.PutAsJsonAsync("/api/v1/guild/raid-access", new { officer, member }, Ct);
 
+    /// <summary>A season config the catalog has: its encounters decide the hits' bosses and the automatic pick.</summary>
+    public const string CatalogConfig = "guild_boss_season_config_1";
+
+    /// <summary>A season config the catalog lacks: the hits alone decide their bosses and the automatic pick.</summary>
+    public const string UncataloguedConfig = "config-the-catalog-never-had";
+
     /// <summary>Stores <paramref name="hits"/> as season <paramref name="season"/> of the guild and records their
     /// players, as the raid refresh does.</summary>
-    public async Task SeedSeasonAsync(int season, IEnumerable<Hit> hits, bool final = false)
+    public async Task SeedSeasonAsync(
+        int season, IEnumerable<Hit> hits, bool final = false, string seasonConfigId = CatalogConfig)
     {
         await using var scope = factory.Services.CreateAsyncScope();
         var db = scope.ServiceProvider.GetRequiredService<PlannerDbContext>();
@@ -116,7 +123,7 @@ internal sealed class GuildRaidScenario
             Id = GuildRaidSeasonId.From(Guid.CreateVersion7()),
             GuildId = guildId,
             SeasonNumber = season,
-            SeasonConfigId = "guild_boss_season_config_1",
+            SeasonConfigId = seasonConfigId,
             ObservedAt = DateTimeOffset.UtcNow,
             FinalizedAt = final ? DateTimeOffset.UtcNow : null,
         };

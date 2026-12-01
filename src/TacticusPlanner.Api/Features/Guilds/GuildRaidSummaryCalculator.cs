@@ -52,7 +52,8 @@ public sealed record GuildRaidOverall(
     int? Hits, int? Players, double AverageDamage, int? MaxDamage, IReadOnlyList<GuildRaidTopHit>? TopHits);
 
 /// <param name="BossId">The boss of the encounter's set; the encounter's own unit set for a main boss.</param>
-/// <param name="Set">The lowest set the encounter was hit in at this difficulty.</param>
+/// <param name="Set">The encounter's set at this difficulty; with <paramref name="EncounterIndex"/> it is the enemy's
+/// position.</param>
 /// <param name="EncounterIndex">0 boss, 1 left prime, 2 right prime.</param>
 /// <param name="Hits">Null at Own, where only the average is shown.</param>
 /// <param name="Players">Null at Own.</param>
@@ -114,18 +115,31 @@ public sealed record GuildRaidLoopSummary(
     DateTimeOffset FirstHitAt,
     DateTimeOffset LastHitAt);
 
+/// <param name="Set">With <paramref name="EncounterIndex"/>, the enemy's position (see <see cref="GuildRaidEnemySummary"/>).</param>
+/// <param name="EncounterIndex">0 boss, 1 left prime, 2 right prime.</param>
 /// <param name="Heroes">The lineup's hero ids, sorted ordinally.</param>
 public sealed record GuildRaidCompSummary(
     string UnitSetId,
     GuildRaidDifficulty Difficulty,
+    int Set,
+    int EncounterIndex,
     IReadOnlyList<string> Heroes,
     string? MachineOfWar,
     int Hits,
     int Players,
     double AverageDamage);
 
+/// <param name="Set">With <paramref name="EncounterIndex"/>, the enemy's position (see <see cref="GuildRaidEnemySummary"/>).</param>
+/// <param name="EncounterIndex">0 boss, 1 left prime, 2 right prime.</param>
 public sealed record GuildRaidPlayerEnemyFigures(
-    string UnitSetId, GuildRaidDifficulty Difficulty, int Hits, double AverageDamage, int MaxDamage, double? Pi);
+    string UnitSetId,
+    GuildRaidDifficulty Difficulty,
+    int Set,
+    int EncounterIndex,
+    int Hits,
+    double AverageDamage,
+    int MaxDamage,
+    double? Pi);
 
 public sealed record GuildRaidPlayerFigures(
     GuildRaidPlayerRef Player,
@@ -156,15 +170,6 @@ public static class GuildRaidSummaryCalculator
     public const int CompMinimumPlayers = 3;
     private const int LeftPrimeIndex = 1;
     private const int RightPrimeIndex = 2;
-
-    /// <summary>The two highest rarities with a main-boss hit, or every rarity with a hit without one.</summary>
-    public static IReadOnlyList<GuildRaidDifficulty> DefaultDifficulties(IEnumerable<GuildRaidAttack> attacks)
-    {
-        var list = attacks.ToList();
-        var boss = list.Where(attack => attack.EncounterType == GuildRaidEncounterType.Boss).Select(attack => attack.Difficulty)
-            .Distinct().OrderDescending().Take(2).ToList();
-        return [.. (boss.Count > 0 ? boss : list.Select(attack => attack.Difficulty).Distinct()).Order()];
-    }
 
     /// <summary>Whether a hit is in the filter; <paramref name="bossOf"/> names each hit's boss
     /// (<see cref="GuildRaidBosses.BossOf"/>).</summary>
@@ -246,15 +251,15 @@ public static class GuildRaidSummaryCalculator
             .GroupBy(EnemyKey)
             .Select(group =>
             {
-                var first = group.OrderBy(attack => attack.Set).ThenBy(attack => attack.EncounterIndex).First();
+                var first = group.First();
                 var figures = Figures([.. group]);
                 return new GuildRaidEnemySummary(
-                    group.Key.UnitSetId,
+                    first.UnitSetId,
                     group.Key.Difficulty,
                     first.EncounterType,
-                    bossOf(first) ?? group.Key.UnitSetId,
-                    first.Set,
-                    first.EncounterIndex,
+                    bossOf(first) ?? first.UnitSetId,
+                    group.Key.Set,
+                    group.Key.EncounterIndex,
                     figures.Hits,
                     figures.Players,
                     figures.AverageDamage,
@@ -277,15 +282,18 @@ public static class GuildRaidSummaryCalculator
             .GroupBy(attack => (Enemy: EnemyKey(attack), Lineup: Lineup(attack)))
             .Where(group => lineupPlayers[group.Key] >= CompMinimumPlayers)
             .Select(group => new GuildRaidCompSummary(
-                group.Key.Enemy.UnitSetId,
+                group.First().UnitSetId,
                 group.Key.Enemy.Difficulty,
+                group.Key.Enemy.Set,
+                group.Key.Enemy.EncounterIndex,
                 Heroes(group.First()),
                 MachineOfWar(group.First()),
                 group.Count(),
                 lineupPlayers[group.Key],
                 group.Average(attack => (double)attack.DamageDealt)))
             .OrderBy(comp => comp.Difficulty)
-            .ThenBy(comp => comp.UnitSetId, StringComparer.Ordinal)
+            .ThenBy(comp => comp.Set)
+            .ThenBy(comp => comp.EncounterIndex)
             .ThenByDescending(comp => comp.AverageDamage)
             .ToList();
 
@@ -346,18 +354,21 @@ public static class GuildRaidSummaryCalculator
     private static GuildRaidPlayerFigures PlayerFigures(
         GuildRaidPlayerRef player,
         IReadOnlyList<GuildRaidAttack> hits,
-        Dictionary<(string UnitSetId, GuildRaidDifficulty Difficulty), double> averages)
+        Dictionary<EnemyPosition, double> averages)
     {
         var enemies = hits.GroupBy(EnemyKey)
             .Select(group => new GuildRaidPlayerEnemyFigures(
-                group.Key.UnitSetId,
+                group.First().UnitSetId,
                 group.Key.Difficulty,
+                group.Key.Set,
+                group.Key.EncounterIndex,
                 group.Count(),
                 group.Average(attack => (double)attack.DamageDealt),
                 group.Max(attack => attack.DamageDealt),
                 Pi(group, averages)))
             .OrderBy(enemy => enemy.Difficulty)
-            .ThenBy(enemy => enemy.UnitSetId, StringComparer.Ordinal)
+            .ThenBy(enemy => enemy.Set)
+            .ThenBy(enemy => enemy.EncounterIndex)
             .ToList();
         return new GuildRaidPlayerFigures(
             player,
@@ -371,7 +382,7 @@ public static class GuildRaidSummaryCalculator
 
     /// <summary>The mean of the hits' damage over their enemy's guild average; enemies averaging 0 add nothing.</summary>
     private static double? Pi(
-        IEnumerable<GuildRaidAttack> hits, Dictionary<(string UnitSetId, GuildRaidDifficulty Difficulty), double> averages)
+        IEnumerable<GuildRaidAttack> hits, Dictionary<EnemyPosition, double> averages)
     {
         var ratios = hits
             .Select(attack => (attack.DamageDealt, Average: averages[EnemyKey(attack)]))
@@ -381,8 +392,11 @@ public static class GuildRaidSummaryCalculator
         return ratios.Count > 0 ? ratios.Average() : null;
     }
 
-    private static (string UnitSetId, GuildRaidDifficulty Difficulty) EnemyKey(GuildRaidAttack attack) =>
-        (attack.UnitSetId, attack.Difficulty);
+    /// <summary>An enemy is a position, so two slots with the same unit (two Menhir primes) stay two enemies.</summary>
+    private static EnemyPosition EnemyKey(GuildRaidAttack attack) =>
+        new(attack.Difficulty, attack.Set, attack.EncounterIndex);
+
+    private readonly record struct EnemyPosition(GuildRaidDifficulty Difficulty, int Set, int EncounterIndex);
 
     private static List<string> Heroes(GuildRaidAttack attack) =>
         [.. attack.Units.Where(unit => unit.Kind == GuildRaidAttackUnitKind.Hero).Select(unit => unit.UnitId).Order(StringComparer.Ordinal)];

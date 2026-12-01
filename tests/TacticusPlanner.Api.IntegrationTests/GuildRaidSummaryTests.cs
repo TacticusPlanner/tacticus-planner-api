@@ -164,6 +164,34 @@ public sealed class GuildRaidSummaryTests(PlannerApiFactory factory) : IClassFix
     }
 
     [Fact]
+    public async Task TheAutomaticPickIsTheCatalogSeasonsLoop()
+    {
+        var guild = await GuildRaidScenario.CreateAsync(factory, UpstreamRole.OFFICER);
+        await guild.ConfirmAsync(guild.Members[0]);
+        await guild.SeedSeasonAsync(Season, []);
+        // The loop: the main bosses of the catalog season's five highest sets, by rarity then set.
+        var loop = factory.Services.GetRequiredService<IGameCatalogProvider>().Current.RaidBossesView
+            .Seasons[GuildRaidScenario.CatalogConfig].Tiers
+            .SelectMany(tier => tier.Sets.Select(set => (
+                Difficulty: (GuildRaidDifficulty)tier.Tier,
+                set.Set,
+                Boss: set.Encounters.Single(encounter => encounter.EncounterType == "Boss").UnitSetId)))
+            .OrderByDescending(set => set.Difficulty)
+            .ThenByDescending(set => set.Set)
+            .Take(GuildRaidBosses.LoopSets)
+            .Select(set => new GuildRaidBossPick(set.Boss, set.Difficulty))
+            .OrderBy(pick => pick.Difficulty)
+            .ThenBy(pick => pick.BossId, StringComparer.Ordinal)
+            .ToList();
+
+        var summary = await SummaryAsync(guild.Members[0].Client);
+
+        Assert.True(summary.Filter.Automatic);
+        Assert.Equal(GuildRaidBosses.LoopSets, loop.Count);
+        Assert.Equal(loop, summary.Filter.Bosses);
+    }
+
+    [Fact]
     public async Task LatestIsTheNewestStoredSeasonOnBothReads()
     {
         var (guild, _) = await SeededAsync();
@@ -213,7 +241,7 @@ public sealed class GuildRaidSummaryTests(PlannerApiFactory factory) : IClassFix
         await guild.ConfirmAsync(guild.Members[0]);
         await guild.ConfirmAsync(guild.Members[1]);
         var former = Guid.NewGuid();
-        await guild.SeedSeasonAsync(113, [new Hit(guild.Leader.TacticusUserId, 10)], final: true);
+        await guild.SeedSeasonAsync(113, [new Hit(guild.Leader.TacticusUserId, 10)], final: true, seasonConfigId: GuildRaidScenario.UncataloguedConfig);
         await guild.SeedSeasonAsync(Season, [
             new Hit(guild.Leader.TacticusUserId, 300, Heroes: Shared),
             new Hit(guild.Members[0].TacticusUserId, 200, Heroes: Shared),
@@ -222,7 +250,7 @@ public sealed class GuildRaidSummaryTests(PlannerApiFactory factory) : IClassFix
             new Hit(guild.Leader.TacticusUserId, 5000, RemainingHp: 0, Heroes: Shared),
             new Hit(guild.Members[0].TacticusUserId, 700, DamageType: TacticusApi.Models.GuildRaid.DamageType.Bomb),
             new Hit(guild.Leader.TacticusUserId, 80, Rarity.Mythic, Set: 1),
-        ]);
+        ], seasonConfigId: GuildRaidScenario.UncataloguedConfig);
         return (guild, former);
     }
 

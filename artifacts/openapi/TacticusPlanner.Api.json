@@ -18238,6 +18238,8 @@
         "required": [
           "unitSetId",
           "difficulty",
+          "set",
+          "encounterIndex",
           "heroes",
           "machineOfWar",
           "hits",
@@ -18251,6 +18253,14 @@
           },
           "difficulty": {
             "$ref": "#/components/schemas/GuildRaidDifficulty"
+          },
+          "set": {
+            "type": "integer",
+            "format": "int32"
+          },
+          "encounterIndex": {
+            "type": "integer",
+            "format": "int32"
           },
           "heroes": {
             "$ref": "#/components/schemas/IReadOnlyListOfString"
@@ -18966,6 +18976,8 @@
         "required": [
           "unitSetId",
           "difficulty",
+          "set",
+          "encounterIndex",
           "hits",
           "averageDamage",
           "maxDamage",
@@ -18978,6 +18990,14 @@
           },
           "difficulty": {
             "$ref": "#/components/schemas/GuildRaidDifficulty"
+          },
+          "set": {
+            "type": "integer",
+            "format": "int32"
+          },
+          "encounterIndex": {
+            "type": "integer",
+            "format": "int32"
           },
           "hits": {
             "type": "integer",

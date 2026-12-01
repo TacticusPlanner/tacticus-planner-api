@@ -49,7 +49,7 @@ public sealed class GuildRaidHitsTests(PlannerApiFactory factory) : IClassFixtur
             new Hit(guild.Leader.TacticusUserId, 300),
             new Hit(guild.Leader.TacticusUserId, 5000, RemainingHp: 0),
             new Hit(guild.Leader.TacticusUserId, 80, Rarity.Mythic, UnitId: "guildBossAvatarMagnus:1", Set: 1),
-        ]);
+        ], seasonConfigId: GuildRaidScenario.UncataloguedConfig);
 
         var defaults = (await client.GetFromJsonAsync<GuildRaidHitsResponse>(Path(115), Ct))!;
         var picked = (await client.GetFromJsonAsync<GuildRaidHitsResponse>(
@@ -102,7 +102,7 @@ public sealed class GuildRaidHitsTests(PlannerApiFactory factory) : IClassFixtur
             new Hit(guild.Members[0].TacticusUserId, 200),
             new Hit(guild.Members[1].TacticusUserId, 100),
             new Hit(former, 50),
-        ]);
+        ], seasonConfigId: GuildRaidScenario.UncataloguedConfig);
         return (guild, former);
     }
 
