@@ -26,3 +26,4 @@
 - [x] 5.2 Key the summary's enemies, PI averages, `comps` and player enemies by `(difficulty, set, encounterIndex)`, and add `set` and `encounterIndex` to `GuildRaidCompSummary` and `GuildRaidPlayerEnemyFigures`; verify calculator tests for two same-unit primes and the PI worked example
 - [x] 5.3 Rebuild under the en-US culture hook, check `artifacts/openapi` changes only by the new fields, and run `dotnet format --verify-no-changes`, the Release build and `dotnet test`; hand the commit to the apps change
 - [x] 5.4 Default Encounters to `All` in the summary and hits reads and in a guild's default filter; verify the settings and summary tests
+- [x] 5.5 Resolve `latest` for the summary and hits reads to the newest season with a hit (else the newest stored), and keep the newest stored season for the modifiers; verify an integration test with an empty newer season

@@ -11,7 +11,8 @@ namespace TacticusPlanner.Api.Features.Guilds;
 /// <summary>The filter shared by the hits and summary reads, from the query string; every part is optional.</summary>
 public class GuildRaidFilterRequest
 {
-    /// <summary>A stored season number, or <c>latest</c> for the newest stored season.</summary>
+    /// <summary>A stored season number, or <c>latest</c> for the newest season with a hit (else the newest stored
+    /// season).</summary>
     public string Season { get; set; } = string.Empty;
 
     /// <summary>Boss × rarity pairs as <c>&lt;bossId&gt;:&lt;difficulty&gt;</c>, repeated or comma-separated; a pair
@@ -164,7 +165,7 @@ public sealed class GetGuildRaidSummaryEndpoint : Endpoint<GuildRaidSummaryReque
         var db = Resolve<PlannerDbContext>();
         if (await GuildRaidReadAccess.ResolveAsync(
                 this, db, ProcessorState<CurrentUserState>().ProfileId, seasonNumber,
-                access => access != GuildRaidAccess.None, ct) is not { } context)
+                access => access != GuildRaidAccess.None, latestWithHits: true, ct) is not { } context)
         {
             return;
         }

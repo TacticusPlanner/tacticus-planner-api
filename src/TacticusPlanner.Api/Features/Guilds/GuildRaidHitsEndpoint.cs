@@ -21,11 +21,13 @@ internal static class GuildRaidReadAccess
     public sealed record Context(Guild Guild, GuildMember Caller, GuildRaidAccess Access, GuildRaidSeason Season);
 
     /// <summary>Answers the request and returns <see langword="null"/> when the caller may not read
-    /// <paramref name="seasonNumber"/> (null: the newest stored season); <paramref name="allowed"/> decides which levels
-    /// may.</summary>
+    /// <paramref name="seasonNumber"/> (null: <c>latest</c>); <paramref name="allowed"/> decides which levels may.</summary>
+    /// <param name="latestWithHits">What <c>latest</c> means: true for the newest season with a hit, else the newest
+    /// stored season (the summary and hits reads, so a season that has only just started does not open empty); false
+    /// for the newest stored season (the modifiers, which leaders note before the first hit).</param>
     public static async Task<Context?> ResolveAsync(
         IEndpoint endpoint, PlannerDbContext db, ProfileId? profileId, int? seasonNumber,
-        Func<GuildRaidAccess, bool> allowed, CancellationToken ct)
+        Func<GuildRaidAccess, bool> allowed, bool latestWithHits, CancellationToken ct)
     {
         if (await ResolveCallerAsync(endpoint, db, profileId, ct) is not { } linked)
         {
@@ -46,7 +48,10 @@ internal static class GuildRaidReadAccess
         var seasons = db.GuildRaidSeasons.AsNoTracking().Where(entity => entity.GuildId == guild.Id);
         var season = seasonNumber is { } number
             ? await seasons.SingleOrDefaultAsync(entity => entity.SeasonNumber == number, ct)
-            : await seasons.OrderByDescending(entity => entity.SeasonNumber).FirstOrDefaultAsync(ct);
+            : await seasons
+                .OrderByDescending(entity => latestWithHits && entity.Attacks.Any())
+                .ThenByDescending(entity => entity.SeasonNumber)
+                .FirstOrDefaultAsync(ct);
         if (season is null)
         {
             await endpoint.SendProblemAsync(
@@ -168,7 +173,7 @@ public sealed class GetGuildRaidHitsEndpoint : Endpoint<GuildRaidHitsRequest, Gu
         var db = Resolve<PlannerDbContext>();
         if (await GuildRaidReadAccess.ResolveAsync(
                 this, db, ProcessorState<CurrentUserState>().ProfileId, seasonNumber,
-                GuildRaidAccessPolicy.ReadsOwn, ct) is not { } context)
+                GuildRaidAccessPolicy.ReadsOwn, latestWithHits: true, ct) is not { } context)
         {
             return;
         }

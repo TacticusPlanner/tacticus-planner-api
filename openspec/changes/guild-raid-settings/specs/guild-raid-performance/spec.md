@@ -95,3 +95,23 @@ Every per-enemy entry in `enemies`, `comps` and a player's `enemies` SHALL carry
 - **GIVEN** a verified Officer whose level is `Own`
 - **WHEN** they read the summary
 - **THEN** `players` is their own row with its `pi`, `enemies` carries only the guild's average per enemy, and `totals`, `loops` and `comps` are null
+
+### Requirement: Seasons are read from what the guild stored
+
+`{season}` in the endpoints below SHALL be a season number stored for the caller's guild, live or final, or `latest`. For the summary and hits reads, `latest` SHALL be the newest stored season with at least one hit, battle or bomb, else the newest stored season, so a season that has only just started does not open empty. An unknown season SHALL answer 404 `guildRaidSeasonNotFound`. Both endpoints SHALL answer 404 for an unprovisioned profile and 409 `guildNotLinked` without a linked registered guild. They SHALL read only stored data and SHALL NOT call the Tacticus API. The summary response SHALL list `seasons`, every stored season of the guild as `{ season, final }`, newest first, at every level other than `None`, including a newer season without hits.
+
+#### Scenario: Season the guild never stored
+
+- **WHEN** a verified Member requests season 90, which the guild has no hits for
+- **THEN** the response is 404 `guildRaidSeasonNotFound`
+
+#### Scenario: A new season without hits
+
+- **GIVEN** a guild with hits in season 114 and a stored season 115 without any
+- **WHEN** a caller reads the summary or hits for `latest`
+- **THEN** both answer season 114, and `seasons` still lists 115 first
+
+#### Scenario: No upstream call
+
+- **WHEN** any caller reads hits or the summary
+- **THEN** no request is made to the Tacticus API

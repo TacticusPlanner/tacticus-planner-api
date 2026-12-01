@@ -79,7 +79,7 @@ public sealed class GetGuildRaidModifiersEndpoint : EndpointWithoutRequest<Guild
         var db = Resolve<PlannerDbContext>();
         if (await GuildRaidReadAccess.ResolveAsync(
                 this, db, ProcessorState<CurrentUserState>().ProfileId, seasonNumber,
-                access => access != GuildRaidAccess.None, ct) is not { } context)
+                access => access != GuildRaidAccess.None, latestWithHits: false, ct) is not { } context)
         {
             return;
         }
