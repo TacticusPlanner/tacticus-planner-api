@@ -157,6 +157,26 @@ jobs:
           label: coverage/game-catalog
           fail-on-error: false
 
+  # One migration per PR, generated on top of the base branch (review-guidelines §2). The checkout is
+  # the PR's merge commit, so HEAD^1 is the base branch tip and HEAD^1..HEAD is what the PR adds. The
+  # snapshot itself is checked by MigrationSnapshotTests in the Build job.
+  migrations:
+    name: Migration order
+    if: github.event_name == 'pull_request'
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    permissions:
+      contents: read
+    steps:
+      - name: Check out code
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          fetch-depth: 2
+          persist-credentials: false
+
+      - name: Check added migrations
+        run: scripts/ci/check-migrations.sh HEAD^1 HEAD
+
   release-scripts:
     name: Release scripts (${{ matrix.os }})
     # Gated per step, not with a job-level `if`: a skipped matrix job reports one check named

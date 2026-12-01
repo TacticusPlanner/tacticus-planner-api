@@ -20,6 +20,12 @@ public sealed class TelemetryNoiseProcessorTests
     private const string ServerSourceName = "TelemetryNoiseProcessorTests.Server";
     private const string ClientSourceName = "TelemetryNoiseProcessorTests.Client";
 
+    // Wall-clock budgets for the real resilience pipeline. The total leaves room for several attempts even when a
+    // busy CI runner delays timers and the first connection's cold start, and the long delay always outlasts it.
+    private static readonly TimeSpan AttemptTimeout = TimeSpan.FromMilliseconds(200);
+    private static readonly TimeSpan TotalTimeout = TimeSpan.FromSeconds(2);
+    private static readonly TimeSpan LongerThanTotalTimeout = TimeSpan.FromSeconds(10);
+
     private sealed class CollectingExporter(List<Activity> exported) : BaseExporter<Activity>
     {
         public override ExportResult Export(in Batch<Activity> batch)
@@ -174,8 +180,8 @@ public sealed class TelemetryNoiseProcessorTests
                 () => client.GetAsync(upstream.Uri, TestContext.Current.CancellationToken));
         }
 
-        // Several attempts timed out before the total timeout cut the last one; only that one is reported.
-        Assert.True(upstream.Connections > 1);
+        // Several attempts timed out and were retried; only the last one is reported.
+        Assert.True(await upstream.ConnectionsAsync(atLeast: 2) > 1);
         var span = Assert.Single(exported, activity => activity.Kind == ActivityKind.Client);
         Assert.Equal(ActivityStatusCode.Error, span.Status);
     }
@@ -212,7 +218,7 @@ public sealed class TelemetryNoiseProcessorTests
                 () => client.PostAsync(upstream.Uri, content, TestContext.Current.CancellationToken));
         }
 
-        Assert.Equal(1, upstream.Connections);
+        Assert.Equal(1, await upstream.ConnectionsAsync(atLeast: 1));
         Assert.Equal(ActivityStatusCode.Error, Assert.Single(exported, activity => activity.Kind == ActivityKind.Client).Status);
     }
 
@@ -220,7 +226,7 @@ public sealed class TelemetryNoiseProcessorTests
     public async Task ATimedOutAttemptIsKeptWhenTheTotalTimeoutEndsBeforeTheRetryDelay()
     {
         using var upstream = new Upstream(respondFrom: int.MaxValue);
-        var (exported, host) = BuildHost(retryDelay: TimeSpan.FromSeconds(1));
+        var (exported, host) = BuildHost(retryDelay: LongerThanTotalTimeout);
         using (host)
         {
             var client = host.Services.GetRequiredService<IHttpClientFactory>().CreateClient("upstream");
@@ -229,9 +235,9 @@ public sealed class TelemetryNoiseProcessorTests
                 () => client.GetAsync(upstream.Uri, TestContext.Current.CancellationToken));
         }
 
-        // The first attempt timed out with 500 ms left and a 1 s delay before the retry, so the total timeout ended
+        // The first attempt timed out with less of the total timeout left than the delay before the retry, so it ended
         // the request during that delay: no second attempt ran, and the first one is the request's only record.
-        Assert.Equal(1, upstream.Connections);
+        Assert.Equal(1, await upstream.ConnectionsAsync(atLeast: 1));
         Assert.Equal(ActivityStatusCode.Error, Assert.Single(exported, activity => activity.Kind == ActivityKind.Client).Status);
     }
 
@@ -239,10 +245,10 @@ public sealed class TelemetryNoiseProcessorTests
     public async Task ATimedOutAttemptIsKeptWhenACustomDelayGeneratorChoosesTheRetryDelay()
     {
         using var upstream = new Upstream(respondFrom: int.MaxValue);
-        // The configured backoff is zero, but a client's own generator waits 1 s, past the 700 ms total timeout:
+        // The configured backoff is zero, but a client's own generator waits past the total timeout:
         // its delay can't be bounded, so the timed-out attempt must not be dropped.
         var (exported, host) = BuildHost(configure: retry =>
-            retry.DelayGenerator = _ => ValueTask.FromResult<TimeSpan?>(TimeSpan.FromSeconds(1)));
+            retry.DelayGenerator = _ => ValueTask.FromResult<TimeSpan?>(LongerThanTotalTimeout));
         using (host)
         {
             var client = host.Services.GetRequiredService<IHttpClientFactory>().CreateClient("upstream");
@@ -251,7 +257,7 @@ public sealed class TelemetryNoiseProcessorTests
                 () => client.GetAsync(upstream.Uri, TestContext.Current.CancellationToken));
         }
 
-        Assert.Equal(1, upstream.Connections);
+        Assert.Equal(1, await upstream.ConnectionsAsync(atLeast: 1));
         Assert.Equal(ActivityStatusCode.Error, Assert.Single(exported, activity => activity.Kind == ActivityKind.Client).Status);
     }
 
@@ -259,10 +265,10 @@ public sealed class TelemetryNoiseProcessorTests
     public async Task ATimedOutAttemptIsKeptWhenARetryCallbackCanOutlastTheTotalTimeout()
     {
         using var upstream = new Upstream(respondFrom: int.MaxValue);
-        // No backoff, but a client's own OnRetry waits 1 s on the request's token, so the total timeout ends the
+        // No backoff, but a client's own OnRetry waits past the total timeout on the request's token, so it ends the
         // request inside the callback before a second attempt starts.
         var (exported, host) = BuildHost(configure: retry =>
-            retry.OnRetry = arguments => new ValueTask(Task.Delay(TimeSpan.FromSeconds(1), arguments.Context.CancellationToken)));
+            retry.OnRetry = arguments => new ValueTask(Task.Delay(LongerThanTotalTimeout, arguments.Context.CancellationToken)));
         using (host)
         {
             var client = host.Services.GetRequiredService<IHttpClientFactory>().CreateClient("upstream");
@@ -270,7 +276,7 @@ public sealed class TelemetryNoiseProcessorTests
             await Assert.ThrowsAnyAsync<Exception>(() => client.GetAsync(upstream.Uri, TestContext.Current.CancellationToken));
         }
 
-        Assert.Equal(1, upstream.Connections);
+        Assert.Equal(1, await upstream.ConnectionsAsync(atLeast: 1));
         Assert.Equal(ActivityStatusCode.Error, Assert.Single(exported, activity => activity.Kind == ActivityKind.Client).Status);
     }
 
@@ -278,9 +284,9 @@ public sealed class TelemetryNoiseProcessorTests
     public async Task TheDeadlineComesFromTheTotalTimeoutsOwnGenerator()
     {
         using var upstream = new Upstream(respondFrom: int.MaxValue);
-        // The total timeout comes from a generator (700 ms) instead of its 30 s default: the deadline must follow
+        // The total timeout comes from a generator instead of its 30 s default: the deadline must follow
         // what the generator returned when the timer started, so retried attempts are still dropped.
-        var (exported, host) = BuildHost(totalTimeoutGenerator: TimeSpan.FromMilliseconds(700));
+        var (exported, host) = BuildHost(totalTimeoutGenerator: TotalTimeout);
         using (host)
         {
             var client = host.Services.GetRequiredService<IHttpClientFactory>().CreateClient("upstream");
@@ -289,12 +295,12 @@ public sealed class TelemetryNoiseProcessorTests
                 () => client.GetAsync(upstream.Uri, TestContext.Current.CancellationToken));
         }
 
-        Assert.True(upstream.Connections > 1);
+        Assert.True(await upstream.ConnectionsAsync(atLeast: 2) > 1);
         Assert.Equal(ActivityStatusCode.Error, Assert.Single(exported, activity => activity.Kind == ActivityKind.Client).Status);
     }
 
     /// <summary>The real ServiceDefaults pipeline (resilience handler, HttpClient tracing, this processor) with short
-    /// timeouts: 200 ms per attempt, 700 ms in total, and a constant <paramref name="retryDelay"/> (none by default)
+    /// timeouts: <see cref="AttemptTimeout"/> per attempt, <see cref="TotalTimeout"/> in total, and a constant <paramref name="retryDelay"/> (none by default)
     /// between attempts; <paramref name="configure"/> adjusts the retry options further.</summary>
     private static (List<Activity> Exported, IHost Host) BuildHost(
         TimeSpan retryDelay = default, Action<HttpRetryStrategyOptions>? configure = null, TimeSpan? totalTimeoutGenerator = null)
@@ -315,8 +321,8 @@ public sealed class TelemetryNoiseProcessorTests
 
         builder.Services.PostConfigureAll<HttpStandardResilienceOptions>(options =>
         {
-            options.AttemptTimeout.Timeout = TimeSpan.FromMilliseconds(200);
-            options.TotalRequestTimeout.Timeout = totalTimeoutGenerator is null ? TimeSpan.FromMilliseconds(700) : TimeSpan.FromSeconds(30);
+            options.AttemptTimeout.Timeout = AttemptTimeout;
+            options.TotalRequestTimeout.Timeout = totalTimeoutGenerator is null ? TotalTimeout : TimeSpan.FromSeconds(30);
             options.Retry.Delay = retryDelay;
             options.Retry.BackoffType = DelayBackoffType.Constant;
             options.Retry.UseJitter = false;
@@ -345,7 +351,19 @@ public sealed class TelemetryNoiseProcessorTests
 
         public Uri Uri { get; }
 
-        public int Connections => Volatile.Read(ref connections);
+        /// <summary>The connections accepted so far, once at least <paramref name="atLeast"/> are (or after 5 s).
+        /// A client's connect completes before the accept loop counts it, and a busy thread pool can delay that
+        /// loop past the end of the request.</summary>
+        public async Task<int> ConnectionsAsync(int atLeast)
+        {
+            var deadline = Stopwatch.GetTimestamp() + (5 * Stopwatch.Frequency);
+            while (Volatile.Read(ref connections) < atLeast && Stopwatch.GetTimestamp() < deadline)
+            {
+                await Task.Delay(10, TestContext.Current.CancellationToken);
+            }
+
+            return Volatile.Read(ref connections);
+        }
 
         public void Dispose()
         {

@@ -104,6 +104,12 @@ and OpenAPI/`/docs` endpoints are intentionally anonymous; routes under
 dotnet ef migrations add <MigrationName> --project src/TacticusPlanner.Persistence --startup-project src/TacticusPlanner.Api
 ```
 
+A pull request adds at most one migration, generated on top of current main. CI
+enforces both: the "Migration order" job (`scripts/ci/check-migrations.sh`)
+fails a PR that adds more than one migration or one not newer than main's
+newest, and `MigrationSnapshotTests` fails when the model has changes no
+migration records.
+
 The API always applies pending migrations on startup (Development, Staging,
 and Production alike). Migrations already applied in production are immutable:
 never squash, edit or replace them; add a new migration instead, and make it
