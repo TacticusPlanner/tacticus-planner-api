@@ -93,14 +93,14 @@ public sealed class PostgresTestDatabase : IAsyncDisposable
 
     public ValueTask DisposeAsync() => container.DisposeAsync();
 
-    private sealed class PassthroughEncryption : IColumnEncryptionService
+    internal sealed class PassthroughEncryption : IColumnEncryptionService
     {
         public string? Encrypt(string? plaintext, string column) => plaintext;
 
         public string? Decrypt(string? envelope, string column) => envelope;
     }
 
-    private sealed class StaticProfile(ProfileId? profileId) : ICurrentProfileProvider
+    internal sealed class StaticProfile(ProfileId? profileId) : ICurrentProfileProvider
     {
         public ProfileId? ProfileId { get; } = profileId;
     }
