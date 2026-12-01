@@ -1,4 +1,5 @@
 using System.Net;
+using System.Net.Http.Json;
 using FastEndpoints;
 using Microsoft.AspNetCore.Http;
 using Microsoft.AspNetCore.Mvc.Testing;
@@ -64,6 +65,29 @@ public sealed class FeatureGateTests(GameCatalogApiFactory factory) : IClassFixt
         Assert.True(await featureManager.IsEnabledAsync("FromAppConfiguration"));
         Assert.False(await featureManager.IsEnabledAsync("OffInAppSettings"));
         Assert.False(await featureManager.IsEnabledAsync("OffInAppConfiguration"));
+    }
+
+    [Theory]
+    [InlineData("GET", "/api/v1/guild/raid/seasons/latest/summary")]
+    [InlineData("GET", "/api/v1/guild/raid/seasons/latest/hits")]
+    [InlineData("GET", "/api/v1/guild/raid/seasons/latest/modifiers")]
+    [InlineData("PUT", "/api/v1/guild/raid/seasons/latest/modifiers")]
+    [InlineData("GET", "/api/v1/guild/raid/settings")]
+    [InlineData("PUT", "/api/v1/guild/raid/settings")]
+    [InlineData("PUT", "/api/v1/guild/raid-access")]
+    public async Task GuildRaidPerformanceIsNotFoundWhileItsFlagIsOff(string method, string path)
+    {
+        using var host = factory.WithWebHostBuilder(builder =>
+            builder.UseSetting($"FeatureManagement:{FeatureFlags.GuildRaidPerformance}", "false"));
+        using var request = new HttpRequestMessage(new HttpMethod(method), path);
+        if (method == "PUT")
+        {
+            request.Content = JsonContent.Create(new { });
+        }
+
+        var response = await host.CreateClient().SendAsync(request, TestContext.Current.CancellationToken);
+
+        Assert.Equal(HttpStatusCode.NotFound, response.StatusCode);
     }
 
     private static async Task<HttpResponseMessage> GetProbeAsync(WebApplicationFactory<Program> host)

@@ -1,5 +1,6 @@
 using FastEndpoints;
 using TacticusPlanner.Api.Features.Auth;
+using TacticusPlanner.Api.Features.FeatureFlags;
 using TacticusPlanner.Domain.Guilds;
 using TacticusPlanner.Persistence;
 
@@ -22,6 +23,7 @@ public sealed class SetGuildRaidAccessEndpoint : Endpoint<SetGuildRaidAccessRequ
     public override void Configure()
     {
         Put("guild/raid-access");
+        this.RequireFeature(FeatureFlags.FeatureFlags.GuildRaidPerformance);
         Summary(summary =>
         {
             summary.Summary = "Sets how much of the guild's raid hits Officers and Members may read.";

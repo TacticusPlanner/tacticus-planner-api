@@ -1,6 +1,7 @@
 using FastEndpoints;
 using Microsoft.EntityFrameworkCore;
 using TacticusPlanner.Api.Features.Auth;
+using TacticusPlanner.Api.Features.FeatureFlags;
 using TacticusPlanner.Api.Http;
 using TacticusPlanner.Domain.GuildRaids;
 using TacticusPlanner.Domain.GuildRaids.Enums;
@@ -138,6 +139,7 @@ public sealed class GetGuildRaidHitsEndpoint : Endpoint<GuildRaidHitsRequest, Gu
     public override void Configure()
     {
         Get("guild/raid/seasons/{season}/hits");
+        this.RequireFeature(FeatureFlags.FeatureFlags.GuildRaidPerformance);
         Summary(summary =>
         {
             summary.Summary = "Lists a stored raid season's hits in a filter, as far as the caller's raid access allows.";

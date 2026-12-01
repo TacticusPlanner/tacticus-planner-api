@@ -1,6 +1,7 @@
 using FastEndpoints;
 using Microsoft.EntityFrameworkCore;
 using TacticusPlanner.Api.Features.Auth;
+using TacticusPlanner.Api.Features.FeatureFlags;
 using TacticusPlanner.Domain.GuildRaids;
 using TacticusPlanner.GameCatalog;
 using TacticusPlanner.GameCatalog.Models;
@@ -129,6 +130,7 @@ public sealed class GetGuildRaidSummaryEndpoint : Endpoint<GuildRaidSummaryReque
     public override void Configure()
     {
         Get("guild/raid/seasons/{season}/summary");
+        this.RequireFeature(FeatureFlags.FeatureFlags.GuildRaidPerformance);
         Summary(summary =>
         {
             summary.Summary = "Summarizes a stored raid season over a filter, as far as the caller's raid access allows.";

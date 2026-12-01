@@ -10,4 +10,6 @@ namespace TacticusPlanner.Api.Features.FeatureFlags;
 /// </remarks>
 public static class FeatureFlags
 {
+    /// <summary>Guild Raid performance: the raid access, settings, modifiers, summary and hits endpoints.</summary>
+    public const string GuildRaidPerformance = nameof(GuildRaidPerformance);
 }

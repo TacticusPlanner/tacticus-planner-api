@@ -1,6 +1,7 @@
 using FastEndpoints;
 using Microsoft.EntityFrameworkCore;
 using TacticusPlanner.Api.Features.Auth;
+using TacticusPlanner.Api.Features.FeatureFlags;
 using TacticusPlanner.Api.Http;
 using TacticusPlanner.Domain.GuildRaids;
 using TacticusPlanner.Domain.GuildRaids.Enums;
@@ -51,6 +52,7 @@ public sealed class GetGuildRaidModifiersEndpoint : EndpointWithoutRequest<Guild
     public override void Configure()
     {
         Get("guild/raid/seasons/{season}/modifiers");
+        this.RequireFeature(FeatureFlags.FeatureFlags.GuildRaidPerformance);
         Summary(summary =>
         {
             summary.Summary = "Lists a stored raid season's Legendary and Mythic encounters with the guild's modifiers.";
@@ -102,6 +104,7 @@ public sealed class SetGuildRaidModifiersEndpoint : Endpoint<SetGuildRaidModifie
     public override void Configure()
     {
         Put("guild/raid/seasons/{season}/modifiers");
+        this.RequireFeature(FeatureFlags.FeatureFlags.GuildRaidPerformance);
         Summary(summary =>
         {
             summary.Summary = "Sets the guild's modifiers on the listed encounters of a stored raid season.";

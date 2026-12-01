@@ -3,6 +3,7 @@ using FastEndpoints;
 using Microsoft.EntityFrameworkCore;
 using Npgsql;
 using TacticusPlanner.Api.Features.Auth;
+using TacticusPlanner.Api.Features.FeatureFlags;
 using TacticusPlanner.Api.Http;
 using TacticusPlanner.Domain.GuildRaids;
 using TacticusPlanner.Domain.GuildRaids.Enums;
@@ -115,6 +116,7 @@ public sealed class GetGuildRaidSettingsEndpoint : EndpointWithoutRequest<GuildR
     public override void Configure()
     {
         Get("guild/raid/settings");
+        this.RequireFeature(FeatureFlags.FeatureFlags.GuildRaidPerformance);
         Summary(summary =>
         {
             summary.Summary = "Reads the guild's Guild Raid settings: the first page per role group and the default filters.";
@@ -176,6 +178,7 @@ public sealed class SetGuildRaidSettingsEndpoint : Endpoint<SetGuildRaidSettings
     public override void Configure()
     {
         Put("guild/raid/settings");
+        this.RequireFeature(FeatureFlags.FeatureFlags.GuildRaidPerformance);
         Summary(summary =>
         {
             summary.Summary = "Replaces the guild's Guild Raid settings.";
