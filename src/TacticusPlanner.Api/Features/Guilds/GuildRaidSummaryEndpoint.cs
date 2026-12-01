@@ -15,12 +15,12 @@ public class GuildRaidFilterRequest
     public string Season { get; set; } = string.Empty;
 
     /// <summary>Boss × rarity pairs as <c>&lt;bossId&gt;:&lt;difficulty&gt;</c>, repeated or comma-separated; a pair
-    /// covers the boss and its two primes. Default: every boss fought at the two highest rarities with a main-boss
-    /// hit.</summary>
+    /// covers the boss and its two primes. Default: the loop, the main bosses of the season's five highest
+    /// sets.</summary>
     [QueryParam]
     public List<string>? Bosses { get; set; }
 
-    /// <summary>Default <c>Boss</c>.</summary>
+    /// <summary>Default <c>All</c>: the boss and its primes.</summary>
     [QueryParam]
     public GuildRaidEncounterFilter? Encounters { get; set; }
 
@@ -100,7 +100,7 @@ internal static class GuildRaidFilterQuery
         new(
             picks is null ? GuildRaidBosses.Automatic(attacks, bossOf, catalogSeason) : GuildRaidBosses.Sorted(picks),
             picks is null,
-            req.Encounters ?? GuildRaidEncounterFilter.Boss,
+            req.Encounters ?? GuildRaidEncounterFilter.All,
             req.Damage ?? GuildRaidDamageFilter.Battle,
             req.Kills ?? GuildRaidKillsFilter.Exclude);
 

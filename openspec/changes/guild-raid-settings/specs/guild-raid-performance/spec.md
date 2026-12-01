@@ -5,7 +5,7 @@
 `GET guild/raid/seasons/{season}/summary` SHALL accept a filter as query parameters:
 
 - `bosses`: boss × rarity pairs to include, one per value, as `<bossId>:<difficulty>`; a pair covers that boss's encounters (the boss and its two primes) at that rarity. Default ("automatic"): the loop, meaning the main bosses of the season's five highest sets, ordered by difficulty then set, both descending. The sets SHALL come from the season's catalog configuration, else from the sets with a hit in the season;
-- `encounters`: `Boss`, `Primes` or `All`; default `Boss`;
+- `encounters`: `Boss`, `Primes` or `All`; default `All` (the boss and its primes);
 - `damage`: `Battle`, `Bomb` or `All`; default `Battle`;
 - `kills`: `Include` or `Exclude`; default `Exclude`. A kill is a hit that leaves the encounter at 0 HP.
 
@@ -17,7 +17,7 @@ At every level other than `None`, the summary SHALL list `availableBosses`: ever
 
 - **GIVEN** a season whose catalog configuration has Legendary sets 1 to 5 and Mythic sets 1 to 3
 - **WHEN** a caller reads the summary without a filter
-- **THEN** `filter.bosses` is the main bosses of Mythic 3, 2 and 1 and Legendary 5 and 4, `automatic` is true, and the rest is `Boss`, `Battle` and `Exclude`
+- **THEN** `filter.bosses` is the main bosses of Mythic 3, 2 and 1 and Legendary 5 and 4, `automatic` is true, and the rest is `All`, `Battle` and `Exclude`
 
 #### Scenario: A higher Mythic set moves the loop
 

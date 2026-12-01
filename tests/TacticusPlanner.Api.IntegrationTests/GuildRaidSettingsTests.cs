@@ -26,7 +26,7 @@ public sealed class GuildRaidSettingsTests(PlannerApiFactory factory) : IClassFi
             var settings = await ReadAsync(client);
             Assert.Equal(new GuildRaidFirstPage(GuildRaidPage.Overview, GuildRaidPage.YourOverview), settings.FirstPage);
             Assert.Equal(
-                new GuildRaidDefaultFilter(null, GuildRaidEncounterFilter.Boss, GuildRaidDamageFilter.Battle, GuildRaidKillsFilter.Exclude),
+                new GuildRaidDefaultFilter(null, GuildRaidEncounterFilter.All, GuildRaidDamageFilter.Battle, GuildRaidKillsFilter.Exclude),
                 settings.DefaultFilter);
             Assert.Equal((0L, (DateTimeOffset?)null, (GuildRaidSettingsChange?)null),
                 (settings.Revision, settings.UpdatedAt, settings.UpdatedBy));

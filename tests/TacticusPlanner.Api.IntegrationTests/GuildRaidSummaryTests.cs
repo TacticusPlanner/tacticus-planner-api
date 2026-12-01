@@ -35,7 +35,7 @@ public sealed class GuildRaidSummaryTests(PlannerApiFactory factory) : IClassFix
         Assert.Equal(automatic, summary.Filter.Bosses);
         Assert.True(summary.Filter.Automatic);
         Assert.Equal(automatic, summary.AvailableBosses.Select(pair => new GuildRaidBossPick(pair.BossId, pair.Difficulty)));
-        Assert.Equal((GuildRaidEncounterFilter.Boss, GuildRaidDamageFilter.Battle, GuildRaidKillsFilter.Exclude),
+        Assert.Equal((GuildRaidEncounterFilter.All, GuildRaidDamageFilter.Battle, GuildRaidKillsFilter.Exclude),
             (summary.Filter.Encounters, summary.Filter.Damage, summary.Filter.Kills));
         Assert.Equal(4, summary.Players!.Count);
         // Season-wide, ignoring the filter: the kill and the Mythic hit count, the bomb only as a bomb.

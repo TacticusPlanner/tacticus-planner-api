@@ -13,6 +13,7 @@ The Guild Raid pages need guild-wide defaults that only leaders should set: whic
 - A migration adds `guild_raid_settings` (one row per guild) and `guild_raid_modifiers` (one row per guild, season and encounter). Both cascade with the guild.
 - The summary's **automatic boss pick becomes the loop**: the main bosses of the season's five highest sets (highest rarity first, then highest set), from the season's catalog configuration, else from the sets with hits. Today that is Mythic 3 to Legendary 4; a season with Mythic 4 or 5 moves it up. It replaces "every boss at the two highest rarities with a main-boss hit", which also took Legendary 1 to 3, the sets fought only on the first pass.
 - The summary keys an **enemy by its position** (difficulty, set, encounter index) instead of its unit set. A set whose two primes are the same unit (Silent King's two Menhirs) now has two enemies instead of one that pooled both sides. `comps` and each player's per-enemy figures carry `set` and `encounterIndex` too.
+- The summary's and hits' **Encounters default becomes `All`** (the boss and its primes), and so does a guild's default filter until a leader changes it. Primes count unless a caller asks for Boss or Primes alone.
 - Out of scope here: the token and readiness settings, which ship with the Tokens and Readiness pages in Slice 6 (6b). Raid access levels keep their own `PUT guild/raid-access` from `guild-raid-access`.
 
 ## Capabilities

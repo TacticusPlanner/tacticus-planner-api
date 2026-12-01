@@ -75,7 +75,7 @@ internal static class GuildRaidSettingsView
     public static readonly GuildRaidFirstPage DefaultFirstPage = new(GuildRaidPage.Overview, GuildRaidPage.YourOverview);
 
     public static readonly GuildRaidDefaultFilter DefaultFilter = new(
-        null, GuildRaidEncounterFilter.Boss, GuildRaidDamageFilter.Battle, GuildRaidKillsFilter.Exclude);
+        null, GuildRaidEncounterFilter.All, GuildRaidDamageFilter.Battle, GuildRaidKillsFilter.Exclude);
 
     /// <param name="settings">The stored row with <see cref="GuildRaidSettings.UpdatedByPlayer"/> loaded, or
     /// <see langword="null"/> for the defaults.</param>

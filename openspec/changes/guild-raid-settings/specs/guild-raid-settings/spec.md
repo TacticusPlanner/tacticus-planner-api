@@ -13,7 +13,7 @@ Every registered guild SHALL have Guild Raid settings. While none are stored, th
 | `firstPage.leaders`                      | `overview`, `yourOverview`, `damage`, `leaderboard`, `loops`, `performance`, `history`, `tokens`, `readiness` | `overview`     |
 | `firstPage.members`                      | the same values                                                                                       | `yourOverview` |
 | `defaultFilter.bosses`                   | `null` (the automatic pick) or a list of `{ bossId, difficulty }` pairs                               | `null`         |
-| `defaultFilter.encounters`               | `Boss`, `Primes`, `All`                                                                               | `Boss`         |
+| `defaultFilter.encounters`               | `Boss`, `Primes`, `All`                                                                               | `All`          |
 | `defaultFilter.damage`                   | `Battle`, `Bomb`, `All`                                                                               | `Battle`       |
 | `defaultFilter.kills`                    | `Exclude`, `Include`                                                                                  | `Exclude`      |
 
