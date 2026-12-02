@@ -104,12 +104,27 @@ Every per-enemy entry in `enemies`, `comps` and a player's `enemies` SHALL carry
 
 ### Requirement: Seasons are read from what the guild stored
 
-`{season}` in the endpoints below SHALL be a season number stored for the caller's guild, live or final, or `latest`. For the summary and hits reads, `latest` SHALL be the newest stored season with at least one hit, battle or bomb, else the newest stored season, so a season that has only just started does not open empty. An unknown season SHALL answer 404 `guildRaidSeasonNotFound`. Both endpoints SHALL answer 404 for an unprovisioned profile and 409 `guildNotLinked` without a linked registered guild. They SHALL read only stored data and SHALL NOT call the Tacticus API. The summary response SHALL list `seasons`, every stored season of the guild as `{ season, final }`, newest first, at every level other than `None`, including a newer season without hits.
+`{season}` in the endpoints below SHALL be a season number stored for the caller's guild, live or final, or `latest` (see "The newest stored season can be read as `latest`"). An unknown season SHALL answer 404 `guildRaidSeasonNotFound`. Both endpoints SHALL answer 404 for an unprovisioned profile and 409 `guildNotLinked` without a linked registered guild. They SHALL read only stored data and SHALL NOT call the Tacticus API. The summary response SHALL list `seasons`, every stored season of the guild as `{ season, final }`, newest first, at every level other than `None`, including a newer season without hits.
 
 #### Scenario: Season the guild never stored
 
 - **WHEN** a verified Member requests season 90, which the guild has no hits for
 - **THEN** the response is 404 `guildRaidSeasonNotFound`
+
+#### Scenario: No upstream call
+
+- **WHEN** any caller reads hits or the summary
+- **THEN** no request is made to the Tacticus API
+
+### Requirement: The newest stored season can be read as `latest`
+
+The `{season}` segment of `GET guild/raid/seasons/{season}/hits` and `GET guild/raid/seasons/{season}/summary` SHALL accept a season number or `latest`, read case-insensitively. For these reads `latest` SHALL mean the newest season the caller's guild stored with at least one hit, battle or bomb, else the newest stored season, live or final, so a season that has only just started does not open empty. A guild with no stored season SHALL answer 404 `guildRaidSeasonNotFound` for `latest`, as for an unknown number. Any other value SHALL answer 400. Both responses SHALL carry `season`, the number they answered for.
+
+#### Scenario: First visit
+
+- **GIVEN** a guild that stored seasons 113 (final) and 114 (live), both with hits
+- **WHEN** a verified Member reads `GET guild/raid/seasons/latest/summary`
+- **THEN** the response is season 114's summary with `season` 114, and `seasons` lists 114 and 113
 
 #### Scenario: A new season without hits
 
@@ -117,7 +132,13 @@ Every per-enemy entry in `enemies`, `comps` and a player's `enemies` SHALL carry
 - **WHEN** a caller reads the summary or hits for `latest`
 - **THEN** both answer season 114, and `seasons` still lists 115 first
 
-#### Scenario: No upstream call
+#### Scenario: Nothing stored yet
 
-- **WHEN** any caller reads hits or the summary
-- **THEN** no request is made to the Tacticus API
+- **GIVEN** a registered guild with no stored season
+- **WHEN** a caller reads `latest`
+- **THEN** the response is 404 `guildRaidSeasonNotFound`
+
+#### Scenario: Malformed season
+
+- **WHEN** a caller reads `GET guild/raid/seasons/newest/summary`
+- **THEN** the response is 400
