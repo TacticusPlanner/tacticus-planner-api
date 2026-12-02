@@ -35,7 +35,7 @@ public class GuildRaidSettings : BaseEntity, IRevisionedEntity
     /// least this many players used it on an encounter; 1 shows every team.</summary>
     public int TeamMinimumPlayers { get; set; } = 3;
 
-    /// <summary>Whether callers below Whole guild see the names on others' top hits.</summary>
+    /// <summary>Whether callers below Whole guild with a confirmed claim see the names on others' top hits.</summary>
     public bool ShowNames { get; set; }
 
     /// <summary>The default boss × rarity pairs; <see langword="null"/> for the automatic pick.</summary>

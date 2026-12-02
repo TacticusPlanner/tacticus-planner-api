@@ -448,8 +448,9 @@ public sealed class GuildRaidSummaryCalculatorTests
             [new GuildRaidBossPick("boss", GuildRaidDifficulty.Legendary)], false,
             GuildRaidEncounterFilter.Boss, GuildRaidDamageFilter.Battle, GuildRaidKillsFilter.Exclude);
         var bossOf = GuildRaidBosses.BossOf(attacks, null);
-        (bool Team, bool Name)[] TopHits(GuildRaidPrivacy? privacy) =>
-            [.. GuildRaidSummaryCalculator.Compute(attacks, attack => refs[attack], GuildRaidAccess.GuildAggregates, filter, bossOf, privacy)
+        // Nobody here is the caller, so every hit is another player's.
+        (bool Team, bool Name)[] TopHits(GuildRaidPrivacy? privacy, GuildRaidAccess access = GuildRaidAccess.OwnAndAggregates) =>
+            [.. GuildRaidSummaryCalculator.Compute(attacks, attack => refs[attack], access, filter, bossOf, privacy)
                 .Enemies!.Single().TopHits!.Select(hit => (hit.Units is not null, hit.Player is not null))];
         int Comps(GuildRaidPrivacy? privacy) =>
             GuildRaidSummaryCalculator.Compute(attacks, attack => refs[attack], GuildRaidAccess.GuildAggregates, filter, bossOf, privacy)
@@ -461,6 +462,9 @@ public sealed class GuildRaidSummaryCalculatorTests
         // Two players used the common team; names show.
         Assert.Equal([(true, true), (true, true), (false, true)], TopHits(new GuildRaidPrivacy(2, true)));
         Assert.Equal(1, Comps(new GuildRaidPrivacy(2, true)));
+        // An unconfirmed claim (GuildAggregates) gets the teams but never the names.
+        Assert.Equal([(true, false), (true, false), (false, false)],
+            TopHits(new GuildRaidPrivacy(2, true), GuildRaidAccess.GuildAggregates));
         // 1 shows every team.
         Assert.Equal([(true, false), (true, false), (true, false)], TopHits(new GuildRaidPrivacy(1, false)));
         Assert.Equal(2, Comps(new GuildRaidPrivacy(1, false)));

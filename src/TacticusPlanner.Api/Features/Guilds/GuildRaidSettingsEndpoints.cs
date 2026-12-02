@@ -59,7 +59,7 @@ public sealed record GuildRaidHiddenPages(IReadOnlyList<GuildRaidPage> Officers,
 /// and team, and everyone sees their own.</summary>
 /// <param name="TeamMinimumPlayers">A team shows on others' top hits once at least this many players used it on the
 /// encounter, 1 to 10; 1 shows every team. The team breakdown lists only such teams, at every level.</param>
-/// <param name="ShowNames">Whether others' top hits carry the player.</param>
+/// <param name="ShowNames">Whether others' top hits carry the player for callers with a confirmed claim.</param>
 public sealed record GuildRaidPrivacy(int TeamMinimumPlayers, bool ShowNames)
 {
     public const int MinTeamMinimumPlayers = 1;

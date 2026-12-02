@@ -38,8 +38,10 @@ public sealed record GuildRaidSeasonRef(int Season, bool Final);
 /// <summary>Season-wide, ignoring the filter. A kill is a battle hit that left a main boss at 0 HP.</summary>
 public sealed record GuildRaidTotals(long BattleDamage, int BattleHits, int Bombs, int MainBossKills);
 
-/// <param name="Units">Null below WholeGuild for another player's hit with a lineup fewer than three players used.</param>
-/// <param name="Player">Null below WholeGuild for another player's hit.</param>
+/// <param name="Units">Null below WholeGuild for another player's hit with a lineup fewer players used on the enemy than
+/// the guild's team minimum (<see cref="GuildRaidPrivacy.TeamMinimumPlayers"/>, default 3).</param>
+/// <param name="Player">Null below WholeGuild for another player's hit, unless the guild shows names
+/// (<see cref="GuildRaidPrivacy.ShowNames"/>) and the caller's claim is confirmed.</param>
 public sealed record GuildRaidTopHit(int Damage, IReadOnlyList<GuildRaidHitUnit>? Units, GuildRaidPlayerRef? Player);
 
 /// <summary>The figures of every hit in the filter (the Damage tab's "All encounters").</summary>
@@ -223,7 +225,9 @@ public static class GuildRaidSummaryCalculator
             .ToDictionary(group => group.Key, group => group.Select(attack => playerOf(attack).PlayerId).Distinct().Count());
 
         bool Visible(GuildRaidAttack attack) => whole || (readsOwn && playerOf(attack).IsCaller);
-        bool Named(GuildRaidAttack attack) => privacy.ShowNames || Visible(attack);
+        // Names need a confirmed claim: GuildAggregates (an unconfirmed claim) gets aggregates only.
+        bool Named(GuildRaidAttack attack) =>
+            Visible(attack) || (privacy.ShowNames && access != GuildRaidAccess.GuildAggregates);
         bool LineupShown(GuildRaidAttack attack) =>
             Visible(attack) || lineupPlayers[(EnemyKey(attack), Lineup(attack))] >= privacy.TeamMinimumPlayers;
 
