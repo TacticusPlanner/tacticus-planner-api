@@ -14,11 +14,16 @@ and .NET Aspire for local orchestration.
 - `src/TacticusPlanner.Persistence`: EF Core `DbContext`, entity
   configuration, and migrations (`dotnet ef migrations add ...` targets this
   project).
-- `src/TacticusPlanner.GameCatalog`: server-side game catalog — embedded raw
-  datasets, runtime denormalization into served datasets, hashing/manifest.
-  See the `game-catalog-data` skill before adding/changing catalog data.
+- `src/TacticusPlanner.GameCatalog.Compiler`: builds the game catalog at build time —
+  embedded raw datasets (`Data/**`), datamine readers, denormalization into served
+  datasets, validation, hashing/manifest. An exe run by the runtime project's build;
+  bad catalog data fails `dotnet build`. Never shipped.
+- `src/TacticusPlanner.GameCatalog`: the runtime catalog the API references — embeds
+  the compiled catalog, projects the events calendar per UTC day, lookups.
+- `src/TacticusPlanner.GameCatalog.Models`: catalog record types and hashing helpers
+  shared by both. See the `game-catalog-data` skill before adding/changing catalog data.
 - `scripts/pull-datamine.cs`: copies the allowlisted raw files of the private
-  `tacticus-planner-data-mines` repo into `GameCatalog/Data/datamine/` and pins
+  `tacticus-planner-data-mines` repo into `GameCatalog.Compiler/Data/datamine/` and pins
   the commit (`dotnet run scripts/pull-datamine.cs -- v<version>`).
 - `src/TacticusPlanner.TacticusApi`: client for the upstream Tacticus game API
   (used to validate personal API keys).
@@ -99,6 +104,12 @@ and OpenAPI/`/docs` endpoints are intentionally anonymous; routes under
 dotnet ef migrations add <MigrationName> --project src/TacticusPlanner.Persistence --startup-project src/TacticusPlanner.Api
 ```
 
+A pull request adds at most one migration, generated on top of current main. CI
+enforces both: the "Migration order" job (`scripts/ci/check-migrations.sh`)
+fails a PR that adds more than one migration or one not newer than main's
+newest, and `MigrationSnapshotTests` fails when the model has changes no
+migration records.
+
 The API always applies pending migrations on startup (Development, Staging,
 and Production alike). Migrations already applied in production are immutable:
 never squash, edit or replace them; add a new migration instead, and make it
@@ -109,7 +120,15 @@ guards it). Keep
 database constraints to keys, foreign keys, uniqueness and nullability (plus
 `ck_goals_global_priority_in_flight`); put range/enum invariants in validators.
 Mark nothing under `Migrations/` by hand: it is generated code (see its
-`.editorconfig`). Through Aspire, use the `api-migrations` resource's
+`.editorconfig`). The one exception is an empty migration: when
+`migrations add` generates an empty `Up`/`Down` because the change has no DDL
+(for example a property added inside an owned JSON column), keep the migration,
+since it records the model snapshot and startup refuses pending model changes.
+Write a comment in `Up` saying what model change it records and why no DDL is
+needed, how rows written before it read the change, and how to remove it
+(delete the property and add another migration; EF ignores a stored JSON key
+the model no longer has). Write a comment in `Down` saying there is nothing to
+undo. `20261130033210_AddLiveProgressBattleAttemptsStale` is the example. Through Aspire, use the `api-migrations` resource's
 `Update Database`/`Reset Database`/`Drop Database` commands (dashboard or
 `aspire resource api-migrations <command> --apphost ...`) instead of manual
 SQL against the local database.

@@ -57,6 +57,7 @@ public sealed partial class GuildSyncService(
         }
         catch (Exception exception) when (exception is ApiExceptionBase or HttpRequestException or TaskCanceledException)
         {
+            LogGuildRaidCheckUnavailable(logger, exception);
             return new GuildSyncResult.UpstreamUnavailable(
                 "The Tacticus API is currently unavailable. Try again shortly."
             );
@@ -198,6 +199,7 @@ public sealed partial class GuildSyncService(
         }
         catch (Exception exception) when (exception is ApiExceptionBase or HttpRequestException or TaskCanceledException)
         {
+            LogGuildFetchUnavailable(logger, exception);
             return (null, new GuildSyncResult.UpstreamUnavailable(
                 "The Tacticus API is currently unavailable. Try again shortly."
             ));
@@ -452,6 +454,12 @@ public sealed partial class GuildSyncService(
             _ => GuildRole.Member,
         };
     }
+
+    [LoggerMessage(Level = LogLevel.Warning, Message = "The Tacticus Guild Raid access check failed; the request is answered as upstream unavailable.")]
+    private static partial void LogGuildRaidCheckUnavailable(ILogger logger, Exception exception);
+
+    [LoggerMessage(Level = LogLevel.Warning, Message = "The Tacticus guild fetch failed; the request is answered as upstream unavailable.")]
+    private static partial void LogGuildFetchUnavailable(ILogger logger, Exception exception);
 }
 
 /// <summary>Outcome of <see cref="GuildSyncService.SynchronizeAsync"/>; endpoints map each case to the

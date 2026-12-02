@@ -110,6 +110,9 @@ public sealed record StagingTransferProject
 
     public string? TargetEventId { get; init; }
 
+    /// <summary>The project's place in the list; absent (0) in bundles exported before project ordering.</summary>
+    public int SortOrder { get; init; }
+
     public List<Guid> GoalIds { get; init; } = [];
 
     public DateTimeOffset CreatedAt { get; init; }
@@ -200,6 +203,8 @@ public sealed record StagingTransferTeam
 
     public TeamRarityCap? RarityCap { get; init; }
 
+    public string? SurvivalEventKey { get; init; }
+
     /// <summary>Set on a team imported from V1, so a V1 import re-run on staging still skips it.</summary>
     public string? ImportKey { get; init; }
 }
@@ -237,4 +242,12 @@ public sealed record StagingTransferGuildWarAttack
     public GuildWarEnemy? Enemy { get; init; }
 
     public string? Notes { get; init; }
+
+    /// <summary>The index in the war's <see cref="StagingTransferGuildWar.Attacks"/> of the attack this one continues,
+    /// or null. Ids are not kept across environments, so the link travels as a position.</summary>
+    public int? PreviousAttackIndex { get; init; }
+
+    public int? Row { get; init; }
+
+    public int? Column { get; init; }
 }

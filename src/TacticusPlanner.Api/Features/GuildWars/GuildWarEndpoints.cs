@@ -36,6 +36,8 @@ internal static class GuildWarProblems
         {
             GuildWarAttackRuleCode.UnknownZone => ("zoneId", "The zone is not a zone of the war's season, or the slot is not 0 to 4."),
             GuildWarAttackRuleCode.UnknownUnit => ("characters", "A unit, buff or board is not known, or a unit is listed twice."),
+            GuildWarAttackRuleCode.UnknownPreviousAttack => ("previousAttackId", "previousAttackId is not another attack of this war, or it leads back to this attack."),
+            GuildWarAttackRuleCode.PositionConflict => ("row", "The position does not fit the zone, or another zone was already attacked there."),
             GuildWarAttackRuleCode.UnitDeployed => ("characters", "A lineup unit already attacked in this war."),
             _ => ("general", "Every attack token of this war is spent."),
         };
@@ -315,8 +317,8 @@ public sealed class CreateGuildWarAttackEndpoint : Endpoint<CreateGuildWarAttack
                 + "attackedAt defaults to now.";
             summary.Response<GuildWarResponse>(StatusCodes.Status200OK, "The current war, as GET returns it.");
             summary.Response(StatusCodes.Status400BadRequest,
-                "The first broken rule (guildWarUnknownZone, guildWarUnknownUnit, guildWarUnitDeployed, "
-                + "guildWarTokensSpent), or an invalid shape.");
+                "The first broken rule (guildWarUnknownZone, guildWarUnknownUnit, guildWarUnknownPreviousAttack, "
+                + "guildWarPositionConflict, guildWarUnitDeployed, guildWarTokensSpent), or an invalid shape.");
             summary.Response(StatusCodes.Status401Unauthorized, "The request is missing required identity claims.");
             summary.Response(StatusCodes.Status404NotFound, "The caller has no profile.");
             summary.Response(StatusCodes.Status409Conflict, "guildWarNotStarted: the caller has no current war.");
@@ -358,6 +360,9 @@ public sealed class CreateGuildWarAttackEndpoint : Endpoint<CreateGuildWarAttack
                 LostUnitIds = req.LostUnitIds?.ToList(),
                 Notes = GuildWarProblems.NormalizedNotes(req.Notes),
                 Enemy = draft.Enemy,
+                PreviousAttackId = draft.PreviousAttackId,
+                Row = draft.Row,
+                Column = draft.Column,
             });
             await db.SaveChangesAsync(ct);
             await transaction.CommitAsync(ct);
@@ -392,8 +397,8 @@ public sealed class UpdateGuildWarAttackEndpoint : Endpoint<UpdateGuildWarAttack
                 + "zone or slot changes; attackedAt is kept.";
             summary.Response<GuildWarResponse>(StatusCodes.Status200OK, "The attack's war, as GET returns it.");
             summary.Response(StatusCodes.Status400BadRequest,
-                "The first broken rule (guildWarUnknownZone, guildWarUnknownUnit, guildWarUnitDeployed), or an "
-                + "invalid shape.");
+                "The first broken rule (guildWarUnknownZone, guildWarUnknownUnit, guildWarUnknownPreviousAttack, "
+                + "guildWarPositionConflict, guildWarUnitDeployed), or an invalid shape.");
             summary.Response(StatusCodes.Status401Unauthorized, "The request is missing required identity claims.");
             summary.Response(StatusCodes.Status404NotFound, "The war or attack does not exist or belongs to another profile.");
             summary.Response(StatusCodes.Status409Conflict,
@@ -436,6 +441,9 @@ public sealed class UpdateGuildWarAttackEndpoint : Endpoint<UpdateGuildWarAttack
                 attack.LostUnitIds = req.LostUnitIds?.ToList();
                 attack.Notes = GuildWarProblems.NormalizedNotes(req.Notes);
                 attack.Enemy = draft.Enemy;
+                attack.PreviousAttackId = draft.PreviousAttackId;
+                attack.Row = draft.Row;
+                attack.Column = draft.Column;
                 await db.SaveChangesAsync(ct);
                 await transaction.CommitAsync(ct);
                 return (UpdateOutcome.Updated, current, null);

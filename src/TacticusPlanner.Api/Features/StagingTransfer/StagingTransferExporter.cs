@@ -101,6 +101,7 @@ public sealed class StagingTransferExporter(PlannerDbContext db, TimeProvider ti
                 Type = project.Type,
                 TargetKind = project.TargetKind,
                 TargetEventId = project.TargetEventId,
+                SortOrder = project.SortOrder,
                 GoalIds = project.ProjectGoals
                     .OrderBy(link => link.CreatedAt).ThenBy(link => link.GoalId)
                     .Select(link => link.GoalId.Value)
@@ -155,6 +156,7 @@ public sealed class StagingTransferExporter(PlannerDbContext db, TimeProvider ti
                 IncursionMowIds = team.IncursionMowIds,
                 Notes = team.Notes,
                 RarityCap = team.RarityCap,
+                SurvivalEventKey = team.SurvivalEventKey,
                 ImportKey = team.ImportKey,
             }).ToList(),
             GuildWars = guildWars.Select(war => new StagingTransferGuildWar
@@ -174,6 +176,13 @@ public sealed class StagingTransferExporter(PlannerDbContext db, TimeProvider ti
                     LostUnitIds = attack.LostUnitIds,
                     Enemy = attack.Enemy,
                     Notes = attack.Notes,
+                    PreviousAttackIndex = attack.PreviousAttackId is { } previous
+                        ? war.OrderedAttacks().Select(other => other.Id).ToList().IndexOf(previous) is var index and >= 0
+                            ? index
+                            : null
+                        : null,
+                    Row = attack.Row,
+                    Column = attack.Column,
                 }).ToList(),
             }).ToList(),
         };

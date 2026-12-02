@@ -1,0 +1,67 @@
+# raw/-relative paths copied from tacticus-planner-data-mines by scripts/pull-datamine.cs.
+# List a file only when a denormalizer reads it. Sorted, one per line, no globs.
+VERSION                                                      # manifest gameVersion
+boards/C1_15.json                                            # guild-war (map pool boards)
+boards/C1_18.json                                            # guild-war (map pool boards)
+boards/C1_23.json                                            # guild-war (map pool boards)
+boards/C1_37.json                                            # guild-war (map pool boards)
+boards/C1_70.json                                            # guild-war (map pool boards)
+boards/CE2_06.json                                           # guild-war (map pool boards)
+boards/EC1_09.json                                           # guild-war (map pool boards)
+boards/EMC1_06.json                                          # guild-war (map pool boards)
+boards/LE1_21.json                                           # guild-war (map pool boards)
+boards/LHE_Desert_02.json                                    # guild-war (map pool boards)
+boards/LHE_Desert_03.json                                    # guild-war (map pool boards)
+boards/LHE_Desert_04.json                                    # guild-war (map pool boards)
+boards/LHE_Desert_05.json                                    # guild-war (map pool boards)
+boards/LHE_Desert_06.json                                    # guild-war (map pool boards)
+boards/MC1_11.json                                           # guild-war (map pool boards)
+boards/MC1_31.json                                           # guild-war (map pool boards)
+boards/PVP_desert_10.json                                    # guild-war (map pool boards)
+gameconfig/battles/battleSets.json                           # lres, lre-battles
+gameconfig/battles/campaigns.json                            # campaign-battles, campaign-definitions
+gameconfig/battles/onslaught.json                            # onslaught-rewards
+gameconfig/consumables.json                                  # progression-rules
+gameconfig/globalValues.json                                 # global-values
+gameconfig/items.json                                        # equipment
+gameconfig/leaderboards.json                                 # hre
+gameconfig/liveEvents/campaignEvent.json                     # campaign-battles (event milestone rewards)
+gameconfig/liveEvents/heroReleaseEvent.json                  # hre
+gameconfig/liveEvents/homeScreenEvent.json                   # event-definitions (config.hse)
+gameconfig/liveEvents/legendaryHeroEvent.json                # lres, lre-battles
+gameconfig/liveEvents/linearHeroEvent.json                   # quest-events
+gameconfig/liveEvents/mowEvent.json                          # incursions
+gameconfig/liveEvents/seasonalEvent.json                     # survival-events
+gameconfig/loot/chests.json                                  # lres (shards per chest), hre, incursions
+gameconfig/loot/tieredProgressRewards.json                   # event-definitions (config.hse ladders), lres (points ladder)
+gameconfig/quests/groups.json                                # mythic-quests, lres (missions), hre
+gameconfig/shop/merchants.json                               # shops
+gameconfig/shop/offers.json                                  # survival-events (offers)
+gameconfig/shop/products.json                                # lres (chest costs), global-values (energy shop), hre
+gameconfig/shop/realMoneyProducts.json                       # survival-events (offer prices and rewards)
+gameconfig/shop/segments.json                                # lres (chest ladder)
+gameconfig/shop/staminaShopTiers.json                        # global-values (energy shop)
+gameconfig/units/abilities.json                              # characters, mows, npcs (damage profiles, MoW recipes), HSE stat boosts
+gameconfig/units/abilityPowerCurve.json                      # unit-power
+gameconfig/units/abilityPowerModifiers.json                  # unit-power
+gameconfig/units/abilityUpgradeCosts.json                    # character-ability-costs
+gameconfig/units/abilityUpgradeCostsMoW.json                 # mow-upgrade-costs
+gameconfig/units/damageProfileModifiers.json                 # unit-power
+gameconfig/units/damageProfiles.json                         # damage-types
+gameconfig/units/factions.json                               # factions
+gameconfig/units/heroConversion.json                         # unlock-shard-costs
+gameconfig/units/heroProgressionSteps.json                   # ascension-costs, unit-power, progression-rules
+gameconfig/units/heroProgressionStepsMoW.json                # unit-power, progression-rules
+gameconfig/units/heroProgressionStepsPerUnit.json            # lres (progression shard costs)
+gameconfig/units/lineup.json                                 # characters, mows, unit-power
+gameconfig/units/npc.json                                    # npcs, campaign-battles (enemies)
+gameconfig/units/traitPowerModifiers.json                    # unit-power
+gameconfig/units/upgradeSlots.json                           # progression-rules
+gameconfig/units/xpLevels.json                               # progression-rules
+gameconfig/upgrades.json                                     # upgrades, campaign-battles (drop kinds)
+globalconfig/guildBoss/guildBossSeasonConfigRotation.json    # raid-bosses
+globalconfig/guildBoss/guildBossSeasonDataConfigsGDTO.json   # raid-bosses
+globalconfig/guildBoss/modifiers.json                        # raid-bosses
+globalconfig/guildBoss/primarchs.json                        # raid-bosses
+globalconfig/guildBoss/unitSets.json                         # raid-bosses
+globalconfig/guildWar.json                                   # guild-war

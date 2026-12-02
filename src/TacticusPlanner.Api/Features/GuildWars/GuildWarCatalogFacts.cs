@@ -17,10 +17,10 @@ public static class GuildWarCatalogFacts
 
     private static GuildWarRuleFacts Build(GameCatalogSnapshot catalog)
     {
-        var characterIds = catalog.UnitsByFaction.Values
-            .SelectMany(faction => faction.Characters.Select(character => character.Id))
+        var characterIds = catalog.CharacterViews
+            .Select(character => character.Id)
             .ToHashSet(StringComparer.Ordinal);
-        var mowIds = catalog.Mows.Select(mow => mow.Id).ToHashSet(StringComparer.Ordinal);
+        var mowIds = catalog.MowList.Select(mow => mow.Id).ToHashSet(StringComparer.Ordinal);
         var seasons = catalog.GuildWarViews.ToDictionary(season => season.Id, SeasonFacts, StringComparer.Ordinal);
         return new GuildWarRuleFacts(characterIds, mowIds, seasons);
     }
@@ -37,5 +37,7 @@ public static class GuildWarCatalogFacts
             StringComparer.Ordinal),
         season.Zones.Select(zone => zone.Id).ToHashSet(StringComparer.Ordinal),
         season.Buffs.Select(buff => buff.Id).ToHashSet(StringComparer.Ordinal),
-        season.Maps.Select(map => map.BoardId).ToHashSet(StringComparer.Ordinal));
+        season.Maps.Select(map => map.BoardId).ToHashSet(StringComparer.Ordinal),
+        season.Zones.ToDictionary(zone => zone.Id, zone => zone.VisualId, StringComparer.Ordinal),
+        season.Zones.Where(zone => !zone.CanBeMoved).Select(zone => zone.Id).ToHashSet(StringComparer.Ordinal));
 }

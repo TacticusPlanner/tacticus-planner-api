@@ -40,7 +40,10 @@ public sealed record GuildWarAttackResponse(
     GuildWarAttackResult? Result,
     IReadOnlyList<string>? LostUnitIds,
     GuildWarEnemyDto? Enemy,
-    string? Notes
+    string? Notes,
+    Guid? PreviousAttackId,
+    int? Row,
+    int? Column
 )
 {
     public static GuildWarAttackResponse From(GuildWarAttack attack) => new(
@@ -55,7 +58,10 @@ public sealed record GuildWarAttackResponse(
         attack.Result,
         attack.LostUnitIds,
         attack.Enemy is { } enemy ? GuildWarEnemyDto.From(enemy) : null,
-        attack.Notes);
+        attack.Notes,
+        attack.PreviousAttackId?.Value,
+        attack.Row,
+        attack.Column);
 }
 
 /// <summary>A lineup unit as the player had it; <c>rank</c> is null for a MoW.</summary>
@@ -80,39 +86,63 @@ public sealed record GuildWarLineupUnitDto(
     };
 }
 
-/// <summary>Optional enemy details of an attack.</summary>
+/// <summary>Optional enemy details of an attack. <c>buffs</c> holds each active buff with how many zones gave it;
+/// <c>buffIds</c> lists the same buffs' ids for clients that predate counts. A write uses <c>buffs</c> when sent,
+/// else <c>buffIds</c>, each at a count of 1.</summary>
 public sealed record GuildWarEnemyDto(
     IReadOnlyList<GuildWarEnemyUnitDto> Characters,
     GuildWarEnemyUnitDto? Mow,
-    IReadOnlyList<string> BuffIds,
-    string? BoardId
+    IReadOnlyList<string>? BuffIds,
+    string? BoardId,
+    IReadOnlyList<GuildWarEnemyBuffDto>? Buffs
 )
 {
     public static GuildWarEnemyDto From(GuildWarEnemy enemy) => new(
         [.. enemy.Characters.Select(GuildWarEnemyUnitDto.From)],
         enemy.Mow is { } mow ? GuildWarEnemyUnitDto.From(mow) : null,
-        enemy.BuffIds,
-        enemy.BoardId);
+        [.. enemy.Buffs.Select(buff => buff.Id)],
+        enemy.BoardId,
+        [.. enemy.Buffs.Select(buff => new GuildWarEnemyBuffDto(buff.Id, buff.Count))]);
+
+    /// <summary>The buffs a write stores: <c>buffs</c> when sent, else <c>buffIds</c> at a count of 1.</summary>
+    public IReadOnlyList<GuildWarEnemyBuffDto> SentBuffs() =>
+        Buffs ?? [.. (BuffIds ?? []).Select(id => new GuildWarEnemyBuffDto(id, 1))];
 
     public GuildWarEnemy ToDomain() => new()
     {
         Characters = [.. Characters.Select(unit => unit.ToDomain())],
         Mow = Mow?.ToDomain(),
-        BuffIds = [.. BuffIds],
+        Buffs = [.. SentBuffs().Select(buff => new GuildWarEnemyBuff { Id = buff.Id, Count = buff.Count })],
         BoardId = BoardId,
     };
 }
 
+/// <summary>An active buff and how many of the enemy's zones gave it (1 or more; the levels stack).</summary>
+public sealed record GuildWarEnemyBuffDto(string Id, int Count);
+
+/// <summary>An enemy unit. <c>healthLeft</c> and <c>healthMax</c> are the Health the result screen showed, sent
+/// together or not at all.</summary>
 public sealed record GuildWarEnemyUnitDto(
     string UnitId,
     GuildWarRarity? Rarity,
     UnitRank? Rank,
-    GuildWarEnemyUnitState? State
+    GuildWarEnemyUnitState? State,
+    int? HealthLeft,
+    int? HealthMax
 )
 {
-    public static GuildWarEnemyUnitDto From(GuildWarEnemyUnit unit) => new(unit.UnitId, unit.Rarity, unit.Rank, unit.State);
+    public static GuildWarEnemyUnitDto From(GuildWarEnemyUnit unit) =>
+        new(unit.UnitId, unit.Rarity, unit.Rank, unit.State, unit.HealthLeft, unit.HealthMax);
 
-    public GuildWarEnemyUnit ToDomain() => new() { UnitId = UnitId, Rarity = Rarity, Rank = Rank, State = State };
+    public GuildWarEnemyUnit ToDomain() => new()
+    {
+        UnitId = UnitId,
+        Rarity = Rarity,
+        Rank = Rank,
+        State = State,
+        HealthLeft = HealthLeft,
+        HealthMax = HealthMax,
+    };
 }
 
 /// <summary>The current war, or null when the profile has none.</summary>
@@ -151,6 +181,9 @@ public interface IGuildWarAttackFields
     IReadOnlyList<string>? LostUnitIds { get; }
     GuildWarEnemyDto? Enemy { get; }
     string? Notes { get; }
+    Guid? PreviousAttackId { get; }
+    int? Row { get; }
+    int? Column { get; }
 }
 
 internal static class GuildWarAttackFieldsExtensions
@@ -162,10 +195,15 @@ internal static class GuildWarAttackFieldsExtensions
     };
 
     public static GuildWarAttackDraft ToDraft(this IGuildWarAttackFields fields) =>
-        new(fields.ZoneId, fields.Slot, fields.ToLineup(), fields.Enemy?.ToDomain());
+        new(
+            fields.ZoneId, fields.Slot, fields.ToLineup(), fields.Enemy?.ToDomain(),
+            fields.PreviousAttackId is { } previous ? GuildWarAttackId.From(previous) : null,
+            fields.Row, fields.Column);
 }
 
-/// <summary>Logs an attack in the current war; <c>attackedAt</c> defaults to now.</summary>
+/// <summary>Logs an attack in the current war; <c>attackedAt</c> defaults to now. <c>previousAttackId</c> names the
+/// earlier attack of the war on the same defenders it continues; <c>row</c> and <c>column</c> say where on the
+/// battlefield it struck.</summary>
 public sealed record CreateGuildWarAttackRequest(
     string ZoneId,
     int Slot,
@@ -175,7 +213,10 @@ public sealed record CreateGuildWarAttackRequest(
     IReadOnlyList<string>? LostUnitIds,
     GuildWarEnemyDto? Enemy,
     string? Notes,
-    DateTimeOffset? AttackedAt
+    DateTimeOffset? AttackedAt,
+    Guid? PreviousAttackId = null,
+    int? Row = null,
+    int? Column = null
 ) : IGuildWarAttackFields;
 
 /// <summary>Replaces an attack's fields when <see cref="Revision"/> matches; <c>attackedAt</c> is kept.</summary>
@@ -188,7 +229,10 @@ public sealed record UpdateGuildWarAttackRequest(
     IReadOnlyList<string>? LostUnitIds,
     GuildWarEnemyDto? Enemy,
     string? Notes,
-    long Revision
+    long Revision,
+    Guid? PreviousAttackId = null,
+    int? Row = null,
+    int? Column = null
 ) : IGuildWarAttackFields;
 
 /// <summary>Shape checks every war and attack write passes before the war rules run.</summary>
@@ -220,8 +264,13 @@ internal static class GuildWarFieldsValidation
             .Must((request, lost) => lost is null || (request.Result is not null && LostUnitsInLineup(request, lost)))
             .WithMessage("lostUnitIds lists lineup units, each once, and is only sent with a result.");
         validator.RuleFor(request => request.Notes).MaximumLength(GuildWarValidation.MaxNotesLength);
+        validator.RuleFor(request => request.Row)
+            .Must((request, row) => (row is null) == (request.Column is null)
+                && row is null or (>= 0 and < GuildWarValidation.GridRows)
+                && request.Column is null or (>= 0 and < GuildWarValidation.GridColumns))
+            .WithMessage($"row (0 to {GuildWarValidation.GridRows - 1}) and column (0 to {GuildWarValidation.GridColumns - 1}) are sent together or not at all.");
         validator.RuleFor(request => request.Enemy).Must(ValidEnemy!)
-            .WithMessage($"Enemy details hold at most {GuildWarValidation.MaxEnemyCharacters} characters, one MoW and {GuildWarValidation.MaxBuffIds} buffs, with valid ids and values.")
+            .WithMessage($"Enemy details hold at most {GuildWarValidation.MaxEnemyCharacters} characters, one MoW and {GuildWarValidation.MaxBuffIds} buffs (each from 1 to {GuildWarValidation.MaxBuffCount} zones), with valid ids and values; healthLeft and healthMax come together, with healthLeft at most healthMax.")
             .When(request => request.Enemy is not null);
     }
 
@@ -250,16 +299,21 @@ internal static class GuildWarFieldsValidation
         && ValidId(unit.UnitId)
         && (unit.Rarity is null || Enum.IsDefined(unit.Rarity.Value))
         && (unit.Rank is null || Enum.IsDefined(unit.Rank.Value))
-        && (unit.State is null || Enum.IsDefined(unit.State.Value));
+        && (unit.State is null || Enum.IsDefined(unit.State.Value))
+        && (unit.HealthLeft is null) == (unit.HealthMax is null)
+        && (unit.HealthMax is null
+            || (unit.HealthMax is >= 1 and <= GuildWarValidation.MaxHealth
+                && unit.HealthLeft >= 0 && unit.HealthLeft <= unit.HealthMax));
 
     private static bool ValidEnemy(GuildWarEnemyDto enemy) =>
         enemy.Characters is not null
         && enemy.Characters.Count <= GuildWarValidation.MaxEnemyCharacters
         && enemy.Characters.All(ValidEnemyUnit)
         && (enemy.Mow is null || ValidEnemyUnit(enemy.Mow))
-        && enemy.BuffIds is not null
-        && enemy.BuffIds.Count <= GuildWarValidation.MaxBuffIds
-        && enemy.BuffIds.All(ValidId)
+        && (enemy.Buffs is not null || enemy.BuffIds is not null)
+        && enemy.SentBuffs() is var buffs
+        && buffs.Count <= GuildWarValidation.MaxBuffIds
+        && buffs.All(buff => buff is not null && ValidId(buff.Id) && buff.Count is >= 1 and <= GuildWarValidation.MaxBuffCount)
         && (enemy.BoardId is null || ValidId(enemy.BoardId));
 }
 

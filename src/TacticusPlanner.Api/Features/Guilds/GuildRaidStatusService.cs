@@ -86,7 +86,15 @@ public sealed partial class GuildRaidStatusService(
         {
             response = await tacticusApi.GetGuildRaidsAsync(guild.GuildApiToken!, ct);
         }
-        catch (ApiException exception) when ((int)exception.StatusCode is 400 or 401 or 403 or 404)
+        catch (ApiException exception) when ((int)exception.StatusCode is 404)
+        {
+            // The Tacticus API answers 404 when the key's owner is not in a guild: the key itself was accepted.
+            LogKeyOwnerNotInGuild(logger, guild.Id);
+            return new GuildRaidRefreshResult.Rejected(
+                "The player who owns the stored Guild API key is no longer in a guild.",
+                GuildRaidRefreshResult.KeyOwnerNotInGuildIssueCode);
+        }
+        catch (ApiException exception) when ((int)exception.StatusCode is 400 or 401 or 403)
         {
             LogTokenRejected(logger, guild.Id, (int)exception.StatusCode);
             return new GuildRaidRefreshResult.Rejected(
@@ -190,6 +198,13 @@ public sealed partial class GuildRaidStatusService(
     private static partial void LogTokenRejected(ILogger logger, GuildId guildId, int statusCode);
 
     [LoggerMessage(
+        EventId = 4,
+        Level = LogLevel.Warning,
+        Message = "The Tacticus API reported that the owner of guild {GuildId}'s Guild API key is not in a guild."
+    )]
+    private static partial void LogKeyOwnerNotInGuild(ILogger logger, GuildId guildId);
+
+    [LoggerMessage(
         EventId = 2,
         Level = LogLevel.Warning,
         Message = "The Tacticus Guild Raid API was unavailable for guild {GuildId}."
@@ -204,7 +219,7 @@ public sealed partial class GuildRaidStatusService(
     private static partial void LogObservationRejected(ILogger logger, Exception exception, GuildId guildId);
 
     [LoggerMessage(
-        EventId = 4,
+        EventId = 5,
         Level = LogLevel.Warning,
         Message = "The players of guild {GuildId}'s Guild Raid hits could not be recorded; the next save retries."
     )]
@@ -430,6 +445,10 @@ public abstract record GuildRaidRefreshResult
 {
     /// <summary>Tells the client the stored key needs replacing, which a bad observation (also a 502) does not.</summary>
     public const string TokenRejectedIssueCode = "guildRaidTokenRejected";
+
+    /// <summary>Tells the client the stored key's owner left the guild (upstream 404), so a key from a current member
+    /// is needed. Clients that don't know it treat it as any other failed refresh.</summary>
+    public const string KeyOwnerNotInGuildIssueCode = "guildRaidKeyOwnerNotInGuild";
 
     public sealed record Success(GuildRaidStatusResponse Response) : GuildRaidRefreshResult;
     public sealed record NeverObserved : GuildRaidRefreshResult;

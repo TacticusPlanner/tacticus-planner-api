@@ -312,6 +312,20 @@ public sealed class GetMyGuildRaidStatusEndpointTests(PlannerApiFactory factory)
     }
 
     [Fact]
+    public async Task KeyOwnerOutsideAGuildIsReportedApartFromARejectedKey()
+    {
+        var ct = TestContext.Current.CancellationToken;
+        var ready = await RegisterAsync();
+        factory.TacticusApi.ConfigureGuildRaidRejection(ready.Token, HttpStatusCode.NotFound);
+
+        var rejected = await ready.Client.PostAsync(RefreshPath, null, ct);
+
+        Assert.Equal(HttpStatusCode.BadGateway, rejected.StatusCode);
+        var problem = await rejected.Content.ReadFromJsonAsync<JsonElement>(ct);
+        Assert.Equal(GuildRaidRefreshResult.KeyOwnerNotInGuildIssueCode, problem.GetProperty("issueCode").GetString());
+    }
+
+    [Fact]
     public async Task RetainedObservationThatNoLongerResolvesInCatalogReturnsBadGatewayOnRead()
     {
         var ready = await RegisterAsync();

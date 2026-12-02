@@ -126,12 +126,16 @@ public sealed partial class PlayerDataSyncService(
         catch (Exception exception) when (exception is ApiExceptionBase or HttpRequestException
             || (exception is TaskCanceledException && !ct.IsCancellationRequested))
         {
+            LogUpstreamUnavailable(logger, exception);
             await db.SaveChangesAsync(ct);
             return new PlayerDataSyncResult.UpstreamUnavailable();
         }
 
-        var transformed = transformer.Transform(response);
         var syncedAt = timeProvider.GetUtcNow();
+        var battleAttemptsBaseline = stored is null
+            ? BattleAttemptsBaseline.None(syncedAt)
+            : BattleAttemptsBaseline.From(stored.LiveProgress, stored.SyncedAt, syncedAt);
+        var transformed = transformer.Transform(response, battleAttemptsBaseline);
 
         try
         {
@@ -160,9 +164,9 @@ public sealed partial class PlayerDataSyncService(
     {
         var row = await db.PlayerDataSnapshots.AsNoTracking()
             .Where(entity => entity.Id == profileId)
-            .Select(entity => new { entity.Revision, entity.ChunkHashes })
+            .Select(entity => new { entity.Revision, entity.ChunkHashes, entity.SyncedAt, entity.LiveProgress })
             .FirstOrDefaultAsync(ct);
-        return row is null ? null : new StoredSnapshot(row.Revision, row.ChunkHashes);
+        return row is null ? null : new StoredSnapshot(row.Revision, row.ChunkHashes, row.SyncedAt, row.LiveProgress);
     }
 
     private async Task<Domain.Profiles.TacticusIntegration?> LoadIntegrationAsync(ProfileId profileId, DateTimeOffset attemptedAt, CancellationToken ct)
@@ -273,6 +277,9 @@ public sealed partial class PlayerDataSyncService(
 
     [LoggerMessage(Level = LogLevel.Warning, Message = "Post-sync step {Step} failed; the sync was kept.")]
     private static partial void DefaultStepFailed(ILogger logger, Exception exception, string step);
+
+    [LoggerMessage(Level = LogLevel.Warning, Message = "The Tacticus player fetch failed; the sync is answered as upstream unavailable.")]
+    private static partial void LogUpstreamUnavailable(ILogger logger, Exception exception);
 
     /// <summary>Writes only the chunks whose hash changed, plus the metadata, as one statement predicated on the
     /// revision read before the upstream fetch. <c>ExecuteUpdateAsync</c> cannot set the owned-JSON chunk columns
@@ -385,7 +392,10 @@ public interface IPlayerDataSyncPostWriteStep
     void Discard();
 }
 
-internal sealed record StoredSnapshot(long Revision, Dictionary<string, string> ChunkHashes);
+/// <summary>What a sync reads of the stored snapshot before its upstream fetch: the revision its write is predicated on,
+/// the chunk hashes it diffs against, and the live progress and sync time that tell a replayed pre-reset day apart.</summary>
+internal sealed record StoredSnapshot(
+    long Revision, Dictionary<string, string> ChunkHashes, DateTimeOffset SyncedAt, LiveProgressChunk LiveProgress);
 
 public abstract record PlayerDataSyncResult
 {

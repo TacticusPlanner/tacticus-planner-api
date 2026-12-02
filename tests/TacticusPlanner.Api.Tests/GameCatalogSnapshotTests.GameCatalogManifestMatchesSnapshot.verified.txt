@@ -1,7 +1,7 @@
 ﻿{
-  version: 1.44.88.3089+45126a2eaab6,
-  schemaHash: 5975ffaefaa56ab36e00e0099275c4971e8edfa9e3503ed5ba5a2c00b680bd57,
-  gameVersion: 1.44.88.3089,
+  version: 1.44.126.3127+674f4b742afb,
+  schemaHash: 587adf8bcbf37d1918653af3dbfef2987a38856386baa3a653e196b090a5c203,
+  gameVersion: 1.44.126.3127,
   sourceHash: {time-dependent},
   datasets: [
     {
@@ -36,12 +36,12 @@
     },
     {
       key: equipment,
-      hash: 10afc81f19d6027f61a7c70d918591e9667427300cf61eb348e6322942801266,
+      hash: ed33cdfedf731ba5dd77aa5b8deb9095e0a975d2588ba1d193e51135cd125794,
       url: /api/v1/game-catalog/equipment/{envelopeHash}
     },
     {
       key: event-definitions,
-      hash: 7d8a9f411fd3ef8ef381e66b7bc94d93bc1b961d1be433e5a24b4b9fc1ebf4fa,
+      hash: 859922a357df724079ad6430c70432c39b9d5c1b6a4cb9fc00cebc8cd5c43eb2,
       url: /api/v1/game-catalog/event-definitions/{envelopeHash}
     },
     {
@@ -71,7 +71,7 @@
     },
     {
       key: guild-war,
-      hash: 4db1bf46c21ab69730a6a6cceb28e76cf3ef4ef88274f7e701d75044197a5766,
+      hash: c27c2d7685917d2694d0247132b6ed2e5246d40d1d170035c9d14bb98363f69c,
       url: /api/v1/game-catalog/guild-war/{envelopeHash}
     },
     {
@@ -158,6 +158,11 @@
       key: shops,
       hash: 2c077ac117fce981f6f4dfb2bbbaa9edca1b1f6253a106fbe4087958e5150518,
       url: /api/v1/game-catalog/shops/{envelopeHash}
+    },
+    {
+      key: survival-events,
+      hash: 8d6c453e8954975f747717507235bc139f2c863eded993ede1898b430df69a61,
+      url: /api/v1/game-catalog/survival-events/{envelopeHash}
     },
     {
       key: unit-power,

@@ -234,13 +234,12 @@ public sealed class PlayerDataTransformerTests
     [Fact]
     public void CatalogCampaignEventBattleIndicesMatchTheUpstreamPerTrackIndices()
     {
-        var group = new TestCatalogProvider().Current.CampaignGroups.Values.Single(value =>
-            value.GroupId == "eventCampaign1");
-        var standard = group.Battles.Where(battle => battle.Type == "Standard").ToArray();
+        var battles = new TestCatalogProvider().Current.CampaignBattlesByGroup["eventCampaign1"];
+        var standard = battles.Where(battle => battle.Type == "Standard").ToArray();
 
         Assert.Equal(3, standard.Single(battle => battle.Id == "AMSC3B").BattleIndex);
         Assert.Equal(14, standard.Single(battle => battle.Id == "AMSC13B").BattleIndex);
-        Assert.Equal(0, group.Battles.First(battle => battle.Type == "Extremis").BattleIndex);
+        Assert.Equal(0, battles.First(battle => battle.Type == "Extremis").BattleIndex);
     }
 
     [Fact]
@@ -292,6 +291,161 @@ public sealed class PlayerDataTransformerTests
         Assert.Contains(result.LiveProgress.BattleAttempts, b =>
             b.Type == "Extremis" && b.BattleIndex == 0 && b.AttemptsUsed == 2);
     }
+
+    private static readonly DateTimeOffset AfterReset = new(2026, 11, 21, 0, 30, 0, TimeSpan.Zero);
+
+    /// <summary>The response as the Tacticus API serves it after fetching the player from the game server at
+    /// <paramref name="fetchedAt"/> (<c>lastUpdatedOn</c>).</summary>
+    private static PlayerResponse FetchedAt(DateTimeOffset fetchedAt, List<CampaignProgress>? campaigns = null)
+    {
+        var response = BuildResponse("hash-1", campaigns ?? DefaultCampaigns());
+        response.Metadata!.LastUpdatedOn = fetchedAt.ToUnixTimeSeconds();
+        return response;
+    }
+
+    private static BattleAttemptsBaseline BaselineOf(
+        PlayerDataTransformResult stored, DateTimeOffset storedSyncedAt, DateTimeOffset now) =>
+        BattleAttemptsBaseline.From(stored.LiveProgress, storedSyncedAt, now);
+
+    [Fact]
+    public void FlagsBattleAttemptsStaleWhenASyncAfterTheResetReplaysThePreviousDaysCounters()
+    {
+        var transformer = CreateTransformer();
+        var lastSyncYesterday = transformer.Transform(FetchedAt(AfterReset.AddHours(-1)));
+
+        var result = transformer.Transform(
+            FetchedAt(AfterReset), BaselineOf(lastSyncYesterday, AfterReset.AddHours(-1), AfterReset));
+
+        Assert.True(result.LiveProgress.BattleAttemptsStale);
+        // The raw counters are kept: the next sync compares against them.
+        Assert.Equal(lastSyncYesterday.LiveProgress.BattleAttempts.Count, result.LiveProgress.BattleAttempts.Count);
+        Assert.NotEqual(
+            lastSyncYesterday.ChunkHashes[PlayerDataChunkKeys.LiveProgress],
+            result.ChunkHashes[PlayerDataChunkKeys.LiveProgress]);
+    }
+
+    [Fact]
+    public void ComparesBattleAttemptsRegardlessOfTheOrderTheTacticusApiListsThem()
+    {
+        var transformer = CreateTransformer();
+        var lastSyncYesterday = transformer.Transform(FetchedAt(AfterReset.AddHours(-1)));
+        var reordered = DefaultCampaigns();
+        reordered.Reverse();
+        foreach (var campaign in reordered)
+        {
+            campaign.Battles!.Reverse();
+        }
+
+        var result = transformer.Transform(
+            FetchedAt(AfterReset, reordered), BaselineOf(lastSyncYesterday, AfterReset.AddHours(-1), AfterReset));
+
+        Assert.True(result.LiveProgress.BattleAttemptsStale);
+    }
+
+    [Fact]
+    public void KeepsBattleAttemptsStaleWhileTheyStayUnchangedOnLaterSyncsTheSameDay()
+    {
+        var transformer = CreateTransformer();
+        var lastSyncYesterday = transformer.Transform(FetchedAt(AfterReset.AddHours(-1)));
+        var firstAfterReset = transformer.Transform(
+            FetchedAt(AfterReset), BaselineOf(lastSyncYesterday, AfterReset.AddHours(-1), AfterReset));
+
+        var result = transformer.Transform(
+            FetchedAt(AfterReset.AddHours(1)), BaselineOf(firstAfterReset, AfterReset, AfterReset.AddHours(1)));
+
+        Assert.True(result.LiveProgress.BattleAttemptsStale);
+    }
+
+    [Fact]
+    public void TreatsChangedCountersAfterTheResetAsTodays()
+    {
+        var transformer = CreateTransformer();
+        var lastSyncYesterday = transformer.Transform(FetchedAt(AfterReset.AddHours(-1)));
+        var raidedToday = DefaultCampaigns();
+        raidedToday[0].Battles![1] = new CampaignLevel { BattleIndex = 2, AttemptsLeft = 1, AttemptsUsed = 2 };
+
+        var result = transformer.Transform(
+            FetchedAt(AfterReset, raidedToday), BaselineOf(lastSyncYesterday, AfterReset.AddHours(-1), AfterReset));
+
+        Assert.False(result.LiveProgress.BattleAttemptsStale);
+    }
+
+    [Fact]
+    public void DoesNotFlagUnchangedCountersWhenThePreviousSyncWasAlreadyToday()
+    {
+        var transformer = CreateTransformer();
+        var earlierToday = transformer.Transform(FetchedAt(AfterReset.AddMinutes(-20)));
+
+        var result = transformer.Transform(
+            FetchedAt(AfterReset.AddHours(2)), BaselineOf(earlierToday, AfterReset.AddMinutes(-20), AfterReset.AddHours(2)));
+
+        Assert.False(result.LiveProgress.BattleAttemptsStale);
+    }
+
+    [Fact]
+    public void NeverFlagsAnEmptyListOfBattleAttempts()
+    {
+        var transformer = CreateTransformer();
+        var noAttempts = transformer.Transform(FetchedAt(AfterReset.AddHours(-1), []));
+
+        var result = transformer.Transform(
+            FetchedAt(AfterReset.AddHours(-1), []), BaselineOf(noAttempts, AfterReset.AddHours(-1), AfterReset));
+
+        Assert.False(result.LiveProgress.BattleAttemptsStale);
+    }
+
+    [Fact]
+    public void DoesNotFlagBattleAttemptsWithoutABaseline()
+    {
+        var result = CreateTransformer().Transform(FetchedAt(AfterReset.AddDays(-3)));
+
+        Assert.False(result.LiveProgress.BattleAttemptsStale);
+    }
+
+    [Fact]
+    public void FlagsBattleAttemptsStaleWhenTheTacticusApiFetchedThePlayerBeforeTheReset()
+    {
+        // The player raided after the last sync yesterday, so the replayed counters differ from the stored ones:
+        // only lastUpdatedOn shows they are still yesterday's.
+        var transformer = CreateTransformer();
+        var earlierYesterday = transformer.Transform(FetchedAt(AfterReset.AddHours(-6)));
+        var raidedLater = DefaultCampaigns();
+        raidedLater[0].Battles![1] = new CampaignLevel { BattleIndex = 2, AttemptsLeft = 0, AttemptsUsed = 3 };
+
+        var result = transformer.Transform(
+            FetchedAt(AfterReset.AddHours(-1), raidedLater),
+            BaselineOf(earlierYesterday, AfterReset.AddHours(-6), AfterReset));
+
+        Assert.True(result.LiveProgress.BattleAttemptsStale);
+    }
+
+    [Fact]
+    public void FlagsTheFirstSyncsAttemptsStaleWhenTheTacticusApiFetchedThePlayerBeforeTheReset()
+    {
+        var result = CreateTransformer().Transform(
+            FetchedAt(AfterReset.AddHours(-2)), BattleAttemptsBaseline.None(AfterReset));
+
+        Assert.True(result.LiveProgress.BattleAttemptsStale);
+    }
+
+    [Fact]
+    public void IgnoresAnUnknownLastUpdatedOn()
+    {
+        var result = CreateTransformer().Transform(
+            FetchedAt(DateTimeOffset.UnixEpoch), BattleAttemptsBaseline.None(AfterReset));
+
+        Assert.False(result.LiveProgress.BattleAttemptsStale);
+    }
+
+    [Theory]
+    [InlineData("2026-11-21T00:00:00+00:00", "2026-11-21T00:00:00+00:00")]
+    [InlineData("2026-11-21T23:59:59+00:00", "2026-11-21T00:00:00+00:00")]
+    // A non-UTC offset still resets at midnight UTC: 01:30 at +02:00 is 23:30 UTC the day before.
+    [InlineData("2026-11-21T01:30:00+02:00", "2026-11-20T00:00:00+00:00")]
+    public void TheDailyResetIsMidnightUtc(string now, string expected) =>
+        Assert.Equal(
+            DateTimeOffset.Parse(expected, System.Globalization.CultureInfo.InvariantCulture),
+            BattleAttemptsBaseline.LastDailyResetAt(DateTimeOffset.Parse(now, System.Globalization.CultureInfo.InvariantCulture)));
 
     [Fact]
     public void MapsLreLanesOntoNamedAlphaBetaGammaTracksMatchingTheCatalogsLreModel()

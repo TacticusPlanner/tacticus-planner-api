@@ -27,10 +27,15 @@ public sealed partial class PlayerDataTransformer(IGameCatalogProvider catalog)
 
     private static readonly JsonSerializerOptions JsonOptions = new(JsonSerializerDefaults.Web);
 
-    public PlayerDataTransformResult Transform(TacticusApiPlayer.PlayerResponse response)
+    /// <param name="response">The Tacticus player endpoint response.</param>
+    /// <param name="battleAttemptsBaseline">The previous sync's battle attempts and the last daily reset: flags this
+    /// response's attempts stale when they are from a day already reset (see <see cref="BattleAttemptsBaseline"/>).
+    /// Without one, nothing is flagged.</param>
+    public PlayerDataTransformResult Transform(
+        TacticusApiPlayer.PlayerResponse response, BattleAttemptsBaseline? battleAttemptsBaseline = null)
     {
         var snapshot = catalog.Current;
-        var mowIds = new HashSet<string>(snapshot.Mows.Select(mow => mow.Id), StringComparer.Ordinal);
+        var mowIds = new HashSet<string>(snapshot.MowList.Select(mow => mow.Id), StringComparer.Ordinal);
 
         var units = response.Player?.Units ?? [];
         var characters = units.Where(unit => !mowIds.Contains(unit.Id)).Select(MapCharacter).ToList();
@@ -49,9 +54,11 @@ public sealed partial class PlayerDataTransformer(IGameCatalogProvider catalog)
         var campaignProgress = campaigns.Where(c => !IsEventCampaign(c.Id)).Select(MapCampaign).ToList();
         var campaignEventsProgress = campaigns.Where(c => IsEventCampaign(c.Id)).Select(MapCampaignEvent).ToList();
 
+        var battleAttempts = campaigns.SelectMany(MapBattleAttempts).ToList();
         var liveProgress = new LiveProgressChunk
         {
-            BattleAttempts = campaigns.SelectMany(MapBattleAttempts).ToList(),
+            BattleAttempts = battleAttempts,
+            BattleAttemptsStale = battleAttemptsBaseline?.IsStale(battleAttempts, response.Metadata?.LastUpdatedOn ?? 0) ?? false,
             ActiveCampaignEventId = campaigns.FirstOrDefault(c => IsEventCampaign(c.Id))?.Id is { } activeCampaignId
                 ? CampaignId.From(activeCampaignId)
                 : null,

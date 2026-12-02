@@ -11,6 +11,8 @@ public sealed class EquipmentDenormalizerTests
     private static DatamineItem Item(string type, string rarity, params DatamineItemLevel[] levels) =>
         new("Name", type, rarity, levels, null, null, null, null, null);
 
+    private static readonly DatamineItemLevel EmptyLevel = new(new Dictionary<string, int>(), null, null, null);
+
     [Fact]
     public void StatNamesAreMappedToTheServedNames()
     {
@@ -49,11 +51,37 @@ public sealed class EquipmentDenormalizerTests
     }
 
     [Fact]
+    public void ItemsTheGameHasNotNamedAreLeftOut()
+    {
+        var items = new Dictionary<string, DatamineItem>(StringComparer.Ordinal)
+        {
+            ["I_Block_C004"] = Item("I_Block", "Common", EmptyLevel),
+            ["I_Block_C005"] = Item("I_Block", "Common", EmptyLevel) with { Name = "_I_Block_C005" },
+        };
+
+        var item = Assert.Single(GameCatalogDenormalizer.ReadDatamineEquipment(items)["I_Block"]);
+
+        Assert.Equal("I_Block_C004", item.Id);
+    }
+
+    [Fact]
+    public void ServedEquipmentHoldsOnlyNamedItems()
+    {
+        var catalog = GameCatalogCompiler.Compile();
+
+        Assert.DoesNotContain(catalog.EquipmentViews, item => item.Name.StartsWith('_'));
+        Assert.DoesNotContain(
+            catalog.CharacterViews.SelectMany(character => character.EligibleEquipment).SelectMany(slot => slot.EquipmentIds),
+            id => !catalog.EquipmentViews.Any(item => item.Id == id));
+    }
+
+    [Fact]
     public void ServedEquipmentIsOrderedByTypeThenId()
     {
-        var views = GameCatalogLoader.Load().EquipmentViews;
+        var views = GameCatalogCompiler.Compile().EquipmentViews;
 
-        Assert.Equal(217, views.Count);
+        // 217 items at v1.44.88.3089, less the 12 unnamed placeholders.
+        Assert.Equal(205, views.Count);
         Assert.Equal(
             views.OrderBy(item => item.Type, StringComparer.Ordinal).ThenBy(item => item.Id, StringComparer.Ordinal).Select(item => item.Id),
             views.Select(item => item.Id));
@@ -62,7 +90,7 @@ public sealed class EquipmentDenormalizerTests
     [Fact]
     public void ServedEquipmentUsesOnlyServedStatNames()
     {
-        var statNames = GameCatalogLoader.Load().EquipmentViews
+        var statNames = GameCatalogCompiler.Compile().EquipmentViews
             .SelectMany(item => item.Levels)
             .SelectMany(level => level.Stats.Keys)
             .ToHashSet(StringComparer.Ordinal);
@@ -75,7 +103,7 @@ public sealed class EquipmentDenormalizerTests
     {
         // The game prices levels per item, but every item of a rarity shares one ladder (as the retired
         // equipment-upgrade-costs.json had it). A datamine bump that breaks this is worth a look.
-        var laddersByRarity = GameCatalogLoader.Load().EquipmentViews
+        var laddersByRarity = GameCatalogCompiler.Compile().EquipmentViews
             .GroupBy(item => item.Rarity, StringComparer.Ordinal)
             .Select(rarity => rarity.Select(item => item.UpgradeLevels).ToList());
         foreach (var ladders in laddersByRarity)
