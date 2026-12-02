@@ -6527,7 +6527,7 @@
           "Guild"
         ],
         "summary": "Summarizes a stored raid season over a filter, as far as the caller's raid access allows.",
-        "description": "Computed from stored hits at read time; nothing derived is stored. The guild figures and every PI use every hit in the filter; the caller's level only decides which sections and rows come back. Own gets the guild's average per enemy but no other guild figure. A lineup fewer than three players used is never in comps. Never calls the Tacticus API.",
+        "description": "Computed from stored hits at read time; nothing derived is stored. The guild figures and every PI use every hit in the filter; the caller's level only decides which sections and rows come back. Own gets the guild's average per enemy but no other guild figure. The guild's Raid settings decide whether names show on others' top hits below Whole guild, and how many players must have used a lineup before it is in comps or on others' top hits. Never calls the Tacticus API.",
         "operationId": "TacticusPlannerApiFeaturesGuildsGetGuildRaidSummaryEndpoint",
         "parameters": [
           {
@@ -6647,7 +6647,7 @@
         "tags": [
           "Guild"
         ],
-        "summary": "Reads the guild's Guild Raid settings: the first page and the hidden pages per role group, and the default filters.",
+        "summary": "Reads the guild's Guild Raid settings: the first page and the hidden pages per role group, what the summary hides below Whole guild, and the default filters.",
         "description": "For any linked member, whatever their role, claim or raid access: the defaults while none are stored. Never calls the Tacticus API.",
         "operationId": "TacticusPlannerApiFeaturesGuildsGetGuildRaidSettingsEndpoint",
         "responses": {
@@ -6737,7 +6737,7 @@
             }
           },
           "400": {
-            "description": "A field is missing or unknown, a hidden page is listed twice for a role group or is Your overview, or the boss pairs are empty, over 40, duplicated or have a blank boss id.",
+            "description": "A field is missing or unknown, a hidden page is listed twice for a role group or is Your overview, the team minimum is outside 1 to 10, or the boss pairs are empty, over 40, duplicated or have a blank boss id.",
             "content": {
               "application/problem+json": {
                 "schema": {
@@ -19175,6 +19175,44 @@
           }
         }
       },
+      "GuildRaidPrivacy": {
+        "required": [
+          "teamMinimumPlayers",
+          "showNames"
+        ],
+        "type": "object",
+        "properties": {
+          "teamMinimumPlayers": {
+            "type": "integer",
+            "format": "int32"
+          },
+          "showNames": {
+            "type": "boolean"
+          }
+        }
+      },
+      "GuildRaidPrivacyRequest": {
+        "required": [
+          "teamMinimumPlayers",
+          "showNames"
+        ],
+        "type": "object",
+        "properties": {
+          "teamMinimumPlayers": {
+            "type": [
+              "null",
+              "integer"
+            ],
+            "format": "int32"
+          },
+          "showNames": {
+            "type": [
+              "null",
+              "boolean"
+            ]
+          }
+        }
+      },
       "GuildRaidSeasonRef": {
         "required": [
           "season",
@@ -19265,6 +19303,7 @@
         "required": [
           "firstPage",
           "hiddenPages",
+          "privacy",
           "defaultFilter",
           "revision",
           "updatedAt",
@@ -19277,6 +19316,9 @@
           },
           "hiddenPages": {
             "$ref": "#/components/schemas/GuildRaidHiddenPages"
+          },
+          "privacy": {
+            "$ref": "#/components/schemas/GuildRaidPrivacy"
           },
           "defaultFilter": {
             "$ref": "#/components/schemas/GuildRaidDefaultFilter"
@@ -22568,6 +22610,7 @@
           "revision",
           "firstPage",
           "hiddenPages",
+          "privacy",
           "defaultFilter"
         ],
         "type": "object",
@@ -22596,6 +22639,16 @@
               },
               {
                 "$ref": "#/components/schemas/GuildRaidHiddenPagesRequest"
+              }
+            ]
+          },
+          "privacy": {
+            "oneOf": [
+              {
+                "type": "null"
+              },
+              {
+                "$ref": "#/components/schemas/GuildRaidPrivacyRequest"
               }
             ]
           },

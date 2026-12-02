@@ -136,8 +136,9 @@ public sealed class GetGuildRaidSummaryEndpoint : Endpoint<GuildRaidSummaryReque
             summary.Summary = "Summarizes a stored raid season over a filter, as far as the caller's raid access allows.";
             summary.Description = "Computed from stored hits at read time; nothing derived is stored. The guild figures "
                 + "and every PI use every hit in the filter; the caller's level only decides which sections and rows "
-                + "come back. Own gets the guild's average per enemy but no other guild figure. A lineup fewer than "
-                + "three players used is never in comps. Never calls the Tacticus API.";
+                + "come back. Own gets the guild's average per enemy but no other guild figure. The guild's Raid "
+                + "settings decide whether names show on others' top hits below Whole guild, and how many players must "
+                + "have used a lineup before it is in comps or on others' top hits. Never calls the Tacticus API.";
             summary.Response<GuildRaidSummaryResponse>(StatusCodes.Status200OK, "The season's summary.");
             summary.Response(StatusCodes.Status400BadRequest, "A filter value is unknown or a boss pick is malformed.");
             summary.Response(StatusCodes.Status401Unauthorized, "The request is missing required identity claims.");
@@ -181,8 +182,13 @@ public sealed class GetGuildRaidSummaryEndpoint : Endpoint<GuildRaidSummaryReque
         var catalogSeason = GuildRaidFilterQuery.CatalogSeason(Resolve<IGameCatalogProvider>(), context.Season);
         var bossOf = GuildRaidBosses.BossOf(attacks, catalogSeason);
         var filter = GuildRaidFilterQuery.Resolve(req, picks, attacks, bossOf, catalogSeason);
+        var privacy = await db.GuildRaidSettings.AsNoTracking()
+            .Where(settings => settings.GuildId == context.Guild.Id)
+            .Select(settings => new GuildRaidPrivacy(settings.TeamMinimumPlayers, settings.ShowNames))
+            .SingleOrDefaultAsync(ct);
         var sections = GuildRaidSummaryCalculator.Compute(
-            attacks, attack => players[GuildClaimEvaluator.Key(attack.TacticusUserIdHash)], context.Access, filter, bossOf);
+            attacks, attack => players[GuildClaimEvaluator.Key(attack.TacticusUserIdHash)], context.Access, filter, bossOf,
+            privacy);
         var seasons = await db.GuildRaidSeasons.AsNoTracking()
             .Where(season => season.GuildId == context.Guild.Id)
             .OrderByDescending(season => season.SeasonNumber)

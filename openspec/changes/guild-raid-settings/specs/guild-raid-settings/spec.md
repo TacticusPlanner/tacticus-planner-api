@@ -14,12 +14,14 @@ Every registered guild SHALL have Guild Raid settings. While none are stored, th
 | `firstPage.members`        | the same values                                                                                               | `yourOverview` |
 | `hiddenPages.officers`     | a list of the same values except `yourOverview`, each once                                                    | `[]`           |
 | `hiddenPages.members`      | the same                                                                                                      | `["overview"]` |
+| `privacy.teamMinimumPlayers` | 1 to 10                                                                                                     | `3`            |
+| `privacy.showNames`        | `true`, `false`                                                                                               | `false`        |
 | `defaultFilter.bosses`     | `null` (the automatic pick) or a list of `{ bossId, difficulty }` pairs                                       | `null`         |
 | `defaultFilter.encounters` | `Boss`, `Primes`, `All`                                                                                       | `All`          |
 | `defaultFilter.damage`     | `Battle`, `Bomb`, `All`                                                                                       | `Battle`       |
 | `defaultFilter.kills`      | `Exclude`, `Include`                                                                                          | `Exclude`      |
 
-`firstPage.leaders` applies to Leaders, Co-Leaders and Officers; `firstPage.members` to Members. `hiddenPages` lists the pages Officers and Members do not see; Leaders and Co-Leaders see every page, and everyone sees Your overview. The API returns them in rail order; hiding a page from the nav and its route is the client's, and the reads the hidden pages share with visible ones stay open. Pages are stored by id whether or not the client has built them yet; choosing a fallback for a page it lacks is the client's. The settings SHALL be deleted with the guild.
+`firstPage.leaders` applies to Leaders, Co-Leaders and Officers; `firstPage.members` to Members. `hiddenPages` lists the pages Officers and Members do not see; Leaders and Co-Leaders see every page, and everyone sees Your overview. The API returns them in rail order; hiding a page from the nav and its route is the client's, and the reads the hidden pages share with visible ones stay open. Pages are stored by id whether or not the client has built them yet; choosing a fallback for a page it lacks is the client's. `privacy` decides what the summary hides below Whole guild (see `guild-raid-performance`): how many players must have used a team on an encounter before it shows, and whether others' top hits are named. The settings SHALL be deleted with the guild.
 
 #### Scenario: New guild
 
@@ -29,7 +31,7 @@ Every registered guild SHALL have Guild Raid settings. While none are stored, th
 
 ### Requirement: Linked members read the effective settings
 
-`GET guild/raid/settings` SHALL answer 200 with `{ firstPage, hiddenPages, defaultFilter, revision, updatedAt, updatedBy }` to any caller linked to a registered guild, whatever their role, claim state or raid access level. `updatedAt` and `updatedBy` (the guild player who saved last, as `{ playerId, label }` with the label every guildmate already sees for that player) SHALL be `null` until the first save. It SHALL answer 404 when the caller's profile is not provisioned and 409 `guildNotLinked` when no registered guild is linked. It SHALL NOT call the Tacticus API.
+`GET guild/raid/settings` SHALL answer 200 with `{ firstPage, hiddenPages, privacy, defaultFilter, revision, updatedAt, updatedBy }` to any caller linked to a registered guild, whatever their role, claim state or raid access level. `updatedAt` and `updatedBy` (the guild player who saved last, as `{ playerId, label }` with the label every guildmate already sees for that player) SHALL be `null` until the first save. It SHALL answer 404 when the caller's profile is not provisioned and 409 `guildNotLinked` when no registered guild is linked. It SHALL NOT call the Tacticus API.
 
 #### Scenario: Member reads the leaders' choices
 
@@ -39,9 +41,9 @@ Every registered guild SHALL have Guild Raid settings. While none are stored, th
 
 ### Requirement: Confirmed leaders replace the settings
 
-`PUT guild/raid/settings` with `{ revision, firstPage, hiddenPages, defaultFilter }` SHALL replace the guild's settings, record the time and the caller's guild player as the last change, increase `revision`, and answer 200 with the stored settings. Only a verified Leader or Co-Leader SHALL write them. It SHALL answer:
+`PUT guild/raid/settings` with `{ revision, firstPage, hiddenPages, privacy, defaultFilter }` SHALL replace the guild's settings, record the time and the caller's guild player as the last change, increase `revision`, and answer 200 with the stored settings. Only a verified Leader or Co-Leader SHALL write them. It SHALL answer:
 
-- 400 when a field is missing or not one of its values, when a role group lists a hidden page twice or lists `yourOverview`, when `defaultFilter.bosses` is an empty list or holds more than 40 pairs or a duplicate pair, or when a pair has a blank `bossId`; storing nothing;
+- 400 when a field is missing or not one of its values, when a role group lists a hidden page twice or lists `yourOverview`, when `privacy.teamMinimumPlayers` is outside 1 to 10, when `defaultFilter.bosses` is an empty list or holds more than 40 pairs or a duplicate pair, or when a pair has a blank `bossId`; storing nothing;
 - 403 `guildVerificationRequired` for any other caller, storing nothing;
 - 404 when the caller's profile is not provisioned;
 - 409 `guildNotLinked` when no registered guild is linked;
@@ -66,6 +68,18 @@ A boss pair is not checked against the guild's stored seasons: it names a boss a
 - **GIVEN** a verified Leader
 - **WHEN** they save `hiddenPages.members` `["yourOverview"]`
 - **THEN** the response is 400 and nothing changes
+
+#### Scenario: Leader shows names and every team
+
+- **GIVEN** a verified Leader
+- **WHEN** they save `privacy` `{ teamMinimumPlayers: 1, showNames: true }`
+- **THEN** the next summary read by a `GuildAggregates` caller names others' top hits and carries every top hit's team
+
+#### Scenario: Team minimum out of range
+
+- **GIVEN** a verified Leader
+- **WHEN** they save `privacy.teamMinimumPlayers` 0 or 11
+- **THEN** the response is 400 and nothing is stored
 
 #### Scenario: Two leaders save the same revision
 

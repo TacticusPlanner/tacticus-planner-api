@@ -21,6 +21,9 @@ public sealed class GuildRaidSettingsConfiguration : IEntityTypeConfiguration<Gu
         // The defaults match the API's for a guild without a row: Officers see every page, Members all but Overview.
         builder.Property(entity => entity.HiddenPagesOfficers).HasColumnType("text[]").HasDefaultValueSql("'{}'").IsRequired();
         builder.Property(entity => entity.HiddenPagesMembers).HasColumnType("text[]").HasDefaultValueSql("'{Overview}'").IsRequired();
+        // Defaults for the rows stored before these columns; a save always writes both.
+        builder.Property(entity => entity.TeamMinimumPlayers).HasDefaultValueSql("3");
+        builder.Property(entity => entity.ShowNames).HasDefaultValue(false);
         // A plain value converter, not an owned JSON collection: null (the automatic pick) and a list must stay apart.
         builder.Property(entity => entity.FilterBosses)
             .HasColumnType("jsonb")

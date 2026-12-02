@@ -55,6 +55,20 @@ public sealed record GuildRaidFirstPage(GuildRaidPage Leaders, GuildRaidPage Mem
 /// <param name="Members">Hidden from Members; empty when they see every page.</param>
 public sealed record GuildRaidHiddenPages(IReadOnlyList<GuildRaidPage> Officers, IReadOnlyList<GuildRaidPage> Members);
 
+/// <summary>What the summary hides from callers below Whole guild. Leaders, Co-Leaders and Whole guild see every name
+/// and team, and everyone sees their own.</summary>
+/// <param name="TeamMinimumPlayers">A team shows on others' top hits once at least this many players used it on the
+/// encounter, 1 to 10; 1 shows every team. The team breakdown lists only such teams, at every level.</param>
+/// <param name="ShowNames">Whether others' top hits carry the player.</param>
+public sealed record GuildRaidPrivacy(int TeamMinimumPlayers, bool ShowNames)
+{
+    public const int MinTeamMinimumPlayers = 1;
+    public const int MaxTeamMinimumPlayers = 10;
+
+    /// <summary>A team three players used, and no names.</summary>
+    public static readonly GuildRaidPrivacy Default = new(3, false);
+}
+
 /// <param name="Bosses">The default boss × rarity pairs; <see langword="null"/> for the summary's automatic pick.</param>
 public sealed record GuildRaidDefaultFilter(
     IReadOnlyList<GuildRaidBossPick>? Bosses,
@@ -71,9 +85,11 @@ public sealed record GuildRaidSettingsChange(Guid PlayerId, string? Label);
 /// player is gone.</param>
 /// <param name="HiddenPages">The pages each role group does not see; the client leaves them out of the nav and sends
 /// their routes to the first page the role group does see.</param>
+/// <param name="Privacy">What the summary hides below Whole guild.</param>
 public sealed record GuildRaidSettingsResponse(
     GuildRaidFirstPage FirstPage,
     GuildRaidHiddenPages HiddenPages,
+    GuildRaidPrivacy Privacy,
     GuildRaidDefaultFilter DefaultFilter,
     long Revision,
     DateTimeOffset? UpdatedAt,
@@ -96,7 +112,8 @@ internal static class GuildRaidSettingsView
     {
         if (settings is null)
         {
-            return new GuildRaidSettingsResponse(DefaultFirstPage, DefaultHiddenPages, DefaultFilter, 0, null, null);
+            return new GuildRaidSettingsResponse(
+                DefaultFirstPage, DefaultHiddenPages, GuildRaidPrivacy.Default, DefaultFilter, 0, null, null);
         }
 
         var updatedBy = settings.UpdatedByPlayer is { } player
@@ -110,6 +127,7 @@ internal static class GuildRaidSettingsView
                 Parse(settings.FirstPageLeaders, DefaultFirstPage.Leaders),
                 Parse(settings.FirstPageMembers, DefaultFirstPage.Members)),
             new GuildRaidHiddenPages(Pages(settings.HiddenPagesOfficers), Pages(settings.HiddenPagesMembers)),
+            new GuildRaidPrivacy(settings.TeamMinimumPlayers, settings.ShowNames),
             new GuildRaidDefaultFilter(
                 settings.FilterBosses?.Select(pick => new GuildRaidBossPick(pick.BossId, pick.Difficulty)).ToList(),
                 Parse(settings.FilterEncounters, DefaultFilter.Encounters),
@@ -137,8 +155,8 @@ public sealed class GetGuildRaidSettingsEndpoint : EndpointWithoutRequest<GuildR
         this.RequireFeature(FeatureFlags.FeatureFlags.GuildRaidPerformance);
         Summary(summary =>
         {
-            summary.Summary = "Reads the guild's Guild Raid settings: the first page and the hidden pages per role group, and "
-                + "the default filters.";
+            summary.Summary = "Reads the guild's Guild Raid settings: the first page and the hidden pages per role group, "
+                + "what the summary hides below Whole guild, and the default filters.";
             summary.Description = "For any linked member, whatever their role, claim or raid access: the defaults while "
                 + "none are stored. Never calls the Tacticus API.";
             summary.Response<GuildRaidSettingsResponse>(StatusCodes.Status200OK, "The effective settings.");
@@ -174,6 +192,10 @@ public sealed record GuildRaidFirstPageRequest(GuildRaidPage? Leaders, GuildRaid
 /// <param name="Members">Required; empty when Members see every page. Never Your overview.</param>
 public sealed record GuildRaidHiddenPagesRequest(List<GuildRaidPage>? Officers, List<GuildRaidPage>? Members);
 
+/// <param name="TeamMinimumPlayers">Required; 1 to 10.</param>
+/// <param name="ShowNames">Required.</param>
+public sealed record GuildRaidPrivacyRequest(int? TeamMinimumPlayers, bool? ShowNames);
+
 /// <param name="BossId">The main boss's unit set; required.</param>
 /// <param name="Difficulty">Required.</param>
 public sealed record GuildRaidBossPickRequest(string? BossId, GuildRaidDifficulty? Difficulty);
@@ -191,11 +213,13 @@ public sealed record GuildRaidDefaultFilterRequest(
 /// <param name="Revision">The revision the caller read; required.</param>
 /// <param name="FirstPage">Required.</param>
 /// <param name="HiddenPages">Required.</param>
+/// <param name="Privacy">Required.</param>
 /// <param name="DefaultFilter">Required.</param>
 public sealed record SetGuildRaidSettingsRequest(
     long? Revision,
     GuildRaidFirstPageRequest? FirstPage,
     GuildRaidHiddenPagesRequest? HiddenPages,
+    GuildRaidPrivacyRequest? Privacy,
     GuildRaidDefaultFilterRequest? DefaultFilter);
 
 public sealed class SetGuildRaidSettingsEndpoint : Endpoint<SetGuildRaidSettingsRequest, GuildRaidSettingsResponse>
@@ -215,7 +239,7 @@ public sealed class SetGuildRaidSettingsEndpoint : Endpoint<SetGuildRaidSettings
             summary.Response<GuildRaidSettingsResponse>(StatusCodes.Status200OK, "The stored settings.");
             summary.Response(StatusCodes.Status400BadRequest,
                 "A field is missing or unknown, a hidden page is listed twice for a role group or is Your overview, "
-                + "or the boss pairs are "
+                + "the team minimum is outside 1 to 10, or the boss pairs are "
                 + "empty, over 40, duplicated or have a blank boss id.");
             summary.Response(StatusCodes.Status401Unauthorized, "The request is missing required identity claims.");
             summary.Response(StatusCodes.Status403Forbidden,
@@ -268,6 +292,8 @@ public sealed class SetGuildRaidSettingsEndpoint : Endpoint<SetGuildRaidSettings
         settings.FirstPageMembers = firstPage.Members!.Value.ToString();
         settings.HiddenPagesOfficers = [.. req.HiddenPages!.Officers!.Order().Select(page => page.ToString())];
         settings.HiddenPagesMembers = [.. req.HiddenPages.Members!.Order().Select(page => page.ToString())];
+        settings.TeamMinimumPlayers = req.Privacy!.TeamMinimumPlayers!.Value;
+        settings.ShowNames = req.Privacy.ShowNames!.Value;
         settings.FilterBosses = filter.Bosses?.Select(pick => new GuildRaidSettingsBossPick(pick.BossId!.Trim(), pick.Difficulty!.Value))
             .ToList();
         settings.FilterEncounters = filter.Encounters!.Value.ToString();
@@ -327,6 +353,17 @@ public sealed class SetGuildRaidSettingsEndpoint : Endpoint<SetGuildRaidSettings
         else if (officers.Contains(GuildRaidPage.YourOverview) || members.Contains(GuildRaidPage.YourOverview))
         {
             AddError(request => request.HiddenPages!, "Your overview is shown to everyone and cannot be hidden.");
+        }
+
+        if (req.Privacy is not { TeamMinimumPlayers: { } minimum, ShowNames: not null })
+        {
+            AddError(request => request.Privacy!, "Privacy needs a team minimum and whether names show.");
+        }
+        else if (minimum is < GuildRaidPrivacy.MinTeamMinimumPlayers or > GuildRaidPrivacy.MaxTeamMinimumPlayers)
+        {
+            AddError(
+                request => request.Privacy!.TeamMinimumPlayers!,
+                $"The team minimum is {GuildRaidPrivacy.MinTeamMinimumPlayers} to {GuildRaidPrivacy.MaxTeamMinimumPlayers} players.");
         }
 
         if (req.DefaultFilter is not { Encounters: not null, Damage: not null, Kills: not null } filter)

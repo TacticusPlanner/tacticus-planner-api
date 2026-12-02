@@ -37,9 +37,9 @@ public sealed class HandlerCommandCeilingTests(PlannerApiFactory factory) : ICla
     // however many members or former players there are.
     private const int GuildPlayers = 10;
     // The raid reads: the caller's guild and members, the season, its hits, the guild's players, and for the summary
-    // the stored seasons.
+    // the stored seasons and the guild's privacy settings.
     private const int GuildRaidHits = 7;
-    private const int GuildRaidSummary = 8;
+    private const int GuildRaidSummary = 9;
     // The caller and guild checks, and the settings row with the player who saved last.
     private const int GuildRaidSettingsRead = 5;
     // The caller and guild checks, the season, and its modifiers: the same however many are stored.
@@ -365,6 +365,7 @@ public sealed class HandlerCommandCeilingTests(PlannerApiFactory factory) : ICla
             revision = 0,
             firstPage = new { leaders = "overview", members = "loops" },
             hiddenPages = new { officers = Array.Empty<string>(), members = "damage".Split(',') },
+            privacy = new { teamMinimumPlayers = 3, showNames = false },
             defaultFilter = new { bosses = (object[]?)null, encounters = "All", damage = "Battle", kills = "Exclude" },
         }, ct)).EnsureSuccessStatusCode();
         var encounters = GuildRaidEncounters.LegendaryAndMythic(factory.Services.GetRequiredService<IGameCatalogProvider>()

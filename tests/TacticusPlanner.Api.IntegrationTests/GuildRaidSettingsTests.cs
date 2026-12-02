@@ -28,6 +28,7 @@ public sealed class GuildRaidSettingsTests(PlannerApiFactory factory) : IClassFi
             // Officers see every page; the guild Overview is hidden from Members until a leader shows it.
             Assert.Empty(settings.HiddenPages.Officers);
             Assert.Equal([GuildRaidPage.Overview], settings.HiddenPages.Members);
+            Assert.Equal(new GuildRaidPrivacy(3, false), settings.Privacy);
             Assert.Equal(
                 new GuildRaidDefaultFilter(null, GuildRaidEncounterFilter.All, GuildRaidDamageFilter.Battle, GuildRaidKillsFilter.Exclude),
                 settings.DefaultFilter);
@@ -50,7 +51,7 @@ public sealed class GuildRaidSettingsTests(PlannerApiFactory factory) : IClassFi
 
         var response = await SaveAsync(guild.Leader.Client, Body(0, members: "loops", encounters: "All",
             bosses: [new { bossId = "guildBossMagnus", difficulty = "Mythic" }],
-            hidden: Hidden("loops", "loops,damage")));
+            hidden: Hidden("loops", "loops,damage"), privacy: new { teamMinimumPlayers = 1, showNames = true }));
 
         Assert.Equal(HttpStatusCode.OK, response.StatusCode);
         var saved = (await response.Content.ReadFromJsonAsync<GuildRaidSettingsResponse>(Ct))!;
@@ -65,6 +66,7 @@ public sealed class GuildRaidSettingsTests(PlannerApiFactory factory) : IClassFi
         // Stored and read back in rail order, whatever order they were sent in.
         Assert.Equal([GuildRaidPage.Loops], read.HiddenPages.Officers);
         Assert.Equal([GuildRaidPage.Damage, GuildRaidPage.Loops], read.HiddenPages.Members);
+        Assert.Equal(new GuildRaidPrivacy(1, true), read.Privacy);
         Assert.Equal(GuildRaidEncounterFilter.All, read.DefaultFilter.Encounters);
         Assert.Equal([new GuildRaidBossPick("guildBossMagnus", GuildRaidDifficulty.Mythic)], read.DefaultFilter.Bosses);
         Assert.Equal((1L, leaderPlayer.PlayerId, saved.UpdatedBy.Label), (read.Revision, read.UpdatedBy!.PlayerId, read.UpdatedBy.Label));
@@ -123,6 +125,12 @@ public sealed class GuildRaidSettingsTests(PlannerApiFactory factory) : IClassFi
             Body(0, hidden: Hidden("loops,loops", "")),
             Body(0, hidden: Hidden("nowhere", "")),
             Body(0, hidden: Hidden("", "yourOverview")),
+            new { revision = 0, firstPage = new { leaders = "overview", members = "overview" }, hiddenPages = Hidden("", ""),
+                defaultFilter = Filter() },
+            Body(0, privacy: new { teamMinimumPlayers = 3 }),
+            Body(0, privacy: new { showNames = true }),
+            Body(0, privacy: new { teamMinimumPlayers = 0, showNames = false }),
+            Body(0, privacy: new { teamMinimumPlayers = 11, showNames = false }),
             Body(0, encounters: "Some"),
             new { revision = 0, firstPage = new { leaders = "overview", members = "overview" },
                 defaultFilter = new { encounters = "Boss", damage = "Battle" } },
@@ -166,12 +174,14 @@ public sealed class GuildRaidSettingsTests(PlannerApiFactory factory) : IClassFi
     };
 
     private static object Body(
-        long revision, string members = "yourOverview", string encounters = "Boss", object[]? bosses = null, object? hidden = null) =>
+        long revision, string members = "yourOverview", string encounters = "Boss", object[]? bosses = null, object? hidden = null,
+        object? privacy = null) =>
         new
         {
             revision,
             firstPage = new { leaders = "overview", members },
             hiddenPages = hidden ?? Hidden("", ""),
+            privacy = privacy ?? new { teamMinimumPlayers = 3, showNames = false },
             defaultFilter = Filter(encounters, bosses),
         };
 

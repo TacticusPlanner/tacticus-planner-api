@@ -70,7 +70,7 @@ The summary SHALL carry these sections, each null where the table says so:
 | `comps` | per enemy in the filter and lineup: hits, players, average damage | null | guild | guild | guild |
 | `players` | per player with hits in the filter: hits, damage, average and max damage, `pi`, and the same per enemy | own row | own row | null | every row |
 
-Every per-enemy entry in `enemies`, `comps` and a player's `enemies` SHALL carry the enemy's `unitSetId`, `difficulty`, `set` and `encounterIndex`. "Average only" SHALL mean each enemy with its `averageDamage`, and `hits`, `players`, `maxDamage` and `topHits` null: an average compares, while a count, a maximum or a top hit is a guild total. `players`' guild averages and `pi` SHALL always be computed over every hit in the filter, whatever the level. A top hit SHALL carry `damage`, `units` and `player`; `player` SHALL be null for another player's hit below `WholeGuild`. A lineup SHALL be the sorted hero ids and the Machine of War id of a hit. A lineup used by fewer than three distinct players on an enemy SHALL be left out of `comps`, and a top hit's `units` SHALL be null for such a lineup below `WholeGuild`. `None` SHALL answer 403 `guildRaidAccessDenied`.
+Every per-enemy entry in `enemies`, `comps` and a player's `enemies` SHALL carry the enemy's `unitSetId`, `difficulty`, `set` and `encounterIndex`. "Average only" SHALL mean each enemy with its `averageDamage`, and `hits`, `players`, `maxDamage` and `topHits` null: an average compares, while a count, a maximum or a top hit is a guild total. `players`' guild averages and `pi` SHALL always be computed over every hit in the filter, whatever the level. A top hit SHALL carry `damage`, `units` and `player`; `player` SHALL be null for another player's hit below `WholeGuild` unless the guild's `privacy.showNames` is true (see `guild-raid-settings`). A lineup SHALL be the sorted hero ids and the Machine of War id of a hit. A lineup used by fewer distinct players on an enemy than the guild's `privacy.teamMinimumPlayers` (default 3) SHALL be left out of `comps`, and a top hit's `units` SHALL be null for such a lineup below `WholeGuild`, except on the caller's own hit. `None` SHALL answer 403 `guildRaidAccessDenied`.
 
 #### Scenario: Member sees their place without others' rows
 
@@ -86,9 +86,15 @@ Every per-enemy entry in `enemies`, `comps` and a player's `enemies` SHALL carry
 
 #### Scenario: Rare lineup
 
-- **GIVEN** a lineup on Legendary Mortarion used by two players
+- **GIVEN** a guild with the default `privacy` and a lineup on Legendary Mortarion used by two players
 - **WHEN** any caller reads the summary
-- **THEN** `comps` has no entry for it, and below `WholeGuild` a top hit with it has `units` null
+- **THEN** `comps` has no entry for it, and below `WholeGuild` another player's top hit with it has `units` null
+
+#### Scenario: The guild lowers the team minimum and shows names
+
+- **GIVEN** a guild whose `privacy` is `{ teamMinimumPlayers: 2, showNames: true }`, and that same lineup
+- **WHEN** a `GuildAggregates` caller reads the summary
+- **THEN** `comps` has an entry for it, and every top hit with it carries `units` and `player`
 
 #### Scenario: Own only
 

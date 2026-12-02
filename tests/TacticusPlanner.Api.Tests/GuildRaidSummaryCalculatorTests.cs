@@ -431,6 +431,41 @@ public sealed class GuildRaidSummaryCalculatorTests
         Assert.Equal(40L, aggregates.Totals!.BattleDamage);
     }
 
+    [Fact]
+    public void TheGuildsPrivacySettingsDecideNamesAndTeamsBelowWholeGuild()
+    {
+        string[] common = ["c1", "c2", "c3", "c4", "c5"];
+        string[] rare = ["r1", "r2", "r3", "r4", "r5"];
+        var attacks = new[]
+        {
+            Attack(new Hit("A", "boss", GuildRaidDifficulty.Legendary, 30) { Heroes = common }, 0),
+            Attack(new Hit("B", "boss", GuildRaidDifficulty.Legendary, 20) { Heroes = common }, 1),
+            Attack(new Hit("C", "boss", GuildRaidDifficulty.Legendary, 10) { Heroes = rare }, 2),
+        };
+        var refs = attacks.ToDictionary(
+            attack => attack, attack => new GuildRaidPlayerRef(Guid.NewGuid(), $"P{attack.DamageDealt}", false, false));
+        var filter = new GuildRaidSummaryFilter(
+            [new GuildRaidBossPick("boss", GuildRaidDifficulty.Legendary)], false,
+            GuildRaidEncounterFilter.Boss, GuildRaidDamageFilter.Battle, GuildRaidKillsFilter.Exclude);
+        var bossOf = GuildRaidBosses.BossOf(attacks, null);
+        (bool Team, bool Name)[] TopHits(GuildRaidPrivacy? privacy) =>
+            [.. GuildRaidSummaryCalculator.Compute(attacks, attack => refs[attack], GuildRaidAccess.GuildAggregates, filter, bossOf, privacy)
+                .Enemies!.Single().TopHits!.Select(hit => (hit.Units is not null, hit.Player is not null))];
+        int Comps(GuildRaidPrivacy? privacy) =>
+            GuildRaidSummaryCalculator.Compute(attacks, attack => refs[attack], GuildRaidAccess.GuildAggregates, filter, bossOf, privacy)
+                .Comps!.Count;
+
+        // The default: a team needs three players, and no names.
+        Assert.Equal([(false, false), (false, false), (false, false)], TopHits(null));
+        Assert.Equal(0, Comps(null));
+        // Two players used the common team; names show.
+        Assert.Equal([(true, true), (true, true), (false, true)], TopHits(new GuildRaidPrivacy(2, true)));
+        Assert.Equal(1, Comps(new GuildRaidPrivacy(2, true)));
+        // 1 shows every team.
+        Assert.Equal([(true, false), (true, false), (true, false)], TopHits(new GuildRaidPrivacy(1, false)));
+        Assert.Equal(2, Comps(new GuildRaidPrivacy(1, false)));
+    }
+
     private static GuildRaidAttack Attack(Hit hit, int index)
     {
         var attack = new GuildRaidAttack

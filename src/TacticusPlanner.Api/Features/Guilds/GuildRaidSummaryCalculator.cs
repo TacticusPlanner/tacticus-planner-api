@@ -167,7 +167,6 @@ public sealed record GuildRaidSummarySections(
 public static class GuildRaidSummaryCalculator
 {
     public const int TopHitCount = 5;
-    public const int CompMinimumPlayers = 3;
     private const int LeftPrimeIndex = 1;
     private const int RightPrimeIndex = 2;
 
@@ -199,13 +198,17 @@ public static class GuildRaidSummaryCalculator
         && (filter.Kills == GuildRaidKillsFilter.Include || attack.RemainingHp != 0);
 
     /// <param name="playerOf">The player who made a hit; <see cref="GuildRaidPlayerRef.IsCaller"/> marks the caller.</param>
+    /// <param name="privacy">The guild's Raid settings for names and teams below Whole guild;
+    /// <see cref="GuildRaidPrivacy.Default"/> when omitted.</param>
     public static GuildRaidSummarySections Compute(
         IReadOnlyList<GuildRaidAttack> attacks,
         Func<GuildRaidAttack, GuildRaidPlayerRef> playerOf,
         GuildRaidAccess access,
         GuildRaidSummaryFilter filter,
-        Func<GuildRaidAttack, string?> bossOf)
+        Func<GuildRaidAttack, string?> bossOf,
+        GuildRaidPrivacy? privacy = null)
     {
+        privacy ??= GuildRaidPrivacy.Default;
         if (access == GuildRaidAccess.None)
         {
             return new GuildRaidSummarySections(null, null, null, null, null, null);
@@ -220,8 +223,9 @@ public static class GuildRaidSummaryCalculator
             .ToDictionary(group => group.Key, group => group.Select(attack => playerOf(attack).PlayerId).Distinct().Count());
 
         bool Visible(GuildRaidAttack attack) => whole || (readsOwn && playerOf(attack).IsCaller);
+        bool Named(GuildRaidAttack attack) => privacy.ShowNames || Visible(attack);
         bool LineupShown(GuildRaidAttack attack) =>
-            Visible(attack) || lineupPlayers[(EnemyKey(attack), Lineup(attack))] >= CompMinimumPlayers;
+            Visible(attack) || lineupPlayers[(EnemyKey(attack), Lineup(attack))] >= privacy.TeamMinimumPlayers;
 
         var players = filtered
             .Where(attack => whole || (readsOwn && playerOf(attack).IsCaller))
@@ -245,7 +249,7 @@ public static class GuildRaidSummaryCalculator
                     .Select(attack => new GuildRaidTopHit(
                         attack.DamageDealt,
                         LineupShown(attack) ? Units(attack) : null,
-                        Visible(attack) ? playerOf(attack) : null))]);
+                        Named(attack) ? playerOf(attack) : null))]);
 
         var enemies = filtered
             .GroupBy(EnemyKey)
@@ -280,7 +284,7 @@ public static class GuildRaidSummaryCalculator
 
         var comps = filtered
             .GroupBy(attack => (Enemy: EnemyKey(attack), Lineup: Lineup(attack)))
-            .Where(group => lineupPlayers[group.Key] >= CompMinimumPlayers)
+            .Where(group => lineupPlayers[group.Key] >= privacy.TeamMinimumPlayers)
             .Select(group => new GuildRaidCompSummary(
                 group.First().UnitSetId,
                 group.Key.Enemy.Difficulty,

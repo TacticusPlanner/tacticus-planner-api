@@ -27,3 +27,9 @@
 - [x] 5.3 Rebuild under the en-US culture hook, check `artifacts/openapi` changes only by the new fields, and run `dotnet format --verify-no-changes`, the Release build and `dotnet test`; hand the commit to the apps change
 - [x] 5.4 Default Encounters to `All` in the summary and hits reads and in a guild's default filter; verify the settings and summary tests
 - [x] 5.5 Resolve `latest` for the summary and hits reads to the newest season with a hit (else the newest stored), and keep the newest stored season for the modifiers; verify an integration test with an empty newer season
+
+## 6. Privacy
+
+- [x] 6.1 Add `TeamMinimumPlayers` (default 3) and `ShowNames` (default false) to `GuildRaidSettings` with a `dotnet ef` migration; expose them as `privacy` on the settings read and write, rejecting a missing field or a minimum outside 1 to 10; verify the settings integration tests
+- [x] 6.2 Read the guild's privacy in the summary and pass it to `GuildRaidSummaryCalculator.Compute`: names on others' top hits below Whole guild when `ShowNames`, and the team minimum for `comps` and top-hit teams; verify a calculator test for the default, 2 with names, and 1
+- [x] 6.3 Rebuild under the en-US culture hook, check `artifacts/openapi` changes only by `privacy`, and run the format check, the Release build and `dotnet test`; hand the commit to the apps change

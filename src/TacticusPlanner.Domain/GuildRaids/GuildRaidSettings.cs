@@ -6,7 +6,7 @@ namespace TacticusPlanner.Domain.GuildRaids;
 
 /// <summary>
 /// The Guild Raid defaults a guild's confirmed leaders set for everyone: the first page per role group, the pages each
-/// role group sees, and the default filters. One row per guild; a guild without one reads the defaults.
+/// role group sees, what the summary hides below Whole guild, and the default filters. One row per guild; a guild without one reads the defaults.
 /// </summary>
 /// <remarks>The page and filter values are the API's enum names, stored as strings: those enums live with the summary
 /// in the API project.</remarks>
@@ -30,6 +30,13 @@ public class GuildRaidSettings : BaseEntity, IRevisionedEntity
 
     /// <summary>The pages Members do not see; empty when they see every page.</summary>
     public List<string> HiddenPagesMembers { get; set; } = [];
+
+    /// <summary>Below Whole guild, a team shows on others' top hits, and in the team breakdown at every level, once at
+    /// least this many players used it on an encounter; 1 shows every team.</summary>
+    public int TeamMinimumPlayers { get; set; } = 3;
+
+    /// <summary>Whether callers below Whole guild see the names on others' top hits.</summary>
+    public bool ShowNames { get; set; }
 
     /// <summary>The default boss × rarity pairs; <see langword="null"/> for the automatic pick.</summary>
     public IReadOnlyList<GuildRaidSettingsBossPick>? FilterBosses { get; set; }
