@@ -13,8 +13,8 @@ using TacticusPlanner.Persistence;
 namespace TacticusPlanner.Persistence.Migrations
 {
     [DbContext(typeof(PlannerDbContext))]
-    [Migration("20261128005441_AddGuildMemberRosterPosition")]
-    partial class AddGuildMemberRosterPosition
+    [Migration("20261202194410_AddGuildRaidPerformance")]
+    partial class AddGuildRaidPerformance
     {
         /// <inheritdoc />
         protected override void BuildTargetModel(ModelBuilder modelBuilder)
@@ -246,6 +246,49 @@ namespace TacticusPlanner.Persistence.Migrations
                     b.ToTable("guild_raid_attacks", (string)null);
                 });
 
+            modelBuilder.Entity("TacticusPlanner.Domain.GuildRaids.GuildRaidModifier", b =>
+                {
+                    b.Property<Guid>("GuildId")
+                        .HasColumnType("uuid")
+                        .HasColumnName("guild_id");
+
+                    b.Property<int>("SeasonNumber")
+                        .HasColumnType("integer")
+                        .HasColumnName("season_number");
+
+                    b.Property<string>("Difficulty")
+                        .HasMaxLength(32)
+                        .HasColumnType("character varying(32)")
+                        .HasColumnName("difficulty");
+
+                    b.Property<int>("Set")
+                        .HasColumnType("integer")
+                        .HasColumnName("set");
+
+                    b.Property<int>("EncounterIndex")
+                        .HasColumnType("integer")
+                        .HasColumnName("encounter_index");
+
+                    b.Property<DateTimeOffset>("CreatedAt")
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("created_at");
+
+                    b.Property<string>("Text")
+                        .IsRequired()
+                        .HasMaxLength(60)
+                        .HasColumnType("character varying(60)")
+                        .HasColumnName("text");
+
+                    b.Property<DateTimeOffset>("UpdatedAt")
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("updated_at");
+
+                    b.HasKey("GuildId", "SeasonNumber", "Difficulty", "Set", "EncounterIndex")
+                        .HasName("pk_guild_raid_modifiers");
+
+                    b.ToTable("guild_raid_modifiers", (string)null);
+                });
+
             modelBuilder.Entity("TacticusPlanner.Domain.GuildRaids.GuildRaidSeason", b =>
                 {
                     b.Property<Guid>("Id")
@@ -290,6 +333,98 @@ namespace TacticusPlanner.Persistence.Migrations
                         .HasDatabaseName("ix_guild_raid_seasons_guild_id_season_number");
 
                     b.ToTable("guild_raid_seasons", (string)null);
+                });
+
+            modelBuilder.Entity("TacticusPlanner.Domain.GuildRaids.GuildRaidSettings", b =>
+                {
+                    b.Property<Guid>("GuildId")
+                        .HasColumnType("uuid")
+                        .HasColumnName("guild_id");
+
+                    b.Property<DateTimeOffset>("CreatedAt")
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("created_at");
+
+                    b.Property<string>("FilterBosses")
+                        .HasColumnType("jsonb")
+                        .HasColumnName("filter_bosses");
+
+                    b.Property<string>("FilterDamage")
+                        .IsRequired()
+                        .HasMaxLength(32)
+                        .HasColumnType("character varying(32)")
+                        .HasColumnName("filter_damage");
+
+                    b.Property<string>("FilterEncounters")
+                        .IsRequired()
+                        .HasMaxLength(32)
+                        .HasColumnType("character varying(32)")
+                        .HasColumnName("filter_encounters");
+
+                    b.Property<string>("FilterKills")
+                        .IsRequired()
+                        .HasMaxLength(32)
+                        .HasColumnType("character varying(32)")
+                        .HasColumnName("filter_kills");
+
+                    b.Property<string>("FirstPageLeaders")
+                        .IsRequired()
+                        .HasMaxLength(32)
+                        .HasColumnType("character varying(32)")
+                        .HasColumnName("first_page_leaders");
+
+                    b.Property<string>("FirstPageMembers")
+                        .IsRequired()
+                        .HasMaxLength(32)
+                        .HasColumnType("character varying(32)")
+                        .HasColumnName("first_page_members");
+
+                    b.PrimitiveCollection<List<string>>("HiddenPagesMembers")
+                        .IsRequired()
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("text[]")
+                        .HasColumnName("hidden_pages_members")
+                        .HasDefaultValueSql("'{Overview}'");
+
+                    b.PrimitiveCollection<List<string>>("HiddenPagesOfficers")
+                        .IsRequired()
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("text[]")
+                        .HasColumnName("hidden_pages_officers")
+                        .HasDefaultValueSql("'{}'");
+
+                    b.Property<long>("Revision")
+                        .IsConcurrencyToken()
+                        .HasColumnType("bigint")
+                        .HasColumnName("revision");
+
+                    b.Property<bool>("ShowNames")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("boolean")
+                        .HasDefaultValue(false)
+                        .HasColumnName("show_names");
+
+                    b.Property<int>("TeamMinimumPlayers")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("integer")
+                        .HasColumnName("team_minimum_players")
+                        .HasDefaultValueSql("3");
+
+                    b.Property<DateTimeOffset>("UpdatedAt")
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("updated_at");
+
+                    b.Property<Guid?>("UpdatedByPlayerId")
+                        .HasColumnType("uuid")
+                        .HasColumnName("updated_by_player_id");
+
+                    b.HasKey("GuildId")
+                        .HasName("pk_guild_raid_settings");
+
+                    b.HasIndex("UpdatedByPlayerId")
+                        .HasDatabaseName("ix_guild_raid_settings_updated_by_player_id");
+
+                    b.ToTable("guild_raid_settings", (string)null);
                 });
 
             modelBuilder.Entity("TacticusPlanner.Domain.GuildRaids.GuildRaidSyncState", b =>
@@ -411,6 +546,10 @@ namespace TacticusPlanner.Persistence.Migrations
                         .HasColumnType("timestamp with time zone")
                         .HasColumnName("attacked_at");
 
+                    b.Property<int?>("Column")
+                        .HasColumnType("integer")
+                        .HasColumnName("grid_column");
+
                     b.Property<DateTimeOffset>("CreatedAt")
                         .HasColumnType("timestamp with time zone")
                         .HasColumnName("created_at");
@@ -423,6 +562,10 @@ namespace TacticusPlanner.Persistence.Migrations
                         .HasMaxLength(200)
                         .HasColumnType("character varying(200)")
                         .HasColumnName("notes");
+
+                    b.Property<Guid?>("PreviousAttackId")
+                        .HasColumnType("uuid")
+                        .HasColumnName("previous_attack_id");
 
                     b.Property<Guid>("ProfileId")
                         .HasColumnType("uuid")
@@ -444,6 +587,10 @@ namespace TacticusPlanner.Persistence.Migrations
                         .HasColumnType("bigint")
                         .HasColumnName("revision");
 
+                    b.Property<int?>("Row")
+                        .HasColumnType("integer")
+                        .HasColumnName("grid_row");
+
                     b.Property<int>("Slot")
                         .HasColumnType("integer")
                         .HasColumnName("slot");
@@ -464,6 +611,9 @@ namespace TacticusPlanner.Persistence.Migrations
 
                     b.HasKey("Id")
                         .HasName("pk_guild_war_attacks");
+
+                    b.HasIndex("PreviousAttackId")
+                        .HasDatabaseName("ix_guild_war_attacks_previous_attack_id");
 
                     b.HasIndex("ProfileId")
                         .HasDatabaseName("ix_guild_war_attacks_profile_id");
@@ -508,6 +658,22 @@ namespace TacticusPlanner.Persistence.Migrations
                         .IsRequired()
                         .HasColumnType("text")
                         .HasColumnName("name");
+
+                    b.Property<string>("RaidAccessMember")
+                        .IsRequired()
+                        .ValueGeneratedOnAdd()
+                        .HasMaxLength(32)
+                        .HasColumnType("character varying(32)")
+                        .HasDefaultValue("OwnAndAggregates")
+                        .HasColumnName("raid_access_member");
+
+                    b.Property<string>("RaidAccessOfficer")
+                        .IsRequired()
+                        .ValueGeneratedOnAdd()
+                        .HasMaxLength(32)
+                        .HasColumnType("character varying(32)")
+                        .HasDefaultValue("WholeGuild")
+                        .HasColumnName("raid_access_officer");
 
                     b.Property<long>("Revision")
                         .IsConcurrencyToken()
@@ -1011,6 +1177,10 @@ namespace TacticusPlanner.Persistence.Migrations
                         .HasColumnType("bigint")
                         .HasColumnName("revision");
 
+                    b.Property<int>("SortOrder")
+                        .HasColumnType("integer")
+                        .HasColumnName("sort_order");
+
                     b.Property<string>("Status")
                         .IsRequired()
                         .HasColumnType("text")
@@ -1215,6 +1385,11 @@ namespace TacticusPlanner.Persistence.Migrations
                     b.Property<int>("SortOrder")
                         .HasColumnType("integer")
                         .HasColumnName("sort_order");
+
+                    b.Property<string>("SurvivalEventKey")
+                        .HasMaxLength(64)
+                        .HasColumnType("character varying(64)")
+                        .HasColumnName("survival_event_key");
 
                     b.Property<DateTimeOffset>("UpdatedAt")
                         .HasColumnType("timestamp with time zone")
@@ -1665,6 +1840,18 @@ namespace TacticusPlanner.Persistence.Migrations
                     b.Navigation("Units");
                 });
 
+            modelBuilder.Entity("TacticusPlanner.Domain.GuildRaids.GuildRaidModifier", b =>
+                {
+                    b.HasOne("TacticusPlanner.Domain.Guilds.Guild", "Guild")
+                        .WithMany()
+                        .HasForeignKey("GuildId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired()
+                        .HasConstraintName("fk_guild_raid_modifiers_guilds_guild_id");
+
+                    b.Navigation("Guild");
+                });
+
             modelBuilder.Entity("TacticusPlanner.Domain.GuildRaids.GuildRaidSeason", b =>
                 {
                     b.HasOne("TacticusPlanner.Domain.Guilds.Guild", "Guild")
@@ -1675,6 +1862,26 @@ namespace TacticusPlanner.Persistence.Migrations
                         .HasConstraintName("fk_guild_raid_seasons_guilds_guild_id");
 
                     b.Navigation("Guild");
+                });
+
+            modelBuilder.Entity("TacticusPlanner.Domain.GuildRaids.GuildRaidSettings", b =>
+                {
+                    b.HasOne("TacticusPlanner.Domain.Guilds.Guild", "Guild")
+                        .WithOne()
+                        .HasForeignKey("TacticusPlanner.Domain.GuildRaids.GuildRaidSettings", "GuildId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired()
+                        .HasConstraintName("fk_guild_raid_settings_guilds_guild_id");
+
+                    b.HasOne("TacticusPlanner.Domain.Guilds.GuildPlayer", "UpdatedByPlayer")
+                        .WithMany()
+                        .HasForeignKey("UpdatedByPlayerId")
+                        .OnDelete(DeleteBehavior.SetNull)
+                        .HasConstraintName("fk_guild_raid_settings_guild_players_updated_by_player_id");
+
+                    b.Navigation("Guild");
+
+                    b.Navigation("UpdatedByPlayer");
                 });
 
             modelBuilder.Entity("TacticusPlanner.Domain.GuildRaids.GuildRaidSyncState", b =>
@@ -1711,6 +1918,12 @@ namespace TacticusPlanner.Persistence.Migrations
 
             modelBuilder.Entity("TacticusPlanner.Domain.GuildWars.GuildWarAttack", b =>
                 {
+                    b.HasOne("TacticusPlanner.Domain.GuildWars.GuildWarAttack", null)
+                        .WithMany()
+                        .HasForeignKey("PreviousAttackId")
+                        .OnDelete(DeleteBehavior.SetNull)
+                        .HasConstraintName("fk_guild_war_attacks_guild_war_attacks_previous_attack_id");
+
                     b.HasOne("TacticusPlanner.Domain.Profiles.Profile", null)
                         .WithMany()
                         .HasForeignKey("ProfileId")
@@ -1731,9 +1944,6 @@ namespace TacticusPlanner.Persistence.Migrations
 
                             b1.Property<string>("BoardId");
 
-                            b1.PrimitiveCollection<string>("BuffIds")
-                                .IsRequired();
-
                             b1.HasKey("GuildWarAttackId");
 
                             b1.ToTable("guild_war_attacks");
@@ -1752,6 +1962,10 @@ namespace TacticusPlanner.Persistence.Migrations
 
                                     b2.Property<int>("__synthesizedOrdinal")
                                         .ValueGeneratedOnAdd();
+
+                                    b2.Property<int?>("HealthLeft");
+
+                                    b2.Property<int?>("HealthMax");
 
                                     b2.Property<int?>("Rank");
 
@@ -1776,6 +1990,10 @@ namespace TacticusPlanner.Persistence.Migrations
                                 {
                                     b2.Property<Guid>("GuildWarEnemyGuildWarAttackId");
 
+                                    b2.Property<int?>("HealthLeft");
+
+                                    b2.Property<int?>("HealthMax");
+
                                     b2.Property<int?>("Rank");
 
                                     b2.Property<string>("Rarity");
@@ -1794,6 +2012,29 @@ namespace TacticusPlanner.Persistence.Migrations
                                         .HasForeignKey("GuildWarEnemyGuildWarAttackId")
                                         .HasConstraintName("fk_guild_war_attacks_guild_war_attacks_guild_war_enemy_guild_war_at");
                                 });
+
+                            b1.OwnsMany("TacticusPlanner.Domain.GuildWars.GuildWarEnemyBuff", "Buffs", b2 =>
+                                {
+                                    b2.Property<Guid>("GuildWarEnemyGuildWarAttackId");
+
+                                    b2.Property<int>("__synthesizedOrdinal")
+                                        .ValueGeneratedOnAdd();
+
+                                    b2.Property<int>("Count");
+
+                                    b2.Property<string>("Id");
+
+                                    b2.HasKey("GuildWarEnemyGuildWarAttackId", "__synthesizedOrdinal")
+                                        .HasName("pk_guild_war_attacks");
+
+                                    b2.ToTable("guild_war_attacks");
+
+                                    b2.WithOwner()
+                                        .HasForeignKey("GuildWarEnemyGuildWarAttackId")
+                                        .HasConstraintName("fk_guild_war_attacks_guild_war_attacks_guild_war_enemy_guild_war_at");
+                                });
+
+                            b1.Navigation("Buffs");
 
                             b1.Navigation("Characters");
 
@@ -3098,6 +3339,8 @@ namespace TacticusPlanner.Persistence.Migrations
                             b1.Property<Guid>("PlayerDataSnapshotId");
 
                             b1.Property<string>("ActiveCampaignEventId");
+
+                            b1.Property<bool>("BattleAttemptsStale");
 
                             b1.HasKey("PlayerDataSnapshotId");
 

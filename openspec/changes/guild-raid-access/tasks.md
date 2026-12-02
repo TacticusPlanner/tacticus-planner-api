@@ -30,7 +30,7 @@
 ## 6. Gates
 
 - [x] 6.1 Run `dotnet format TacticusPlanner.slnx --verify-no-changes --no-restore`, `dotnet build TacticusPlanner.slnx -c Release --no-restore` and `dotnet test TacticusPlanner.slnx -c Release --no-build`; verify all pass
-- [ ] 6.2 Rebase onto `main` once `guild-raid-members` merges; verify the migration still sorts after `AddGuildMemberRosterPosition` and the gates pass again
+- [x] 6.2 Merge `main` into the combined branch (#303 carries `guild-raid-members` too); the migrations of all four changes are folded into one, `AddGuildRaidPerformance`, generated on top of `main` (see `guild-raid-settings` 7.1); verify the gates pass again
 
 ## 8. Amendment: boss × rarity filter and `Own` averages
 

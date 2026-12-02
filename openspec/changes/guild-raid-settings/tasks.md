@@ -33,3 +33,7 @@
 - [x] 6.1 Add `TeamMinimumPlayers` (default 3) and `ShowNames` (default false) to `GuildRaidSettings` with a `dotnet ef` migration; expose them as `privacy` on the settings read and write, rejecting a missing field or a minimum outside 1 to 10; verify the settings integration tests
 - [x] 6.2 Read the guild's privacy in the summary and pass it to `GuildRaidSummaryCalculator.Compute`: names on others' top hits below Whole guild when `ShowNames`, and the team minimum for `comps` and top-hit teams; verify a calculator test for the default, 2 with names, and 1
 - [x] 6.3 Rebuild under the en-US culture hook, check `artifacts/openapi` changes only by `privacy`, and run the format check, the Release build and `dotnet test`; hand the commit to the apps change
+
+## 7. One migration
+
+- [x] 7.1 The combined PR adds at most one migration, newer than `main`'s newest (AGENTS.md "Database Migrations", `scripts/ci/check-migrations.sh`): remove the branch's six (`AddGuildRaidMembers`, `AddGuildMemberRosterPosition`, `AddGuildRaidAccess`, `AddGuildRaidSettings`, `AddGuildRaidHiddenPages`, `AddGuildRaidPrivacy`; none ran in production), restore `main`'s model snapshot and run `dotnet ef migrations add AddGuildRaidPerformance` once; verify the snapshot is unchanged, `has-pending-model-changes`, the migration-order script and the persistence tests
