@@ -78,7 +78,9 @@ public sealed class GuildRaidHitsTests(PlannerApiFactory factory) : IClassFixtur
     {
         var (guild, former) = await SeededAsync();
 
-        var body = await (await guild.Members[0].Client.GetAsync(Path(Season), Ct)).Content.ReadAsStringAsync(Ct);
+        var response = await guild.Members[0].Client.GetAsync(Path(Season), Ct);
+        Assert.Equal(HttpStatusCode.OK, response.StatusCode);
+        var body = await response.Content.ReadAsStringAsync(Ct);
 
         foreach (var id in guild.Members.Select(member => member.TacticusUserId).Append(guild.Leader.TacticusUserId).Append(former))
         {

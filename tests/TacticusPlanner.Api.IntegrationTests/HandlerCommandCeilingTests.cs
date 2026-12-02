@@ -386,8 +386,12 @@ public sealed class HandlerCommandCeilingTests(PlannerApiFactory factory) : ICla
         AssertWithin(GuildRaidSettingsRead, settings);
 
         var modifiers = await guild.Leader.Client.GetAsync("/api/v1/guild/raid/seasons/latest/modifiers", ct);
-        Assert.All((await modifiers.Content.ReadFromJsonAsync<GuildRaidModifiersResponse>(ct))!.Encounters,
-            encounter => Assert.Equal("Modifier", encounter.Text));
+        var read = (await modifiers.Content.ReadFromJsonAsync<GuildRaidModifiersResponse>(ct))!.Encounters;
+        Assert.NotEmpty(encounters);
+        Assert.Equal(
+            encounters.Select(encounter => (encounter.Difficulty, encounter.Set, encounter.EncounterIndex)),
+            read.Select(encounter => (encounter.Difficulty, encounter.Set, encounter.EncounterIndex)));
+        Assert.All(read, encounter => Assert.Equal("Modifier", encounter.Text));
         AssertWithin(GuildRaidModifiersRead, modifiers);
     }
 

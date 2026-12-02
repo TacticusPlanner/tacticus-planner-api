@@ -16,20 +16,26 @@ public sealed class GuildDevelopmentRoles
     public void Pick(ProfileId profileId, GuildRole role, GuildRole currentRole) =>
         roles.AddOrUpdate(profileId, (role, currentRole), (_, existing) => (role, existing.Game));
 
-    /// <summary>Drops the pick and returns the game role it replaced, if there was one.</summary>
-    public GuildRole? Clear(ProfileId profileId) =>
-        roles.TryRemove(profileId, out var entry) ? entry.Game : null;
+    /// <summary>The game role the profile's pick replaced, if there is a pick; nothing changes.</summary>
+    public GuildRole? GameRoleOf(ProfileId profileId) =>
+        roles.TryGetValue(profileId, out var entry) ? entry.Game : null;
+
+    /// <summary>Drops the pick; call it once the game role is stored again.</summary>
+    public void Clear(ProfileId profileId) => roles.TryRemove(profileId, out _);
 
     /// <summary>The role to store for a member whose game role is <paramref name="gameRole"/>; refreshes the
     /// remembered game role.</summary>
     public GuildRole Apply(ProfileId? profileId, GuildRole gameRole)
     {
-        if (profileId is not { } id || !roles.TryGetValue(id, out var entry))
+        while (profileId is { } id && roles.TryGetValue(id, out var entry))
         {
-            return gameRole;
+            // Only replaces the entry it read, so a pick cleared meanwhile stays cleared.
+            if (roles.TryUpdate(id, (entry.Picked, gameRole), entry))
+            {
+                return entry.Picked;
+            }
         }
 
-        roles[id] = (entry.Picked, gameRole);
-        return entry.Picked;
+        return gameRole;
     }
 }

@@ -64,7 +64,7 @@ public sealed class SetGuildDevelopmentRoleEndpoint : Endpoint<SetGuildDevelopme
             roles.Pick(profileId, role, caller.Role);
             caller.Role = role;
         }
-        else if (roles.Clear(profileId) is { } gameRole)
+        else if (roles.GameRoleOf(profileId) is { } gameRole)
         {
             caller.Role = gameRole;
         }
@@ -72,6 +72,12 @@ public sealed class SetGuildDevelopmentRoleEndpoint : Endpoint<SetGuildDevelopme
         await Resolve<GuildClaimEvaluator>().ApplyAsync(guild, ct);
         if (await GuildManagerAccess.TrySaveAsync(this, db, ct))
         {
+            // Forget the pick only once the game role is stored, so a failed reset can be retried.
+            if (req.Role is null)
+            {
+                roles.Clear(profileId);
+            }
+
             await Send.OkAsync(
                 GuildProjection.Build(guild, caller, await GuildProjection.LoadAssignedNamesAsync(db, guild.Id, ct)), ct);
         }

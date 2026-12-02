@@ -3,6 +3,7 @@ using Microsoft.Extensions.DependencyInjection;
 using TacticusPlanner.Api.Features.Guilds;
 using TacticusPlanner.Domain.GuildRaids.Enums;
 using TacticusPlanner.GameCatalog;
+using TacticusPlanner.TacticusApi.Models.GuildRaid;
 using TacticusPlanner.TacticusApi.Models.Shared;
 using Hit = TacticusPlanner.Api.IntegrationTests.GuildRaidScenario.Hit;
 using UpstreamRole = TacticusPlanner.TacticusApi.Models.Guild.GuildRole;
@@ -241,11 +242,53 @@ public sealed class GuildRaidSummaryTests(PlannerApiFactory factory) : IClassFix
     public async Task RaidStatusStillCarriesNoOtherMembersHits()
     {
         var (guild, _) = await SeededAsync();
+        // A live observation with a hit of the leader's, so the read answers 200 with something to leak.
+        factory.TacticusApi.ConfigureGuildRaidResponse(guild.Token, LiveRaid(guild.Leader.TacticusUserId));
+        (await guild.Leader.Client.PostAsync("/api/v1/guild/raid-status/refresh", null, Ct)).EnsureSuccessStatusCode();
 
-        var body = await (await guild.Members[0].Client.GetAsync("/api/v1/guild/raid-status", Ct)).Content.ReadAsStringAsync(Ct);
+        var response = await guild.Members[0].Client.GetAsync("/api/v1/guild/raid-status", Ct);
+        Assert.Equal(HttpStatusCode.OK, response.StatusCode);
+        var body = await response.Content.ReadAsStringAsync(Ct);
 
         Assert.DoesNotContain("\"hits\"", body, StringComparison.OrdinalIgnoreCase);
         Assert.DoesNotContain(guild.Leader.TacticusUserId.ToString()[^4..], body, StringComparison.OrdinalIgnoreCase);
+    }
+
+    /// <summary>Season 114 live, with one battle hit by <paramref name="attacker"/> on the first boss of the catalog
+    /// configuration.</summary>
+    private GuildRaidResponse LiveRaid(Guid attacker)
+    {
+        var catalog = factory.Services.GetRequiredService<IGameCatalogProvider>().Current;
+        var tier = catalog.RaidBossesView.Seasons[GuildRaidScenario.CatalogConfig].Tiers[0];
+        var set = tier.Sets[0];
+        var boss = set.Encounters.First(encounter => encounter.EncounterType == "Boss");
+        var maximumHp = catalog.RaidBossesView.Bosses
+            .Single(unit => unit.UnitSetId == boss.UnitSetId)
+            .StatProgression[boss.ProgressionIndex - 1].Health;
+        return new GuildRaidResponse
+        {
+            Season = Season,
+            SeasonConfigId = GuildRaidScenario.CatalogConfig,
+            Entries =
+            [
+                new GuildRaidEntry
+                {
+                    UserId = attacker,
+                    Tier = tier.Tier,
+                    Set = set.Set,
+                    EncounterIndex = boss.EncounterIndex,
+                    RemainingHp = maximumHp / 2,
+                    MaxHp = maximumHp,
+                    EncounterType = EncounterType.Boss,
+                    UnitId = $"{boss.UnitSetId}:{boss.ProgressionIndex}",
+                    Rarity = Rarity.Common,
+                    DamageDealt = maximumHp / 2,
+                    DamageType = DamageType.Battle,
+                    CompletedOn = DateTimeOffset.UtcNow.ToUnixTimeSeconds(),
+                    GlobalConfigHash = "test-config",
+                },
+            ],
+        };
     }
 
     /// <summary>A Leader, a confirmed Officer, a confirmed Member and a pending Member. Season 114 holds four

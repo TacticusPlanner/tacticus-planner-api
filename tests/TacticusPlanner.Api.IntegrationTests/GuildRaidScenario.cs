@@ -17,12 +17,14 @@ internal sealed class GuildRaidScenario
 {
     private readonly PlannerApiFactory factory;
 
-    private GuildRaidScenario(PlannerApiFactory factory, Account leader, IReadOnlyList<Account> members, string tag)
+    private GuildRaidScenario(
+        PlannerApiFactory factory, Account leader, IReadOnlyList<Account> members, string tag, string token)
     {
         this.factory = factory;
         Leader = leader;
         Members = members;
         Tag = tag;
+        Token = token;
     }
 
     private static CancellationToken Ct => TestContext.Current.CancellationToken;
@@ -33,6 +35,9 @@ internal sealed class GuildRaidScenario
     public IReadOnlyList<Account> Members { get; }
 
     public string Tag { get; }
+
+    /// <summary>The guild API token the fake Tacticus API answers for.</summary>
+    public string Token { get; }
 
     public sealed record Account(HttpClient Client, Guid TacticusUserId);
 
@@ -71,7 +76,7 @@ internal sealed class GuildRaidScenario
             token, FakeTacticusApi.BuildGuildResponse(Guid.NewGuid(), tag, "Guild", 1, entries));
         (await leader.Client.PostAsJsonAsync("/api/v1/guild/register", new RegisterGuildRequest(token), Ct))
             .EnsureSuccessStatusCode();
-        return new GuildRaidScenario(factory, leader, members, tag);
+        return new GuildRaidScenario(factory, leader, members, tag, token);
     }
 
     public Task ConfirmAsync(Account account) => GuildTestHelpers.ConfirmClaimAsync(Leader.Client, account.TacticusUserId);
