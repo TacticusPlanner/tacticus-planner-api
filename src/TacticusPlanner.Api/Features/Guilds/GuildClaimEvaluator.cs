@@ -122,6 +122,18 @@ public sealed class GuildClaimEvaluator(PlannerDbContext db, TimeProvider timePr
         member.VerifiedAt = null;
     }
 
+    /// <summary>
+    /// Severs the member's link to its Planner profile and ends verification; the roster row stays until the guild's
+    /// next successful sync, which links it again while the player is still in the guild.
+    /// </summary>
+    public static void Unlink(GuildMember member)
+    {
+        member.ProfileId = null;
+        member.LinkedPlayerName = null;
+        member.LastActiveInPlannerOn = null;
+        ClearVerification(member);
+    }
+
     internal static string Key(TacticusUserIdHash hash) => Convert.ToHexString(hash.Value);
 }
 

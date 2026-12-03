@@ -5928,6 +5928,66 @@
         ]
       }
     },
+    "/api/v1/guild/membership": {
+      "delete": {
+        "tags": [
+          "Guild"
+        ],
+        "summary": "Unlinks the caller from their guild in Planner.",
+        "description": "Any linked member may call it: it makes no Tacticus call and checks no role, as it only removes the caller's own link. The guild, its roster and its raid history are kept. Afterwards GET guild answers unregistered, so the caller can register or join another guild. The guild's next successful sync links the caller again if they are still in it in Tacticus. Answers 204 as well when the caller is linked to no guild.",
+        "operationId": "TacticusPlannerApiFeaturesGuildsLeaveGuildEndpoint",
+        "responses": {
+          "204": {
+            "description": "The caller is linked to no guild."
+          },
+          "401": {
+            "description": "The request is missing required identity claims.",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiProblem"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Forbidden",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiProblem"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "The authenticated account/profile has not been provisioned.",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiProblem"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "concurrency: the guild changed while leaving it. Retry.",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiProblem"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "JWTBearerAuth": [ ]
+          }
+        ]
+      }
+    },
     "/api/v1/guild/players": {
       "get": {
         "tags": [
