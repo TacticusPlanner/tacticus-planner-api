@@ -3,6 +3,11 @@ name: PR Approval Gatekeeper
 # Passes straight away for the maintainer's own PRs. Any other PR passes only
 # once the maintainer's latest review approves its current head commit.
 #
+# Actions policy: GitHub blocks pull_request_target in public repositories by
+# default since 2026-12-02, and a blocked run ends in startup_failure with no
+# `check-approval` check at all. The repository's Actions event policy has to
+# allow pull_request_target for this file.
+#
 # Security: this workflow never checks out or runs PR code. pull_request_target
 # runs with the base repository's token, so checking out a fork's code here
 # would hand that token to untrusted code.

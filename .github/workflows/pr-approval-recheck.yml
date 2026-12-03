@@ -63,6 +63,19 @@ jobs:
               return
             }
 
+            // A run that never started (for example when an Actions policy
+            // blocks pull_request_target) cannot be re-run, so the PR has no
+            // `check-approval` check to update.
+            if (run.conclusion === "startup_failure") {
+              core.setFailed(
+                `${run.html_url} never started, so it cannot be re-run. ` +
+                  "Check that the repository's Actions policy allows " +
+                  "pull_request_target for pr-approval-gatekeeper.yml, then " +
+                  "push a commit to the PR to start a new approval check."
+              )
+              return
+            }
+
             await github.rest.actions.reRunWorkflow({
               owner,
               repo,
