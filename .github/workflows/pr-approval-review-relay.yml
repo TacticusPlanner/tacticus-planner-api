@@ -1,8 +1,10 @@
 name: PR Approval Review Relay
 
-# Only signals pr-approval-recheck.yml that the maintainer reviewed a PR. It
-# decides nothing: for a fork PR this file runs from the fork's merge commit
-# with a read-only token, so the approval check itself runs elsewhere.
+# Only signals pr-approval-recheck.yml that the maintainer approved, requested
+# changes on, or dismissed a review of a PR. It decides nothing, so a green
+# relay check is not an approval: the `check-approval` check is. For a fork PR
+# this file runs from the fork's merge commit with a read-only token, so the
+# approval check itself runs elsewhere.
 on:
   pull_request_review:
     types:
@@ -13,8 +15,14 @@ permissions: {}
 
 jobs:
   relay:
-    # Other people's reviews cannot change the approval check.
-    if: github.event.review.user.login == 'svehera'
+    # Other people's reviews cannot change the approval check, and neither can
+    # a plain comment review (the gatekeeper ignores it). Skipping comment
+    # reviews also keeps a green relay check from showing up after a comment,
+    # where it reads like an approval. Expression string comparison ignores
+    # case, so this matches the payload's "commented".
+    if: >-
+      github.event.review.user.login == 'svehera' &&
+      github.event.review.state != 'commented'
     runs-on: ubuntu-latest
     timeout-minutes: 2
     steps:
