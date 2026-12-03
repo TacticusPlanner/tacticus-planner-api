@@ -96,11 +96,12 @@ public sealed class PurgeGuildEndpoint : EndpointWithoutRequest
             {
                 entity.GuildId,
                 entity.Role,
-                entity.VerifiedProfileId,
                 entity.Guild!.GuildApiToken,
                 RegisteredByCaller = entity.Guild.ConfiguredByProfileId == profileId,
-                HasVerifiedLeader = entity.Guild.Members.Any(member => member.ProfileId != null && member.VerifiedProfileId == member.ProfileId
-                    && (member.Role == GuildRole.Leader || member.Role == GuildRole.CoLeader)),
+                CallerVerified = entity.Guild.Members.AsQueryable().Where(GuildMember.Verified)
+                    .Any(member => member.Id == entity.Id),
+                HasVerifiedLeader = entity.Guild.Members.AsQueryable().Where(GuildMember.Verified)
+                    .Any(member => member.Role == GuildRole.Leader || member.Role == GuildRole.CoLeader),
             })
             .SingleOrDefaultAsync(ct);
 
@@ -127,7 +128,7 @@ public sealed class PurgeGuildEndpoint : EndpointWithoutRequest
         }
 
         // Someone who entered a leader's id is linked as that leader, but only a confirmed claim may delete.
-        if (membership.VerifiedProfileId != profileId)
+        if (!membership.CallerVerified)
         {
             // A leader who stored the key before claims were verified is confirmed by the key on their next sync.
             AddError(

@@ -35,7 +35,7 @@ public sealed class GuildClaimEvaluator(PlannerDbContext db, TimeProvider timePr
 {
     public static GuildClaimState StateOf(GuildMember member) =>
         member.ProfileId is not { } profileId ? GuildClaimState.None
-        : member.VerifiedProfileId == profileId ? GuildClaimState.Verified
+        : member.IsVerified() ? GuildClaimState.Verified
         : member.RejectedProfileId == profileId ? GuildClaimState.Rejected
         : GuildClaimState.Pending;
 

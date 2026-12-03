@@ -1,7 +1,6 @@
 using FastEndpoints;
 using Microsoft.EntityFrameworkCore;
 using TacticusPlanner.Api.Features.Auth;
-using TacticusPlanner.Api.Features.FeatureFlags;
 using TacticusPlanner.Api.Http;
 using TacticusPlanner.Domain.GuildRaids;
 using TacticusPlanner.Domain.GuildRaids.Enums;
@@ -29,9 +28,9 @@ internal static class GuildRaidModifiersView
         PlannerDbContext db, IGameCatalogProvider catalog, GuildRaidSeason season, CancellationToken ct)
     {
         var texts = (await db.GuildRaidModifiers.AsNoTracking()
-                .Where(entity => entity.GuildId == season.GuildId && entity.SeasonNumber == season.SeasonNumber)
+                .Where(entity => entity.GuildRaidSeasonId == season.Id)
                 .ToListAsync(ct))
-            .ToDictionary(entity => (entity.Difficulty, entity.Set, entity.EncounterIndex), entity => entity.Text);
+            .ToDictionary(entity => (entity.Difficulty, entity.Set, entity.EncounterIndex));
         return new GuildRaidModifiersResponse(
             season.SeasonNumber,
             [.. EncountersOf(catalog, season).Select(encounter => new GuildRaidEncounterModifier(
@@ -40,7 +39,11 @@ internal static class GuildRaidModifiersView
                 encounter.EncounterIndex,
                 encounter.EncounterType,
                 encounter.UnitSetId,
-                texts.GetValueOrDefault((encounter.Difficulty, encounter.Set, encounter.EncounterIndex))))]);
+                // Shown only while the unit it was written for holds the position (GuildRaidModifier).
+                texts.GetValueOrDefault((encounter.Difficulty, encounter.Set, encounter.EncounterIndex)) is { } stored
+                    && stored.UnitSetId == encounter.UnitSetId
+                    ? stored.Text
+                    : null))]);
     }
 
     public static IReadOnlyList<GuildRaidEncounterPosition> EncountersOf(IGameCatalogProvider catalog, GuildRaidSeason season) =>
@@ -52,7 +55,6 @@ public sealed class GetGuildRaidModifiersEndpoint : EndpointWithoutRequest<Guild
     public override void Configure()
     {
         Get("guild/raid/seasons/{season}/modifiers");
-        this.RequireFeature(FeatureFlags.FeatureFlags.GuildRaidPerformance);
         Summary(summary =>
         {
             summary.Summary = "Lists a stored raid season's Legendary and Mythic encounters with the guild's modifiers.";
@@ -104,7 +106,6 @@ public sealed class SetGuildRaidModifiersEndpoint : Endpoint<SetGuildRaidModifie
     public override void Configure()
     {
         Put("guild/raid/seasons/{season}/modifiers");
-        this.RequireFeature(FeatureFlags.FeatureFlags.GuildRaidPerformance);
         Summary(summary =>
         {
             summary.Summary = "Sets the guild's modifiers on the listed encounters of a stored raid season.";
@@ -158,17 +159,17 @@ public sealed class SetGuildRaidModifiersEndpoint : Endpoint<SetGuildRaidModifie
         }
 
         var catalog = Resolve<IGameCatalogProvider>();
-        var encounters = GuildRaidModifiersView.EncountersOf(catalog, season)
-            .Select(encounter => new EncounterKey(encounter.Difficulty, encounter.Set, encounter.EncounterIndex))
-            .ToHashSet();
-        if (changes.Any(change => !encounters.Contains(change.Key)))
+        var units = GuildRaidModifiersView.EncountersOf(catalog, season).ToDictionary(
+            encounter => new EncounterKey(encounter.Difficulty, encounter.Set, encounter.EncounterIndex),
+            encounter => encounter.UnitSetId);
+        if (changes.Any(change => !units.ContainsKey(change.Key)))
         {
             AddError(request => request.Modifiers!, "Each item must name a Legendary or Mythic encounter of the season.");
             await Send.ErrorsAsync(StatusCodes.Status400BadRequest, ct);
             return;
         }
 
-        await MergeAsync(db, season, changes, Resolve<TimeProvider>().GetUtcNow(), ct);
+        await MergeAsync(db, season, changes, units, Resolve<TimeProvider>().GetUtcNow(), ct);
         await Send.OkAsync(await GuildRaidModifiersView.ResponseAsync(db, catalog, season, ct), ct);
     }
 
@@ -179,11 +180,11 @@ public sealed class SetGuildRaidModifiersEndpoint : Endpoint<SetGuildRaidModifie
         PlannerDbContext db,
         GuildRaidSeason season,
         IReadOnlyList<(EncounterKey Key, string? Text)> changes,
+        IReadOnlyDictionary<EncounterKey, string> units,
         DateTimeOffset now,
         CancellationToken ct)
     {
-        var guild = season.GuildId.Value;
-        var seasonNumber = season.SeasonNumber;
+        var seasonId = season.Id.Value;
         var stored = changes.Where(change => change.Text is not null).ToList();
         var cleared = changes.Where(change => change.Text is null).ToList();
         await db.Database.CreateExecutionStrategy().ExecuteAsync(async () =>
@@ -194,14 +195,16 @@ public sealed class SetGuildRaidModifiersEndpoint : Endpoint<SetGuildRaidModifie
                 var difficulties = stored.Select(change => change.Key.Difficulty.ToString()).ToArray();
                 var sets = stored.Select(change => change.Key.Set).ToArray();
                 var indexes = stored.Select(change => change.Key.EncounterIndex).ToArray();
+                var unitSetIds = stored.Select(change => units[change.Key]).ToArray();
                 var texts = stored.Select(change => change.Text!).ToArray();
                 await db.Database.ExecuteSqlAsync(
                     $"""
-                    INSERT INTO guild_raid_modifiers (guild_id, season_number, difficulty, set, encounter_index, text, created_at, updated_at)
-                    SELECT {guild}, {seasonNumber}, item.difficulty, item.set, item.encounter_index, item.text, {now}, {now}
-                    FROM unnest({difficulties}, {sets}, {indexes}, {texts}) AS item(difficulty, set, encounter_index, text)
-                    ON CONFLICT (guild_id, season_number, difficulty, set, encounter_index) DO UPDATE
-                        SET text = excluded.text, updated_at = excluded.updated_at
+                    INSERT INTO guild_raid_modifiers (guild_raid_season_id, difficulty, set, encounter_index, unit_set_id, text, created_at, updated_at)
+                    SELECT {seasonId}, item.difficulty, item.set, item.encounter_index, item.unit_set_id, item.text, {now}, {now}
+                    FROM unnest({difficulties}, {sets}, {indexes}, {unitSetIds}, {texts})
+                        AS item(difficulty, set, encounter_index, unit_set_id, text)
+                    ON CONFLICT (guild_raid_season_id, difficulty, set, encounter_index) DO UPDATE
+                        SET unit_set_id = excluded.unit_set_id, text = excluded.text, updated_at = excluded.updated_at
                     """,
                     ct);
             }
@@ -215,7 +218,7 @@ public sealed class SetGuildRaidModifiersEndpoint : Endpoint<SetGuildRaidModifie
                     $"""
                     DELETE FROM guild_raid_modifiers AS modifier
                     USING unnest({difficulties}, {sets}, {indexes}) AS item(difficulty, set, encounter_index)
-                    WHERE modifier.guild_id = {guild} AND modifier.season_number = {seasonNumber}
+                    WHERE modifier.guild_raid_season_id = {seasonId}
                         AND modifier.difficulty = item.difficulty AND modifier.set = item.set
                         AND modifier.encounter_index = item.encounter_index
                     """,

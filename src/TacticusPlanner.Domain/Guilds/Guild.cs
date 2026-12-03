@@ -1,4 +1,5 @@
 using TacticusPlanner.Domain.Common;
+using TacticusPlanner.Domain.GuildRaids;
 using TacticusPlanner.Domain.Profiles;
 
 namespace TacticusPlanner.Domain.Guilds;
@@ -39,11 +40,9 @@ public class Guild : BaseEntity<GuildId>, IRevisionedEntity
 
     public DateTimeOffset? LastSyncSucceededAt { get; set; }
 
-    /// <summary>What the guild's Officers may read of its raid hits; a confirmed leader sets it.</summary>
-    public GuildRaidAccessLevel RaidAccessOfficer { get; set; } = GuildRaidAccessLevel.WholeGuild;
-
-    /// <summary>What the guild's Members may read of its raid hits; a confirmed leader sets it.</summary>
-    public GuildRaidAccessLevel RaidAccessMember { get; set; } = GuildRaidAccessLevel.OwnAndAggregates;
+    /// <summary>The Guild Raid settings, raid access included; <see langword="null"/> while nothing is stored, which
+    /// reads as <see cref="GuildRaidSettings.Default"/>. Written only by the settings and raid-access endpoints.</summary>
+    public GuildRaidSettings? RaidSettings { get; set; }
 
     public virtual Profile? ConfiguredByProfile { get; set; }
 

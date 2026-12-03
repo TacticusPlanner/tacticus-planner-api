@@ -88,8 +88,10 @@ public sealed class PlannerApiFactory : WebApplicationFactory<Program>
                 // live PostHog SDK client instead of the inert path - see AGENTS.md's "no outbound
                 // network calls" rule for this test project.
                 ["Analytics:ProjectToken"] = "",
-                // On so the gated endpoints' own tests can reach them; FeatureGateTests covers the off state.
-                ["FeatureManagement:GuildRaidPerformance"] = "true",
+                // appsettings.Development.json turns the guild testing switches on for the local stack; tests turn
+                // them on themselves (ExtraSettings), so the leader checks are tested as production runs them.
+                ["Guilds:Development:SkipLeaderCheck"] = "false",
+                ["Guilds:Development:RoleSwitch"] = "false",
             });
             configuration.AddInMemoryCollection(ExtraSettings);
         });

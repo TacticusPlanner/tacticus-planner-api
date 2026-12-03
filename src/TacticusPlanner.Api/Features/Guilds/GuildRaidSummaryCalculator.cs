@@ -3,26 +3,6 @@ using TacticusPlanner.Domain.GuildRaids.Enums;
 
 namespace TacticusPlanner.Api.Features.Guilds;
 
-public enum GuildRaidEncounterFilter
-{
-    Boss,
-    Primes,
-    All,
-}
-
-public enum GuildRaidDamageFilter
-{
-    Battle,
-    Bomb,
-    All,
-}
-
-public enum GuildRaidKillsFilter
-{
-    Include,
-    Exclude,
-}
-
 /// <summary>Which hits the summary's filtered sections, the PI and the hits read count (spec: guild-raid-performance).</summary>
 /// <param name="Bosses">The boss × rarity pairs used, sorted by difficulty and boss id.</param>
 /// <param name="Automatic">True when no pair was sent and <paramref name="Bosses"/> is the automatic default.</param>
@@ -249,6 +229,7 @@ public static class GuildRaidSummaryCalculator
                 hits.Average(attack => (double)attack.DamageDealt),
                 hits.Max(attack => attack.DamageDealt),
                 [.. hits.OrderByDescending(attack => attack.DamageDealt).ThenBy(attack => attack.CompletedAt)
+                    .ThenBy(attack => attack.Id.Value)
                     .Take(TopHitCount)
                     .Select(attack => new GuildRaidTopHit(
                         attack.DamageDealt,
@@ -310,12 +291,13 @@ public static class GuildRaidSummaryCalculator
 
     /// <summary>
     /// V1's loops: Legendary and Mythic hits in completion order, bombs included for the boundary; a new loop starts
-    /// when a hit's rarity is lower than the previous hit's, or the same with a lower set.
+    /// when a hit's rarity is lower than the previous hit's, or the same with a lower set. Hits that finished in the same
+    /// second go in hit id order, so two reads of the same hits give the same loops.
     /// </summary>
     public static IReadOnlyList<GuildRaidLoopSummary> Loops(IEnumerable<GuildRaidAttack> attacks)
     {
         var ordered = attacks.Where(attack => attack.Difficulty >= GuildRaidDifficulty.Legendary)
-            .OrderBy(attack => attack.CompletedAt).ToList();
+            .OrderBy(attack => attack.CompletedAt).ThenBy(attack => attack.Id.Value).ToList();
         var loop = 1;
         GuildRaidAttack? previous = null;
         var counts = new Dictionary<(int Loop, GuildRaidDifficulty Difficulty, int Set), LoopCounts>();

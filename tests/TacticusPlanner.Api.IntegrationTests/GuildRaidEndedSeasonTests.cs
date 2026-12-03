@@ -108,14 +108,28 @@ public sealed class GuildRaidEndedSeasonTests(PlannerApiFactory factory) : IClas
         Assert.NotNull(await FinalizedAtAsync(db, guild, Ended));
     }
 
-    [Fact]
-    public async Task MalformedEntriesAreSkipped()
+    [Theory]
+    [InlineData("unfinished")]
+    [InlineData("rarity")]
+    [InlineData("timestamp")]
+    [InlineData("units")]
+    [InlineData("unit")]
+    public async Task MalformedEntriesAreSkippedAndTheSeasonIsStillRead(string malformed)
     {
         var guild = await RegisterAsync();
         await StoreSeasonAsync(guild, Ended);
-        var unfinished = Entry();
-        unfinished.CompletedOn = null;
-        factory.TacticusApi.ConfigureGuildRaidSeason(guild.Token, Season(Ended, Entry(), unfinished, Entry()));
+        // One bad entry never costs the season: it is read only once.
+        var bad = Entry();
+        switch (malformed)
+        {
+            case "unfinished": bad.CompletedOn = null; break;
+            case "rarity": bad.Rarity = (Rarity)99; break;
+            case "timestamp": bad.CompletedOn = long.MaxValue; break;
+            case "units": bad.HeroDetails = null!; break;
+            case "unit": bad.HeroDetails = [null!]; break;
+        }
+
+        factory.TacticusApi.ConfigureGuildRaidSeason(guild.Token, Season(Ended, Entry(), bad, Entry()));
 
         await ActivateAsync(guild, Active);
 
@@ -196,14 +210,10 @@ public sealed class GuildRaidEndedSeasonTests(PlannerApiFactory factory) : IClas
     [InlineData("timeout")]
     [InlineData("json")]
     [InlineData("empty")]
-    [InlineData("rarity")]
-    [InlineData("timestamp")]
-    [InlineData("units")]
     public async Task FailureKeepsTheRefreshAndIsRetriedAfterAnHour(string failure)
     {
         var guild = await RegisterAsync();
         await StoreSeasonAsync(guild, Ended, Entry());
-        var bad = Entry();
         switch (failure)
         {
             case "400" or "403" or "500":
@@ -219,14 +229,6 @@ public sealed class GuildRaidEndedSeasonTests(PlannerApiFactory factory) : IClas
             case "empty":
                 factory.TacticusApi.ConfigureGuildRaidSeason(guild.Token, Ended, () => Task.FromResult<GuildRaidResponse>(null!));
                 break;
-            case "rarity": bad.Rarity = (Rarity)99; break;
-            case "timestamp": bad.CompletedOn = long.MaxValue; break;
-            case "units": bad.HeroDetails = null!; break;
-        }
-
-        if (failure is "rarity" or "timestamp" or "units")
-        {
-            factory.TacticusApi.ConfigureGuildRaidSeason(guild.Token, Season(Ended, Entry(), bad));
         }
 
         var refreshed = await ActivateAsync(guild, Active);

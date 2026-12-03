@@ -16,11 +16,11 @@ public static class DependencyInjection
         services.AddScoped<GuildRosterRefreshService>();
         services.AddScoped<PlayerData.IPlayerDataSyncDefaultStep, GuildClaimSyncStep>();
 
-        // Development switches are bound only in Development: elsewhere they keep their defaults (off).
+        // Development switches are never bound in Production: there they keep their defaults (off).
         services.AddOptions<GuildDevelopmentOptions>();
         services.AddSingleton<GuildDevelopmentRoles>();
         services.AddSingleton<GuildDevelopmentSwitches>();
-        if (environment.IsDevelopment())
+        if (!environment.IsProduction())
         {
             services.Configure<GuildDevelopmentOptions>(configuration.GetSection(GuildDevelopmentOptions.SectionName));
         }

@@ -17,22 +17,25 @@ public sealed class SetGuildDevelopmentRoleEndpoint : Endpoint<SetGuildDevelopme
         Put("guild/development/role");
         Summary(summary =>
         {
-            summary.Summary = "Development only: stores the role the caller sees their guild as.";
-            summary.Description = "Answers 404 unless the API runs in Development with Guilds:Development:RoleSwitch on. "
-                + "The pick is kept in memory across roster saves until the caller picks their game role (null) or the API "
-                + "restarts. Claims are re-evaluated, so the key holder picking Leader is confirmed by the key. Never calls "
-                + "the Tacticus API.";
+            summary.Summary = "Testing only: stores the role the caller sees their guild as.";
+            summary.Description = "Answers 404 in Production, and unless Guilds:Development:RoleSwitch is on. The pick is "
+                + "kept in memory across roster saves until the caller picks their game role (null) or the API restarts. "
+                + "Claims are re-evaluated, so the key holder picking Leader is confirmed by the key. A pick calls nothing "
+                + "upstream; a reset the API no longer remembers the game role for (after a restart) syncs the roster "
+                + "with the stored Guild API key instead.";
             summary.Response<RegisteredGuildResponse>(StatusCodes.Status200OK, "The guild as the caller now sees it.");
             summary.Response(StatusCodes.Status401Unauthorized, "The request is missing required identity claims.");
             summary.Response(StatusCodes.Status404NotFound,
                 "The role switch is off, or the authenticated account/profile has not been provisioned.");
             summary.Response(StatusCodes.Status409Conflict, "guildNotLinked, or concurrency.");
+            summary.Response(StatusCodes.Status400BadRequest, "A reset's roster sync was refused upstream.");
+            summary.Response(StatusCodes.Status503ServiceUnavailable, "A reset's roster sync could not reach the Tacticus API.");
         });
     }
 
     public override async Task HandleAsync(SetGuildDevelopmentRoleRequest req, CancellationToken ct)
     {
-        // Off outside Development whatever the configuration says (GuildDevelopmentSwitches): nothing changes.
+        // Off in Production whatever the configuration says (GuildDevelopmentSwitches): nothing changes.
         if (!Resolve<GuildDevelopmentSwitches>().RoleSwitch)
         {
             await Send.NotFoundAsync(ct);
@@ -67,6 +70,23 @@ public sealed class SetGuildDevelopmentRoleEndpoint : Endpoint<SetGuildDevelopme
         else if (roles.GameRoleOf(profileId) is { } gameRole)
         {
             caller.Role = gameRole;
+        }
+        else
+        {
+            // Nothing remembered (the API restarted since the pick): the roster sync stores the game role again.
+            db.ChangeTracker.Clear();
+            if (await Resolve<GuildSyncService>().RefreshRosterAsync(guild.Id, ct) is { } failure)
+            {
+                AddError(GuildSyncResultMapper.GetMessage(failure), GuildSyncResultMapper.GetIssueCode(failure));
+                await Send.ErrorsAsync(GuildSyncResultMapper.GetStatusCode(failure), ct);
+                return;
+            }
+
+            guild = await db.Guilds.AsNoTracking().Include(entity => entity.Members).SingleAsync(entity => entity.Id == guild.Id, ct);
+            caller = guild.Members.First(member => member.ProfileId == profileId);
+            await Send.OkAsync(
+                GuildProjection.Build(guild, caller, await GuildProjection.LoadAssignedNamesAsync(db, guild.Id, ct)), ct);
+            return;
         }
 
         await Resolve<GuildClaimEvaluator>().ApplyAsync(guild, ct);

@@ -1,58 +1,82 @@
-using TacticusPlanner.Domain.Common;
 using TacticusPlanner.Domain.GuildRaids.Enums;
 using TacticusPlanner.Domain.Guilds;
 
 namespace TacticusPlanner.Domain.GuildRaids;
 
 /// <summary>
-/// The Guild Raid defaults a guild's confirmed leaders set for everyone: the first page per role group, the pages each
-/// role group sees, what the summary hides below Whole guild, and the default filters. One row per guild; a guild without one reads the defaults.
+/// The Guild Raid settings a guild's confirmed leaders set for everyone, stored as one JSON object on
+/// <see cref="Guild.RaidSettings"/>: what each role may read of the raid hits, each role's first page and hidden
+/// pages, what the summary hides below Whole guild, and the default filters. A guild with nothing stored, and a role
+/// missing from a map, read the defaults.
 /// </summary>
-/// <remarks>The page and filter values are the API's enum names, stored as strings: those enums live with the summary
-/// in the API project.</remarks>
-public class GuildRaidSettings : BaseEntity, IRevisionedEntity
+/// <remarks>
+/// The per-role values are maps keyed by <see cref="GuildRole"/>, so a new in-game role needs no migration. Leaders and
+/// Co-Leaders always read the whole guild and see every page, so the access and hidden-page maps hold Officers and
+/// Members only. The enums are stored by name.
+/// </remarks>
+public sealed record GuildRaidSettings
 {
-    /// <summary>Primary key and foreign key to the registered guild.</summary>
-    public GuildId GuildId { get; set; }
+    /// <summary>Nothing stored.</summary>
+    public static readonly GuildRaidSettings Default = new();
 
-    /// <summary>Concurrency token, increased on every save.</summary>
-    public long Revision { get; set; }
+    /// <summary>Increased on every save of the settings (not of <see cref="Access"/>); 0 until the first save. The
+    /// guild row's own revision is not used, so a roster sync never makes a settings save fail.</summary>
+    public long Revision { get; init; }
 
-    /// <summary>The first Guild Raid page for Leaders, Co-Leaders and Officers.</summary>
-    public required string FirstPageLeaders { get; set; }
+    /// <summary>When the settings were saved last; <see langword="null"/> before the first save.</summary>
+    public DateTimeOffset? UpdatedAt { get; init; }
 
-    /// <summary>The first Guild Raid page for Members.</summary>
-    public required string FirstPageMembers { get; set; }
+    /// <summary>The guild player who saved the settings last. Not a foreign key: a removed player reads as nobody.</summary>
+    public Guid? UpdatedByPlayerId { get; init; }
 
-    /// <summary>The pages Officers do not see; empty when they see every page. A page added later is shown until a
-    /// leader hides it.</summary>
-    public List<string> HiddenPagesOfficers { get; set; } = [];
+    /// <summary>What Officers and Members may read of the raid hits. Saved on its own, last write wins.</summary>
+    public IReadOnlyDictionary<GuildRole, GuildRaidAccessLevel> Access { get; init; } =
+        new Dictionary<GuildRole, GuildRaidAccessLevel>();
 
-    /// <summary>The pages Members do not see; empty when they see every page.</summary>
-    public List<string> HiddenPagesMembers { get; set; } = [];
+    /// <summary>The page each role lands on.</summary>
+    public IReadOnlyDictionary<GuildRole, GuildRaidPage> FirstPage { get; init; } = new Dictionary<GuildRole, GuildRaidPage>();
+
+    /// <summary>The pages Officers and Members do not see; empty when they see every page. A page added later is
+    /// shown until a leader hides it.</summary>
+    public IReadOnlyDictionary<GuildRole, IReadOnlyList<GuildRaidPage>> HiddenPages { get; init; } =
+        new Dictionary<GuildRole, IReadOnlyList<GuildRaidPage>>();
 
     /// <summary>Below Whole guild, a team shows on others' top hits, and in the team breakdown at every level, once at
     /// least this many players used it on an encounter; 1 shows every team.</summary>
-    public int TeamMinimumPlayers { get; set; } = 3;
+    public int TeamMinimumPlayers { get; init; } = 3;
 
     /// <summary>Whether callers below Whole guild with a confirmed claim see the names on others' top hits.</summary>
-    public bool ShowNames { get; set; }
+    public bool ShowNames { get; init; }
 
-    /// <summary>The default boss × rarity pairs; <see langword="null"/> for the automatic pick.</summary>
-    public IReadOnlyList<GuildRaidSettingsBossPick>? FilterBosses { get; set; }
+    /// <summary>The default boss × rarity pairs; <see langword="null"/> for the automatic pick, never empty.</summary>
+    public IReadOnlyList<GuildRaidSettingsBossPick>? FilterBosses { get; init; }
 
-    public required string FilterEncounters { get; set; }
+    public GuildRaidEncounterFilter FilterEncounters { get; init; } = GuildRaidEncounterFilter.All;
 
-    public required string FilterDamage { get; set; }
+    public GuildRaidDamageFilter FilterDamage { get; init; } = GuildRaidDamageFilter.Battle;
 
-    public required string FilterKills { get; set; }
+    public GuildRaidKillsFilter FilterKills { get; init; } = GuildRaidKillsFilter.Exclude;
 
-    /// <summary>The guild player who saved last; <see langword="null"/> once that player is removed.</summary>
-    public GuildPlayerId? UpdatedByPlayerId { get; set; }
+    /// <summary>What a role may read: the stored level, else Whole guild for Officers and Own and aggregates for
+    /// Members. Leaders and Co-Leaders always read the whole guild.</summary>
+    public GuildRaidAccessLevel AccessOf(GuildRole role) =>
+        IsLeader(role) ? GuildRaidAccessLevel.WholeGuild
+        : Access.TryGetValue(role, out var level) ? level
+        : role == GuildRole.Officer ? GuildRaidAccessLevel.WholeGuild : GuildRaidAccessLevel.OwnAndAggregates;
 
-    public virtual Guild? Guild { get; set; }
+    /// <summary>The stored first page, else the guild Overview for Officers and up and Your overview for Members.</summary>
+    public GuildRaidPage FirstPageOf(GuildRole role) =>
+        FirstPage.TryGetValue(role, out var page) ? page
+        : role == GuildRole.Member ? GuildRaidPage.YourOverview : GuildRaidPage.Overview;
 
-    public virtual GuildPlayer? UpdatedByPlayer { get; set; }
+    /// <summary>The stored hidden pages, else none for Officers and the guild Overview for Members. Leaders and
+    /// Co-Leaders see every page.</summary>
+    public IReadOnlyList<GuildRaidPage> HiddenPagesOf(GuildRole role) =>
+        IsLeader(role) ? []
+        : HiddenPages.TryGetValue(role, out var pages) ? pages
+        : role == GuildRole.Member ? [GuildRaidPage.Overview] : [];
+
+    private static bool IsLeader(GuildRole role) => role is GuildRole.Leader or GuildRole.CoLeader;
 }
 
 /// <summary>One default boss × rarity pair: the main boss's unit set and a difficulty.</summary>

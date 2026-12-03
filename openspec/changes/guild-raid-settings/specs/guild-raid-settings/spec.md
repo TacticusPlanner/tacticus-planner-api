@@ -49,6 +49,8 @@ Every registered guild SHALL have Guild Raid settings. While none are stored, th
 - 409 `guildNotLinked` when no registered guild is linked;
 - 409 `concurrency` when `revision` is not the stored revision, storing nothing.
 
+The raid access levels are part of the settings: `PUT guild/raid-access` moves the same `revision` (see `guild-raid-access`). A roster sync SHALL NOT change the revision or make a save fail.
+
 A boss pair is not checked against the guild's stored seasons: it names a boss and a rarity, and a season without it simply matches nothing. A change SHALL apply to the next read.
 
 #### Scenario: Leader saves
@@ -93,6 +95,12 @@ A boss pair is not checked against the guild's stored seasons: it names a boss a
 - **WHEN** they send `PUT guild/raid/settings`
 - **THEN** the response is 403 `guildVerificationRequired` and nothing changes
 
+#### Scenario: A roster sync between read and save
+
+- **GIVEN** a verified Leader who read the settings at revision 3
+- **WHEN** the guild's roster syncs and the Leader then saves with revision 3
+- **THEN** the response is 200 and the revision is 4
+
 ### Requirement: A season's modifiers list its Legendary and Mythic encounters
 
 `GET guild/raid/seasons/{season}/modifiers`, with `{season}` a stored season number or `latest` (the newest stored season), SHALL answer 200 with `{ season, encounters }`. `encounters` lists every encounter of the season's Legendary and Mythic sets, from the season's catalog config, in fight order (difficulty, then set, then encounter index). Each item is `{ difficulty, set, encounterIndex, encounterType, unitSetId, text }`, with `text` the stored modifier or `null`. The server sends ids only; names and portraits are the client's.
@@ -103,7 +111,7 @@ It SHALL answer to a caller whose effective raid access is not `None`, and SHALL
 - 404 `guildRaidSeasonNotFound` when the season is not stored for the guild (or none is, for `latest`);
 - 404 when the caller's profile is not provisioned; 409 `guildNotLinked` when no registered guild is linked.
 
-A season whose config the catalog no longer has SHALL list no encounters and keep its stored texts unread. It SHALL NOT call the Tacticus API.
+A season whose config the catalog no longer has SHALL list no encounters and keep its stored texts unread. A text SHALL show only while the unit it was saved for still holds its position, so a changed season config never moves a text to another boss. It SHALL NOT call the Tacticus API.
 
 #### Scenario: Latest season
 
@@ -115,6 +123,12 @@ A season whose config the catalog no longer has SHALL list no encounters and kee
 
 - **WHEN** a Member whose access is `None` reads the modifiers
 - **THEN** the response is 403 `guildRaidAccessDenied`
+
+#### Scenario: The season config changed
+
+- **GIVEN** a text saved on Legendary set 2's boss, and a later read that gives the season a config with another unit at that position
+- **WHEN** a Member reads the modifiers
+- **THEN** that encounter's `text` is `null`
 
 ### Requirement: Confirmed leaders change a season's modifiers
 
@@ -145,7 +159,7 @@ Copying a previous season's texts is the client's: it reads that season and send
 
 ### Requirement: Settings and modifiers go with the guild
 
-Deleting a guild's registration SHALL delete its Guild Raid settings and every modifier of every season. Deleting an account SHALL NOT delete them: `updatedBy` names a guild player, which outlives the account as guild data does.
+Deleting a guild's registration SHALL delete its Guild Raid settings and every modifier of every season. Deleting a stored season SHALL delete its modifiers. Deleting an account SHALL NOT delete them: `updatedBy` names a guild player, which outlives the account as guild data does.
 
 #### Scenario: Guild purge
 

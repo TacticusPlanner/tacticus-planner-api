@@ -1,5 +1,8 @@
+using System.Text.Json;
 using Microsoft.EntityFrameworkCore;
+using Microsoft.EntityFrameworkCore.ChangeTracking;
 using Microsoft.EntityFrameworkCore.Metadata.Builders;
+using TacticusPlanner.Domain.GuildRaids;
 using TacticusPlanner.Domain.Guilds;
 using TacticusPlanner.Domain.Profiles;
 
@@ -34,20 +37,17 @@ public sealed class GuildConfiguration : IEntityTypeConfiguration<Guild>
                 value => value.HasValue ? ProfileId.From(value.Value) : (ProfileId?)null);
         builder.Property(entity => entity.LastSyncAttemptedAt);
         builder.Property(entity => entity.LastSyncSucceededAt);
-        // The database defaults only fill rows that predate the columns. A sentinel no level takes makes EF always
-        // write the value, so a stored None (the enum's 0) is never swapped for the default.
-        builder.Property(entity => entity.RaidAccessOfficer)
-            .HasConversion<string>()
-            .HasMaxLength(32)
-            .HasDefaultValue(GuildRaidAccessLevel.WholeGuild)
-            .HasSentinel((GuildRaidAccessLevel)(-1))
-            .IsRequired();
-        builder.Property(entity => entity.RaidAccessMember)
-            .HasConversion<string>()
-            .HasMaxLength(32)
-            .HasDefaultValue(GuildRaidAccessLevel.OwnAndAggregates)
-            .HasSentinel((GuildRaidAccessLevel)(-1))
-            .IsRequired();
+        // One jsonb document, not an owned JSON type: null (nothing stored) and an automatic boss pick (null inside)
+        // must stay apart from empty values. The settings endpoints write it with a compare-and-swap on the document.
+        builder.Property(entity => entity.RaidSettings)
+            .HasColumnType("jsonb")
+            .HasConversion(
+                settings => settings == null ? null : JsonSerializer.Serialize(settings, RaidSettingsJson.Options),
+                json => json == null ? null : JsonSerializer.Deserialize<GuildRaidSettings>(json, RaidSettingsJson.Options),
+                new ValueComparer<GuildRaidSettings?>(
+                    (left, right) => RaidSettingsJson.Serialize(left) == RaidSettingsJson.Serialize(right),
+                    settings => (RaidSettingsJson.Serialize(settings) ?? string.Empty).GetHashCode(StringComparison.Ordinal),
+                    settings => settings));
         builder.Property(entity => entity.Revision).IsConcurrencyToken();
         builder.Property(entity => entity.CreatedAt).IsRequired();
         builder.Property(entity => entity.UpdatedAt).IsRequired();

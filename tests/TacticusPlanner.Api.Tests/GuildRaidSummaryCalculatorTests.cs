@@ -282,6 +282,25 @@ public sealed class GuildRaidSummaryCalculatorTests
     }
 
     [Fact]
+    public void HitsInTheSameSecondKeepOneLoopOrderWhateverTheReadOrder()
+    {
+        // A Mythic and a Legendary hit finish in the same second: Mythic then Legendary starts a second loop,
+        // Legendary then Mythic does not. The hit id decides, not the order the hits were read in.
+        var mythic = Attack(new Hit("A", "boss", GuildRaidDifficulty.Mythic, 1), 0);
+        var legendary = Attack(new Hit("A", "boss", GuildRaidDifficulty.Legendary, 1), 0);
+        mythic.Id = GuildRaidAttackId.From(Guid.Parse("00000000-0000-0000-0000-000000000001"));
+        legendary.Id = GuildRaidAttackId.From(Guid.Parse("00000000-0000-0000-0000-000000000002"));
+
+        var oneWay = GuildRaidSummaryCalculator.Loops([mythic, legendary]);
+        var otherWay = GuildRaidSummaryCalculator.Loops([legendary, mythic]);
+
+        Assert.Equal(2, oneWay.Max(loop => loop.Loop));
+        Assert.Equal(
+            oneWay.Select(loop => (loop.Loop, loop.Difficulty)),
+            otherWay.Select(loop => (loop.Loop, loop.Difficulty)));
+    }
+
+    [Fact]
     public void EnemiesComeInFightOrderWithEachPrimeUnderItsBoss()
     {
         var attacks = new[]

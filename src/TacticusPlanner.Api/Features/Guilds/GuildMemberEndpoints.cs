@@ -319,13 +319,28 @@ public sealed class SetGuildPlayerNameEndpoint : Endpoint<SetGuildPlayerNameRequ
         // The evaluator reads saved names, so the name is saved first; one transaction keeps it with the claims it
         // verifies, and a conflict on either save answers 409 with nothing stored.
         var evaluator = Resolve<GuildClaimEvaluator>();
+        var attempt = 0;
         var saved = await db.Database.CreateExecutionStrategy().ExecuteAsync(async () =>
         {
+            if (attempt++ > 0)
+            {
+                // A retry starts from the database: the failed attempt's saves were rolled back, but the revisions
+                // they bumped stayed on the tracked entities and would fail as a false concurrency conflict.
+                db.ChangeTracker.Clear();
+                guild = await db.Guilds.Include(entity => entity.Members).SingleAsync(entity => entity.Id == guild.Id, ct);
+                if (await db.GuildPlayers.SingleOrDefaultAsync(entity => entity.Id == player.Id, ct) is not { } reloaded)
+                {
+                    return (bool?)null;
+                }
+
+                player = reloaded;
+            }
+
             await using var transaction = await db.Database.BeginTransactionAsync(ct);
             player.AssignedName = name;
             if (!await GuildManagerAccess.TrySaveAsync(this, db, ct))
             {
-                return false;
+                return (bool?)false;
             }
 
             await evaluator.ApplyAsync(guild, ct);
@@ -337,7 +352,11 @@ public sealed class SetGuildPlayerNameEndpoint : Endpoint<SetGuildPlayerNameRequ
             await transaction.CommitAsync(ct);
             return true;
         });
-        if (saved)
+        if (saved is null)
+        {
+            await this.SendNotFoundProblemAsync(ct);
+        }
+        else if (saved.Value)
         {
             await Send.NoContentAsync(ct);
         }
@@ -512,7 +531,7 @@ public sealed class ConfirmGuildClaimsEndpoint : Endpoint<ConfirmGuildClaimsRequ
                 + "caller was shown, on a player without a name, and not the caller's own; every other one is skipped "
                 + "and left unchanged. A confirmed player gets the claimant's synced Tacticus name when known.";
             summary.Response<ConfirmGuildClaimsResponse>(StatusCodes.Status200OK, "Which members were confirmed and skipped.");
-            summary.Response(StatusCodes.Status400BadRequest, "No claims, or more than 100.");
+            summary.Response(StatusCodes.Status400BadRequest, "No claims, more than 100, or a claim without its ids.");
             summary.Response(StatusCodes.Status401Unauthorized, "The request is missing required identity claims.");
             summary.Response(StatusCodes.Status403Forbidden,
                 "guildVerificationRequired: the caller is not a confirmed Leader or Co-Leader.");
@@ -526,6 +545,13 @@ public sealed class ConfirmGuildClaimsEndpoint : Endpoint<ConfirmGuildClaimsRequ
         if (req.Claims is not { Count: > 0 and <= MaxClaims })
         {
             AddError(request => request.Claims, "Send 1 to 100 claims.");
+            await Send.ErrorsAsync(StatusCodes.Status400BadRequest, ct);
+            return;
+        }
+
+        if (req.Claims.Any(claim => claim?.ProfileClaimId is null))
+        {
+            AddError(request => request.Claims, "Each claim needs a guild member id and a profile claim id.");
             await Send.ErrorsAsync(StatusCodes.Status400BadRequest, ct);
             return;
         }

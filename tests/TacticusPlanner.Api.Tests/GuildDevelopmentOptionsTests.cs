@@ -13,9 +13,9 @@ public sealed class GuildDevelopmentOptionsTests
 {
     [Theory]
     [InlineData("Development", true)]
-    [InlineData("Staging", false)]
+    [InlineData("Staging", true)]
     [InlineData("Production", false)]
-    public void SwitchesAreHonouredOnlyInDevelopment(string environmentName, bool expected)
+    public void SwitchesAreHonouredOutsideProduction(string environmentName, bool expected)
     {
         var configuration = new ConfigurationBuilder()
             .AddInMemoryCollection(new Dictionary<string, string?>
@@ -46,10 +46,9 @@ public sealed class GuildDevelopmentOptionsTests
 
     [Theory]
     [InlineData("Development", true)]
-    [InlineData("Staging", false)]
+    [InlineData("Staging", true)]
     [InlineData("Production", false)]
-    [InlineData("development-like", false)]
-    public void SwitchesReadOffOutsideDevelopmentEvenWhenTheOptionsAreForcedOn(string environmentName, bool expected)
+    public void SwitchesReadOffInProductionEvenWhenTheOptionsAreForcedOn(string environmentName, bool expected)
     {
         var forced = Options.Create(new GuildDevelopmentOptions { SkipLeaderCheck = true, RoleSwitch = true });
 

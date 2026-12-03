@@ -1,3 +1,4 @@
+using TacticusPlanner.Domain.GuildRaids;
 using TacticusPlanner.Domain.Guilds;
 
 namespace TacticusPlanner.Api.Features.Guilds;
@@ -26,14 +27,14 @@ public enum GuildRaidAccess
 public static class GuildRaidAccessPolicy
 {
     public static GuildRaidAccess Effective(GuildMember caller, Guild guild) =>
-        Effective(caller.Role, GuildClaimEvaluator.StateOf(caller), guild.RaidAccessOfficer, guild.RaidAccessMember);
+        Effective(caller, guild.RaidSettings ?? GuildRaidSettings.Default);
 
-    public static GuildRaidAccess Effective(
-        GuildRole role, GuildClaimState claim, GuildRaidAccessLevel officer, GuildRaidAccessLevel member)
+    public static GuildRaidAccess Effective(GuildMember caller, GuildRaidSettings settings) =>
+        Effective(caller.Role, GuildClaimEvaluator.StateOf(caller), settings);
+
+    public static GuildRaidAccess Effective(GuildRole role, GuildClaimState claim, GuildRaidSettings settings)
     {
-        var configured = GuildClaimEvaluator.IsLeader(role)
-            ? GuildRaidAccessLevel.WholeGuild
-            : role == GuildRole.Officer ? officer : member;
+        var configured = settings.AccessOf(role);
         return claim switch
         {
             GuildClaimState.Verified => ToAccess(configured),

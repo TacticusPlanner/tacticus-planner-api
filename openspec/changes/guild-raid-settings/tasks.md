@@ -37,3 +37,14 @@
 ## 7. One migration
 
 - [x] 7.1 The combined PR adds at most one migration, newer than `main`'s newest (AGENTS.md "Database Migrations", `scripts/ci/check-migrations.sh`): remove the branch's six (`AddGuildRaidMembers`, `AddGuildMemberRosterPosition`, `AddGuildRaidAccess`, `AddGuildRaidSettings`, `AddGuildRaidHiddenPages`, `AddGuildRaidPrivacy`; none ran in production), restore `main`'s model snapshot and run `dotnet ef migrations add AddGuildRaidPerformance` once; verify the snapshot is unchanged, `has-pending-model-changes`, the migration-order script and the persistence tests
+
+## 8. Review of #303
+
+- [x] 8.1 Store the settings and the raid access levels as one `raid_settings` jsonb document on `guilds` (`Guild.RaidSettings`), with its own revision and per-role maps keyed by `GuildRole`, written by a compare-and-swap (`GuildRaidSettingsStore`) that never uses the guild's revision; drop the `guild_raid_settings` table, the two access columns and their database defaults; verify persistence tests for a fixed stored document, a round trip with an automatic pick, and the defaults, and an integration test for a roster sync between read and save
+- [x] 8.2 `PUT guild/raid-access` takes the settings revision, answers 409 `concurrency` on a mismatch and returns the new revision; verify an integration test for a stale revision
+- [x] 8.3 Move `GuildRaidPage` and the summary filter enums into Domain, stored by name
+- [x] 8.4 Key `guild_raid_modifiers` by the stored season's id (cascade) and keep the unit at the position; show a text only while that unit holds it; verify a persistence test for season and guild delete and an integration test for a changed unit
+- [x] 8.5 Remove the `GuildRaidPerformance` flag (endpoints, AppHost, test factory, gate test); the API and the apps PR deploy together
+- [x] 8.6 Allow the guild testing switches outside Production, turn them on in `appsettings.Development.json` and a new `appsettings.Staging.json` (not in the AppHost), and make a role reset with nothing remembered sync the roster; verify integration tests for Staging, Production and a reset after a restart
+- [x] 8.7 Skip an unmappable past-season entry instead of the season (`GuildRaidEntryNormalizer.IsValid` checks heroes, enums and timestamps); write the verified-claim invariant once (`GuildMember.Verified`/`IsVerified`) for the claim evaluator and guild delete; give loops and top hits a hit-id tie-breaker; answer 400 for an unknown filter number and a null bulk-confirm item; reload a retried name save so it cannot answer a false 409
+- [x] 8.8 Regenerate the one migration from `main`'s snapshot, rebuild under the en-US culture hook, and run the format check and `dotnet test`

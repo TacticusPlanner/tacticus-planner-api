@@ -19,9 +19,20 @@ internal static class GuildRaidEntryNormalizer
 {
     private const int UserIdSuffixLength = 4;
 
+    /// <summary>Whether <see cref="BuildAttack"/> can map the entry: every field it reads is present and in range,
+    /// and every enum value is one it knows.</summary>
     private static bool IsValid(GuildRaidEntry entry) =>
-        entry.UserId != Guid.Empty && entry.CompletedOn is not null && !string.IsNullOrWhiteSpace(entry.UnitId)
-        && entry.RemainingHp >= 0 && entry.MaxHp >= 0;
+        entry.UserId != Guid.Empty && entry.CompletedOn is { } completed && IsUnixTime(completed)
+        && (entry.StartedOn is not { } started || IsUnixTime(started))
+        && !string.IsNullOrWhiteSpace(entry.UnitId)
+        && entry.RemainingHp >= 0 && entry.MaxHp >= 0
+        && entry.EncounterType is EncounterType.SideBoss or EncounterType.Boss
+        && entry.Rarity is Rarity.Common or Rarity.Uncommon or Rarity.Rare or Rarity.Epic or Rarity.Legendary or Rarity.Mythic
+        && entry.DamageType is DamageType.Bomb or DamageType.Battle
+        && entry.HeroDetails is { } heroes && heroes.All(hero => hero is not null);
+
+    private static bool IsUnixTime(long seconds) =>
+        seconds >= DateTimeOffset.MinValue.ToUnixTimeSeconds() && seconds <= DateTimeOffset.MaxValue.ToUnixTimeSeconds();
 
     public static void Validate(GuildRaidEntry entry)
     {

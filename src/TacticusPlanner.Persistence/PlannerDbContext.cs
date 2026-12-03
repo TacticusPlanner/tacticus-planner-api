@@ -56,7 +56,6 @@ public sealed class PlannerDbContext(
 
     public DbSet<GuildRaidAttack> GuildRaidAttacks => Set<GuildRaidAttack>();
 
-    public DbSet<GuildRaidSettings> GuildRaidSettings => Set<GuildRaidSettings>();
 
     public DbSet<GuildRaidModifier> GuildRaidModifiers => Set<GuildRaidModifier>();
 

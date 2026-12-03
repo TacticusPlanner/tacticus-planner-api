@@ -1,9 +1,6 @@
 using System.Net;
-using Microsoft.EntityFrameworkCore;
-using Microsoft.Extensions.DependencyInjection;
 using TacticusPlanner.Api.Features.Guilds;
 using TacticusPlanner.Domain.Guilds;
-using TacticusPlanner.Persistence;
 using UpstreamRole = TacticusPlanner.TacticusApi.Models.Guild.GuildRole;
 
 namespace TacticusPlanner.Api.IntegrationTests;
@@ -38,22 +35,6 @@ public sealed class GuildRaidAccessTests(PlannerApiFactory factory) : IClassFixt
         var pending = await GuildRaidScenario.GuildOfAsync(coLeader.Client);
         Assert.Equal((GuildRaidAccess.GuildAggregates, GuildRaidAccessLevel.WholeGuild),
             (pending.CallerRaidAccess, pending.RaidAccess.Officer));
-    }
-
-    [Fact]
-    public async Task GuildsRegisteredBeforeTheLevelsReadTheDefaults()
-    {
-        await using var scope = factory.Services.CreateAsyncScope();
-        var db = scope.ServiceProvider.GetRequiredService<PlannerDbContext>();
-        var defaults = await db.Database
-            .SqlQueryRaw<string>(
-                "SELECT column_name || '=' || column_default AS \"Value\" FROM information_schema.columns "
-                + "WHERE table_name = 'guilds' AND column_name LIKE 'raid_access_%' ORDER BY column_name")
-            .ToListAsync(Ct);
-
-        Assert.Equal(
-            ["raid_access_member='OwnAndAggregates'::character varying", "raid_access_officer='WholeGuild'::character varying"],
-            defaults);
     }
 
     [Fact]
@@ -106,12 +87,30 @@ public sealed class GuildRaidAccessTests(PlannerApiFactory factory) : IClassFixt
     }
 
     [Fact]
+    public async Task TheLevelsShareTheSettingsRevision()
+    {
+        var guild = await GuildRaidScenario.CreateAsync(factory, UpstreamRole.MEMBER);
+
+        var saved = await GuildRaidScenario.SetAccessAsync(guild.Leader.Client, "own", "own", revision: 0);
+        Assert.Equal(HttpStatusCode.OK, saved.StatusCode);
+        Assert.Equal(1, (await saved.Content.ReadFromJsonAsync<GuildRaidAccessResponse>(Ct))!.Revision);
+
+        await AssertProblemAsync(
+            await GuildRaidScenario.SetAccessAsync(guild.Leader.Client, "none", "none", revision: 0),
+            HttpStatusCode.Conflict, "concurrency");
+        var settings = await guild.Leader.Client.GetFromJsonAsync<GuildRaidSettingsResponse>("/api/v1/guild/raid/settings", Ct);
+        Assert.Equal(1, settings!.Revision);
+        Assert.Equal(new GuildRaidAccessSettings(GuildRaidAccessLevel.Own, GuildRaidAccessLevel.Own),
+            (await GuildRaidScenario.GuildOfAsync(guild.Leader.Client)).RaidAccess);
+    }
+
+    [Fact]
     public async Task CallerWithoutAGuildCannotSetLevels()
     {
         var (client, _) = await GuildTestHelpers.CreateGuildReadyClientAsync(factory);
 
         await AssertProblemAsync(
-            await client.PutAsJsonAsync("/api/v1/guild/raid-access", new { officer = "own", member = "own" }, Ct),
+            await client.PutAsJsonAsync("/api/v1/guild/raid-access", new { revision = 0, officer = "own", member = "own" }, Ct),
             HttpStatusCode.Conflict, "guildNotLinked");
     }
 

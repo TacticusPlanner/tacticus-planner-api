@@ -118,7 +118,7 @@ public sealed class GuildRaidSummaryTests(PlannerApiFactory factory) : IClassFix
 
         foreach (var query in new[]
         {
-            "encounters=Minions", "damage=Nuke", "kills=Some",
+            "encounters=Minions", "damage=Nuke", "kills=Some", "damage=5", "encounters=-1",
             "bosses=guildBossAvatarMortarion", "bosses=guildBossAvatarMortarion:Godly", "bosses=:Legendary",
         })
         {

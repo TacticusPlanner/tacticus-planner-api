@@ -105,8 +105,20 @@ internal sealed class GuildRaidScenario
     public static async Task<RegisteredGuildResponse> GuildOfAsync(HttpClient client) =>
         (await (await client.GetAsync("/api/v1/guild", Ct)).Content.ReadFromJsonAsync<MyGuildResponse>(Ct))!.Guild!;
 
-    public static Task<HttpResponseMessage> SetAccessAsync(HttpClient client, string? officer, string? member) =>
-        client.PutAsJsonAsync("/api/v1/guild/raid-access", new { officer, member }, Ct);
+    /// <param name="revision">The settings revision to send; the one the caller reads now when omitted.</param>
+    public static async Task<HttpResponseMessage> SetAccessAsync(
+        HttpClient client, string? officer, string? member, long? revision = null)
+    {
+        if (revision is null)
+        {
+            var settings = await client.GetAsync("/api/v1/guild/raid/settings", Ct);
+            revision = settings.IsSuccessStatusCode
+                ? (await settings.Content.ReadFromJsonAsync<GuildRaidSettingsResponse>(Ct))!.Revision
+                : 0;
+        }
+
+        return await client.PutAsJsonAsync("/api/v1/guild/raid-access", new { revision, officer, member }, Ct);
+    }
 
     /// <summary>A season config the catalog has: its encounters decide the hits' bosses and the automatic pick.</summary>
     public const string CatalogConfig = "guild_boss_season_config_1";

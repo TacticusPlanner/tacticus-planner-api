@@ -1,4 +1,5 @@
 using System.Data.Common;
+using System.Diagnostics.CodeAnalysis;
 using System.Net;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.EntityFrameworkCore.Query;
@@ -111,25 +112,17 @@ public sealed partial class GuildRaidEndedSeasonService(
 
         var attacks = new List<GuildRaidAttack>(response.Entries.Count);
         var skipped = 0;
-        try
+        foreach (var entry in response.Entries)
         {
-            foreach (var entry in response.Entries)
+            // One unmappable entry is skipped, never the whole season: the season is read only once.
+            if (TryBuildPastAttack(entry, out var attack))
             {
-                if (GuildRaidEntryNormalizer.TryBuildPastAttack(entry, hashService, out var attack))
-                {
-                    attacks.Add(attack);
-                }
-                else
-                {
-                    skipped++;
-                }
+                attacks.Add(attack);
             }
-        }
-        catch (Exception exception)
-        {
-            // Pure mapping: an unknown enum value, an impossible timestamp or a null where the contract has none.
-            LogSeasonUnreadable(logger, guildId, seasonNumber, exception.GetType().Name);
-            return;
+            else
+            {
+                skipped++;
+            }
         }
 
         try
@@ -295,6 +288,20 @@ public sealed partial class GuildRaidEndedSeasonService(
     {
         var now = timeProvider.GetUtcNow();
         return new DateTimeOffset(now.Ticks - now.Ticks % TimeSpan.TicksPerMicrosecond, TimeSpan.Zero);
+    }
+
+    /// <summary>Maps one past entry; false when it is malformed or holds a value the mapping does not know.</summary>
+    private bool TryBuildPastAttack(GuildRaidEntry entry, [NotNullWhen(true)] out GuildRaidAttack? attack)
+    {
+        try
+        {
+            return GuildRaidEntryNormalizer.TryBuildPastAttack(entry, hashService, out attack);
+        }
+        catch (Exception exception) when (exception is InvalidOperationException or ArgumentException)
+        {
+            attack = null;
+            return false;
+        }
     }
 
     [LoggerMessage(

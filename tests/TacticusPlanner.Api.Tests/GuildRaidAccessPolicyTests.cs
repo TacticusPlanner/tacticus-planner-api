@@ -1,4 +1,5 @@
 using TacticusPlanner.Api.Features.Guilds;
+using TacticusPlanner.Domain.GuildRaids;
 using TacticusPlanner.Domain.Guilds;
 
 namespace TacticusPlanner.Api.Tests;
@@ -59,9 +60,9 @@ public sealed class GuildRaidAccessPolicyTests
     public void OfficersAndMembersReadTheirOwnRolesLevel()
     {
         Assert.Equal(GuildRaidAccess.Own, GuildRaidAccessPolicy.Effective(
-            GuildRole.Officer, GuildClaimState.Verified, GuildRaidAccessLevel.Own, GuildRaidAccessLevel.WholeGuild));
+            GuildRole.Officer, GuildClaimState.Verified, Settings(GuildRaidAccessLevel.Own, GuildRaidAccessLevel.WholeGuild)));
         Assert.Equal(GuildRaidAccess.WholeGuild, GuildRaidAccessPolicy.Effective(
-            GuildRole.Member, GuildClaimState.Verified, GuildRaidAccessLevel.Own, GuildRaidAccessLevel.WholeGuild));
+            GuildRole.Member, GuildClaimState.Verified, Settings(GuildRaidAccessLevel.Own, GuildRaidAccessLevel.WholeGuild)));
     }
 
     [Fact]
@@ -75,5 +76,10 @@ public sealed class GuildRaidAccessPolicyTests
 
     // Officer and Member get the same level, so the role decides only through leadership.
     private static GuildRaidAccess Effective(GuildRole role, GuildClaimState claim, GuildRaidAccessLevel level) =>
-        GuildRaidAccessPolicy.Effective(role, claim, level, level);
+        GuildRaidAccessPolicy.Effective(role, claim, Settings(level, level));
+
+    private static GuildRaidSettings Settings(GuildRaidAccessLevel officer, GuildRaidAccessLevel member) => new()
+    {
+        Access = new Dictionary<GuildRole, GuildRaidAccessLevel> { [GuildRole.Officer] = officer, [GuildRole.Member] = member },
+    };
 }

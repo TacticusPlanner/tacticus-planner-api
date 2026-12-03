@@ -1,5 +1,4 @@
 ﻿using System;
-using System.Collections.Generic;
 using Microsoft.EntityFrameworkCore.Migrations;
 
 #nullable disable
@@ -13,20 +12,10 @@ namespace TacticusPlanner.Persistence.Migrations
         protected override void Up(MigrationBuilder migrationBuilder)
         {
             migrationBuilder.AddColumn<string>(
-                name: "raid_access_member",
+                name: "raid_settings",
                 table: "guilds",
-                type: "character varying(32)",
-                maxLength: 32,
-                nullable: false,
-                defaultValue: "OwnAndAggregates");
-
-            migrationBuilder.AddColumn<string>(
-                name: "raid_access_officer",
-                table: "guilds",
-                type: "character varying(32)",
-                maxLength: 32,
-                nullable: false,
-                defaultValue: "WholeGuild");
+                type: "jsonb",
+                nullable: true);
 
             migrationBuilder.AddColumn<DateTimeOffset>(
                 name: "ended_season_attempted_at",
@@ -128,59 +117,22 @@ namespace TacticusPlanner.Persistence.Migrations
                 name: "guild_raid_modifiers",
                 columns: table => new
                 {
-                    guild_id = table.Column<Guid>(type: "uuid", nullable: false),
-                    season_number = table.Column<int>(type: "integer", nullable: false),
+                    guild_raid_season_id = table.Column<Guid>(type: "uuid", nullable: false),
                     difficulty = table.Column<string>(type: "character varying(32)", maxLength: 32, nullable: false),
                     set = table.Column<int>(type: "integer", nullable: false),
                     encounter_index = table.Column<int>(type: "integer", nullable: false),
+                    unit_set_id = table.Column<string>(type: "character varying(128)", maxLength: 128, nullable: false),
                     text = table.Column<string>(type: "character varying(60)", maxLength: 60, nullable: false),
                     created_at = table.Column<DateTimeOffset>(type: "timestamp with time zone", nullable: false),
                     updated_at = table.Column<DateTimeOffset>(type: "timestamp with time zone", nullable: false)
                 },
                 constraints: table =>
                 {
-                    table.PrimaryKey("pk_guild_raid_modifiers", x => new { x.guild_id, x.season_number, x.difficulty, x.set, x.encounter_index });
+                    table.PrimaryKey("pk_guild_raid_modifiers", x => new { x.guild_raid_season_id, x.difficulty, x.set, x.encounter_index });
                     table.ForeignKey(
-                        name: "fk_guild_raid_modifiers_guilds_guild_id",
-                        column: x => x.guild_id,
-                        principalTable: "guilds",
-                        principalColumn: "id",
-                        onDelete: ReferentialAction.Cascade);
-                });
-
-            migrationBuilder.CreateTable(
-                name: "guild_raid_settings",
-                columns: table => new
-                {
-                    guild_id = table.Column<Guid>(type: "uuid", nullable: false),
-                    revision = table.Column<long>(type: "bigint", nullable: false),
-                    first_page_leaders = table.Column<string>(type: "character varying(32)", maxLength: 32, nullable: false),
-                    first_page_members = table.Column<string>(type: "character varying(32)", maxLength: 32, nullable: false),
-                    hidden_pages_officers = table.Column<List<string>>(type: "text[]", nullable: false, defaultValueSql: "'{}'"),
-                    hidden_pages_members = table.Column<List<string>>(type: "text[]", nullable: false, defaultValueSql: "'{Overview}'"),
-                    team_minimum_players = table.Column<int>(type: "integer", nullable: false, defaultValueSql: "3"),
-                    show_names = table.Column<bool>(type: "boolean", nullable: false, defaultValue: false),
-                    filter_bosses = table.Column<string>(type: "jsonb", nullable: true),
-                    filter_encounters = table.Column<string>(type: "character varying(32)", maxLength: 32, nullable: false),
-                    filter_damage = table.Column<string>(type: "character varying(32)", maxLength: 32, nullable: false),
-                    filter_kills = table.Column<string>(type: "character varying(32)", maxLength: 32, nullable: false),
-                    updated_by_player_id = table.Column<Guid>(type: "uuid", nullable: true),
-                    created_at = table.Column<DateTimeOffset>(type: "timestamp with time zone", nullable: false),
-                    updated_at = table.Column<DateTimeOffset>(type: "timestamp with time zone", nullable: false)
-                },
-                constraints: table =>
-                {
-                    table.PrimaryKey("pk_guild_raid_settings", x => x.guild_id);
-                    table.ForeignKey(
-                        name: "fk_guild_raid_settings_guild_players_updated_by_player_id",
-                        column: x => x.updated_by_player_id,
-                        principalTable: "guild_players",
-                        principalColumn: "id",
-                        onDelete: ReferentialAction.SetNull);
-                    table.ForeignKey(
-                        name: "fk_guild_raid_settings_guilds_guild_id",
-                        column: x => x.guild_id,
-                        principalTable: "guilds",
+                        name: "fk_guild_raid_modifiers_guild_raid_seasons_guild_raid_season_id",
+                        column: x => x.guild_raid_season_id,
+                        principalTable: "guild_raid_seasons",
                         principalColumn: "id",
                         onDelete: ReferentialAction.Cascade);
                 });
@@ -190,31 +142,19 @@ namespace TacticusPlanner.Persistence.Migrations
                 table: "guild_players",
                 columns: new[] { "guild_id", "tacticus_user_id_hash" },
                 unique: true);
-
-            migrationBuilder.CreateIndex(
-                name: "ix_guild_raid_settings_updated_by_player_id",
-                table: "guild_raid_settings",
-                column: "updated_by_player_id");
         }
 
         /// <inheritdoc />
         protected override void Down(MigrationBuilder migrationBuilder)
         {
             migrationBuilder.DropTable(
-                name: "guild_raid_modifiers");
-
-            migrationBuilder.DropTable(
-                name: "guild_raid_settings");
-
-            migrationBuilder.DropTable(
                 name: "guild_players");
 
-            migrationBuilder.DropColumn(
-                name: "raid_access_member",
-                table: "guilds");
+            migrationBuilder.DropTable(
+                name: "guild_raid_modifiers");
 
             migrationBuilder.DropColumn(
-                name: "raid_access_officer",
+                name: "raid_settings",
                 table: "guilds");
 
             migrationBuilder.DropColumn(

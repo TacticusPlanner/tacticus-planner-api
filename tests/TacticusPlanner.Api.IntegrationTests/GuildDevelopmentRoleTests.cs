@@ -1,15 +1,17 @@
 using System.Net;
+using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.DependencyInjection.Extensions;
 using Microsoft.Extensions.Hosting;
 using Microsoft.Extensions.Hosting.Internal;
 using TacticusPlanner.Api.Features.Guilds;
+using TacticusPlanner.Persistence;
 using TacticusPlanner.TacticusApi.Models.Guild;
 using DomainGuildRole = TacticusPlanner.Domain.Guilds.GuildRole;
 
 namespace TacticusPlanner.Api.IntegrationTests;
 
-/// <summary><c>PUT guild/development/role</c>: the Development-only role switch.</summary>
+/// <summary><c>PUT guild/development/role</c>: the role switch for the local stack and staging, never in Production.</summary>
 public sealed class GuildDevelopmentRoleTests
 {
     private static CancellationToken Ct => TestContext.Current.CancellationToken;
@@ -50,19 +52,46 @@ public sealed class GuildDevelopmentRoleTests
     }
 
     [Fact]
-    public async Task OutsideDevelopmentTheSwitchesStayOffEvenWhenConfiguredOn()
+    public async Task AResetTheApiNoLongerRemembersSyncsTheRosterForTheGameRole()
     {
         await using var factory = SwitchOn();
-        factory.ExtraServices = services =>
+        var (client, _) = await RegisteredOfficerAsync(factory);
+        await PickAsync(client, DomainGuildRole.Leader);
+
+        // An API restart forgets the pick and the game role it replaced.
+        using (var scope = factory.Services.CreateScope())
         {
-            services.RemoveAll<IHostEnvironment>();
-            services.AddSingleton<IHostEnvironment>(new HostingEnvironment
-            {
-                EnvironmentName = Environments.Production,
-                ApplicationName = typeof(Program).Assembly.GetName().Name!,
-                ContentRootPath = AppContext.BaseDirectory,
-            });
-        };
+            var profileId = await scope.ServiceProvider.GetRequiredService<PlannerDbContext>().GuildMembers
+                .Where(member => member.ProfileId != null)
+                .Select(member => member.ProfileId!.Value)
+                .SingleAsync(Ct);
+            factory.Services.GetRequiredService<GuildDevelopmentRoles>().Clear(profileId);
+        }
+
+        var game = await PickAsync(client, null);
+
+        Assert.Equal(DomainGuildRole.Officer, game.CallerRole);
+        var stored = (await client.GetFromJsonAsync<MyGuildResponse>("/api/v1/guild", Ct))!.Guild!;
+        Assert.Equal(DomainGuildRole.Officer, stored.CallerRole);
+    }
+
+    [Fact]
+    public async Task InStagingTheConfiguredSwitchesAreOn()
+    {
+        await using var factory = SwitchOn();
+        factory.ExtraServices = services => UseEnvironment(services, Environments.Staging);
+        var (client, _) = await RegisteredOfficerAsync(factory);
+
+        var leader = await PickAsync(client, DomainGuildRole.Leader);
+
+        Assert.Equal(DomainGuildRole.Leader, leader.CallerRole);
+    }
+
+    [Fact]
+    public async Task InProductionTheSwitchesStayOffEvenWhenConfiguredOn()
+    {
+        await using var factory = SwitchOn();
+        factory.ExtraServices = services => UseEnvironment(services, Environments.Production);
         var (client, tacticusUserId) = await GuildTestHelpers.CreateGuildReadyClientAsync(factory);
         var token = $"guild-token-{Guid.NewGuid()}";
         factory.TacticusApi.ConfigureGuildResponse(
@@ -90,6 +119,17 @@ public sealed class GuildDevelopmentRoleTests
     }
 
     private const string Path = "/api/v1/guild/development/role";
+
+    private static void UseEnvironment(IServiceCollection services, string name)
+    {
+        services.RemoveAll<IHostEnvironment>();
+        services.AddSingleton<IHostEnvironment>(new HostingEnvironment
+        {
+            EnvironmentName = name,
+            ApplicationName = typeof(Program).Assembly.GetName().Name!,
+            ContentRootPath = AppContext.BaseDirectory,
+        });
+    }
 
     private static PlannerApiFactory SwitchOn()
     {

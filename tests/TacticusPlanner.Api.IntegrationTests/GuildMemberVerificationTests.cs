@@ -209,6 +209,9 @@ public sealed class GuildMemberVerificationTests(PlannerApiFactory factory) : IC
         Assert.Equal(GuildClaimStatus.Pending, (await ClaimAsync(guild, guild.Members[1])).State);
         Assert.Equal(HttpStatusCode.BadRequest,
             (await guild.Leader.Client.PostAsJsonAsync("/api/v1/guild/members/confirm", new ConfirmGuildClaimsRequest([]), Ct)).StatusCode);
+        Assert.Equal(HttpStatusCode.BadRequest,
+            (await guild.Leader.Client.PostAsJsonAsync("/api/v1/guild/members/confirm", new { claims = new object?[] { null } }, Ct))
+            .StatusCode);
     }
 
     [Fact]

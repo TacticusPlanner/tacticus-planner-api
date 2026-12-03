@@ -1,8 +1,10 @@
 using System.Net;
+using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.DependencyInjection;
 using TacticusPlanner.Api.Features.Guilds;
 using TacticusPlanner.Domain.GuildRaids.Enums;
 using TacticusPlanner.GameCatalog;
+using TacticusPlanner.Persistence;
 using UpstreamRole = TacticusPlanner.TacticusApi.Models.Guild.GuildRole;
 
 namespace TacticusPlanner.Api.IntegrationTests;
@@ -72,6 +74,25 @@ public sealed class GuildRaidModifierTests(PlannerApiFactory factory) : IClassFi
             .ReadFromJsonAsync<GuildRaidModifiersResponse>(Ct))!;
         Assert.Null(cleared.Encounters.Single(item => Same(item, prime)).Text);
         Assert.Equal("+50% crit damage", cleared.Encounters.Single(item => Same(item, boss)).Text);
+    }
+
+    [Fact]
+    public async Task ATextShowsOnlyOnTheUnitItWasWrittenFor()
+    {
+        var (guild, _, _) = await GuildAsync();
+        var boss = Encounters()[0];
+        var text = $"Only for this boss {Guid.NewGuid():N}"[..40];
+        (await SaveAsync(guild.Leader.Client, Season, Change(boss, text))).EnsureSuccessStatusCode();
+
+        // As if the season's configuration had changed and another unit now held the position.
+        using (var scope = factory.Services.CreateScope())
+        {
+            await scope.ServiceProvider.GetRequiredService<PlannerDbContext>().GuildRaidModifiers
+                .Where(modifier => modifier.Text == text)
+                .ExecuteUpdateAsync(setters => setters.SetProperty(modifier => modifier.UnitSetId, "anotherUnit"), Ct);
+        }
+
+        Assert.Null((await ReadAsync(guild.Leader.Client, Season)).Encounters.Single(item => Same(item, boss)).Text);
     }
 
     [Fact]

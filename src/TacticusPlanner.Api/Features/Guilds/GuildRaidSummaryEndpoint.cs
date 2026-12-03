@@ -1,8 +1,8 @@
 using FastEndpoints;
 using Microsoft.EntityFrameworkCore;
 using TacticusPlanner.Api.Features.Auth;
-using TacticusPlanner.Api.Features.FeatureFlags;
 using TacticusPlanner.Domain.GuildRaids;
+using TacticusPlanner.Domain.GuildRaids.Enums;
 using TacticusPlanner.GameCatalog;
 using TacticusPlanner.GameCatalog.Models;
 using TacticusPlanner.Persistence;
@@ -106,6 +106,14 @@ internal static class GuildRaidFilterQuery
             req.Damage ?? GuildRaidDamageFilter.Battle,
             req.Kills ?? GuildRaidKillsFilter.Exclude);
 
+    public const string UnknownFilterMessage = "Encounters, damage and kills take one of their listed values.";
+
+    /// <summary>False when a filter names no value of its enum: query binding also takes any number.</summary>
+    public static bool HasKnownValues(GuildRaidFilterRequest req) =>
+        (req.Encounters is not { } encounters || Enum.IsDefined(encounters))
+        && (req.Damage is not { } damage || Enum.IsDefined(damage))
+        && (req.Kills is not { } kills || Enum.IsDefined(kills));
+
     public const string MalformedBossesMessage =
         "Each boss pick must be <bossId>:<difficulty>, with a difficulty from Common to Mythic.";
 }
@@ -130,7 +138,6 @@ public sealed class GetGuildRaidSummaryEndpoint : Endpoint<GuildRaidSummaryReque
     public override void Configure()
     {
         Get("guild/raid/seasons/{season}/summary");
-        this.RequireFeature(FeatureFlags.FeatureFlags.GuildRaidPerformance);
         Summary(summary =>
         {
             summary.Summary = "Summarizes a stored raid season over a filter, as far as the caller's raid access allows.";
@@ -165,6 +172,13 @@ public sealed class GetGuildRaidSummaryEndpoint : Endpoint<GuildRaidSummaryReque
             return;
         }
 
+        if (!GuildRaidFilterQuery.HasKnownValues(req))
+        {
+            AddError(GuildRaidFilterQuery.UnknownFilterMessage);
+            await Send.ErrorsAsync(StatusCodes.Status400BadRequest, ct);
+            return;
+        }
+
         var db = Resolve<PlannerDbContext>();
         if (await GuildRaidReadAccess.ResolveAsync(
                 this, db, ProcessorState<CurrentUserState>().ProfileId, seasonNumber,
@@ -182,10 +196,8 @@ public sealed class GetGuildRaidSummaryEndpoint : Endpoint<GuildRaidSummaryReque
         var catalogSeason = GuildRaidFilterQuery.CatalogSeason(Resolve<IGameCatalogProvider>(), context.Season);
         var bossOf = GuildRaidBosses.BossOf(attacks, catalogSeason);
         var filter = GuildRaidFilterQuery.Resolve(req, picks, attacks, bossOf, catalogSeason);
-        var privacy = await db.GuildRaidSettings.AsNoTracking()
-            .Where(settings => settings.GuildId == context.Guild.Id)
-            .Select(settings => new GuildRaidPrivacy(settings.TeamMinimumPlayers, settings.ShowNames))
-            .SingleOrDefaultAsync(ct);
+        var settings = context.Guild.RaidSettings ?? GuildRaidSettings.Default;
+        var privacy = new GuildRaidPrivacy(settings.TeamMinimumPlayers, settings.ShowNames);
         var sections = GuildRaidSummaryCalculator.Compute(
             attacks, attack => players[GuildClaimEvaluator.Key(attack.TacticusUserIdHash)], context.Access, filter, bossOf,
             privacy);

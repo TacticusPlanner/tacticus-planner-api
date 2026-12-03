@@ -60,6 +60,7 @@ public sealed class GuildRaidHitsTests(PlannerApiFactory factory) : IClassFixtur
         Assert.False(picked.Filter.Automatic);
         Assert.Equal(80, Assert.Single(picked.Hits).DamageDealt);
         Assert.Equal(HttpStatusCode.BadRequest, (await client.GetAsync(Path(115) + "?bosses=Magnus", Ct)).StatusCode);
+        Assert.Equal(HttpStatusCode.BadRequest, (await client.GetAsync(Path(115) + "?kills=7", Ct)).StatusCode);
     }
 
     [Fact]

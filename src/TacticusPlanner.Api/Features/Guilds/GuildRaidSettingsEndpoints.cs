@@ -1,9 +1,6 @@
-using System.Text.Json.Serialization;
 using FastEndpoints;
 using Microsoft.EntityFrameworkCore;
-using Npgsql;
 using TacticusPlanner.Api.Features.Auth;
-using TacticusPlanner.Api.Features.FeatureFlags;
 using TacticusPlanner.Api.Http;
 using TacticusPlanner.Domain.GuildRaids;
 using TacticusPlanner.Domain.GuildRaids.Enums;
@@ -11,39 +8,6 @@ using TacticusPlanner.Domain.Guilds;
 using TacticusPlanner.Persistence;
 
 namespace TacticusPlanner.Api.Features.Guilds;
-
-/// <summary>A Guild Raid page a role group can land on. Every handout page is listed, built or not; the client picks
-/// a fallback for one it lacks.</summary>
-[JsonConverter(typeof(JsonStringEnumConverter<GuildRaidPage>))]
-public enum GuildRaidPage
-{
-    [JsonStringEnumMemberName("overview")]
-    Overview,
-
-    [JsonStringEnumMemberName("yourOverview")]
-    YourOverview,
-
-    [JsonStringEnumMemberName("damage")]
-    Damage,
-
-    [JsonStringEnumMemberName("leaderboard")]
-    Leaderboard,
-
-    [JsonStringEnumMemberName("loops")]
-    Loops,
-
-    [JsonStringEnumMemberName("performance")]
-    Performance,
-
-    [JsonStringEnumMemberName("history")]
-    History,
-
-    [JsonStringEnumMemberName("tokens")]
-    Tokens,
-
-    [JsonStringEnumMemberName("readiness")]
-    Readiness,
-}
 
 /// <param name="Leaders">For Leaders, Co-Leaders and Officers.</param>
 /// <param name="Members">For Members.</param>
@@ -65,8 +29,9 @@ public sealed record GuildRaidPrivacy(int TeamMinimumPlayers, bool ShowNames)
     public const int MinTeamMinimumPlayers = 1;
     public const int MaxTeamMinimumPlayers = 10;
 
-    /// <summary>A team three players used, and no names.</summary>
-    public static readonly GuildRaidPrivacy Default = new(3, false);
+    /// <summary>What a guild with nothing stored hides (<see cref="GuildRaidSettings.Default"/>).</summary>
+    public static readonly GuildRaidPrivacy Default =
+        new(GuildRaidSettings.Default.TeamMinimumPlayers, GuildRaidSettings.Default.ShowNames);
 }
 
 /// <param name="Bosses">The default boss × rarity pairs; <see langword="null"/> for the summary's automatic pick.</param>
@@ -95,56 +60,45 @@ public sealed record GuildRaidSettingsResponse(
     DateTimeOffset? UpdatedAt,
     GuildRaidSettingsChange? UpdatedBy);
 
-/// <summary>Maps the stored row to and from the contract, with the defaults for a guild without one.</summary>
+/// <summary>Maps the stored document to the contract.</summary>
 internal static class GuildRaidSettingsView
 {
-    public static readonly GuildRaidFirstPage DefaultFirstPage = new(GuildRaidPage.Overview, GuildRaidPage.YourOverview);
-
-    /// <summary>The guild Overview is for leaders and Officers until a leader shows it to Members.</summary>
-    public static readonly GuildRaidHiddenPages DefaultHiddenPages = new([], [GuildRaidPage.Overview]);
-
-    public static readonly GuildRaidDefaultFilter DefaultFilter = new(
-        null, GuildRaidEncounterFilter.All, GuildRaidDamageFilter.Battle, GuildRaidKillsFilter.Exclude);
-
-    /// <param name="settings">The stored row with <see cref="GuildRaidSettings.UpdatedByPlayer"/> loaded, or
-    /// <see langword="null"/> for the defaults.</param>
-    public static GuildRaidSettingsResponse Response(Guild guild, GuildMember caller, GuildRaidSettings? settings)
-    {
-        if (settings is null)
-        {
-            return new GuildRaidSettingsResponse(
-                DefaultFirstPage, DefaultHiddenPages, GuildRaidPrivacy.Default, DefaultFilter, 0, null, null);
-        }
-
-        var updatedBy = settings.UpdatedByPlayer is { } player
-            ? new GuildRaidSettingsChange(
-                player.Id.Value,
-                GuildRaidPlayers.Resolve([player], guild.Members, caller.TacticusUserIdHash).Values.Single().Label)
-            : null;
-
-        return new GuildRaidSettingsResponse(
-            new GuildRaidFirstPage(
-                Parse(settings.FirstPageLeaders, DefaultFirstPage.Leaders),
-                Parse(settings.FirstPageMembers, DefaultFirstPage.Members)),
-            new GuildRaidHiddenPages(Pages(settings.HiddenPagesOfficers), Pages(settings.HiddenPagesMembers)),
+    /// <param name="updatedBy">The player <see cref="GuildRaidSettings.UpdatedByPlayerId"/> names, when still in the
+    /// guild.</param>
+    public static GuildRaidSettingsResponse Response(
+        Guild guild, GuildMember caller, GuildRaidSettings settings, GuildPlayer? updatedBy) =>
+        new(
+            new GuildRaidFirstPage(settings.FirstPageOf(GuildRole.Leader), settings.FirstPageOf(GuildRole.Member)),
+            new GuildRaidHiddenPages(settings.HiddenPagesOf(GuildRole.Officer), settings.HiddenPagesOf(GuildRole.Member)),
             new GuildRaidPrivacy(settings.TeamMinimumPlayers, settings.ShowNames),
             new GuildRaidDefaultFilter(
                 settings.FilterBosses?.Select(pick => new GuildRaidBossPick(pick.BossId, pick.Difficulty)).ToList(),
-                Parse(settings.FilterEncounters, DefaultFilter.Encounters),
-                Parse(settings.FilterDamage, DefaultFilter.Damage),
-                Parse(settings.FilterKills, DefaultFilter.Kills)),
+                settings.FilterEncounters,
+                settings.FilterDamage,
+                settings.FilterKills),
             settings.Revision,
             settings.UpdatedAt,
-            updatedBy);
-    }
+            updatedBy is null
+                ? null
+                : new GuildRaidSettingsChange(
+                    updatedBy.Id.Value,
+                    GuildRaidPlayers.Resolve([updatedBy], guild.Members, caller.TacticusUserIdHash).Values.Single().Label));
 
-    /// <summary>The stored pages this API still knows, in rail order.</summary>
-    private static List<GuildRaidPage> Pages(IEnumerable<string> stored) =>
-        [.. stored.Select(value => Enum.TryParse<GuildRaidPage>(value, out var page) ? page : (GuildRaidPage?)null)
-            .OfType<GuildRaidPage>().Distinct().Order()];
+    /// <summary>The caller's guild player, recorded as who saved last.</summary>
+    public static async Task<GuildPlayer?> SavedByAsync(
+        PlannerDbContext db, GuildId guildId, GuildMember caller, CancellationToken ct) =>
+        caller.TacticusUserIdHash is { } hash
+            ? await db.GuildPlayers.AsNoTracking()
+                .SingleOrDefaultAsync(player => player.GuildId == guildId && player.TacticusUserIdHash == hash, ct)
+            : null;
 
-    private static T Parse<T>(string value, T fallback)
-        where T : struct, Enum => Enum.TryParse<T>(value, out var parsed) ? parsed : fallback;
+    /// <summary>The guild player who saved last, unless they have left the guild's players since.</summary>
+    public static async Task<GuildPlayer?> UpdatedByAsync(
+        PlannerDbContext db, GuildId guildId, GuildRaidSettings settings, CancellationToken ct) =>
+        settings.UpdatedByPlayerId is { } id
+            ? await db.GuildPlayers.AsNoTracking()
+                .SingleOrDefaultAsync(player => player.Id == GuildPlayerId.From(id) && player.GuildId == guildId, ct)
+            : null;
 }
 
 public sealed class GetGuildRaidSettingsEndpoint : EndpointWithoutRequest<GuildRaidSettingsResponse>
@@ -152,7 +106,6 @@ public sealed class GetGuildRaidSettingsEndpoint : EndpointWithoutRequest<GuildR
     public override void Configure()
     {
         Get("guild/raid/settings");
-        this.RequireFeature(FeatureFlags.FeatureFlags.GuildRaidPerformance);
         Summary(summary =>
         {
             summary.Summary = "Reads the guild's Guild Raid settings: the first page and the hidden pages per role group, "
@@ -177,10 +130,9 @@ public sealed class GetGuildRaidSettingsEndpoint : EndpointWithoutRequest<GuildR
 
         var (guild, caller) = linked;
 
-        var settings = await db.GuildRaidSettings.AsNoTracking()
-            .Include(entity => entity.UpdatedByPlayer)
-            .SingleOrDefaultAsync(entity => entity.GuildId == guild.Id, ct);
-        await Send.OkAsync(GuildRaidSettingsView.Response(guild, caller, settings), ct);
+        var settings = guild.RaidSettings ?? GuildRaidSettings.Default;
+        var updatedBy = await GuildRaidSettingsView.UpdatedByAsync(db, guild.Id, settings, ct);
+        await Send.OkAsync(GuildRaidSettingsView.Response(guild, caller, settings, updatedBy), ct);
     }
 }
 
@@ -229,7 +181,6 @@ public sealed class SetGuildRaidSettingsEndpoint : Endpoint<SetGuildRaidSettings
     public override void Configure()
     {
         Put("guild/raid/settings");
-        this.RequireFeature(FeatureFlags.FeatureFlags.GuildRaidPerformance);
         Summary(summary =>
         {
             summary.Summary = "Replaces the guild's Guild Raid settings.";
@@ -266,63 +217,47 @@ public sealed class SetGuildRaidSettingsEndpoint : Endpoint<SetGuildRaidSettings
 
         var (guild, caller) = access;
 
-        var settings = await db.GuildRaidSettings.SingleOrDefaultAsync(entity => entity.GuildId == guild.Id, ct);
-        if (req.Revision != (settings?.Revision ?? 0))
-        {
-            await SendConcurrencyAsync(ct);
-            return;
-        }
+        var savedBy = await GuildRaidSettingsView.SavedByAsync(db, guild.Id, caller, ct);
+        var (firstPage, hiddenPages, privacy, filter) = (req.FirstPage!, req.HiddenPages!, req.Privacy!, req.DefaultFilter!);
+        var now = Resolve<TimeProvider>().GetUtcNow();
 
-        var (firstPage, filter) = (req.FirstPage!, req.DefaultFilter!);
-        if (settings is null)
-        {
-            settings = new GuildRaidSettings
-            {
-                GuildId = guild.Id,
-                FirstPageLeaders = string.Empty,
-                FirstPageMembers = string.Empty,
-                FilterEncounters = string.Empty,
-                FilterDamage = string.Empty,
-                FilterKills = string.Empty,
-            };
-            db.GuildRaidSettings.Add(settings);
-        }
-
-        settings.FirstPageLeaders = firstPage.Leaders!.Value.ToString();
-        settings.FirstPageMembers = firstPage.Members!.Value.ToString();
-        settings.HiddenPagesOfficers = [.. req.HiddenPages!.Officers!.Order().Select(page => page.ToString())];
-        settings.HiddenPagesMembers = [.. req.HiddenPages.Members!.Order().Select(page => page.ToString())];
-        settings.TeamMinimumPlayers = req.Privacy!.TeamMinimumPlayers!.Value;
-        settings.ShowNames = req.Privacy.ShowNames!.Value;
-        settings.FilterBosses = filter.Bosses?.Select(pick => new GuildRaidSettingsBossPick(pick.BossId!.Trim(), pick.Difficulty!.Value))
-            .ToList();
-        settings.FilterEncounters = filter.Encounters!.Value.ToString();
-        settings.FilterDamage = filter.Damage!.Value.ToString();
-        settings.FilterKills = filter.Kills!.Value.ToString();
-        settings.UpdatedByPlayer = caller.TacticusUserIdHash is { } hash
-            ? await db.GuildPlayers.SingleOrDefaultAsync(player => player.GuildId == guild.Id && player.TacticusUserIdHash == hash, ct)
-            : null;
-        settings.UpdatedByPlayerId = settings.UpdatedByPlayer?.Id;
         // A save always counts as a change, so the revision and the time move even when every value is the same.
-        if (db.Entry(settings).State == EntityState.Unchanged)
+        var saved = await GuildRaidSettingsStore.UpdateAsync(db, guild.Id, current => current.Revision != req.Revision
+            ? null
+            : current with
+            {
+                Revision = current.Revision + 1,
+                UpdatedAt = now,
+                UpdatedByPlayerId = savedBy?.Id.Value,
+                FirstPage = new Dictionary<GuildRole, GuildRaidPage>
+                {
+                    [GuildRole.Leader] = firstPage.Leaders!.Value,
+                    [GuildRole.CoLeader] = firstPage.Leaders.Value,
+                    [GuildRole.Officer] = firstPage.Leaders.Value,
+                    [GuildRole.Member] = firstPage.Members!.Value,
+                },
+                HiddenPages = new Dictionary<GuildRole, IReadOnlyList<GuildRaidPage>>
+                {
+                    [GuildRole.Officer] = [.. hiddenPages.Officers!.Order()],
+                    [GuildRole.Member] = [.. hiddenPages.Members!.Order()],
+                },
+                TeamMinimumPlayers = privacy.TeamMinimumPlayers!.Value,
+                ShowNames = privacy.ShowNames!.Value,
+                FilterBosses = filter.Bosses?
+                    .Select(pick => new GuildRaidSettingsBossPick(pick.BossId!.Trim(), pick.Difficulty!.Value))
+                    .ToList(),
+                FilterEncounters = filter.Encounters!.Value,
+                FilterDamage = filter.Damage!.Value,
+                FilterKills = filter.Kills!.Value,
+            }, ct);
+        if (saved is null)
         {
-            db.Entry(settings).State = EntityState.Modified;
-        }
-
-        try
-        {
-            await db.SaveChangesAsync(ct);
-        }
-        catch (Exception exception) when (exception is DbUpdateConcurrencyException
-            || exception is DbUpdateException { InnerException: PostgresException { SqlState: PostgresErrorCodes.UniqueViolation } })
-        {
-            // Another leader saved first: a newer revision, or the first row inserted meanwhile.
-            db.ChangeTracker.Clear();
+            // Another leader saved first.
             await SendConcurrencyAsync(ct);
             return;
         }
 
-        await Send.OkAsync(GuildRaidSettingsView.Response(guild, caller, settings), ct);
+        await Send.OkAsync(GuildRaidSettingsView.Response(guild, caller, saved, savedBy), ct);
     }
 
     private Task SendConcurrencyAsync(CancellationToken ct) =>

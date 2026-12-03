@@ -1,6 +1,7 @@
 using System.Text.Json.Serialization;
 using Microsoft.EntityFrameworkCore;
 using TacticusPlanner.Api.Http;
+using TacticusPlanner.Domain.GuildRaids;
 using TacticusPlanner.Domain.Guilds;
 using TacticusPlanner.Persistence;
 
@@ -40,7 +41,7 @@ public static class GuildProjection
             canManageMembers
                 ? guild.Members.Count(member => GuildClaimEvaluator.StateOf(member) == GuildClaimState.Pending)
                 : 0,
-            GuildRaidAccessSettings.Of(guild),
+            GuildRaidAccessSettings.Of(guild.RaidSettings ?? GuildRaidSettings.Default),
             GuildRaidAccessPolicy.Effective(callerMember, guild)
         );
     }

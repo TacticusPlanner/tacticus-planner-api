@@ -1,6 +1,6 @@
 ## Context
 
-See proposal.md for why. The raid access levels from `guild-raid-access` are two columns on `guilds`, written by `PUT guild/raid-access` behind `GuildManagerAccess` (verified Leader or Co-Leader, 409 `concurrency` through the guild's revision). The summary and hits reads parse `{season}` (a number or `latest`) with `GuildRaidFilterQuery.TryParseSeason`, gate on `GuildRaidAccessPolicy`, and list encounters from the catalog season config through `GuildRaidBosses`. The player labels guildmates see come from the guild player registry (assigned name, else synced name, else a masked id).
+See proposal.md for why. `guild-raid-access` stored the raid access levels as two columns on `guilds`, written by `PUT guild/raid-access` behind `GuildManagerAccess` (verified Leader or Co-Leader) with no client revision; this change moves them into the settings document below. The summary and hits reads parse `{season}` (a number or `latest`) with `GuildRaidFilterQuery.TryParseSeason`, gate on `GuildRaidAccessPolicy`, and list encounters from the catalog season config through `GuildRaidBosses`. The player labels guildmates see come from the guild player registry (assigned name, else synced name, else a masked id).
 
 Companion: `tacticus-planner-apps` change `guild-raid-settings`. The shared contract is the four endpoints below and their OpenAPI shapes.
 
@@ -14,26 +14,37 @@ Companion: `tacticus-planner-apps` change `guild-raid-settings`. The shared cont
 **Non-Goals:**
 
 - Token and readiness settings: stored with Slice 6b, next to the pages that read them.
-- Folding the raid access levels into these settings: they stay in `guild-raid-access`, which is in flight with its own spec and endpoint.
+- Merging the raid access endpoint into the settings write: `PUT guild/raid-access` keeps its own request, but the levels are stored in the settings document and share its revision.
 - Applying the default filters on the server: the summary and hits reads keep treating absent parameters as the automatic pick. The client reads the defaults and always sends an explicit filter (see apps design).
 
 ## Decisions
 
-### Own tables, not more columns on `guilds`
+### One jsonb document on `guilds`
 
-`guild_raid_settings` has one row per guild: `guild_id` is the PK and an FK with cascade delete. It holds `revision` (the concurrency token), `first_page_leaders` and `first_page_members` (strings, max 32), `filter_bosses` (jsonb list of `{ bossId, difficulty }`, or null for automatic), `filter_encounters`, `filter_damage`, `filter_kills` (strings), `updated_at`, and `updated_by_player_id`. That last one is an FK to `guild_players` with set-null on delete.
+The settings are always read and written whole, so they are one nullable `raid_settings` jsonb column on `guilds` (`Guild.RaidSettings`, a Domain record), not a table of columns (review-guidelines §2a). Null means nothing is stored: the defaults, with revision 0. The defaults live once, in the Domain record; there are no database defaults.
 
-`guild_raid_modifiers` has one row per guild, season number, difficulty, set and encounter index. The key is unique, the `text` is at most 60 characters, and `guild_id` cascades.
+The document holds its own `revision`, `updatedAt` and `updatedByPlayerId`, the raid access levels, and the settings. Every per-role value is a map keyed by `GuildRole` (`access`, `firstPage`, `hiddenPages`), so a new in-game role needs an enum value but no migration. The access and hidden-page maps hold Officers and Members only, because Leaders and Co-Leaders always read the whole guild and see every page; `firstPage.leaders` in the contract is stored for Leader, Co-Leader and Officer. `filterBosses` stays null for the automatic pick, apart from any list. `updatedByPlayerId` is not a foreign key: a removed player reads as nobody.
+
+Both writes go through `GuildRaidSettingsStore`: read the document, apply the change, and `ExecuteUpdate` it only where the column still holds the document read (a jsonb equality compare-and-swap), retrying a few times when another write slipped in. The guild row's own revision is never used, so a roster sync (which saves the guild) cannot fail a settings save, and a settings save cannot fail a sync.
 
 Alternatives considered:
-- **Columns on `guilds`:** would put the settings' revision on the guild, so a roster sync would conflict with a settings save. A separate revision keeps them apart.
-- **One jsonb document for everything:** would make the modifiers hard to key and validate.
+- **A `guild_raid_settings` table, as first built:** nothing queries, joins or indexes the fields on their own, and a column per role group needs a migration for every new role.
+- **Sharing the guild's revision:** any sync would make a settings save answer 409.
+- **An owned JSON type:** cannot keep the automatic pick (null) apart from an empty list.
 
-A missing settings row means the defaults, with revision 0. The first save inserts the row; a save that loses the insert race answers 409 `concurrency`, like a stale revision. No backfill is needed.
+### One revision for the settings and the access levels
 
-### Pages and filter values are enums stored as strings
+The levels are part of the document, so `PUT guild/raid-access` takes the settings `revision` like `PUT guild/raid/settings`, answers 409 `concurrency` on a mismatch, moves the revision, records the last change, and returns the new revision. A write without a revision next to one with it would let the two cards overwrite each other unseen.
 
-The page enum lists all nine handout pages now, so Slice 6 needs no migration or contract change to offer them. Those summary types live in the API project, so the domain entity stores plain strings. The endpoints map them to and from the summary's existing `GuildRaidEncounterFilter`, `GuildRaidDamageFilter`, `GuildRaidKillsFilter` and `GuildRaidBossPick`. The contract therefore uses the summary's exact values, and the web passes a stored default straight into a summary read.
+### Pages and filter values are Domain enums, stored by name
+
+`GuildRaidPage`, `GuildRaidEncounterFilter`, `GuildRaidDamageFilter` and `GuildRaidKillsFilter` live in `TacticusPlanner.Domain` and the document stores them by name (pages by their wire ids). A persistence test reads a fixed stored document back, so renaming a member without a data migration fails a test instead of resetting every guild's choices. The page enum lists all nine handout pages now, so Slice 6 needs no migration or contract change to offer them. The contract uses the summary's exact values, so the web passes a stored default straight into a summary read.
+
+### Modifiers belong to their season
+
+`guild_raid_modifiers` has one row per stored season (`guild_raid_season_id`, a foreign key with cascade delete), difficulty, set and encounter index, with the `text` (at most 60 characters) and the `unit_set_id` at that position when it was saved. The text goes with its season, and with the guild through it.
+
+A position names an encounter only through the season's configuration, which a later read can replace. The read shows a text only while the unit it was saved for still holds the position, so a text never moves to another boss; a config change hides it instead.
 
 ### Modifiers keyed by position, listed from the catalog
 
@@ -48,7 +59,7 @@ An encounter is `(difficulty, set, encounterIndex)`, the same position the summa
 
 ### Concurrency
 
-The settings write compares the request's `revision` with the stored one before changing anything, then saves. EF's concurrency token catches the race in between. Both cases answer 409 `concurrency` through `GuildManagerAccess.TrySaveAsync`. The modifiers write is a merge inside one transaction: it upserts each listed encounter's row and deletes the row of one whose text is blank, leaving the rest untouched. The web saves a field on its own (the apps style guide saves settings as they change), so a replace-all would let one leader's save wipe another's edits elsewhere. On the same encounter the later save wins, which suits free-text notes.
+The settings and access writes compare the request's `revision` with the stored one inside the compare-and-swap above; a mismatch, or other writes winning every retry, answers 409 `concurrency`. The modifiers write is a merge inside one transaction: it upserts each listed encounter's row and deletes the row of one whose text is blank, leaving the rest untouched. The web saves a field on its own (the apps style guide saves settings as they change), so a replace-all would let one leader's save wipe another's edits elsewhere. On the same encounter the later save wins, which suits free-text notes.
 
 ### The automatic pick is the loop
 
@@ -67,9 +78,10 @@ The summary groups hits by `(difficulty, set, encounterIndex)`, the same positio
 - [A web build that still keys enemies by unit set] → it reads the new shape, since the fields are additive, but pools same-unit slots again. The companion apps change switches its key in the same release.
 - [A boss pair saved as a default does not exist in a later season] → it matches nothing there. The client shows that season's automatic pick and flags the stale default in the settings.
 - [A catalog season config disappears] → the modifiers read lists no encounters, and the rows stay until the guild is deleted. This is rare and harmless.
-- [`updatedBy` points at a player removed from the registry] → set-null makes the last change read as unknown instead of failing.
+- [`updatedBy` points at a player removed from the registry] → the read finds no player and the last change reads as unknown instead of failing.
+- [A stored document holds an enum name the code no longer has] → reading the guild fails loudly. The persistence test that reads a fixed document guards renames.
 
 ## Migration Plan
 
-- **Migration:** one migration, generated with `dotnet ef migrations add AddGuildRaidSettings`, creates both tables, their keys, the unique index and the FKs. It needs no data migration or backfill. Rolling back means reverting the migration, which only drops the two new tables.
+- **Migration:** part of the PR's one migration, `AddGuildRaidPerformance` (generated with `dotnet ef migrations add`): the `raid_settings` jsonb column on `guilds` and the `guild_raid_modifiers` table. No data migration or backfill: nothing ran in production.
 - **OpenAPI artifact:** regenerated under the en-US culture hook, then the companion apps change pulls it.

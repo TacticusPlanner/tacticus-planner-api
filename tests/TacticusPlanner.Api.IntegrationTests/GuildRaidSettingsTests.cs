@@ -32,8 +32,8 @@ public sealed class GuildRaidSettingsTests(PlannerApiFactory factory) : IClassFi
             Assert.Equal(
                 new GuildRaidDefaultFilter(null, GuildRaidEncounterFilter.All, GuildRaidDamageFilter.Battle, GuildRaidKillsFilter.Exclude),
                 settings.DefaultFilter);
-            Assert.Equal((0L, (DateTimeOffset?)null, (GuildRaidSettingsChange?)null),
-                (settings.Revision, settings.UpdatedAt, settings.UpdatedBy));
+            // The access save above is a save of the settings, so the revision moved; every other value is a default.
+            Assert.Equal(1L, settings.Revision);
         }
 
         // The page ids go out in camel case, as the contract lists them.
@@ -90,6 +90,17 @@ public sealed class GuildRaidSettingsTests(PlannerApiFactory factory) : IClassFi
 
         Assert.Equal((GuildRaidPage.Damage, 1L),
             ((await ReadAsync(guild.Leader.Client)).FirstPage.Members, (await ReadAsync(guild.Leader.Client)).Revision));
+    }
+
+    [Fact]
+    public async Task ARosterSyncBetweenReadAndSaveDoesNotFailTheSave()
+    {
+        var guild = await GuildRaidScenario.CreateAsync(factory, UpstreamRole.MEMBER);
+        var read = await ReadAsync(guild.Leader.Client);
+
+        await guild.SyncAsync();
+
+        Assert.Equal(HttpStatusCode.OK, (await SaveAsync(guild.Leader.Client, Body(read.Revision, members: "damage"))).StatusCode);
     }
 
     [Fact]

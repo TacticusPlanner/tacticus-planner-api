@@ -1,3 +1,4 @@
+using System.Linq.Expressions;
 using TacticusPlanner.Domain.Common;
 using TacticusPlanner.Domain.Profiles;
 
@@ -58,6 +59,13 @@ public class GuildMember : BaseEntity<GuildMemberId>, IRevisionedEntity
     /// <see cref="ProfileId"/>, so any path that changes or severs the link ends verification at once.</summary>
     public ProfileId? VerifiedProfileId { get; set; }
 
+    /// <summary>The one definition of a verified claim (<see cref="VerifiedProfileId"/> equals the linked
+    /// <see cref="ProfileId"/>), for queries. In memory, use <see cref="IsVerified"/>.</summary>
+    public static readonly Expression<Func<GuildMember, bool>> Verified =
+        member => member.ProfileId != null && member.VerifiedProfileId == member.ProfileId;
+
+    private static readonly Func<GuildMember, bool> VerifiedCheck = Verified.Compile();
+
     public GuildClaimVerificationMethod? VerificationMethod { get; set; }
 
     public DateTimeOffset? VerifiedAt { get; set; }
@@ -65,6 +73,9 @@ public class GuildMember : BaseEntity<GuildMemberId>, IRevisionedEntity
     /// <summary>The profile whose claim on this member a leader rejected; rejected only while it equals
     /// <see cref="ProfileId"/>.</summary>
     public ProfileId? RejectedProfileId { get; set; }
+
+    /// <summary>Whether the claim on this member is verified; see <see cref="Verified"/>.</summary>
+    public bool IsVerified() => VerifiedCheck(this);
 
     public virtual Guild? Guild { get; set; }
 
