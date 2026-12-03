@@ -1,6 +1,6 @@
 ## Purpose
 
-The guild-wide Guild Raid defaults that a guild's Leaders and Co-Leaders set for everyone (the first page and the hidden pages per role group, and the default filters), and the per-season boss and prime modifiers a guild records.
+The guild-wide Guild Raid defaults that a guild's Leaders and Co-Leaders set for everyone (the first page and the hidden pages per role group, what the summary hides, and the default filters).
 
 ## ADDED Requirements
 
@@ -101,68 +101,12 @@ A boss pair is not checked against the guild's stored seasons: it names a boss a
 - **WHEN** the guild's roster syncs and the Leader then saves with revision 3
 - **THEN** the response is 200 and the revision is 4
 
-### Requirement: A season's modifiers list its Legendary and Mythic encounters
+### Requirement: Settings go with the guild
 
-`GET guild/raid/seasons/{season}/modifiers`, with `{season}` a stored season number or `latest` (the newest stored season), SHALL answer 200 with `{ season, encounters }`. `encounters` lists every encounter of the season's Legendary and Mythic sets, from the season's catalog config, in fight order (difficulty, then set, then encounter index). Each item is `{ difficulty, set, encounterIndex, encounterType, unitSetId, text }`, with `text` the stored modifier or `null`. The server sends ids only; names and portraits are the client's.
-
-It SHALL answer to a caller whose effective raid access is not `None`, and SHALL answer:
-
-- 403 `guildRaidAccessDenied` when the caller's access is `None`;
-- 404 `guildRaidSeasonNotFound` when the season is not stored for the guild (or none is, for `latest`);
-- 404 when the caller's profile is not provisioned; 409 `guildNotLinked` when no registered guild is linked.
-
-A season whose config the catalog no longer has SHALL list no encounters and keep its stored texts unread. A text SHALL show only while the unit it was saved for still holds its position, so a changed season config never moves a text to another boss. It SHALL NOT call the Tacticus API.
-
-#### Scenario: Latest season
-
-- **GIVEN** a guild whose newest stored season is 114, with a modifier on Legendary set 2's boss
-- **WHEN** a Member with `OwnAndAggregates` reads `GET guild/raid/seasons/latest/modifiers`
-- **THEN** the response lists season 114's Legendary and Mythic encounters in fight order, that boss with its text and every other encounter with `null`
-
-#### Scenario: No access
-
-- **WHEN** a Member whose access is `None` reads the modifiers
-- **THEN** the response is 403 `guildRaidAccessDenied`
-
-#### Scenario: The season config changed
-
-- **GIVEN** a text saved on Legendary set 2's boss, and a later read that gives the season a config with another unit at that position
-- **WHEN** a Member reads the modifiers
-- **THEN** that encounter's `text` is `null`
-
-### Requirement: Confirmed leaders change a season's modifiers
-
-`PUT guild/raid/seasons/{season}/modifiers` with `{ modifiers: [{ difficulty, set, encounterIndex, text }] }` SHALL set the text of each listed encounter, leave every other encounter of the season as stored, and answer 200 with the season's modifiers as `GET` returns them. The list SHALL hold at least one item. A text SHALL be trimmed; a blank text clears that encounter. Only a verified Leader or Co-Leader SHALL write. It SHALL answer:
-
-- 400 when the list is empty, or an item names an encounter that is not one of the season's Legendary or Mythic encounters, names one twice, or has a text over 60 characters or with control characters; storing nothing;
-- 403 `guildVerificationRequired` for any other caller;
-- 404 `guildRaidSeasonNotFound` when the season is not stored; 404 when the profile is not provisioned; 409 `guildNotLinked` when no guild is linked.
-
-Copying a previous season's texts is the client's: it reads that season and sends the texts for the encounters both seasons share in one request. A request changes only what it lists, so two leaders editing different encounters never overwrite each other; on the same encounter the later save wins.
-
-#### Scenario: Leader types a modifier
-
-- **GIVEN** a verified Co-Leader and stored season 114
-- **WHEN** they send `{ difficulty: "Legendary", set: 2, encounterIndex: 0, text: " +50% crit damage " }`
-- **THEN** the response is 200 and that encounter's text is "+50% crit damage"; every other encounter of season 114 keeps its stored text
-
-#### Scenario: Two leaders, two encounters
-
-- **GIVEN** stored season 114 with no modifiers
-- **WHEN** one Leader sends the boss's text and another then sends only the left prime's
-- **THEN** both texts are stored
-
-#### Scenario: Text too long
-
-- **WHEN** a verified Leader sends a 61-character text
-- **THEN** the response is 400 and the season's texts are unchanged
-
-### Requirement: Settings and modifiers go with the guild
-
-Deleting a guild's registration SHALL delete its Guild Raid settings and every modifier of every season. Deleting a stored season SHALL delete its modifiers. Deleting an account SHALL NOT delete them: `updatedBy` names a guild player, which outlives the account as guild data does.
+Deleting a guild's registration SHALL delete its Guild Raid settings. Deleting an account SHALL NOT delete them: `updatedBy` names a guild player, which outlives the account as guild data does.
 
 #### Scenario: Guild purge
 
-- **GIVEN** a guild with settings and season 114 modifiers
+- **GIVEN** a guild with settings
 - **WHEN** a verified Leader deletes the guild's registration and the guild registers again
-- **THEN** the new registration reads the default settings and no modifiers
+- **THEN** the new registration reads the default settings

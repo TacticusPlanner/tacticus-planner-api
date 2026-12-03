@@ -193,7 +193,7 @@ public sealed class GuildRaidSummaryTests(PlannerApiFactory factory) : IClassFix
     }
 
     [Fact]
-    public async Task LatestSkipsANewSeasonWithoutHitsButTheModifiersDoNot()
+    public async Task LatestSkipsANewSeasonWithoutHits()
     {
         var (guild, _) = await SeededAsync();
         var client = guild.Members[0].Client;
@@ -201,10 +201,8 @@ public sealed class GuildRaidSummaryTests(PlannerApiFactory factory) : IClassFix
 
         var summary = (await client.GetFromJsonAsync<GuildRaidSummaryResponse>(Path("latest"), Ct))!;
         var hits = (await client.GetFromJsonAsync<GuildRaidHitsResponse>("/api/v1/guild/raid/seasons/latest/hits", Ct))!;
-        var modifiers = (await client.GetFromJsonAsync<GuildRaidModifiersResponse>(
-            "/api/v1/guild/raid/seasons/latest/modifiers", Ct))!;
 
-        Assert.Equal((114, 114, 115), (summary.Season, hits.Season, modifiers.Season));
+        Assert.Equal((114, 114), (summary.Season, hits.Season));
         Assert.Equal([115, 114, 113], summary.Seasons.Select(season => season.Season));
     }
 

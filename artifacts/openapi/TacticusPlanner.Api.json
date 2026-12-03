@@ -6457,188 +6457,6 @@
         ]
       }
     },
-    "/api/v1/guild/raid/seasons/{season}/modifiers": {
-      "get": {
-        "tags": [
-          "Guild"
-        ],
-        "summary": "Lists a stored raid season's Legendary and Mythic encounters with the guild's modifiers.",
-        "description": "In fight order: difficulty, then set, then encounter index. Ids only; names and portraits are the client's. A season whose configuration the catalog lacks lists no encounters. For any caller whose raid access is not None. Never calls the Tacticus API.",
-        "operationId": "TacticusPlannerApiFeaturesGuildsGetGuildRaidModifiersEndpoint",
-        "parameters": [
-          {
-            "name": "season",
-            "in": "path",
-            "required": true,
-            "schema": {
-              "type": "string"
-            }
-          }
-        ],
-        "responses": {
-          "200": {
-            "description": "The season's encounters and texts.",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/GuildRaidModifiersResponse"
-                }
-              }
-            }
-          },
-          "400": {
-            "description": "The season is not a number or latest.",
-            "content": {
-              "application/problem+json": {
-                "schema": {
-                  "$ref": "#/components/schemas/ApiProblem"
-                }
-              }
-            }
-          },
-          "401": {
-            "description": "The request is missing required identity claims.",
-            "content": {
-              "application/problem+json": {
-                "schema": {
-                  "$ref": "#/components/schemas/ApiProblem"
-                }
-              }
-            }
-          },
-          "403": {
-            "description": "guildRaidAccessDenied: None.",
-            "content": {
-              "application/problem+json": {
-                "schema": {
-                  "$ref": "#/components/schemas/ApiProblem"
-                }
-              }
-            }
-          },
-          "404": {
-            "description": "The profile is not provisioned, or guildRaidSeasonNotFound: the guild stored no such season.",
-            "content": {
-              "application/problem+json": {
-                "schema": {
-                  "$ref": "#/components/schemas/ApiProblem"
-                }
-              }
-            }
-          },
-          "409": {
-            "description": "guildNotLinked: no registered guild is linked to the caller.",
-            "content": {
-              "application/problem+json": {
-                "schema": {
-                  "$ref": "#/components/schemas/ApiProblem"
-                }
-              }
-            }
-          }
-        },
-        "security": [
-          {
-            "JWTBearerAuth": [ ]
-          }
-        ]
-      },
-      "put": {
-        "tags": [
-          "Guild"
-        ],
-        "summary": "Sets the guild's modifiers on the listed encounters of a stored raid season.",
-        "description": "For a confirmed Leader or Co-Leader. Changes only the encounters listed, so two leaders editing different encounters never overwrite each other; on the same encounter the later save wins. A text is trimmed, and a blank one clears the encounter. Never calls the Tacticus API.",
-        "operationId": "TacticusPlannerApiFeaturesGuildsSetGuildRaidModifiersEndpoint",
-        "parameters": [
-          {
-            "name": "season",
-            "in": "path",
-            "required": true,
-            "schema": {
-              "type": "string"
-            }
-          }
-        ],
-        "requestBody": {
-          "content": {
-            "application/json": {
-              "schema": {
-                "$ref": "#/components/schemas/SetGuildRaidModifiersRequest"
-              }
-            }
-          },
-          "required": true
-        },
-        "responses": {
-          "200": {
-            "description": "The season's encounters and texts.",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/GuildRaidModifiersResponse"
-                }
-              }
-            }
-          },
-          "400": {
-            "description": "The list is empty, or an item names no Legendary or Mythic encounter of the season, names one twice, or has a text over 60 characters or with control characters.",
-            "content": {
-              "application/problem+json": {
-                "schema": {
-                  "$ref": "#/components/schemas/ApiProblem"
-                }
-              }
-            }
-          },
-          "401": {
-            "description": "The request is missing required identity claims.",
-            "content": {
-              "application/problem+json": {
-                "schema": {
-                  "$ref": "#/components/schemas/ApiProblem"
-                }
-              }
-            }
-          },
-          "403": {
-            "description": "guildVerificationRequired: the caller is not a confirmed Leader or Co-Leader.",
-            "content": {
-              "application/problem+json": {
-                "schema": {
-                  "$ref": "#/components/schemas/ApiProblem"
-                }
-              }
-            }
-          },
-          "404": {
-            "description": "The profile is not provisioned, or guildRaidSeasonNotFound: the guild stored no such season.",
-            "content": {
-              "application/problem+json": {
-                "schema": {
-                  "$ref": "#/components/schemas/ApiProblem"
-                }
-              }
-            }
-          },
-          "409": {
-            "description": "guildNotLinked: no registered guild is linked to the caller.",
-            "content": {
-              "application/problem+json": {
-                "schema": {
-                  "$ref": "#/components/schemas/ApiProblem"
-                }
-              }
-            }
-          }
-        },
-        "security": [
-          {
-            "JWTBearerAuth": [ ]
-          }
-        ]
-      }
-    },
     "/api/v1/guild/raid/seasons/{season}/summary": {
       "get": {
         "tags": [
@@ -12100,6 +11918,165 @@
           }
         }
       },
+      "GameCatalogCharacterAbilityCostView": {
+        "required": [
+          "level",
+          "gold",
+          "badges"
+        ],
+        "type": "object",
+        "properties": {
+          "level": {
+            "type": "integer",
+            "format": "int32"
+          },
+          "gold": {
+            "type": "integer",
+            "format": "int32"
+          },
+          "badges": {
+            "$ref": "#/components/schemas/GameCatalogAmountByRarity"
+          }
+        }
+      },
+      "GameCatalogCharacterRankUp": {
+        "required": [
+          "rank",
+          "upgradeIds"
+        ],
+        "type": "object",
+        "properties": {
+          "rank": {
+            "type": "string"
+          },
+          "upgradeIds": {
+            "$ref": "#/components/schemas/IReadOnlyListOfString"
+          }
+        }
+      },
+      "GameCatalogCharacterView": {
+        "required": [
+          "id",
+          "name",
+          "faction",
+          "alliance",
+          "health",
+          "damage",
+          "armour",
+          "initialRarity",
+          "meleeDamage",
+          "meleeHits",
+          "rangedDamage",
+          "rangedHits",
+          "rangeDistance",
+          "movement",
+          "traits",
+          "activeAbilityDamage",
+          "activeAbilityNames",
+          "passiveAbilityDamage",
+          "passiveAbilityNames",
+          "equipmentSlots",
+          "rankUpUpgrades",
+          "shardLocations",
+          "eligibleEquipment",
+          "summons",
+          "abilities"
+        ],
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string"
+          },
+          "name": {
+            "type": "string"
+          },
+          "faction": {
+            "type": "string"
+          },
+          "alliance": {
+            "type": "string"
+          },
+          "health": {
+            "type": "integer",
+            "format": "int32"
+          },
+          "damage": {
+            "type": "integer",
+            "format": "int32"
+          },
+          "armour": {
+            "type": "integer",
+            "format": "int32"
+          },
+          "initialRarity": {
+            "type": "string"
+          },
+          "meleeDamage": {
+            "type": "string"
+          },
+          "meleeHits": {
+            "type": "integer",
+            "format": "int32"
+          },
+          "rangedDamage": {
+            "type": [
+              "null",
+              "string"
+            ]
+          },
+          "rangedHits": {
+            "type": [
+              "null",
+              "integer"
+            ],
+            "format": "int32"
+          },
+          "rangeDistance": {
+            "type": [
+              "null",
+              "integer"
+            ],
+            "format": "int32"
+          },
+          "movement": {
+            "type": "integer",
+            "format": "int32"
+          },
+          "traits": {
+            "$ref": "#/components/schemas/IReadOnlyListOfString"
+          },
+          "activeAbilityDamage": {
+            "$ref": "#/components/schemas/IReadOnlyListOfString"
+          },
+          "activeAbilityNames": {
+            "$ref": "#/components/schemas/IReadOnlyListOfString"
+          },
+          "passiveAbilityDamage": {
+            "$ref": "#/components/schemas/IReadOnlyListOfString"
+          },
+          "passiveAbilityNames": {
+            "$ref": "#/components/schemas/IReadOnlyListOfString"
+          },
+          "equipmentSlots": {
+            "$ref": "#/components/schemas/IReadOnlyListOfString"
+          },
+          "rankUpUpgrades": {
+            "$ref": "#/components/schemas/IReadOnlyListOfGameCatalogCharacterRankUp"
+          },
+          "shardLocations": {
+            "$ref": "#/components/schemas/IReadOnlyListOfGameCatalogFarmLocation"
+          },
+          "eligibleEquipment": {
+            "$ref": "#/components/schemas/IReadOnlyListOfGameCatalogEquipmentSlot"
+          },
+          "summons": {
+            "type": "string"
+          },
+          "abilities": {
+            "$ref": "#/components/schemas/IReadOnlyListOfGameCatalogUnitAbility"
+          }
+        }
+      },
       "GameCatalogDamageProfileModifier": {
         "required": [
           "damageType",
@@ -12381,6 +12358,88 @@
             ],
             "items": {
               "$ref": "#/components/schemas/GameCatalogCampaignDefinitionView"
+            }
+          }
+        }
+      },
+      "GameCatalogDatasetEnvelopeOfIReadOnlyListOfGameCatalogCharacterAbilityCostView": {
+        "required": [
+          "version",
+          "schemaHash",
+          "gameVersion",
+          "sourceHash",
+          "datasetKey",
+          "datasetHash",
+          "data"
+        ],
+        "type": "object",
+        "properties": {
+          "version": {
+            "type": "string"
+          },
+          "schemaHash": {
+            "type": "string"
+          },
+          "gameVersion": {
+            "type": "string"
+          },
+          "sourceHash": {
+            "type": "string"
+          },
+          "datasetKey": {
+            "type": "string"
+          },
+          "datasetHash": {
+            "type": "string"
+          },
+          "data": {
+            "type": [
+              "null",
+              "array"
+            ],
+            "items": {
+              "$ref": "#/components/schemas/GameCatalogCharacterAbilityCostView"
+            }
+          }
+        }
+      },
+      "GameCatalogDatasetEnvelopeOfIReadOnlyListOfGameCatalogCharacterView": {
+        "required": [
+          "version",
+          "schemaHash",
+          "gameVersion",
+          "sourceHash",
+          "datasetKey",
+          "datasetHash",
+          "data"
+        ],
+        "type": "object",
+        "properties": {
+          "version": {
+            "type": "string"
+          },
+          "schemaHash": {
+            "type": "string"
+          },
+          "gameVersion": {
+            "type": "string"
+          },
+          "sourceHash": {
+            "type": "string"
+          },
+          "datasetKey": {
+            "type": "string"
+          },
+          "datasetHash": {
+            "type": "string"
+          },
+          "data": {
+            "type": [
+              "null",
+              "array"
+            ],
+            "items": {
+              "$ref": "#/components/schemas/GameCatalogCharacterView"
             }
           }
         }
@@ -12750,88 +12809,6 @@
             ],
             "items": {
               "$ref": "#/components/schemas/GameCatalogHre"
-            }
-          }
-        }
-      },
-      "GameCatalogDatasetEnvelopeOfIReadOnlyListOfGameCatalogCharacterAbilityCostView": {
-        "required": [
-          "version",
-          "schemaHash",
-          "gameVersion",
-          "sourceHash",
-          "datasetKey",
-          "datasetHash",
-          "data"
-        ],
-        "type": "object",
-        "properties": {
-          "version": {
-            "type": "string"
-          },
-          "schemaHash": {
-            "type": "string"
-          },
-          "gameVersion": {
-            "type": "string"
-          },
-          "sourceHash": {
-            "type": "string"
-          },
-          "datasetKey": {
-            "type": "string"
-          },
-          "datasetHash": {
-            "type": "string"
-          },
-          "data": {
-            "type": [
-              "null",
-              "array"
-            ],
-            "items": {
-              "$ref": "#/components/schemas/GameCatalogCharacterAbilityCostView"
-            }
-          }
-        }
-      },
-      "GameCatalogDatasetEnvelopeOfIReadOnlyListOfGameCatalogCharacterView": {
-        "required": [
-          "version",
-          "schemaHash",
-          "gameVersion",
-          "sourceHash",
-          "datasetKey",
-          "datasetHash",
-          "data"
-        ],
-        "type": "object",
-        "properties": {
-          "version": {
-            "type": "string"
-          },
-          "schemaHash": {
-            "type": "string"
-          },
-          "gameVersion": {
-            "type": "string"
-          },
-          "sourceHash": {
-            "type": "string"
-          },
-          "datasetKey": {
-            "type": "string"
-          },
-          "datasetHash": {
-            "type": "string"
-          },
-          "data": {
-            "type": [
-              "null",
-              "array"
-            ],
-            "items": {
-              "$ref": "#/components/schemas/GameCatalogCharacterView"
             }
           }
         }
@@ -14869,23 +14846,6 @@
           }
         }
       },
-      "GameCatalogHreDailyReward": {
-        "required": [
-          "position",
-          "currency"
-        ],
-        "type": "object",
-        "properties": {
-          "position": {
-            "type": "integer",
-            "format": "int32"
-          },
-          "currency": {
-            "type": "integer",
-            "format": "int32"
-          }
-        }
-      },
       "GameCatalogHreChest": {
         "required": [
           "chestId",
@@ -14907,6 +14867,23 @@
             "format": "int32"
           },
           "maxShards": {
+            "type": "integer",
+            "format": "int32"
+          }
+        }
+      },
+      "GameCatalogHreDailyReward": {
+        "required": [
+          "position",
+          "currency"
+        ],
+        "type": "object",
+        "properties": {
+          "position": {
+            "type": "integer",
+            "format": "int32"
+          },
+          "currency": {
             "type": "integer",
             "format": "int32"
           }
@@ -15093,165 +15070,6 @@
           }
         }
       },
-      "GameCatalogCharacterAbilityCostView": {
-        "required": [
-          "level",
-          "gold",
-          "badges"
-        ],
-        "type": "object",
-        "properties": {
-          "level": {
-            "type": "integer",
-            "format": "int32"
-          },
-          "gold": {
-            "type": "integer",
-            "format": "int32"
-          },
-          "badges": {
-            "$ref": "#/components/schemas/GameCatalogAmountByRarity"
-          }
-        }
-      },
-      "GameCatalogCharacterRankUp": {
-        "required": [
-          "rank",
-          "upgradeIds"
-        ],
-        "type": "object",
-        "properties": {
-          "rank": {
-            "type": "string"
-          },
-          "upgradeIds": {
-            "$ref": "#/components/schemas/IReadOnlyListOfString"
-          }
-        }
-      },
-      "GameCatalogCharacterView": {
-        "required": [
-          "id",
-          "name",
-          "faction",
-          "alliance",
-          "health",
-          "damage",
-          "armour",
-          "initialRarity",
-          "meleeDamage",
-          "meleeHits",
-          "rangedDamage",
-          "rangedHits",
-          "rangeDistance",
-          "movement",
-          "traits",
-          "activeAbilityDamage",
-          "activeAbilityNames",
-          "passiveAbilityDamage",
-          "passiveAbilityNames",
-          "equipmentSlots",
-          "rankUpUpgrades",
-          "shardLocations",
-          "eligibleEquipment",
-          "summons",
-          "abilities"
-        ],
-        "type": "object",
-        "properties": {
-          "id": {
-            "type": "string"
-          },
-          "name": {
-            "type": "string"
-          },
-          "faction": {
-            "type": "string"
-          },
-          "alliance": {
-            "type": "string"
-          },
-          "health": {
-            "type": "integer",
-            "format": "int32"
-          },
-          "damage": {
-            "type": "integer",
-            "format": "int32"
-          },
-          "armour": {
-            "type": "integer",
-            "format": "int32"
-          },
-          "initialRarity": {
-            "type": "string"
-          },
-          "meleeDamage": {
-            "type": "string"
-          },
-          "meleeHits": {
-            "type": "integer",
-            "format": "int32"
-          },
-          "rangedDamage": {
-            "type": [
-              "null",
-              "string"
-            ]
-          },
-          "rangedHits": {
-            "type": [
-              "null",
-              "integer"
-            ],
-            "format": "int32"
-          },
-          "rangeDistance": {
-            "type": [
-              "null",
-              "integer"
-            ],
-            "format": "int32"
-          },
-          "movement": {
-            "type": "integer",
-            "format": "int32"
-          },
-          "traits": {
-            "$ref": "#/components/schemas/IReadOnlyListOfString"
-          },
-          "activeAbilityDamage": {
-            "$ref": "#/components/schemas/IReadOnlyListOfString"
-          },
-          "activeAbilityNames": {
-            "$ref": "#/components/schemas/IReadOnlyListOfString"
-          },
-          "passiveAbilityDamage": {
-            "$ref": "#/components/schemas/IReadOnlyListOfString"
-          },
-          "passiveAbilityNames": {
-            "$ref": "#/components/schemas/IReadOnlyListOfString"
-          },
-          "equipmentSlots": {
-            "$ref": "#/components/schemas/IReadOnlyListOfString"
-          },
-          "rankUpUpgrades": {
-            "$ref": "#/components/schemas/IReadOnlyListOfGameCatalogCharacterRankUp"
-          },
-          "shardLocations": {
-            "$ref": "#/components/schemas/IReadOnlyListOfGameCatalogFarmLocation"
-          },
-          "eligibleEquipment": {
-            "$ref": "#/components/schemas/IReadOnlyListOfGameCatalogEquipmentSlot"
-          },
-          "summons": {
-            "type": "string"
-          },
-          "abilities": {
-            "$ref": "#/components/schemas/IReadOnlyListOfGameCatalogUnitAbility"
-          }
-        }
-      },
       "GameCatalogIncursion": {
         "required": [
           "mowId",
@@ -15344,6 +15162,25 @@
           }
         }
       },
+      "GameCatalogIncursionChest": {
+        "required": [
+          "id",
+          "type",
+          "rewards"
+        ],
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string"
+          },
+          "type": {
+            "type": "string"
+          },
+          "rewards": {
+            "$ref": "#/components/schemas/IReadOnlyListOfString"
+          }
+        }
+      },
       "GameCatalogIncursionEnemy": {
         "required": [
           "npcId",
@@ -15392,25 +15229,6 @@
           },
           "stacks": {
             "type": "boolean"
-          }
-        }
-      },
-      "GameCatalogIncursionChest": {
-        "required": [
-          "id",
-          "type",
-          "rewards"
-        ],
-        "type": "object",
-        "properties": {
-          "id": {
-            "type": "string"
-          },
-          "type": {
-            "type": "string"
-          },
-          "rewards": {
-            "$ref": "#/components/schemas/IReadOnlyListOfString"
           }
         }
       },
@@ -15574,6 +15392,23 @@
           }
         }
       },
+      "GameCatalogLreChestsMilestone": {
+        "required": [
+          "chestLevel",
+          "engramCost"
+        ],
+        "type": "object",
+        "properties": {
+          "chestLevel": {
+            "type": "integer",
+            "format": "int32"
+          },
+          "engramCost": {
+            "type": "integer",
+            "format": "int32"
+          }
+        }
+      },
       "GameCatalogLreEnemy": {
         "required": [
           "id",
@@ -15611,23 +15446,6 @@
           },
           "exclude": {
             "type": "boolean"
-          }
-        }
-      },
-      "GameCatalogLreChestsMilestone": {
-        "required": [
-          "chestLevel",
-          "engramCost"
-        ],
-        "type": "object",
-        "properties": {
-          "chestLevel": {
-            "type": "integer",
-            "format": "int32"
-          },
-          "engramCost": {
-            "type": "integer",
-            "format": "int32"
           }
         }
       },
@@ -17540,6 +17358,26 @@
           }
         }
       },
+      "GameCatalogSurvivalChest": {
+        "required": [
+          "level",
+          "cost",
+          "rewards"
+        ],
+        "type": "object",
+        "properties": {
+          "level": {
+            "type": "integer",
+            "format": "int32"
+          },
+          "cost": {
+            "$ref": "#/components/schemas/GameCatalogSurvivalCost"
+          },
+          "rewards": {
+            "$ref": "#/components/schemas/IReadOnlyListOfGameCatalogRewardRangeView"
+          }
+        }
+      },
       "GameCatalogSurvivalCost": {
         "required": [
           "type",
@@ -17631,26 +17469,6 @@
           },
           "offers": {
             "$ref": "#/components/schemas/IReadOnlyListOfGameCatalogSurvivalOffer"
-          }
-        }
-      },
-      "GameCatalogSurvivalChest": {
-        "required": [
-          "level",
-          "cost",
-          "rewards"
-        ],
-        "type": "object",
-        "properties": {
-          "level": {
-            "type": "integer",
-            "format": "int32"
-          },
-          "cost": {
-            "$ref": "#/components/schemas/GameCatalogSurvivalCost"
-          },
-          "rewards": {
-            "$ref": "#/components/schemas/IReadOnlyListOfGameCatalogRewardRangeView"
           }
         }
       },
@@ -19218,42 +19036,6 @@
         ],
         "type": "string"
       },
-      "GuildRaidEncounterModifier": {
-        "required": [
-          "difficulty",
-          "set",
-          "encounterIndex",
-          "encounterType",
-          "unitSetId",
-          "text"
-        ],
-        "type": "object",
-        "properties": {
-          "difficulty": {
-            "$ref": "#/components/schemas/GuildRaidDifficulty"
-          },
-          "set": {
-            "type": "integer",
-            "format": "int32"
-          },
-          "encounterIndex": {
-            "type": "integer",
-            "format": "int32"
-          },
-          "encounterType": {
-            "$ref": "#/components/schemas/GuildRaidEncounterType"
-          },
-          "unitSetId": {
-            "type": "string"
-          },
-          "text": {
-            "type": [
-              "null",
-              "string"
-            ]
-          }
-        }
-      },
       "GuildRaidEncounterType": {
         "enum": [
           "SideBoss",
@@ -19657,63 +19439,6 @@
           "lastHitAt": {
             "type": "string",
             "format": "date-time"
-          }
-        }
-      },
-      "GuildRaidModifierChange": {
-        "required": [
-          "difficulty",
-          "set",
-          "encounterIndex",
-          "text"
-        ],
-        "type": "object",
-        "properties": {
-          "difficulty": {
-            "oneOf": [
-              {
-                "type": "null"
-              },
-              {
-                "$ref": "#/components/schemas/GuildRaidDifficulty"
-              }
-            ]
-          },
-          "set": {
-            "type": [
-              "null",
-              "integer"
-            ],
-            "format": "int32"
-          },
-          "encounterIndex": {
-            "type": [
-              "null",
-              "integer"
-            ],
-            "format": "int32"
-          },
-          "text": {
-            "type": [
-              "null",
-              "string"
-            ]
-          }
-        }
-      },
-      "GuildRaidModifiersResponse": {
-        "required": [
-          "season",
-          "encounters"
-        ],
-        "type": "object",
-        "properties": {
-          "season": {
-            "type": "integer",
-            "format": "int32"
-          },
-          "encounters": {
-            "$ref": "#/components/schemas/IReadOnlyListOfGuildRaidEncounterModifier"
           }
         }
       },
@@ -21195,6 +20920,12 @@
           "$ref": "#/components/schemas/GameCatalogCampaignPotentialRewardView"
         }
       },
+      "IReadOnlyListOfGameCatalogCharacterRankUp": {
+        "type": "array",
+        "items": {
+          "$ref": "#/components/schemas/GameCatalogCharacterRankUp"
+        }
+      },
       "IReadOnlyListOfGameCatalogDamageProfileModifier": {
         "type": "array",
         "items": {
@@ -21375,16 +21106,16 @@
           "$ref": "#/components/schemas/GameCatalogHordeModeTier"
         }
       },
-      "IReadOnlyListOfGameCatalogHreDailyReward": {
-        "type": "array",
-        "items": {
-          "$ref": "#/components/schemas/GameCatalogHreDailyReward"
-        }
-      },
       "IReadOnlyListOfGameCatalogHreChest": {
         "type": "array",
         "items": {
           "$ref": "#/components/schemas/GameCatalogHreChest"
+        }
+      },
+      "IReadOnlyListOfGameCatalogHreDailyReward": {
+        "type": "array",
+        "items": {
+          "$ref": "#/components/schemas/GameCatalogHreDailyReward"
         }
       },
       "IReadOnlyListOfGameCatalogHreMilestone": {
@@ -21417,12 +21148,6 @@
           "$ref": "#/components/schemas/GameCatalogHrePhaseChest"
         }
       },
-      "IReadOnlyListOfGameCatalogCharacterRankUp": {
-        "type": "array",
-        "items": {
-          "$ref": "#/components/schemas/GameCatalogCharacterRankUp"
-        }
-      },
       "IReadOnlyListOfGameCatalogIncursionBattle": {
         "type": "array",
         "items": {
@@ -21447,6 +21172,12 @@
           "$ref": "#/components/schemas/GameCatalogIncursionTier"
         }
       },
+      "IReadOnlyListOfGameCatalogLreChestsMilestone": {
+        "type": "array",
+        "items": {
+          "$ref": "#/components/schemas/GameCatalogLreChestsMilestone"
+        }
+      },
       "IReadOnlyListOfGameCatalogLreEnemy": {
         "type": "array",
         "items": {
@@ -21457,12 +21188,6 @@
         "type": "array",
         "items": {
           "$ref": "#/components/schemas/GameCatalogLreFilter"
-        }
-      },
-      "IReadOnlyListOfGameCatalogLreChestsMilestone": {
-        "type": "array",
-        "items": {
-          "$ref": "#/components/schemas/GameCatalogLreChestsMilestone"
         }
       },
       "IReadOnlyListOfGameCatalogLreMission": {
@@ -21784,12 +21509,6 @@
           "$ref": "#/components/schemas/GuildRaidBossPick"
         }
       },
-      "IReadOnlyListOfGuildRaidEncounterModifier": {
-        "type": "array",
-        "items": {
-          "$ref": "#/components/schemas/GuildRaidEncounterModifier"
-        }
-      },
       "IReadOnlyListOfGuildRaidHit": {
         "type": "array",
         "items": {
@@ -21960,16 +21679,16 @@
           "$ref": "#/components/schemas/RosterAbilityResponse"
         }
       },
-      "IReadOnlyListOfRosterEquipmentSlotResponse": {
-        "type": "array",
-        "items": {
-          "$ref": "#/components/schemas/RosterEquipmentSlotResponse"
-        }
-      },
       "IReadOnlyListOfRosterCharacterResponse": {
         "type": "array",
         "items": {
           "$ref": "#/components/schemas/RosterCharacterResponse"
+        }
+      },
+      "IReadOnlyListOfRosterEquipmentSlotResponse": {
+        "type": "array",
+        "items": {
+          "$ref": "#/components/schemas/RosterEquipmentSlotResponse"
         }
       },
       "IReadOnlyListOfRosterMowResponse": {
@@ -23308,26 +23027,6 @@
           }
         }
       },
-      "RosterEquipmentSlotResponse": {
-        "required": [
-          "slotId",
-          "equipmentId",
-          "level"
-        ],
-        "type": "object",
-        "properties": {
-          "slotId": {
-            "type": "string"
-          },
-          "equipmentId": {
-            "type": "string"
-          },
-          "level": {
-            "type": "integer",
-            "format": "int32"
-          }
-        }
-      },
       "RosterCharacterResponse": {
         "required": [
           "unitId",
@@ -23376,6 +23075,26 @@
           },
           "equippedItems": {
             "$ref": "#/components/schemas/IReadOnlyListOfRosterEquipmentSlotResponse"
+          }
+        }
+      },
+      "RosterEquipmentSlotResponse": {
+        "required": [
+          "slotId",
+          "equipmentId",
+          "level"
+        ],
+        "type": "object",
+        "properties": {
+          "slotId": {
+            "type": "string"
+          },
+          "equipmentId": {
+            "type": "string"
+          },
+          "level": {
+            "type": "integer",
+            "format": "int32"
           }
         }
       },
@@ -23542,23 +23261,6 @@
                 "$ref": "#/components/schemas/GuildRaidAccessLevel"
               }
             ]
-          }
-        }
-      },
-      "SetGuildRaidModifiersRequest": {
-        "required": [
-          "modifiers"
-        ],
-        "type": "object",
-        "properties": {
-          "modifiers": {
-            "type": [
-              "null",
-              "array"
-            ],
-            "items": {
-              "$ref": "#/components/schemas/GuildRaidModifierChange"
-            }
           }
         }
       },

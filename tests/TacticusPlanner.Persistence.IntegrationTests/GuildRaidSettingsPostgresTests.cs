@@ -6,8 +6,7 @@ using Xunit;
 
 namespace TacticusPlanner.Persistence.IntegrationTests;
 
-/// <summary>The Guild Raid settings are one jsonb document on the guild, and the modifiers go with their season
-/// (<c>guild-raid-settings</c>).</summary>
+/// <summary>The Guild Raid settings are one jsonb document on the guild (<c>guild-raid-settings</c>).</summary>
 public sealed class GuildRaidSettingsPostgresTests
 {
     private static CancellationToken Ct => TestContext.Current.CancellationToken;
@@ -104,48 +103,6 @@ public sealed class GuildRaidSettingsPostgresTests
             (GuildRaidSettings.Default.AccessOf(GuildRole.Officer), GuildRaidSettings.Default.AccessOf(GuildRole.Member)));
         Assert.Equal([GuildRaidPage.Overview], GuildRaidSettings.Default.HiddenPagesOf(GuildRole.Member));
     }
-
-    [Fact]
-    public async Task ModifiersGoWithTheirSeasonAndGuild()
-    {
-        await using var database = await PostgresTestDatabase.StartAsync(projects: 0);
-        var guildId = await SeedGuildAsync(database);
-        var (kept, deleted) = (GuildRaidSeasonId.From(Guid.CreateVersion7()), GuildRaidSeasonId.From(Guid.CreateVersion7()));
-        await using (var db = database.CreateContext(profileId: null))
-        {
-            db.GuildRaidSeasons.AddRange(Season(guildId, kept, 114), Season(guildId, deleted, 113));
-            db.GuildRaidModifiers.AddRange(Modifier(kept), Modifier(deleted));
-            await db.SaveChangesAsync(Ct);
-        }
-
-        await using (var db = database.CreateContext(profileId: null))
-        {
-            await db.GuildRaidSeasons.Where(season => season.Id == deleted).ExecuteDeleteAsync(Ct);
-            Assert.Equal([kept], await db.GuildRaidModifiers.Select(modifier => modifier.GuildRaidSeasonId).ToListAsync(Ct));
-
-            await db.Guilds.Where(guild => guild.Id == guildId).ExecuteDeleteAsync(Ct);
-            Assert.False(await db.GuildRaidModifiers.AnyAsync(Ct));
-        }
-    }
-
-    private static GuildRaidSeason Season(GuildId guildId, GuildRaidSeasonId id, int number) => new()
-    {
-        Id = id,
-        GuildId = guildId,
-        SeasonNumber = number,
-        SeasonConfigId = "config",
-        ObservedAt = DateTimeOffset.UtcNow,
-    };
-
-    private static GuildRaidModifier Modifier(GuildRaidSeasonId seasonId) => new()
-    {
-        GuildRaidSeasonId = seasonId,
-        Difficulty = GuildRaidDifficulty.Legendary,
-        Set = 2,
-        EncounterIndex = 0,
-        UnitSetId = "guildBoss",
-        Text = "+50% crit damage",
-    };
 
     private static async Task<GuildId> SeedGuildAsync(PostgresTestDatabase database)
     {

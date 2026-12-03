@@ -113,30 +113,6 @@ namespace TacticusPlanner.Persistence.Migrations
                         onDelete: ReferentialAction.Cascade);
                 });
 
-            migrationBuilder.CreateTable(
-                name: "guild_raid_modifiers",
-                columns: table => new
-                {
-                    guild_raid_season_id = table.Column<Guid>(type: "uuid", nullable: false),
-                    difficulty = table.Column<string>(type: "character varying(32)", maxLength: 32, nullable: false),
-                    set = table.Column<int>(type: "integer", nullable: false),
-                    encounter_index = table.Column<int>(type: "integer", nullable: false),
-                    unit_set_id = table.Column<string>(type: "character varying(128)", maxLength: 128, nullable: false),
-                    text = table.Column<string>(type: "character varying(60)", maxLength: 60, nullable: false),
-                    created_at = table.Column<DateTimeOffset>(type: "timestamp with time zone", nullable: false),
-                    updated_at = table.Column<DateTimeOffset>(type: "timestamp with time zone", nullable: false)
-                },
-                constraints: table =>
-                {
-                    table.PrimaryKey("pk_guild_raid_modifiers", x => new { x.guild_raid_season_id, x.difficulty, x.set, x.encounter_index });
-                    table.ForeignKey(
-                        name: "fk_guild_raid_modifiers_guild_raid_seasons_guild_raid_season_id",
-                        column: x => x.guild_raid_season_id,
-                        principalTable: "guild_raid_seasons",
-                        principalColumn: "id",
-                        onDelete: ReferentialAction.Cascade);
-                });
-
             migrationBuilder.CreateIndex(
                 name: "ix_guild_players_guild_id_tacticus_user_id_hash",
                 table: "guild_players",
@@ -149,9 +125,6 @@ namespace TacticusPlanner.Persistence.Migrations
         {
             migrationBuilder.DropTable(
                 name: "guild_players");
-
-            migrationBuilder.DropTable(
-                name: "guild_raid_modifiers");
 
             migrationBuilder.DropColumn(
                 name: "raid_settings",

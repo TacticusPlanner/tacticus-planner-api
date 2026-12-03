@@ -9,10 +9,10 @@ Companion: `tacticus-planner-apps` change `guild-raid-settings`. The shared cont
 **Goals:**
 
 - One read that every page can call cheaply for the first page and default filters, and one atomic write with optimistic concurrency.
-- Modifiers keyed by an encounter's position in the season, so they survive catalog renames of display data and map one-to-one to what the Loops dialog and the Overview boss card show.
 
 **Non-Goals:**
 
+- Boss and prime modifiers are out of scope here. They were built and then removed before release: they bundled two things, modifiers for the performance graphs and the guild's notes or raid plan, and nothing used them yet. They may come back, split, with Slice 6.
 - Token and readiness settings: stored with Slice 6b, next to the pages that read them.
 - Merging the raid access endpoint into the settings write: `PUT guild/raid-access` keeps its own request, but the levels are stored in the settings document and share its revision.
 - Applying the default filters on the server: the summary and hits reads keep treating absent parameters as the automatic pick. The client reads the defaults and always sends an explicit filter (see apps design).
@@ -40,26 +40,15 @@ The levels are part of the document, so `PUT guild/raid-access` takes the settin
 
 `GuildRaidPage`, `GuildRaidEncounterFilter`, `GuildRaidDamageFilter` and `GuildRaidKillsFilter` live in `TacticusPlanner.Domain` and the document stores them by name (pages by their wire ids). A persistence test reads a fixed stored document back, so renaming a member without a data migration fails a test instead of resetting every guild's choices. The page enum lists all nine handout pages now, so Slice 6 needs no migration or contract change to offer them. The contract uses the summary's exact values, so the web passes a stored default straight into a summary read.
 
-### Modifiers belong to their season
-
-`guild_raid_modifiers` has one row per stored season (`guild_raid_season_id`, a foreign key with cascade delete), difficulty, set and encounter index, with the `text` (at most 60 characters) and the `unit_set_id` at that position when it was saved. The text goes with its season, and with the guild through it.
-
-A position names an encounter only through the season's configuration, which a later read can replace. The read shows a text only while the unit it was saved for still holds the position, so a text never moves to another boss; a config change hides it instead.
-
-### Modifiers keyed by position, listed from the catalog
-
-An encounter is `(difficulty, set, encounterIndex)`, the same position the summary's enemies and the loop rows carry. The read walks the season's catalog config for its Legendary and Mythic tiers (from the stored `SeasonConfigId`), joins the stored texts, and returns ids only. The write validates each item against that same list. The read and the write share one encounter-listing helper next to `GuildRaidBosses`. Keying by `unitSetId` was rejected: the same unit can appear in more than one set.
-
 ### Who reads what
 
 - **Settings read:** any linked member, including `None` access and pending claims. The first page and the default filters reveal nothing about hits, and a `None` member still needs to land somewhere.
-- **Modifiers read:** follows the raid access gate (`None` gets 403), since modifiers are part of the raid view.
 - **Writes:** reuse `GuildManagerAccess` (verified Leader or Co-Leader).
 - **`updatedBy`:** resolved to the same label the players list uses, so a pending member sees no more than they already can.
 
 ### Concurrency
 
-The settings and access writes compare the request's `revision` with the stored one inside the compare-and-swap above; a mismatch, or other writes winning every retry, answers 409 `concurrency`. The modifiers write is a merge inside one transaction: it upserts each listed encounter's row and deletes the row of one whose text is blank, leaving the rest untouched. The web saves a field on its own (the apps style guide saves settings as they change), so a replace-all would let one leader's save wipe another's edits elsewhere. On the same encounter the later save wins, which suits free-text notes.
+The settings and access writes compare the request's `revision` with the stored one inside the compare-and-swap above; a mismatch, or other writes winning every retry, answers 409 `concurrency`.
 
 ### The automatic pick is the loop
 
@@ -71,17 +60,16 @@ Alternatives considered:
 
 ### An enemy is a position
 
-The summary groups hits by `(difficulty, set, encounterIndex)`, the same position the hits, the loop rows and the modifiers carry, and takes `unitSetId` from the hits. Grouping by `(unitSetId, difficulty)` pooled two slots that share a unit (Silent King's left and right Menhir) and the same unit in two sets of one rarity. The PI averages, `enemies`, `comps` and each player's `enemies` all use the position. `comps` and the player rows gain `set` and `encounterIndex` (additive), so the web can match them to `enemies` and to hits.
+The summary groups hits by `(difficulty, set, encounterIndex)`, the same position the hits and the loop rows carry, and takes `unitSetId` from the hits. Grouping by `(unitSetId, difficulty)` pooled two slots that share a unit (Silent King's left and right Menhir) and the same unit in two sets of one rarity. The PI averages, `enemies`, `comps` and each player's `enemies` all use the position. `comps` and the player rows gain `set` and `encounterIndex` (additive), so the web can match them to `enemies` and to hits.
 
 ## Risks / Trade-offs
 
 - [A web build that still keys enemies by unit set] → it reads the new shape, since the fields are additive, but pools same-unit slots again. The companion apps change switches its key in the same release.
 - [A boss pair saved as a default does not exist in a later season] → it matches nothing there. The client shows that season's automatic pick and flags the stale default in the settings.
-- [A catalog season config disappears] → the modifiers read lists no encounters, and the rows stay until the guild is deleted. This is rare and harmless.
 - [`updatedBy` points at a player removed from the registry] → the read finds no player and the last change reads as unknown instead of failing.
 - [A stored document holds an enum name the code no longer has] → reading the guild fails loudly. The persistence test that reads a fixed document guards renames.
 
 ## Migration Plan
 
-- **Migration:** part of the PR's one migration, `AddGuildRaidPerformance` (generated with `dotnet ef migrations add`): the `raid_settings` jsonb column on `guilds` and the `guild_raid_modifiers` table. No data migration or backfill: nothing ran in production.
+- **Migration:** part of the PR's one migration, `AddGuildRaidPerformance` (generated with `dotnet ef migrations add`): the `raid_settings` jsonb column on `guilds`. No data migration or backfill: nothing ran in production.
 - **OpenAPI artifact:** regenerated under the en-US culture hook, then the companion apps change pulls it.

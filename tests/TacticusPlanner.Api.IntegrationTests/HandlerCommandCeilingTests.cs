@@ -40,10 +40,8 @@ public sealed class HandlerCommandCeilingTests(PlannerApiFactory factory) : ICla
     // the stored seasons and the guild's privacy settings.
     private const int GuildRaidHits = 7;
     private const int GuildRaidSummary = 9;
-    // The caller and guild checks, and the settings row with the player who saved last.
+    // The caller and guild checks (the settings are on the guild row), and the player who saved last.
     private const int GuildRaidSettingsRead = 5;
-    // The caller and guild checks, the season, and its modifiers: the same however many are stored.
-    private const int GuildRaidModifiersRead = 6;
     // The caller and guild checks, the names, the players once, and the save: the same however many claims.
     private const int ConfirmGuildClaims = 8;
     // Teams: the caller lookup, then (writes) the profile lock, one count or set read, and one write or list read.
@@ -355,11 +353,10 @@ public sealed class HandlerCommandCeilingTests(PlannerApiFactory factory) : ICla
     }
 
     [Fact]
-    public async Task GuildRaidSettingsAndModifierReadsStayWithinCeiling()
+    public async Task GuildRaidSettingsReadStaysWithinCeiling()
     {
         var ct = TestContext.Current.CancellationToken;
         var guild = await GuildRaidScenario.CreateAsync(factory, GuildRole.MEMBER);
-        await guild.SeedSeasonAsync(114, []);
         (await guild.Leader.Client.PutAsJsonAsync("/api/v1/guild/raid/settings", new
         {
             revision = 0,
@@ -368,31 +365,10 @@ public sealed class HandlerCommandCeilingTests(PlannerApiFactory factory) : ICla
             privacy = new { teamMinimumPlayers = 3, showNames = false },
             defaultFilter = new { bosses = (object[]?)null, encounters = "All", damage = "Battle", kills = "Exclude" },
         }, ct)).EnsureSuccessStatusCode();
-        var encounters = GuildRaidEncounters.LegendaryAndMythic(factory.Services.GetRequiredService<IGameCatalogProvider>()
-            .Current.RaidBossesView.Seasons["guild_boss_season_config_1"]);
-        (await guild.Leader.Client.PutAsJsonAsync("/api/v1/guild/raid/seasons/114/modifiers", new
-        {
-            modifiers = encounters.Select(encounter => new
-            {
-                difficulty = encounter.Difficulty.ToString(),
-                set = encounter.Set,
-                encounterIndex = encounter.EncounterIndex,
-                text = "Modifier",
-            }),
-        }, ct)).EnsureSuccessStatusCode();
 
         var settings = await guild.Leader.Client.GetAsync("/api/v1/guild/raid/settings", ct);
         Assert.NotNull((await settings.Content.ReadFromJsonAsync<GuildRaidSettingsResponse>(ct))!.UpdatedBy);
         AssertWithin(GuildRaidSettingsRead, settings);
-
-        var modifiers = await guild.Leader.Client.GetAsync("/api/v1/guild/raid/seasons/latest/modifiers", ct);
-        var read = (await modifiers.Content.ReadFromJsonAsync<GuildRaidModifiersResponse>(ct))!.Encounters;
-        Assert.NotEmpty(encounters);
-        Assert.Equal(
-            encounters.Select(encounter => (encounter.Difficulty, encounter.Set, encounter.EncounterIndex)),
-            read.Select(encounter => (encounter.Difficulty, encounter.Set, encounter.EncounterIndex)));
-        Assert.All(read, encounter => Assert.Equal("Modifier", encounter.Text));
-        AssertWithin(GuildRaidModifiersRead, modifiers);
     }
 
     [Fact]
