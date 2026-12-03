@@ -376,10 +376,7 @@ public sealed partial class GuildSyncService(
                 .ToListAsync(ct);
             foreach (var staleLink in staleLinks)
             {
-                staleLink.ProfileId = null;
-                staleLink.LinkedPlayerName = null;
-                staleLink.LastActiveInPlannerOn = null;
-                GuildClaimEvaluator.ClearVerification(staleLink);
+                GuildClaimEvaluator.Unlink(staleLink);
             }
         }
 
