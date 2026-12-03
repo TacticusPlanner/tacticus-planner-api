@@ -66,6 +66,34 @@ See AGENTS.md "Database Migrations".
   empty migration needs: an empty `Up`/`Down` without a comment saying what
   model change it records and how to remove it is a finding.
 
+## 2a. Domain and persistence design
+
+These shape the schema for good, so raise them before the migration ships.
+
+- Store a thing the way it is read. Settings or config that are always read
+  and written whole go in one `jsonb` column on their owner, not a table of
+  columns. A separate table needs a reason: queried, joined or indexed by its
+  own fields, or rows that grow without bound per owner.
+- A value per game-defined set member (a column per guild role, rarity or
+  page) is a finding. Use a map keyed by the enum name inside JSON, so a new
+  in-game value needs no migration.
+- A persisted enum lives in `TacticusPlanner.Domain` and is stored by name.
+  Flag a `string` property that holds the name of an enum defined in the API
+  project.
+- One concurrency token per thing a user edits. A write endpoint takes the
+  client's revision and answers 409 `concurrency` on a mismatch. Flag
+  user-edited values on an entity that background sync also saves (they share
+  its revision), and a write without a revision next to one that has it.
+- An entity's invariant (for example "verified only while it equals the
+  linked profile") is written once, in Domain, as a member or expression the
+  queries reuse. Flag a second copy in an endpoint or query.
+- Defaults have one home. Database defaults exist only to fill rows that
+  predate a column; on a table the same migration creates they duplicate the
+  API's defaults and should go.
+- A row that belongs to another entity references its key. Flag a natural-key
+  link (a season number instead of the season's id) without a foreign key,
+  unless the PR says why.
+
 ## 3. Security and auth
 
 See AGENTS.md "Configuration & Security".
