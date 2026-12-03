@@ -52,12 +52,9 @@ public sealed class GuildClaimEvaluator(PlannerDbContext db, TimeProvider timePr
     public async Task ApplyAsync(Guild guild, CancellationToken ct)
     {
         var members = guild.Members.ToList();
-        foreach (var member in members)
+        foreach (var member in members.Where(member => member.VerifiedProfileId is not null && !member.IsVerified()))
         {
-            if (member.VerifiedProfileId is not null && member.VerifiedProfileId != member.ProfileId)
-            {
-                ClearVerification(member);
-            }
+            ClearVerification(member);
         }
 
         var now = timeProvider.GetUtcNow();
@@ -71,14 +68,11 @@ public sealed class GuildClaimEvaluator(PlannerDbContext db, TimeProvider timePr
         }
 
         var names = await LoadNamesAsync(guild.Id, members, ct);
-        foreach (var member in members)
+        foreach (var member in members.Where(member => StateOf(member) == GuildClaimState.Pending
+            && !IsLeader(member.Role)
+            && names.MatchOf(member) == GuildNameMatch.Matches))
         {
-            if (StateOf(member) == GuildClaimState.Pending
-                && !IsLeader(member.Role)
-                && names.MatchOf(member) == GuildNameMatch.Matches)
-            {
-                Verify(member, GuildClaimVerificationMethod.NameMatch, now);
-            }
+            Verify(member, GuildClaimVerificationMethod.NameMatch, now);
         }
     }
 

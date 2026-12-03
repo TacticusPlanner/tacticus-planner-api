@@ -218,7 +218,8 @@ public sealed class SetGuildRaidSettingsEndpoint : Endpoint<SetGuildRaidSettings
         var (guild, caller) = access;
 
         var savedBy = await GuildRaidSettingsView.SavedByAsync(db, guild.Id, caller, ct);
-        var (firstPage, hiddenPages, privacy, filter) = (req.FirstPage!, req.HiddenPages!, req.Privacy!, req.DefaultFilter!);
+        var (hiddenPages, privacy, filter) = (req.HiddenPages!, req.Privacy!, req.DefaultFilter!);
+        var (leadersPage, membersPage) = (req.FirstPage!.Leaders!.Value, req.FirstPage.Members!.Value);
         var now = Resolve<TimeProvider>().GetUtcNow();
 
         // A save always counts as a change, so the revision and the time move even when every value is the same.
@@ -231,10 +232,10 @@ public sealed class SetGuildRaidSettingsEndpoint : Endpoint<SetGuildRaidSettings
                 UpdatedByPlayerId = savedBy?.Id.Value,
                 FirstPage = new Dictionary<GuildRole, GuildRaidPage>
                 {
-                    [GuildRole.Leader] = firstPage.Leaders!.Value,
-                    [GuildRole.CoLeader] = firstPage.Leaders.Value,
-                    [GuildRole.Officer] = firstPage.Leaders.Value,
-                    [GuildRole.Member] = firstPage.Members!.Value,
+                    [GuildRole.Leader] = leadersPage,
+                    [GuildRole.CoLeader] = leadersPage,
+                    [GuildRole.Officer] = leadersPage,
+                    [GuildRole.Member] = membersPage,
                 },
                 HiddenPages = new Dictionary<GuildRole, IReadOnlyList<GuildRaidPage>>
                 {

@@ -305,11 +305,10 @@ public sealed class SetGuildPlayerNameEndpoint : Endpoint<SetGuildPlayerNameRequ
             return;
         }
 
-        var playerId = GuildManagerAccess.RouteGuid(this, "playerId");
-        var player = playerId is null
-            ? null
-            : await db.GuildPlayers.SingleOrDefaultAsync(
-                entity => entity.Id == GuildPlayerId.From(playerId.Value) && entity.GuildId == guild.Id, ct);
+        var player = GuildManagerAccess.RouteGuid(this, "playerId") is { } playerId
+            ? await db.GuildPlayers.SingleOrDefaultAsync(
+                entity => entity.Id == GuildPlayerId.From(playerId) && entity.GuildId == guild.Id, ct)
+            : null;
         if (player is null)
         {
             await this.SendNotFoundProblemAsync(ct);
