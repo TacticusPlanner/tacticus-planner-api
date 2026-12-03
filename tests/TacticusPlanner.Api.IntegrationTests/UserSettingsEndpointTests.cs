@@ -78,6 +78,27 @@ public sealed class UserSettingsEndpointTests(PlannerApiFactory factory) : IClas
     }
 
     [Fact]
+    public async Task RaidReadinessIsSharedUntilThePlayerOptsOut()
+    {
+        var client = await GoalsTestHelpers.CreateProvisionedClientAsync(factory);
+        var ct = TestContext.Current.CancellationToken;
+        var initial = (await client.GetFromJsonAsync<UserSettingsResponse>("/api/v1/settings", ct))!;
+        Assert.DoesNotContain(UserPreference.GuildRaidHideReadiness, initial.Preferences);
+
+        var hidden = await client.PutAsJsonAsync("/api/v1/settings", new UpdateUserSettingsRequest(
+            288, XpBookRarity.Legendary, initial.Revision, Preferences: [UserPreference.GuildRaidHideReadiness]), ct);
+        var saved = (await hidden.Content.ReadFromJsonAsync<UserSettingsResponse>(ct))!;
+        Assert.Equal([UserPreference.GuildRaidHideReadiness], saved.Preferences);
+        Assert.Equal(initial.Revision + 1, saved.Revision);
+
+        // An older client that sends no preferences keeps the opt-out.
+        (await client.PutAsJsonAsync("/api/v1/settings", new UpdateUserSettingsRequest(
+            538, XpBookRarity.Legendary, saved.Revision), ct)).EnsureSuccessStatusCode();
+        var read = (await client.GetFromJsonAsync<UserSettingsResponse>("/api/v1/settings", ct))!;
+        Assert.Equal([UserPreference.GuildRaidHideReadiness], read.Preferences);
+    }
+
+    [Fact]
     public async Task PutRejectsAnUnknownPreference()
     {
         var client = await GoalsTestHelpers.CreateProvisionedClientAsync(factory);

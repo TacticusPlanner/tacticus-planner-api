@@ -1,0 +1,35 @@
+{
+  "description": "A Member with OwnAndAggregates: only their own row, a PI against the whole guild, others' top hits unnamed, and a lineup used by fewer than three players hidden. Kills and primes are outside the default filter.",
+  "access": "OwnAndAggregates",
+  "caller": "D",
+  "filter": { "bosses": [{ "bossId": "guildBossAvatarMortarion", "difficulty": "Legendary" }], "encounters": "Boss", "damage": "Battle", "kills": "Exclude" },
+  "hits": [
+    { "player": "A", "unitSetId": "guildBossAvatarMortarion", "difficulty": "Legendary", "damage": 400, "heroes": ["x1", "x2", "x3", "x4", "x5"] },
+    { "player": "B", "unitSetId": "guildBossAvatarMortarion", "difficulty": "Legendary", "damage": 300, "heroes": ["x5", "x4", "x3", "x2", "x1"] },
+    { "player": "C", "unitSetId": "guildBossAvatarMortarion", "difficulty": "Legendary", "damage": 200, "heroes": ["x1", "x2", "x3", "x4", "x5"] },
+    { "player": "D", "unitSetId": "guildBossAvatarMortarion", "difficulty": "Legendary", "damage": 100, "heroes": ["y1", "y2", "y3", "y4", "y5"] },
+    { "player": "E", "unitSetId": "guildBossAvatarMortarion", "difficulty": "Legendary", "damage": 500, "heroes": ["z1", "z2", "z3", "z4", "z5"] },
+    { "player": "A", "unitSetId": "guildBossAvatarMortarion", "difficulty": "Legendary", "damage": 9000, "remainingHp": 0, "heroes": ["x1", "x2", "x3", "x4", "x5"] },
+    { "player": "D", "unitSetId": "guildPrimeLeft", "difficulty": "Legendary", "encounterType": "SideBoss", "encounterIndex": 1, "damage": 50 }
+  ],
+  "expected": {
+    "enemies": [
+      {
+        "unitSetId": "guildBossAvatarMortarion", "difficulty": "Legendary", "hits": 5, "players": 5, "averageDamage": 300, "maxDamage": 500,
+        "topHits": [
+          { "damage": 500, "player": null, "hasUnits": false },
+          { "damage": 400, "player": null, "hasUnits": true },
+          { "damage": 300, "player": null, "hasUnits": true },
+          { "damage": 200, "player": null, "hasUnits": true },
+          { "damage": 100, "player": "D", "hasUnits": true }
+        ]
+      }
+    ],
+    "comps": [
+      { "unitSetId": "guildBossAvatarMortarion", "difficulty": "Legendary", "heroes": ["x1", "x2", "x3", "x4", "x5"], "players": 3, "hits": 3, "averageDamage": 300 }
+    ],
+    "players": [
+      { "player": "D", "hits": 1, "damage": 100, "pi": 0.333333 }
+    ]
+  }
+}

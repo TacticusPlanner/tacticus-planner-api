@@ -60,6 +60,9 @@ public enum UserPreference
 
     /// <inheritdoc cref="UserPreferences.LegendaryEventSkipDailyAds"/>
     LegendaryEventSkipDailyAds,
+
+    /// <inheritdoc cref="UserPreferences.GuildRaidHideReadiness"/>
+    GuildRaidHideReadiness,
 }
 
 /// <param name="Preferences">The account preferences that are on, each once, in declaration order (default
@@ -81,6 +84,7 @@ public sealed record UserSettingsResponse(
     [
         (UserPreference.LegendaryEventShowPaidOptions, UserPreferences.LegendaryEventShowPaidOptions),
         (UserPreference.LegendaryEventSkipDailyAds, UserPreferences.LegendaryEventSkipDailyAds),
+        (UserPreference.GuildRaidHideReadiness, UserPreferences.GuildRaidHideReadiness),
     ];
 
     /// <summary>The bitmask's preferences in declaration order; a bit no preference names is dropped.</summary>

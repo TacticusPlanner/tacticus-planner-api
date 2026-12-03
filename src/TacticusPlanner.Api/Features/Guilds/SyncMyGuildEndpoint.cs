@@ -149,11 +149,12 @@ public sealed class SyncMyGuildEndpoint : EndpointWithoutRequest<RegisteredGuild
 
         if (result is GuildSyncResult.Success success)
         {
-            await Send.OkAsync(GuildProjection.Build(success.Guild, success.CallerMember), ct);
+            var assignedNames = await GuildProjection.LoadAssignedNamesAsync(Resolve<PlannerDbContext>(), success.Guild.Id, ct);
+            await Send.OkAsync(GuildProjection.Build(success.Guild, success.CallerMember, assignedNames), ct);
             return;
         }
 
-        AddError(GuildSyncResultMapper.GetMessage(result));
+        AddError(GuildSyncResultMapper.GetMessage(result), GuildSyncResultMapper.GetIssueCode(result));
         await Send.ErrorsAsync(GuildSyncResultMapper.GetStatusCode(result), ct);
     }
 }
