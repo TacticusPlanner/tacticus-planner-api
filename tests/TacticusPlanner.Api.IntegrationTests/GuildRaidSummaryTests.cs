@@ -165,31 +165,18 @@ public sealed class GuildRaidSummaryTests(PlannerApiFactory factory) : IClassFix
     }
 
     [Fact]
-    public async Task TheAutomaticPickIsTheCatalogSeasonsLoop()
+    public async Task ASeasonWithoutHitsHasNoAutomaticPickAndNoAvailableBosses()
     {
         var guild = await GuildRaidScenario.CreateAsync(factory, UpstreamRole.OFFICER);
         await guild.ConfirmAsync(guild.Members[0]);
+        // The catalog knows this season's loop, but the guild has not hit anything yet.
         await guild.SeedSeasonAsync(Season, []);
-        // The loop: the main bosses of the catalog season's five highest sets, by rarity then set.
-        var loop = factory.Services.GetRequiredService<IGameCatalogProvider>().Current.RaidBossesView
-            .Seasons[GuildRaidScenario.CatalogConfig].Tiers
-            .SelectMany(tier => tier.Sets.Select(set => (
-                Difficulty: (GuildRaidDifficulty)tier.Tier,
-                set.Set,
-                Boss: set.Encounters.Single(encounter => encounter.EncounterType == "Boss").UnitSetId)))
-            .OrderByDescending(set => set.Difficulty)
-            .ThenByDescending(set => set.Set)
-            .Take(GuildRaidBosses.LoopSets)
-            .Select(set => new GuildRaidBossPick(set.Boss, set.Difficulty))
-            .OrderBy(pick => pick.Difficulty)
-            .ThenBy(pick => pick.BossId, StringComparer.Ordinal)
-            .ToList();
 
         var summary = await SummaryAsync(guild.Members[0].Client);
 
         Assert.True(summary.Filter.Automatic);
-        Assert.Equal(GuildRaidBosses.LoopSets, loop.Count);
-        Assert.Equal(loop, summary.Filter.Bosses);
+        Assert.Empty(summary.Filter.Bosses);
+        Assert.Empty(summary.AvailableBosses);
     }
 
     [Fact]
