@@ -25,7 +25,7 @@
 ## 5. Contract and companion
 
 - [x] 5.1 Regenerate `artifacts/openapi` under an en-US culture; verify it only adds operations, schemas, fields and the enum value, and drops nothing
-- [ ] 5.2 Give the companion apps change `guild-raid-access` the merge SHA and the fixture folder path
+- [x] 5.2 Give the companion apps change `guild-raid-access` the merge SHA and the fixture folder path
 
 ## 6. Gates
 

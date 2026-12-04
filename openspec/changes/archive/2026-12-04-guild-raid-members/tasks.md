@@ -40,7 +40,7 @@
 - [x] 6.4 Add the caller fields to the guild, register and sync responses; verify tests for pending, verified and rejected callers and the count for a non-manager
 - [x] 6.5 Add `GuildRosterRefreshService` to the refresh operation; verify tests for 24 hours, one hour between attempts, the guild sync cooldown it opens, two instances, another guild's key, 401, timeout, a kicked member, and no active season
 - [x] 6.6 Add the new reads to `HandlerCommandCeilingTests`; verify the ceiling holds with 30 members and 50 former players
-- [ ] 6.7 Verify the regenerated `artifacts/openapi` (built under an en-US culture) only adds operations, schemas and fields and drops nothing `main` has, and give the merge SHA to the companion apps change
+- [x] 6.7 Verify the regenerated `artifacts/openapi` (built under an en-US culture) only adds operations, schemas and fields and drops nothing `main` has, and give the merge SHA to the companion apps change
 
 ## 7. Real data and gates
 

@@ -15,7 +15,7 @@
 ## 4. Contract and companion
 
 - [x] 4.1 Regenerate `artifacts/openapi` under an en-US culture; verify the diff changes only the `{season}` parameter type and adds the loop fields, `GuildRaidLoopOutcome`, the enemy order fields and `overall`
-- [ ] 4.2 Give the companion apps change `guild-performance-slice-5` the commit SHA to pin
+- [x] 4.2 Give the companion apps change `guild-performance-slice-5` the commit SHA to pin
 
 ## 5. Gates
 
