@@ -4,7 +4,7 @@
 
 `GET guild/raid/seasons/{season}/summary` SHALL accept a filter as query parameters:
 
-- `bosses`: boss × rarity pairs to include, one per value, as `<bossId>:<difficulty>`; a pair covers that boss's encounters (the boss and its two primes) at that rarity. Default ("automatic"): the main bosses of the five highest sets, ordered by difficulty then set, both descending. The sets SHALL be those with a hit in the season whose boss is known, so a guild in the loop gets the loop and a guild below it gets the highest sets it fought; when the season has no such hit, the sets SHALL come from the season's catalog configuration;
+- `bosses`: boss × rarity pairs to include, one per value, as `<bossId>:<difficulty>`; a pair covers that boss's encounters (the boss and its two primes) at that rarity. Default ("automatic"): the main bosses of the five highest sets, ordered by difficulty then set, both descending. The sets SHALL be those with a hit in the season whose boss is known, so a guild in the loop gets the loop and a guild below it gets the highest sets it fought. A season with no such hit SHALL get no pair: the automatic pick never falls back to the season's catalog configuration;
 - `encounters`: `Boss`, `Primes` or `All`; default `All` (the boss and its primes);
 - `damage`: `Battle`, `Bomb` or `All`; default `Battle`;
 - `kills`: `Include` or `Exclude`; default `Exclude`. A kill is a hit that leaves the encounter at 0 HP.
@@ -27,9 +27,15 @@ At every level other than `None`, the summary SHALL list `availableBosses`: ever
 
 #### Scenario: A higher Mythic set moves the loop
 
-- **GIVEN** a season with no hits yet, whose catalog configuration has Legendary sets 1 to 5 and Mythic sets 1 to 4
+- **GIVEN** a guild with hits on Legendary sets 1 to 5 and Mythic sets 1 to 4
 - **WHEN** a caller reads the summary without a filter
 - **THEN** `filter.bosses` is the main bosses of Mythic 4 to 1 and Legendary 5
+
+#### Scenario: A season without hits has no automatic pick
+
+- **GIVEN** a stored season with no hits yet, whose catalog configuration has Legendary sets 1 to 5 and Mythic sets 1 to 3
+- **WHEN** a caller reads the summary without a filter
+- **THEN** `filter.bosses` and `availableBosses` are empty and `automatic` is true, so the client can tell the season has no hits
 
 #### Scenario: Without a catalog configuration the hits decide
 

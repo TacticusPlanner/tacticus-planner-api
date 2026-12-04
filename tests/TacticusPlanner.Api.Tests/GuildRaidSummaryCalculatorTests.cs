@@ -79,11 +79,21 @@ public sealed class GuildRaidSummaryCalculatorTests
         }
     }
 
+    /// <summary>One main-boss hit on every set of the given rarities (sets 0-based, bosses named as in
+    /// <see cref="Season"/>).</summary>
+    private static GuildRaidAttack[] HitsOnEverySet(params (GuildRaidDifficulty Difficulty, int Sets)[] tiers) =>
+        [.. tiers
+            .SelectMany(tier => Enumerable.Range(0, tier.Sets).Select(set => (tier.Difficulty, Set: set)))
+            .Select((position, index) => Attack(
+                new Hit("A", $"{position.Difficulty}-{position.Set}", position.Difficulty, 1) { Set = position.Set }, index))];
+
     [Fact]
-    public void TheAutomaticPickIsTheFiveHighestSetsOfTheCatalogSeason()
+    public void AGuildInTheLoopGetsTheLoop()
     {
-        // Legendary 1-5 and Mythic 1-3 (sets 0-based), plus an Epic set that never makes the loop.
+        // Legendary 1-5 and Mythic 1-3 (sets 0-based), plus Epic sets that never make the loop.
         var catalog = Season(
+            (GuildRaidDifficulty.Epic, 4), (GuildRaidDifficulty.Legendary, 5), (GuildRaidDifficulty.Mythic, 3));
+        var attacks = HitsOnEverySet(
             (GuildRaidDifficulty.Epic, 4), (GuildRaidDifficulty.Legendary, 5), (GuildRaidDifficulty.Mythic, 3));
 
         Assert.Equal(
@@ -94,17 +104,25 @@ public sealed class GuildRaidSummaryCalculatorTests
                 new GuildRaidBossPick("Mythic-1", GuildRaidDifficulty.Mythic),
                 new GuildRaidBossPick("Mythic-2", GuildRaidDifficulty.Mythic),
             ],
-            GuildRaidBosses.Automatic([], _ => null, catalog));
+            GuildRaidBosses.Automatic(attacks, GuildRaidBosses.BossOf(attacks, catalog)));
     }
 
     [Fact]
     public void AHigherMythicSetMovesTheLoop()
     {
-        var catalog = Season((GuildRaidDifficulty.Legendary, 5), (GuildRaidDifficulty.Mythic, 4));
+        var attacks = HitsOnEverySet((GuildRaidDifficulty.Legendary, 5), (GuildRaidDifficulty.Mythic, 4));
 
         Assert.Equal(
             ["Legendary-4", "Mythic-0", "Mythic-1", "Mythic-2", "Mythic-3"],
-            GuildRaidBosses.Automatic([], _ => null, catalog).Select(pick => pick.BossId));
+            GuildRaidBosses.Automatic(attacks, GuildRaidBosses.BossOf(attacks, null)).Select(pick => pick.BossId));
+    }
+
+    [Fact]
+    public void ASeasonWithoutHitsHasNoAutomaticPick()
+    {
+        var catalog = Season((GuildRaidDifficulty.Legendary, 5), (GuildRaidDifficulty.Mythic, 3));
+
+        Assert.Empty(GuildRaidBosses.Automatic([], GuildRaidBosses.BossOf([], catalog)));
     }
 
     [Fact]
@@ -137,7 +155,7 @@ public sealed class GuildRaidSummaryCalculatorTests
                 new GuildRaidBossPick("Legendary-1", GuildRaidDifficulty.Legendary),
                 new GuildRaidBossPick("Legendary-2", GuildRaidDifficulty.Legendary),
             ],
-            GuildRaidBosses.Automatic(attacks, GuildRaidBosses.BossOf(attacks, catalog), catalog));
+            GuildRaidBosses.Automatic(attacks, GuildRaidBosses.BossOf(attacks, catalog)));
     }
 
     [Fact]
@@ -153,8 +171,8 @@ public sealed class GuildRaidSummaryCalculatorTests
 
         Assert.Equal(
             ["b0", "b1", "b2"],
-            GuildRaidBosses.Automatic(attacks, GuildRaidBosses.BossOf(attacks, null), null).Select(pick => pick.BossId));
-        Assert.Empty(GuildRaidBosses.Automatic([], _ => null, null));
+            GuildRaidBosses.Automatic(attacks, GuildRaidBosses.BossOf(attacks, null)).Select(pick => pick.BossId));
+        Assert.Empty(GuildRaidBosses.Automatic([], _ => null));
     }
 
     [Fact]
@@ -352,7 +370,7 @@ public sealed class GuildRaidSummaryCalculatorTests
         };
         var bossOf = GuildRaidBosses.BossOf(attacks, null);
         var filter = new GuildRaidSummaryFilter(
-            GuildRaidBosses.Automatic(attacks, bossOf, null), true,
+            GuildRaidBosses.Automatic(attacks, bossOf), true,
             GuildRaidEncounterFilter.All, GuildRaidDamageFilter.All, GuildRaidKillsFilter.Include);
         var me = new GuildRaidPlayerRef(Guid.NewGuid(), "A", true, false);
 
@@ -378,7 +396,7 @@ public sealed class GuildRaidSummaryCalculatorTests
         };
         var bossOf = GuildRaidBosses.BossOf(attacks, null);
         var filter = new GuildRaidSummaryFilter(
-            GuildRaidBosses.Automatic(attacks, bossOf, null), true,
+            GuildRaidBosses.Automatic(attacks, bossOf), true,
             GuildRaidEncounterFilter.Boss, GuildRaidDamageFilter.Battle, GuildRaidKillsFilter.Exclude);
         var a = new GuildRaidPlayerRef(Guid.NewGuid(), "A", true, false);
         var b = new GuildRaidPlayerRef(Guid.NewGuid(), "B", false, false);

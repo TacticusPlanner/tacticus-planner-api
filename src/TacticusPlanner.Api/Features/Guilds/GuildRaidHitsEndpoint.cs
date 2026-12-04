@@ -191,7 +191,7 @@ public sealed class GetGuildRaidHitsEndpoint : Endpoint<GuildRaidHitsRequest, Gu
             .ToListAsync(ct);
         var catalogSeason = GuildRaidFilterQuery.CatalogSeason(Resolve<IGameCatalogProvider>(), context.Season);
         var bossOf = GuildRaidBosses.BossOf(season, catalogSeason);
-        var filter = GuildRaidFilterQuery.Resolve(req, picks, season, bossOf, catalogSeason);
+        var filter = GuildRaidFilterQuery.Resolve(req, picks, season, bossOf);
         var callerKey = context.Caller.TacticusUserIdHash is { } callerHash ? GuildClaimEvaluator.Key(callerHash) : null;
         var attacks = season.Where(GuildRaidSummaryCalculator.Matcher(filter, bossOf))
             .Where(attack => context.Access == GuildRaidAccess.WholeGuild
