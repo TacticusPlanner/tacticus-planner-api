@@ -108,6 +108,39 @@ public sealed class GuildRaidSummaryCalculatorTests
     }
 
     [Fact]
+    public void AGuildBelowTheLoopGetsTheHighestSetsItHit()
+    {
+        // The catalog's loop is Mythic 1-3 and Legendary 4-5, but the guild only reached Legendary 3 (sets 0-based); its
+        // prime hit on Legendary 3 counts for that set's boss.
+        var catalog = Season(
+            (GuildRaidDifficulty.Epic, 5), (GuildRaidDifficulty.Legendary, 5), (GuildRaidDifficulty.Mythic, 3));
+        var attacks = new[]
+        {
+            Attack(new Hit("A", "Epic-2", GuildRaidDifficulty.Epic, 1) { Set = 2 }, 0),
+            Attack(new Hit("A", "Epic-3", GuildRaidDifficulty.Epic, 1) { Set = 3 }, 1),
+            Attack(new Hit("A", "Epic-4", GuildRaidDifficulty.Epic, 1) { Set = 4 }, 2),
+            Attack(new Hit("A", "Legendary-0", GuildRaidDifficulty.Legendary, 1), 3),
+            Attack(new Hit("A", "Legendary-1", GuildRaidDifficulty.Legendary, 1) { Set = 1 }, 4),
+            Attack(new Hit("A", "prime", GuildRaidDifficulty.Legendary, 1)
+            {
+                Set = 2,
+                EncounterType = GuildRaidEncounterType.SideBoss,
+                EncounterIndex = 1,
+            }, 5),
+        };
+
+        Assert.Equal(
+            [
+                new GuildRaidBossPick("Epic-3", GuildRaidDifficulty.Epic),
+                new GuildRaidBossPick("Epic-4", GuildRaidDifficulty.Epic),
+                new GuildRaidBossPick("Legendary-0", GuildRaidDifficulty.Legendary),
+                new GuildRaidBossPick("Legendary-1", GuildRaidDifficulty.Legendary),
+                new GuildRaidBossPick("Legendary-2", GuildRaidDifficulty.Legendary),
+            ],
+            GuildRaidBosses.Automatic(attacks, GuildRaidBosses.BossOf(attacks, catalog), catalog));
+    }
+
+    [Fact]
     public void WithoutTheCatalogTheSetsWithHitsMakeTheLoop()
     {
         var attacks = new[]

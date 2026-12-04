@@ -84,7 +84,8 @@ public static class GuildRaidBosses
 
     /// <summary>
     /// The loop as pairs: the main bosses of the <see cref="LoopSets"/> highest sets, by difficulty then set, both
-    /// descending. The sets come from the season's catalog configuration, else from the sets with a hit.
+    /// descending. The sets are those with a hit whose boss is known, so a guild below the loop gets the sets it
+    /// fought; with none, the season's catalog configuration.
     /// </summary>
     /// <remarks>A configuration tier is its rarity, as in <see cref="BossOf"/>.</remarks>
     public static IReadOnlyList<GuildRaidBossPick> Automatic(
@@ -92,19 +93,19 @@ public static class GuildRaidBosses
         Func<GuildRaidAttack, string?> bossOf,
         GameCatalogRaidBossSeasonView? catalogSeason)
     {
-        var configured = (catalogSeason?.Tiers ?? [])
-            .Where(tier => Enum.IsDefined((GuildRaidDifficulty)tier.Tier))
-            .SelectMany(tier => tier.Sets.Select(set => (
-                Difficulty: (GuildRaidDifficulty)tier.Tier,
-                set.Set,
-                Boss: set.Encounters.FirstOrDefault(encounter =>
-                    string.Equals(encounter.EncounterType, BossEncounterType, StringComparison.OrdinalIgnoreCase))?.UnitSetId)))
+        var hit = attacks
+            .Select(attack => (attack.Difficulty, attack.Set, Boss: bossOf(attack)))
             .Where(set => set.Boss is not null)
             .ToList();
-        var sets = configured.Count > 0
-            ? configured
-            : [.. attacks
-                .Select(attack => (attack.Difficulty, attack.Set, Boss: bossOf(attack)))
+        var sets = hit.Count > 0
+            ? hit
+            : [.. (catalogSeason?.Tiers ?? [])
+                .Where(tier => Enum.IsDefined((GuildRaidDifficulty)tier.Tier))
+                .SelectMany(tier => tier.Sets.Select(set => (
+                    Difficulty: (GuildRaidDifficulty)tier.Tier,
+                    set.Set,
+                    Boss: set.Encounters.FirstOrDefault(encounter =>
+                        string.Equals(encounter.EncounterType, BossEncounterType, StringComparison.OrdinalIgnoreCase))?.UnitSetId)))
                 .Where(set => set.Boss is not null)];
         return Sorted(sets
             .DistinctBy(set => (set.Difficulty, set.Set))
