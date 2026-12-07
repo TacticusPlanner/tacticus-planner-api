@@ -17,8 +17,8 @@ public class GuildRaidFilterRequest
     public string Season { get; set; } = string.Empty;
 
     /// <summary>Boss × rarity pairs as <c>&lt;bossId&gt;:&lt;difficulty&gt;</c>, repeated or comma-separated; a pair
-    /// covers the boss and its two primes. Default: the loop, the main bosses of the season's five highest
-    /// sets.</summary>
+    /// covers the boss and its two primes. Default: the main bosses of the five highest sets with a hit in the
+    /// season; none when the season has no hit.</summary>
     [QueryParam]
     public List<string>? Bosses { get; set; }
 
@@ -91,16 +91,15 @@ internal static class GuildRaidFilterQuery
     public static GameCatalogRaidBossSeasonView? CatalogSeason(IGameCatalogProvider catalog, GuildRaidSeason season) =>
         catalog.Current.RaidBossesView.Seasons.GetValueOrDefault(season.SeasonConfigId);
 
-    /// <param name="catalogSeason">From <see cref="CatalogSeason"/>; it decides the hits' bosses and the automatic
-    /// pick.</param>
+    /// <param name="bossOf">From <see cref="GuildRaidBosses.BossOf"/> over the whole season; it decides the hits'
+    /// bosses and the automatic pick.</param>
     public static GuildRaidSummaryFilter Resolve(
         GuildRaidFilterRequest req,
         List<GuildRaidBossPick>? picks,
         IReadOnlyList<GuildRaidAttack> attacks,
-        Func<GuildRaidAttack, string?> bossOf,
-        GameCatalogRaidBossSeasonView? catalogSeason) =>
+        Func<GuildRaidAttack, string?> bossOf) =>
         new(
-            picks is null ? GuildRaidBosses.Automatic(attacks, bossOf, catalogSeason) : GuildRaidBosses.Sorted(picks),
+            picks is null ? GuildRaidBosses.Automatic(attacks, bossOf) : GuildRaidBosses.Sorted(picks),
             picks is null,
             req.Encounters ?? GuildRaidEncounterFilter.All,
             req.Damage ?? GuildRaidDamageFilter.Battle,
@@ -195,7 +194,7 @@ public sealed class GetGuildRaidSummaryEndpoint : Endpoint<GuildRaidSummaryReque
             [.. attacks.Select(attack => (attack.TacticusUserIdHash, attack.TacticusUserIdSuffix)).Distinct()], ct);
         var catalogSeason = GuildRaidFilterQuery.CatalogSeason(Resolve<IGameCatalogProvider>(), context.Season);
         var bossOf = GuildRaidBosses.BossOf(attacks, catalogSeason);
-        var filter = GuildRaidFilterQuery.Resolve(req, picks, attacks, bossOf, catalogSeason);
+        var filter = GuildRaidFilterQuery.Resolve(req, picks, attacks, bossOf);
         var settings = context.Guild.RaidSettings ?? GuildRaidSettings.Default;
         var privacy = new GuildRaidPrivacy(settings.TeamMinimumPlayers, settings.ShowNames);
         var sections = GuildRaidSummaryCalculator.Compute(
