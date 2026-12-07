@@ -57,6 +57,9 @@ public sealed class UpdateUserSettingsEndpoint
             Preferences = req.Preferences is null
                 ? settings.Settings.EffectivePreferences
                 : UserSettingsResponse.ToFlags(req.Preferences),
+            LegendaryEventTileHidden = req.LegendaryEventTileHidden is null
+                ? settings.Settings.LegendaryEventTileHidden
+                : UserSettingsResponse.ToTileFlags(req.LegendaryEventTileHidden),
         };
 
         // A nested owned-JSON property mutation isn't always picked up by snapshot change detection on
@@ -95,11 +98,14 @@ public sealed class UpdateUserSettingsEndpoint
 
 /// <param name="Preferences">The account preferences that are on (replaces the stored set). Null keeps the
 /// stored preferences, so a client that predates the field doesn't reset them.</param>
+/// <param name="LegendaryEventTileHidden">The Legendary Event unit tile parts to hide (replaces the stored set).
+/// Null keeps the stored set, like <paramref name="Preferences"/>.</param>
 public sealed record UpdateUserSettingsRequest(
     int DailyEnergy,
     [property: JsonRequired] XpBookRarity XpBookRarity,
     long Revision,
-    UserPreference[]? Preferences = null);
+    UserPreference[]? Preferences = null,
+    LegendaryEventTilePart[]? LegendaryEventTileHidden = null);
 
 public sealed class UpdateUserSettingsValidator : Validator<UpdateUserSettingsRequest>
 {

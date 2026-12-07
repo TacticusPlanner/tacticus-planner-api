@@ -99,6 +99,29 @@ public sealed class UserSettingsEndpointTests(PlannerApiFactory factory) : IClas
     }
 
     [Fact]
+    public async Task HiddenTilePartsAreSavedApartFromPreferencesAndKeptByOlderClients()
+    {
+        var client = await GoalsTestHelpers.CreateProvisionedClientAsync(factory);
+        var ct = TestContext.Current.CancellationToken;
+        var initial = (await client.GetFromJsonAsync<UserSettingsResponse>("/api/v1/settings", ct))!;
+        Assert.Empty(initial.LegendaryEventTileHidden);
+
+        var put = await client.PutAsJsonAsync("/api/v1/settings", new UpdateUserSettingsRequest(
+            288, XpBookRarity.Legendary, initial.Revision, [UserPreference.LegendaryEventSkipDailyAds],
+            [LegendaryEventTilePart.PassiveAbility, LegendaryEventTilePart.Name, LegendaryEventTilePart.Name]), ct);
+        var saved = (await put.Content.ReadFromJsonAsync<UserSettingsResponse>(ct))!;
+        Assert.Equal([LegendaryEventTilePart.Name, LegendaryEventTilePart.PassiveAbility], saved.LegendaryEventTileHidden);
+        Assert.Equal([UserPreference.LegendaryEventSkipDailyAds], saved.Preferences);
+
+        // A client that sends neither list keeps both.
+        (await client.PutAsJsonAsync("/api/v1/settings", new UpdateUserSettingsRequest(
+            538, XpBookRarity.Legendary, saved.Revision), ct)).EnsureSuccessStatusCode();
+        var read = (await client.GetFromJsonAsync<UserSettingsResponse>("/api/v1/settings", ct))!;
+        Assert.Equal([LegendaryEventTilePart.Name, LegendaryEventTilePart.PassiveAbility], read.LegendaryEventTileHidden);
+        Assert.Equal([UserPreference.LegendaryEventSkipDailyAds], read.Preferences);
+    }
+
+    [Fact]
     public async Task PutRejectsAnUnknownPreference()
     {
         var client = await GoalsTestHelpers.CreateProvisionedClientAsync(factory);

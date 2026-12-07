@@ -33,7 +33,8 @@ public sealed class ImportV1ProfileEndpoint : Endpoint<ImportV1ProfileRequest, I
                 + "added prerequisite. The goals part is refused (no goals created) when the account has no "
                 + "player data snapshot. The legendaryEventPlans part creates one Legendary Event plan per V1 event "
                 + "(never touching a plan that already has teams) and reports one outcome per V1 event in "
-                + "legendaryEventOutcomes. The rosterSnapshots part rebuilds V1 roster snapshots and stores the live ones "
+                + "legendaryEventOutcomes; it also copies V1's Legendary Event unit tile view onto the account's "
+                + "legendaryEventTileHidden setting. The rosterSnapshots part rebuilds V1 roster snapshots and stores the live ones "
                 + "as V1Import personal snapshots, newest first within the manual limit, skipping ones an earlier run "
                 + "imported; it reports one outcome per V1 snapshot in rosterSnapshotOutcomes. The teams part imports V1 "
                 + "teams2 as personal teams, after the existing ones and within the team limit, keeping each team as V1 "
@@ -97,6 +98,10 @@ public sealed class ImportV1ProfileEndpoint : Endpoint<ImportV1ProfileRequest, I
         var legendaryEvents = selection.LegendaryEventPlans
             ? await Resolve<V1LegendaryEventImportService>().ImportAsync(profileId.Value, v1.LegendaryEvents, ct)
             : new V1LegendaryEventImportResult(ImportPartResult.NotSelected(), []);
+
+        // V1's Unit tile view goes with the Legendary Event part: it is how those teams' units are shown.
+        if (selection.LegendaryEventPlans && v1.LegendaryEventUnitTiles is { } unitTiles)
+            await Resolve<V1UnitTileSettingsImport>().ApplyAsync(profileId.Value, unitTiles, ct);
 
         V1GoalImportResult goalResult;
         ImportPartResult goals;

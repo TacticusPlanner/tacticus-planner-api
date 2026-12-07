@@ -35,4 +35,17 @@ public sealed class UserPreferencesTests
         Assert.Equal(UserPreferences.None, new UserSettingsData { WatchAds = true }.EffectivePreferences);
         Assert.Equal(UserPreferences.None, new UserSettingsData().EffectivePreferences);
     }
+
+    [Fact]
+    public void EveryTilePartHasItsOwnBit()
+    {
+        var parts = Enum.GetValues<LegendaryEventTilePart>();
+
+        var flags = parts.Select(part => UserSettingsResponse.ToTileFlags([part])).ToList();
+
+        Assert.All(flags, flag => Assert.True(flag != LegendaryEventTileParts.None && (flag & (flag - 1)) == 0));
+        Assert.Equal(flags.Count, flags.Distinct().Count());
+        Assert.Equal(parts, UserSettingsResponse.ToTileList(UserSettingsResponse.ToTileFlags(parts)));
+        Assert.Empty(UserSettingsResponse.ToTileList((LegendaryEventTileParts)(1L << 40)));
+    }
 }

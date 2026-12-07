@@ -41,6 +41,10 @@ public sealed record TacticusV1Profile(
 
     /// <summary>V1 <c>teams2</c>; missing unless the profile carries at least one entry.</summary>
     public V1TeamImportData Teams { get; init; } = V1TeamImportData.Missing();
+
+    /// <summary>V1 <c>viewPreferences.lreTileShow*</c> (the Legendary Event "Unit tile view"), or null when the
+    /// profile names none.</summary>
+    public V1UnitTileSettings? LegendaryEventUnitTiles { get; init; }
 }
 
 /// <summary>Distinguishes a profile with no V1 Legendary Event teams or progress from one whose teams cannot be
@@ -286,6 +290,7 @@ public sealed class TacticusV1Client(IHttpClientFactory httpClientFactory) : ITa
             LegendaryEvents = ReadLegendaryEvents(payload.Data),
             RosterSnapshots = ReadRosterSnapshots(payload.Data?.RosterSnapshots),
             Teams = ReadTeams(payload.Data?.Teams2, payload.Data?.SurvivalTeams),
+            LegendaryEventUnitTiles = V1UnitTileSettingsImport.Read(payload.Data?.ViewPreferences),
         };
     }
 
@@ -584,8 +589,8 @@ public sealed class TacticusV1Client(IHttpClientFactory httpClientFactory) : ITa
 }
 
 /// <summary>The subset of the V1 `GET users/me` response's <c>data</c> blob this importer reads. Only
-/// <see cref="Goals"/>/<see cref="OnslaughtPreferences"/>/<see cref="CampaignsProgress"/> and the Legendary
-/// Event blobs are modeled — V1's <c>data</c> object carries plenty else, silently ignored by
+/// <see cref="Goals"/>/<see cref="OnslaughtPreferences"/>/<see cref="CampaignsProgress"/>, the Legendary
+/// Event blobs and <see cref="ViewPreferences"/> are modeled — V1's <c>data</c> object carries plenty else, silently ignored by
 /// System.Text.Json's default unmatched-property behavior. The Legendary Event blobs stay raw (see
 /// <see cref="TacticusV1Client.ReadLegendaryEvents"/>).</summary>
 internal sealed record V1UserData(
@@ -599,7 +604,8 @@ internal sealed record V1UserData(
     JsonElement? LeSettings = null,
     JsonElement? RosterSnapshots = null,
     JsonElement? Teams2 = null,
-    JsonElement? SurvivalTeams = null
+    JsonElement? SurvivalTeams = null,
+    JsonElement? ViewPreferences = null
 );
 
 internal sealed record V1OnslaughtPreferencesData(

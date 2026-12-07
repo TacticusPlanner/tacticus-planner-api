@@ -2,6 +2,7 @@ using System.Text.Json;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.DependencyInjection;
 using TacticusPlanner.Api.Features.LegendaryEventPlans;
+using TacticusPlanner.Api.Features.UserSettings;
 using TacticusPlanner.Api.Features.V1Import;
 using TacticusPlanner.Domain.LegendaryEvents;
 using TacticusPlanner.Domain.PlayerData;
@@ -601,6 +602,45 @@ public sealed class V1LegendaryEventImportEndpointTests(PlannerApiFactory factor
     }
 
     [Fact]
+    public async Task UnitTileViewIsCopiedOntoTheAccountSettings()
+    {
+        var (client, _) = await ClientAsync();
+        var initial = (await client.GetFromJsonAsync<UserSettingsResponse>("/api/v1/settings", Ct))!;
+        var saved = await client.PutAsJsonAsync("/api/v1/settings", new UpdateUserSettingsRequest(
+            438, XpBookRarity.Epic, initial.Revision, [UserPreference.GuildRaidHideReadiness],
+            [LegendaryEventTilePart.Rarity, LegendaryEventTilePart.Relic]), Ct);
+        saved.EnsureSuccessStatusCode();
+        var json = """
+            {"viewPreferences": {
+              "lreTileShowUnitIcon": true, "lreTileShowUnitName": false, "lreTileShowUnitRarity": true,
+              "lreTileShowUnitRankBackground": false, "lreTileShowUnitBias": false, "lreTileShowUnitRank": "yes",
+              "wyrdTileShow": false
+            } }
+            """;
+
+        await ImportAsync(client, Configure(json));
+
+        var settings = (await client.GetFromJsonAsync<UserSettingsResponse>("/api/v1/settings", Ct))!;
+        // Rarity shows again, the name and the shading are hidden; Relic (not named by V1) is kept.
+        Assert.Equal(
+            [LegendaryEventTilePart.Name, LegendaryEventTilePart.RankShading, LegendaryEventTilePart.Relic],
+            settings.LegendaryEventTileHidden);
+        Assert.Equal([UserPreference.GuildRaidHideReadiness], settings.Preferences);
+        Assert.Equal((438, XpBookRarity.Epic, initial.Revision + 2), (settings.DailyEnergy, settings.XpBookRarity, settings.Revision));
+    }
+
+    [Fact]
+    public async Task UnitTileViewIsLeftAloneWhenThePartIsNotSelected()
+    {
+        var (client, _) = await ClientAsync();
+
+        await ImportAsync(client, Configure("""{"viewPreferences": {"lreTileShowUnitName": false}}"""), selected: false, onslaught: true);
+
+        var settings = (await client.GetFromJsonAsync<UserSettingsResponse>("/api/v1/settings", Ct))!;
+        Assert.Empty(settings.LegendaryEventTileHidden);
+    }
+
+    [Fact]
     public async Task CompactStatusesAreImportedAsAnnotations()
     {
         var (client, _) = await ClientAsync();
@@ -874,6 +914,7 @@ public sealed class V1LegendaryEventImportEndpointTests(PlannerApiFactory factor
         return factory.V1Client.ConfigureProfile(new TacticusV1Profile(null, null)
         {
             LegendaryEvents = TacticusV1Client.ReadLegendaryEvents(data),
+            LegendaryEventUnitTiles = V1UnitTileSettingsImport.Read(data?.ViewPreferences),
         });
     }
 
