@@ -1,9 +1,11 @@
 name: PR Approval Recheck
 
-# Re-runs the PR Approval Gatekeeper after the maintainer submits or dismisses
-# a review, so the PR keeps one `check-approval` check that reflects it.
-# workflow_run always runs this file from main with the base repository's
-# token, also for fork PRs. It never checks out PR code.
+# Updates the required `check-approval` commit status after the maintainer
+# submits or dismisses a review, using the same script as the gatekeeper
+# (.github/scripts/pr-approval-status.cjs). workflow_run always runs this file
+# from the default branch with the base repository's token, also for fork PRs.
+# It never checks out or runs PR code: the checkout below takes only
+# .github/scripts from github.sha, the default branch.
 on:
   workflow_run:
     workflows:
@@ -12,73 +14,56 @@ on:
       - completed
 
 permissions:
-  actions: write
+  checks: write # completes check runs left by the earlier API-created check
+  contents: read
+  pull-requests: read
+  statuses: write
 
 concurrency:
   group: pr-approval-recheck-${{ github.event.workflow_run.head_sha }}
   cancel-in-progress: false
 
 jobs:
-  rerun-gatekeeper:
+  update-approval:
     # The relay is skipped for reviews by anyone but the maintainer.
     if: github.event.workflow_run.conclusion == 'success'
+    name: Update approval check
     runs-on: ubuntu-latest
     timeout-minutes: 5
     steps:
-      - name: Re-run the approval check for the PR head
+      - name: Check out the approval script
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          ref: ${{ github.sha }}
+          persist-credentials: false
+          sparse-checkout: .github/scripts
+          sparse-checkout-cone-mode: false
+
+      - name: Set the approval status for the reviewed PR
         uses: actions/github-script@3a2844b7e9c422d3c10d287c895573f7108da1b3 # v9.0.0
         with:
           script: |
+            const updateApprovalStatus = require("./.github/scripts/pr-approval-status.cjs")
             const { owner, repo } = context.repo
             const headSha = context.payload.workflow_run.head_sha
 
-            const {
-              data: { workflow_runs: runs },
-            } = await github.rest.actions.listWorkflowRuns({
+            // workflow_run lists no PRs for a fork PR, so match open PRs by
+            // the reviewed head commit instead.
+            const pulls = await github.paginate(github.rest.pulls.list, {
               owner,
               repo,
-              workflow_id: "pr-approval-gatekeeper.yml",
-              event: "pull_request_target",
-              head_sha: headSha,
-              per_page: 1,
+              state: "open",
+              per_page: 100,
             })
-            let run = runs[0]
-            if (!run) {
-              core.notice(`No approval check has run on ${headSha} yet.`)
-              return
-            }
-
-            // A run still in progress may have read the reviews before this
-            // one, so wait for it and re-run it afterwards.
-            for (let i = 0; i < 18 && run.status !== "completed"; i++) {
-              await new Promise((resolve) => setTimeout(resolve, 10_000))
-              ;({ data: run } = await github.rest.actions.getWorkflowRun({
-                owner,
-                repo,
-                run_id: run.id,
-              }))
-            }
-            if (run.status !== "completed") {
-              core.setFailed(`${run.html_url} is still running.`)
-              return
-            }
-
-            // A run that never started (for example when an Actions policy
-            // blocks pull_request_target) cannot be re-run, so the PR has no
-            // `check-approval` check to update.
-            if (run.conclusion === "startup_failure") {
-              core.setFailed(
-                `${run.html_url} never started, so it cannot be re-run. ` +
-                  "Check that the repository's Actions policy allows " +
-                  "pull_request_target for pr-approval-gatekeeper.yml, then " +
-                  "push a commit to the PR to start a new approval check."
+            const reviewed = pulls.filter((pr) => pr.head.sha === headSha)
+            if (reviewed.length === 0) {
+              core.notice(
+                `No open PR has head ${headSha.slice(0, 7)} any more. ` +
+                  "A push after the review sets the status on the new head."
               )
               return
             }
 
-            await github.rest.actions.reRunWorkflow({
-              owner,
-              repo,
-              run_id: run.id,
-            })
-            core.info(`Re-ran ${run.html_url}`)
+            for (const pr of reviewed) {
+              await updateApprovalStatus({ github, context, core, pr })
+            }
