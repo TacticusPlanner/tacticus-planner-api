@@ -1,9 +1,18 @@
 name: PR Approval Recheck
 
-# Re-runs the PR Approval Gatekeeper after the maintainer submits or dismisses
-# a review, so the PR keeps one `check-approval` check that reflects it.
-# workflow_run always runs this file from main with the base repository's
-# token, also for fork PRs. It never checks out PR code.
+# Updates the required `check-approval` commit status after the maintainer
+# submits or dismisses a review, with the same script as
+# pr-approval-gatekeeper.yml. workflow_run always runs this file from the
+# default branch with the base repository's token, also for fork PRs. It
+# checks out nothing, so it never runs PR code.
+#
+# A commit status, not a check run: a job can only end green or red, and a
+# check run created through the API with the GITHUB_TOKEN joins whichever
+# GitHub Actions check suite GitHub picks on the commit. Required checks only
+# read the latest suite of each workflow, so such a check run often stays
+# "Expected" although it succeeded. Commit statuses belong to no suite, and
+# the latest status for a context always counts. See
+# https://docs.github.com/en/pull-requests/how-tos/merge-and-close-pull-requests/troubleshooting-required-status-checks
 on:
   workflow_run:
     workflows:
@@ -12,73 +21,160 @@ on:
       - completed
 
 permissions:
-  actions: write
+  checks: write # completes check runs left by the earlier API-created check
+  pull-requests: read
+  statuses: write
 
 concurrency:
   group: pr-approval-recheck-${{ github.event.workflow_run.head_sha }}
   cancel-in-progress: false
 
 jobs:
-  rerun-gatekeeper:
+  update-approval:
     # The relay is skipped for reviews by anyone but the maintainer.
     if: github.event.workflow_run.conclusion == 'success'
+    name: Update approval check
     runs-on: ubuntu-latest
     timeout-minutes: 5
     steps:
-      - name: Re-run the approval check for the PR head
+      - name: Set the approval status for the reviewed PR
         uses: actions/github-script@3a2844b7e9c422d3c10d287c895573f7108da1b3 # v9.0.0
         with:
           script: |
+            // Keep this script the same in pr-approval-gatekeeper.yml and
+            // pr-approval-recheck.yml. Neither workflow checks out code, so they cannot
+            // share a file.
+            const MAINTAINER = "svehera"
+            const CONTEXT = "check-approval"
+
+            // A plain comment review does not change the approval state, the same as on
+            // GitHub's own review summary.
+            const DECISIVE_STATES = new Set(["APPROVED", "CHANGES_REQUESTED", "DISMISSED"])
+
+            // Check runs that an earlier version of the gatekeeper created through the
+            // API. They are completed when the PR is approved, so one that GitHub still
+            // counts does not keep the PR pending. Remove after 2027-01-31.
+            const LEGACY_CHECK_RUN_ID = "pr-approval-gatekeeper"
+
+            async function evaluate({ github, owner, repo, pr }) {
+              if (pr.user.login === MAINTAINER) {
+                return { approved: true, description: "Maintainer PR." }
+              }
+
+              const reviews = await github.paginate(github.rest.pulls.listReviews, {
+                owner,
+                repo,
+                pull_number: pr.number,
+                per_page: 100,
+              })
+              const latestReview = reviews
+                .filter(
+                  (review) =>
+                    review.user?.login === MAINTAINER && DECISIVE_STATES.has(review.state)
+                )
+                .at(-1)
+
+              if (latestReview?.state === "CHANGES_REQUESTED") {
+                return {
+                  approved: false,
+                  description: `@${MAINTAINER} requested changes.`,
+                }
+              }
+              if (latestReview?.state !== "APPROVED") {
+                return {
+                  approved: false,
+                  description: `Waiting for approval from @${MAINTAINER}.`,
+                }
+              }
+
+              // An approval covers the commit it was given on. A push after it needs a
+              // fresh approval.
+              if (latestReview.commit_id !== pr.head.sha) {
+                return {
+                  approved: false,
+                  description:
+                    `@${MAINTAINER} approved ${latestReview.commit_id.slice(0, 7)}, ` +
+                    `not ${pr.head.sha.slice(0, 7)}. Waiting for a fresh approval.`,
+                }
+              }
+
+              return { approved: true, description: `Approved by @${MAINTAINER}.` }
+            }
+
+            async function completeLegacyCheckRuns({ github, owner, repo, sha }) {
+              const {
+                data: { check_runs: checkRuns },
+              } = await github.rest.checks.listForRef({
+                owner,
+                repo,
+                ref: sha,
+                check_name: CONTEXT,
+                filter: "all",
+                per_page: 100,
+              })
+              for (const run of checkRuns) {
+                if (
+                  run.app?.slug === "github-actions" &&
+                  run.external_id === LEGACY_CHECK_RUN_ID &&
+                  run.status !== "completed"
+                ) {
+                  await github.rest.checks.update({
+                    owner,
+                    repo,
+                    check_run_id: run.id,
+                    status: "completed",
+                    conclusion: "success",
+                  })
+                }
+              }
+            }
+
+            async function updateApprovalStatus({
+              github,
+              context,
+              core,
+              pr,
+            }) {
+              const { owner, repo } = context.repo
+              const { approved, description } = await evaluate({ github, owner, repo, pr })
+
+              await github.rest.repos.createCommitStatus({
+                owner,
+                repo,
+                sha: pr.head.sha,
+                context: CONTEXT,
+                state: approved ? "success" : "pending",
+                description,
+                target_url: `${context.serverUrl}/${owner}/${repo}/actions/runs/${context.runId}`,
+              })
+
+              if (approved) {
+                await completeLegacyCheckRuns({ github, owner, repo, sha: pr.head.sha })
+                core.info(`#${pr.number}: ${description} ${CONTEXT} passes.`)
+              } else {
+                core.notice(`#${pr.number}: ${description} ${CONTEXT} stays pending.`)
+              }
+            }
+
             const { owner, repo } = context.repo
             const headSha = context.payload.workflow_run.head_sha
 
-            const {
-              data: { workflow_runs: runs },
-            } = await github.rest.actions.listWorkflowRuns({
+            // workflow_run lists no PRs for a fork PR, so match open PRs by the reviewed
+            // head commit instead.
+            const pulls = await github.paginate(github.rest.pulls.list, {
               owner,
               repo,
-              workflow_id: "pr-approval-gatekeeper.yml",
-              event: "pull_request_target",
-              head_sha: headSha,
-              per_page: 1,
+              state: "open",
+              per_page: 100,
             })
-            let run = runs[0]
-            if (!run) {
-              core.notice(`No approval check has run on ${headSha} yet.`)
-              return
-            }
-
-            // A run still in progress may have read the reviews before this
-            // one, so wait for it and re-run it afterwards.
-            for (let i = 0; i < 18 && run.status !== "completed"; i++) {
-              await new Promise((resolve) => setTimeout(resolve, 10_000))
-              ;({ data: run } = await github.rest.actions.getWorkflowRun({
-                owner,
-                repo,
-                run_id: run.id,
-              }))
-            }
-            if (run.status !== "completed") {
-              core.setFailed(`${run.html_url} is still running.`)
-              return
-            }
-
-            // A run that never started (for example when an Actions policy
-            // blocks pull_request_target) cannot be re-run, so the PR has no
-            // `check-approval` check to update.
-            if (run.conclusion === "startup_failure") {
-              core.setFailed(
-                `${run.html_url} never started, so it cannot be re-run. ` +
-                  "Check that the repository's Actions policy allows " +
-                  "pull_request_target for pr-approval-gatekeeper.yml, then " +
-                  "push a commit to the PR to start a new approval check."
+            const reviewed = pulls.filter((pr) => pr.head.sha === headSha)
+            if (reviewed.length === 0) {
+              core.notice(
+                `No open PR has head ${headSha.slice(0, 7)} any more. ` +
+                  "A push after the review sets the status on the new head."
               )
               return
             }
-
-            await github.rest.actions.reRunWorkflow({
-              owner,
-              repo,
-              run_id: run.id,
-            })
-            core.info(`Re-ran ${run.html_url}`)
+            for (const pr of reviewed) {
+              await updateApprovalStatus({ github, context, core, pr })
+            }

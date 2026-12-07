@@ -1,33 +1,32 @@
 name: PR Approval Gatekeeper
 
-# Reports the required `check-approval` check. It passes straight away for the
-# maintainer's own PRs. On any other PR it stays pending until the maintainer's
-# latest review approves its current head commit.
+# Sets the required `check-approval` commit status when a PR is opened,
+# reopened or pushed to: success straight away for the maintainer's own PRs,
+# otherwise pending until the maintainer's latest review approves the PR's
+# current head commit. A maintainer review updates it through
+# pr-approval-review-relay.yml and pr-approval-recheck.yml.
 #
-# Pending, not failed: a workflow job can only end green or red, so the job
-# below does not carry the `check-approval` name. It writes a `check-approval`
-# check run through the Checks API instead, which it leaves in progress while
-# approval is missing and completes with success once it is there. The
-# GITHUB_TOKEN belongs to the GitHub Actions app, so the check still comes from
-# the source the "Protect main" ruleset expects.
+# A commit status, not a check run: a job can only end green or red, and a
+# check run created through the API with the GITHUB_TOKEN joins whichever
+# GitHub Actions check suite GitHub picks on the commit. Required checks only
+# read the latest suite of each workflow, so such a check run often stays
+# "Expected" although it succeeded. Commit statuses belong to no suite, and
+# the latest status for a context always counts. See
+# https://docs.github.com/en/pull-requests/how-tos/merge-and-close-pull-requests/troubleshooting-required-status-checks
 #
 # Actions policy: GitHub blocks pull_request_target in public repositories by
-# default since 2026-12-02, and a blocked run ends in startup_failure with no
-# `check-approval` check at all. The repository's Actions event policy has to
-# allow pull_request_target for this file.
+# default since 2026-12-02, and a blocked run ends in startup_failure without
+# setting the status. The repository's Actions event policy has to allow
+# pull_request_target for this file.
 #
-# Security: this workflow never checks out or runs PR code. pull_request_target
-# runs with the base repository's token, so checking out a fork's code here
-# would hand that token to untrusted code.
+# Security: this workflow checks out nothing, so it never runs PR code.
+# pull_request_target runs with the base repository's token, and checking out
+# a fork's code here would hand that token to untrusted code.
 #
 # Stacked PRs: there is no branch filter. A PR stacked on another PR targets
-# that PR's branch, not main, and `branches: [main]` would skip it. Check runs
-# belong to the head commit, so the result recorded while the PR targets its
-# parent branch still counts when GitHub retargets it to main.
-#
-# Reviews: a review starts pr-approval-review-relay.yml, and
-# pr-approval-recheck.yml re-runs this workflow's latest run for the PR's head
-# commit, which updates the same `check-approval` check run in place.
+# that PR's branch, not main, and `branches: [main]` would skip it. Commit
+# statuses belong to the head commit, so the result recorded while the PR
+# targets its parent branch still counts when GitHub retargets it to main.
 on:
   pull_request_target:
     types:
@@ -36,8 +35,9 @@ on:
       - synchronize
 
 permissions:
-  checks: write
+  checks: write # completes check runs left by the earlier API-created check
   pull-requests: read
+  statuses: write
 
 jobs:
   approval-gate:
@@ -47,124 +47,128 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 5
     steps:
-      - name: Check PR Author or Maintainer Approval
+      - name: Set the approval status
         uses: actions/github-script@3a2844b7e9c422d3c10d287c895573f7108da1b3 # v9.0.0
         with:
           script: |
-            const { owner, repo } = context.repo
-            const pr = context.payload.pull_request
-            const headSha = pr.head.sha
-            const checkName = "check-approval"
-            // Marks the check runs this script creates, so it never updates the
-            // `check-approval` job check runs left by the earlier version of
-            // this workflow.
-            const externalId = "pr-approval-gatekeeper"
-            // The repository belongs to an organization, so context.repo.owner
-            // is the org, not a person.
-            const maintainer = "svehera"
+            // Keep this script the same in pr-approval-gatekeeper.yml and
+            // pr-approval-recheck.yml. Neither workflow checks out code, so they cannot
+            // share a file.
+            const MAINTAINER = "svehera"
+            const CONTEXT = "check-approval"
 
-            // Writes the result to the head commit's `check-approval` check
-            // run. A pending one is updated in place. A completed one is left
-            // as it is and a new run is created, because GitHub counts the
-            // latest run with the required name.
-            async function report(approved, title, summary) {
-              const result = approved
-                ? { status: "completed", conclusion: "success" }
-                : { status: "in_progress" }
-              const output = { title, summary }
-              const details_url =
-                `${context.serverUrl}/${owner}/${repo}/actions/runs/${context.runId}`
+            // A plain comment review does not change the approval state, the same as on
+            // GitHub's own review summary.
+            const DECISIVE_STATES = new Set(["APPROVED", "CHANGES_REQUESTED", "DISMISSED"])
 
+            // Check runs that an earlier version of the gatekeeper created through the
+            // API. They are completed when the PR is approved, so one that GitHub still
+            // counts does not keep the PR pending. Remove after 2027-01-31.
+            const LEGACY_CHECK_RUN_ID = "pr-approval-gatekeeper"
+
+            async function evaluate({ github, owner, repo, pr }) {
+              if (pr.user.login === MAINTAINER) {
+                return { approved: true, description: "Maintainer PR." }
+              }
+
+              const reviews = await github.paginate(github.rest.pulls.listReviews, {
+                owner,
+                repo,
+                pull_number: pr.number,
+                per_page: 100,
+              })
+              const latestReview = reviews
+                .filter(
+                  (review) =>
+                    review.user?.login === MAINTAINER && DECISIVE_STATES.has(review.state)
+                )
+                .at(-1)
+
+              if (latestReview?.state === "CHANGES_REQUESTED") {
+                return {
+                  approved: false,
+                  description: `@${MAINTAINER} requested changes.`,
+                }
+              }
+              if (latestReview?.state !== "APPROVED") {
+                return {
+                  approved: false,
+                  description: `Waiting for approval from @${MAINTAINER}.`,
+                }
+              }
+
+              // An approval covers the commit it was given on. A push after it needs a
+              // fresh approval.
+              if (latestReview.commit_id !== pr.head.sha) {
+                return {
+                  approved: false,
+                  description:
+                    `@${MAINTAINER} approved ${latestReview.commit_id.slice(0, 7)}, ` +
+                    `not ${pr.head.sha.slice(0, 7)}. Waiting for a fresh approval.`,
+                }
+              }
+
+              return { approved: true, description: `Approved by @${MAINTAINER}.` }
+            }
+
+            async function completeLegacyCheckRuns({ github, owner, repo, sha }) {
               const {
-                data: { check_runs: existing },
+                data: { check_runs: checkRuns },
               } = await github.rest.checks.listForRef({
                 owner,
                 repo,
-                ref: headSha,
-                check_name: checkName,
-                filter: "latest",
+                ref: sha,
+                check_name: CONTEXT,
+                filter: "all",
                 per_page: 100,
               })
-              const current = existing.find(
-                (run) =>
+              for (const run of checkRuns) {
+                if (
                   run.app?.slug === "github-actions" &&
-                  run.external_id === externalId &&
+                  run.external_id === LEGACY_CHECK_RUN_ID &&
                   run.status !== "completed"
-              )
-
-              if (current) {
-                await github.rest.checks.update({
-                  owner,
-                  repo,
-                  check_run_id: current.id,
-                  details_url,
-                  output,
-                  ...result,
-                })
-              } else {
-                await github.rest.checks.create({
-                  owner,
-                  repo,
-                  name: checkName,
-                  head_sha: headSha,
-                  external_id: externalId,
-                  details_url,
-                  output,
-                  ...result,
-                })
+                ) {
+                  await github.rest.checks.update({
+                    owner,
+                    repo,
+                    check_run_id: run.id,
+                    status: "completed",
+                    conclusion: "success",
+                  })
+                }
               }
+            }
+
+            async function updateApprovalStatus({
+              github,
+              context,
+              core,
+              pr,
+            }) {
+              const { owner, repo } = context.repo
+              const { approved, description } = await evaluate({ github, owner, repo, pr })
+
+              await github.rest.repos.createCommitStatus({
+                owner,
+                repo,
+                sha: pr.head.sha,
+                context: CONTEXT,
+                state: approved ? "success" : "pending",
+                description,
+                target_url: `${context.serverUrl}/${owner}/${repo}/actions/runs/${context.runId}`,
+              })
 
               if (approved) {
-                core.info(`${title} Passing ${checkName}.`)
+                await completeLegacyCheckRuns({ github, owner, repo, sha: pr.head.sha })
+                core.info(`#${pr.number}: ${description} ${CONTEXT} passes.`)
               } else {
-                core.notice(`${title} ${checkName} stays pending.`)
+                core.notice(`#${pr.number}: ${description} ${CONTEXT} stays pending.`)
               }
             }
 
-            if (pr.user.login === maintainer) {
-              await report(true, "Maintainer PR.", "No approval needed.")
-              return
-            }
-
-            const reviews = await github.paginate(github.rest.pulls.listReviews, {
-              owner,
-              repo,
-              pull_number: pr.number,
-              per_page: 100,
+            await updateApprovalStatus({
+              github,
+              context,
+              core,
+              pr: context.payload.pull_request,
             })
-
-            // A plain comment review does not change the approval state, the
-            // same as on GitHub's own review summary.
-            const decisiveStates = ["APPROVED", "CHANGES_REQUESTED", "DISMISSED"]
-            const latestReview = reviews
-              .filter(
-                (r) =>
-                  r.user?.login === maintainer &&
-                  decisiveStates.includes(r.state)
-              )
-              .at(-1)
-
-            if (latestReview?.state !== "APPROVED") {
-              await report(
-                false,
-                `Waiting for approval from @${maintainer}.`,
-                latestReview?.state === "CHANGES_REQUESTED"
-                  ? `@${maintainer} requested changes.`
-                  : `@${maintainer} has not approved this PR yet.`
-              )
-              return
-            }
-
-            // An approval covers the commit it was given on. A push after it
-            // needs a fresh approval.
-            if (latestReview.commit_id !== headSha) {
-              await report(
-                false,
-                `Waiting for a fresh approval from @${maintainer}.`,
-                `@${maintainer} approved ${latestReview.commit_id.slice(0, 7)}, ` +
-                  `but the PR head is now ${headSha.slice(0, 7)}.`
-              )
-              return
-            }
-
-            await report(true, `Approved by @${maintainer}.`, "Approval covers the PR head.")
