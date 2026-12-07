@@ -1,7 +1,15 @@
 name: PR Approval Gatekeeper
 
-# Passes straight away for the maintainer's own PRs. Any other PR passes only
-# once the maintainer's latest review approves its current head commit.
+# Reports the required `check-approval` check. It passes straight away for the
+# maintainer's own PRs. On any other PR it stays pending until the maintainer's
+# latest review approves its current head commit.
+#
+# Pending, not failed: a workflow job can only end green or red, so the job
+# below does not carry the `check-approval` name. It writes a `check-approval`
+# check run through the Checks API instead, which it leaves in progress while
+# approval is missing and completes with success once it is there. The
+# GITHUB_TOKEN belongs to the GitHub Actions app, so the check still comes from
+# the source the "Protect main" ruleset expects.
 #
 # Actions policy: GitHub blocks pull_request_target in public repositories by
 # default since 2026-12-02, and a blocked run ends in startup_failure with no
@@ -17,11 +25,9 @@ name: PR Approval Gatekeeper
 # belong to the head commit, so the result recorded while the PR targets its
 # parent branch still counts when GitHub retargets it to main.
 #
-# Reviews: GitHub keeps one check run per triggering event, so a run started by
-# a review would sit next to this one instead of replacing it. A review instead
-# starts pr-approval-review-relay.yml, and pr-approval-recheck.yml re-runs this
-# workflow's latest run for the PR's head commit. That keeps a single
-# `check-approval` check, always evaluated by this file as it is on main.
+# Reviews: a review starts pr-approval-review-relay.yml, and
+# pr-approval-recheck.yml re-runs this workflow's latest run for the PR's head
+# commit, which updates the same `check-approval` check run in place.
 on:
   pull_request_target:
     types:
@@ -30,10 +36,14 @@ on:
       - synchronize
 
 permissions:
+  checks: write
   pull-requests: read
 
 jobs:
-  check-approval:
+  approval-gate:
+    # Not `check-approval`: this job always succeeds, and a green check with
+    # the required name would let the PR merge before the approval.
+    name: Update approval check
     runs-on: ubuntu-latest
     timeout-minutes: 5
     steps:
@@ -41,19 +51,84 @@ jobs:
         uses: actions/github-script@3a2844b7e9c422d3c10d287c895573f7108da1b3 # v9.0.0
         with:
           script: |
+            const { owner, repo } = context.repo
             const pr = context.payload.pull_request
+            const headSha = pr.head.sha
+            const checkName = "check-approval"
+            // Marks the check runs this script creates, so it never updates the
+            // `check-approval` job check runs left by the earlier version of
+            // this workflow.
+            const externalId = "pr-approval-gatekeeper"
             // The repository belongs to an organization, so context.repo.owner
             // is the org, not a person.
             const maintainer = "svehera"
 
+            // Writes the result to the head commit's `check-approval` check
+            // run. A pending one is updated in place. A completed one is left
+            // as it is and a new run is created, because GitHub counts the
+            // latest run with the required name.
+            async function report(approved, title, summary) {
+              const result = approved
+                ? { status: "completed", conclusion: "success" }
+                : { status: "in_progress" }
+              const output = { title, summary }
+              const details_url =
+                `${context.serverUrl}/${owner}/${repo}/actions/runs/${context.runId}`
+
+              const {
+                data: { check_runs: existing },
+              } = await github.rest.checks.listForRef({
+                owner,
+                repo,
+                ref: headSha,
+                check_name: checkName,
+                filter: "latest",
+                per_page: 100,
+              })
+              const current = existing.find(
+                (run) =>
+                  run.app?.slug === "github-actions" &&
+                  run.external_id === externalId &&
+                  run.status !== "completed"
+              )
+
+              if (current) {
+                await github.rest.checks.update({
+                  owner,
+                  repo,
+                  check_run_id: current.id,
+                  details_url,
+                  output,
+                  ...result,
+                })
+              } else {
+                await github.rest.checks.create({
+                  owner,
+                  repo,
+                  name: checkName,
+                  head_sha: headSha,
+                  external_id: externalId,
+                  details_url,
+                  output,
+                  ...result,
+                })
+              }
+
+              if (approved) {
+                core.info(`${title} Passing ${checkName}.`)
+              } else {
+                core.notice(`${title} ${checkName} stays pending.`)
+              }
+            }
+
             if (pr.user.login === maintainer) {
-              core.info("Maintainer PR. Passing check.")
+              await report(true, "Maintainer PR.", "No approval needed.")
               return
             }
 
             const reviews = await github.paginate(github.rest.pulls.listReviews, {
-              owner: context.repo.owner,
-              repo: context.repo.repo,
+              owner,
+              repo,
               pull_number: pr.number,
               per_page: 100,
             })
@@ -70,19 +145,26 @@ jobs:
               .at(-1)
 
             if (latestReview?.state !== "APPROVED") {
-              core.setFailed(`Waiting for approval from @${maintainer}.`)
+              await report(
+                false,
+                `Waiting for approval from @${maintainer}.`,
+                latestReview?.state === "CHANGES_REQUESTED"
+                  ? `@${maintainer} requested changes.`
+                  : `@${maintainer} has not approved this PR yet.`
+              )
               return
             }
 
             // An approval covers the commit it was given on. A push after it
             // needs a fresh approval.
-            if (latestReview.commit_id !== pr.head.sha) {
-              core.setFailed(
+            if (latestReview.commit_id !== headSha) {
+              await report(
+                false,
+                `Waiting for a fresh approval from @${maintainer}.`,
                 `@${maintainer} approved ${latestReview.commit_id.slice(0, 7)}, ` +
-                  `but the PR head is now ${pr.head.sha.slice(0, 7)}. ` +
-                  "Waiting for a fresh approval."
+                  `but the PR head is now ${headSha.slice(0, 7)}.`
               )
               return
             }
 
-            core.info("Approved by maintainer. Passing check.")
+            await report(true, `Approved by @${maintainer}.`, "Approval covers the PR head.")
