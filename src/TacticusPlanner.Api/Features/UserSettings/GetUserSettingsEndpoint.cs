@@ -63,6 +63,33 @@ public enum UserPreference
 
     /// <inheritdoc cref="UserPreferences.GuildRaidHideReadiness"/>
     GuildRaidHideReadiness,
+
+    /// <inheritdoc cref="UserPreferences.LegendaryEventTileHidePortrait"/>
+    LegendaryEventTileHidePortrait,
+
+    /// <inheritdoc cref="UserPreferences.LegendaryEventTileHideName"/>
+    LegendaryEventTileHideName,
+
+    /// <inheritdoc cref="UserPreferences.LegendaryEventTileHideRarity"/>
+    LegendaryEventTileHideRarity,
+
+    /// <inheritdoc cref="UserPreferences.LegendaryEventTileHideRank"/>
+    LegendaryEventTileHideRank,
+
+    /// <inheritdoc cref="UserPreferences.LegendaryEventTileHideRankShading"/>
+    LegendaryEventTileHideRankShading,
+
+    /// <inheritdoc cref="UserPreferences.LegendaryEventTileHideActiveAbility"/>
+    LegendaryEventTileHideActiveAbility,
+
+    /// <inheritdoc cref="UserPreferences.LegendaryEventTileHidePassiveAbility"/>
+    LegendaryEventTileHidePassiveAbility,
+
+    /// <inheritdoc cref="UserPreferences.LegendaryEventTileHideSupportTraits"/>
+    LegendaryEventTileHideSupportTraits,
+
+    /// <inheritdoc cref="UserPreferences.LegendaryEventTileHideRelic"/>
+    LegendaryEventTileHideRelic,
 }
 
 /// <param name="Preferences">The account preferences that are on, each once, in declaration order (default
@@ -85,6 +112,15 @@ public sealed record UserSettingsResponse(
         (UserPreference.LegendaryEventShowPaidOptions, UserPreferences.LegendaryEventShowPaidOptions),
         (UserPreference.LegendaryEventSkipDailyAds, UserPreferences.LegendaryEventSkipDailyAds),
         (UserPreference.GuildRaidHideReadiness, UserPreferences.GuildRaidHideReadiness),
+        (UserPreference.LegendaryEventTileHidePortrait, UserPreferences.LegendaryEventTileHidePortrait),
+        (UserPreference.LegendaryEventTileHideName, UserPreferences.LegendaryEventTileHideName),
+        (UserPreference.LegendaryEventTileHideRarity, UserPreferences.LegendaryEventTileHideRarity),
+        (UserPreference.LegendaryEventTileHideRank, UserPreferences.LegendaryEventTileHideRank),
+        (UserPreference.LegendaryEventTileHideRankShading, UserPreferences.LegendaryEventTileHideRankShading),
+        (UserPreference.LegendaryEventTileHideActiveAbility, UserPreferences.LegendaryEventTileHideActiveAbility),
+        (UserPreference.LegendaryEventTileHidePassiveAbility, UserPreferences.LegendaryEventTileHidePassiveAbility),
+        (UserPreference.LegendaryEventTileHideSupportTraits, UserPreferences.LegendaryEventTileHideSupportTraits),
+        (UserPreference.LegendaryEventTileHideRelic, UserPreferences.LegendaryEventTileHideRelic),
     ];
 
     /// <summary>The bitmask's preferences in declaration order; a bit no preference names is dropped.</summary>
