@@ -1,4 +1,9 @@
 name: Release
+# GitHub fixes a run's title when the run starts and offers no way to rename it later, so the
+# tag can only be in the title if it is an input. A run started by hand without a tag (the
+# "Plan" run) works out the next tag and starts a second Release run with it; that run's title
+# shows the tag, and it does the actual tagging and deploy.
+run-name: ${{ inputs.tag != '' && format('Release {0}', inputs.tag) || format('Plan {0} release from {1}', inputs.bump, github.ref_name) }}
 
 # Cuts and ships a production release. Run from main with minor or major to create a
 # release/X.Y branch and tag vX.Y.0, or with patch to create a release/X.Y.Z branch and tag the
@@ -7,6 +12,8 @@ name: Release
 # and the patch number stays free for the next patch cut (fixes land on main first, then are
 # cherry-picked into the release branch by PR).
 # Each run creates a GitHub release with generated notes and deploys the tag to production.
+# Starting it by hand gives two runs: "Plan <bump> release from <branch>", which only computes the
+# tag, and "Release vX.Y.Z", which it starts and which does the work.
 on:
   workflow_dispatch:
     inputs:
@@ -25,6 +32,11 @@ on:
         required: false
         type: string
         default: ""
+      tag:
+        description: Leave empty; the run fills it in. If set, the run fails unless it is the tag this release would get.
+        required: false
+        type: string
+        default: ""
 
 permissions:
   contents: read
@@ -34,8 +46,61 @@ concurrency:
   cancel-in-progress: false
 
 jobs:
+  # Without a tag, only plan: compute the tag and start the Release run that carries it.
+  plan:
+    name: Plan release
+    if: inputs.tag == ''
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    permissions:
+      contents: read
+      actions: write
+
+    steps:
+      - name: Check out code
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          fetch-depth: 0
+
+      - name: Compute version
+        id: version
+        env:
+          BUMP: ${{ inputs.bump }}
+          REF_NAME: ${{ github.ref_name }}
+          COMMIT: ${{ inputs.commit }}
+          GH_TOKEN: ${{ github.token }}
+        run: node scripts/release/compute-version.mjs
+
+      # A cut from main pins the planned commit, so a merge between the two runs can't change what
+      # ships. A hotfix always ships its branch head, which the Release run checks against the tag.
+      # The release run waits for this one, as both share the release concurrency group.
+      - name: Start Release run
+        shell: bash
+        env:
+          GH_TOKEN: ${{ github.token }}
+          BUMP: ${{ inputs.bump }}
+          REF_NAME: ${{ github.ref_name }}
+          TAG: ${{ steps.version.outputs.tag }}
+          SHA: ${{ steps.version.outputs.sha }}
+        run: |
+          commit=""
+          if [[ "$BUMP" != hotfix ]]; then
+            commit="$SHA"
+          fi
+          response=$(gh api -X POST "repos/$GITHUB_REPOSITORY/actions/workflows/release.yml/dispatches" \
+            -f "ref=$REF_NAME" \
+            -f "inputs[bump]=$BUMP" \
+            -f "inputs[commit]=$commit" \
+            -f "inputs[tag]=$TAG" \
+            -F return_run_details=true)
+          url=$(jq -r '.html_url // empty' <<<"$response" 2>/dev/null || true)
+          url=${url:-$GITHUB_SERVER_URL/$GITHUB_REPOSITORY/actions/workflows/release.yml}
+          echo "::notice::Started Release $TAG: $url"
+          echo "Started [Release $TAG]($url) for \`$SHA\` (planned by $GITHUB_ACTOR)." >> "$GITHUB_STEP_SUMMARY"
+
   tag:
     name: Tag and create release
+    if: inputs.tag != ''
     runs-on: ubuntu-latest
     timeout-minutes: 5
     permissions:
@@ -58,6 +123,18 @@ jobs:
           COMMIT: ${{ inputs.commit }}
           GH_TOKEN: ${{ github.token }}
         run: node scripts/release/compute-version.mjs
+
+      # The title already shows inputs.tag, so never ship anything else under it.
+      - name: Check tag matches the title
+        shell: bash
+        env:
+          EXPECTED: ${{ inputs.tag }}
+          TAG: ${{ steps.version.outputs.tag }}
+        run: |
+          if [[ "$TAG" != "$EXPECTED" ]]; then
+            echo "::error::This release would be $TAG, not $EXPECTED. Start Release again with the tag left empty."
+            exit 1
+          fi
 
       # Annotated and immutable, as RELEASING.md requires: a published tag is never moved.
       # The branch and tag go up in one atomic push, so a refused tag never leaves behind a
