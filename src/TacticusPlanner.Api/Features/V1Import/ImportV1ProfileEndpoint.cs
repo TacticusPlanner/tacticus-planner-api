@@ -34,7 +34,7 @@ public sealed class ImportV1ProfileEndpoint : Endpoint<ImportV1ProfileRequest, I
                 + "player data snapshot. The legendaryEventPlans part creates one Legendary Event plan per V1 event "
                 + "(never touching a plan that already has teams) and reports one outcome per V1 event in "
                 + "legendaryEventOutcomes; it also copies V1's Legendary Event unit tile view onto the account's "
-                + "LegendaryEventTileHide* preferences. The rosterSnapshots part rebuilds V1 roster snapshots and stores the live ones "
+                + "legendaryEventTileHidden setting. The rosterSnapshots part rebuilds V1 roster snapshots and stores the live ones "
                 + "as V1Import personal snapshots, newest first within the manual limit, skipping ones an earlier run "
                 + "imported; it reports one outcome per V1 snapshot in rosterSnapshotOutcomes. The teams part imports V1 "
                 + "teams2 as personal teams, after the existing ones and within the team limit, keeping each team as V1 "

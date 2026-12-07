@@ -14,9 +14,9 @@ public sealed class V1UnitTileSettingsReadTests
         var settings = V1UnitTileSettingsImport.Read(Parse($"{{ {all} }}"));
 
         Assert.NotNull(settings);
-        Assert.Equal(UserPreferences.None, settings.Hidden);
+        Assert.Equal(LegendaryEventTileParts.None, settings.Hidden);
         Assert.Equal(V1UnitTileSettingsImport.Keys.Length, Enumerable.Range(0, 64)
-            .Count(bit => settings.Mask.HasFlag((UserPreferences)(1L << bit))));
+            .Count(bit => settings.Mask.HasFlag((LegendaryEventTileParts)(1L << bit))));
     }
 
     [Fact]
@@ -24,7 +24,7 @@ public sealed class V1UnitTileSettingsReadTests
     {
         var settings = V1UnitTileSettingsImport.Read(Parse("""{ "lreTileShowUnitIcon": false, "lreTileShowUnitName": false }"""));
 
-        Assert.Equal(UserPreferences.LegendaryEventTileHideName, settings?.Hidden);
+        Assert.Equal(LegendaryEventTileParts.Name, settings?.Hidden);
     }
 
     [Theory]

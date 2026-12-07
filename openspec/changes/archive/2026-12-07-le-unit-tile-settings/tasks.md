@@ -1,11 +1,11 @@
-## 1. Preferences
+## 1. Settings field
 
-- [x] 1.1 Add the nine `LegendaryEventTileHide*` flags (bits 3–11) to `UserPreferences` and `UserPreference`, and to the response's bit table.
+- [x] 1.1 Add `LegendaryEventTileParts` (domain bitmask) and `LegendaryEventTilePart` (wire enum), and `legendaryEventTileHidden` on the settings response and update request (null keeps the stored list).
 
 ## 2. V1 import
 
 - [x] 2.1 Read `viewPreferences.lreTileShow*` into `V1UnitTileSettings` (only boolean keys; both portrait and name hidden keeps the portrait).
-- [x] 2.2 Apply them onto the account's preferences when the `legendaryEventPlans` part is selected, keeping every other setting.
+- [x] 2.2 Apply them onto the account's `legendaryEventTileHidden` when the `legendaryEventPlans` part is selected, keeping every other setting.
 
 ## 3. Tests
 

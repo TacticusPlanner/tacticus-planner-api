@@ -40,6 +40,10 @@ public sealed class UserSettingsData
     /// <see cref="UserPreferences.None"/>).</summary>
     public UserPreferences Preferences { get; set; }
 
+    /// <summary>The Legendary Event unit tile parts the player hides (a row saved before this field existed
+    /// reads as <see cref="LegendaryEventTileParts.None"/>: every part shown).</summary>
+    public LegendaryEventTileParts LegendaryEventTileHidden { get; set; }
+
     /// <summary>The preferences with the legacy <see cref="WatchAds"/> folded in.</summary>
     public UserPreferences EffectivePreferences =>
         WatchAds == false ? Preferences | UserPreferences.LegendaryEventSkipDailyAds : Preferences;
@@ -62,32 +66,28 @@ public enum UserPreferences : long
 
     /// <summary>The player keeps their raid tokens and bomb readiness from their guild (off: shared).</summary>
     GuildRaidHideReadiness = 1L << 2,
+}
 
-    /// <summary>Legendary Event unit tiles leave out the unit's portrait (the name still shows: a tile never
-    /// hides both).</summary>
-    LegendaryEventTileHidePortrait = 1L << 3,
+/// <summary>The parts of a Legendary Event unit tile (V1's "Unit tile view"), stored as a bitmask of the parts the
+/// player hides, so every part shows by default. A tile shows its portrait or its name; which one the client keeps
+/// when both are hidden is its own. Add a part with the next free bit; never reuse or renumber one.</summary>
+[Flags]
+public enum LegendaryEventTileParts : long
+{
+    None = 0,
+    Portrait = 1L << 0,
+    Name = 1L << 1,
+    Rarity = 1L << 2,
+    Rank = 1L << 3,
 
-    /// <summary>Legendary Event unit tiles leave out the unit's name.</summary>
-    LegendaryEventTileHideName = 1L << 4,
+    /// <summary>The tile's tint in the unit's rank colour.</summary>
+    RankShading = 1L << 4,
+    ActiveAbility = 1L << 5,
+    PassiveAbility = 1L << 6,
 
-    /// <summary>Legendary Event unit tiles leave out the rarity badge.</summary>
-    LegendaryEventTileHideRarity = 1L << 5,
+    /// <summary>The Healer and Mechanic trait icons.</summary>
+    SupportTraits = 1L << 7,
 
-    /// <summary>Legendary Event unit tiles leave out the rank icon.</summary>
-    LegendaryEventTileHideRank = 1L << 6,
-
-    /// <summary>Legendary Event unit tiles are not tinted in their rank colour.</summary>
-    LegendaryEventTileHideRankShading = 1L << 7,
-
-    /// <summary>Legendary Event unit tiles leave out the active ability level.</summary>
-    LegendaryEventTileHideActiveAbility = 1L << 8,
-
-    /// <summary>Legendary Event unit tiles leave out the passive ability level.</summary>
-    LegendaryEventTileHidePassiveAbility = 1L << 9,
-
-    /// <summary>Legendary Event unit tiles leave out the Healer and Mechanic trait icons.</summary>
-    LegendaryEventTileHideSupportTraits = 1L << 10,
-
-    /// <summary>Legendary Event unit tiles leave out the equipped relic.</summary>
-    LegendaryEventTileHideRelic = 1L << 11,
+    /// <summary>The equipped relic.</summary>
+    Relic = 1L << 8,
 }

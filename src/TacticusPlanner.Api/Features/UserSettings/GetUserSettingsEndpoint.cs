@@ -3,6 +3,7 @@ using Microsoft.EntityFrameworkCore;
 using TacticusPlanner.Api.Features.Auth;
 using TacticusPlanner.Api.Http;
 using TacticusPlanner.Persistence;
+using LegendaryEventTileParts = TacticusPlanner.Domain.UserSettings.LegendaryEventTileParts;
 using UserPreferences = TacticusPlanner.Domain.UserSettings.UserPreferences;
 using UserSettingsData = TacticusPlanner.Domain.UserSettings.UserSettingsData;
 using UserSettingsEntity = TacticusPlanner.Domain.UserSettings.UserSettings;
@@ -63,64 +64,62 @@ public enum UserPreference
 
     /// <inheritdoc cref="UserPreferences.GuildRaidHideReadiness"/>
     GuildRaidHideReadiness,
+}
 
-    /// <inheritdoc cref="UserPreferences.LegendaryEventTileHidePortrait"/>
-    LegendaryEventTileHidePortrait,
-
-    /// <inheritdoc cref="UserPreferences.LegendaryEventTileHideName"/>
-    LegendaryEventTileHideName,
-
-    /// <inheritdoc cref="UserPreferences.LegendaryEventTileHideRarity"/>
-    LegendaryEventTileHideRarity,
-
-    /// <inheritdoc cref="UserPreferences.LegendaryEventTileHideRank"/>
-    LegendaryEventTileHideRank,
-
-    /// <inheritdoc cref="UserPreferences.LegendaryEventTileHideRankShading"/>
-    LegendaryEventTileHideRankShading,
-
-    /// <inheritdoc cref="UserPreferences.LegendaryEventTileHideActiveAbility"/>
-    LegendaryEventTileHideActiveAbility,
-
-    /// <inheritdoc cref="UserPreferences.LegendaryEventTileHidePassiveAbility"/>
-    LegendaryEventTileHidePassiveAbility,
-
-    /// <inheritdoc cref="UserPreferences.LegendaryEventTileHideSupportTraits"/>
-    LegendaryEventTileHideSupportTraits,
-
-    /// <inheritdoc cref="UserPreferences.LegendaryEventTileHideRelic"/>
-    LegendaryEventTileHideRelic,
+/// <summary>A part of a Legendary Event unit tile (a <see cref="LegendaryEventTileParts"/> flag); listed in
+/// <see cref="UserSettingsResponse.LegendaryEventTileHidden"/> when the player hides it.</summary>
+public enum LegendaryEventTilePart
+{
+    Portrait,
+    Name,
+    Rarity,
+    Rank,
+    RankShading,
+    ActiveAbility,
+    PassiveAbility,
+    SupportTraits,
+    Relic,
 }
 
 /// <param name="Preferences">The account preferences that are on, each once, in declaration order (default
 /// none).</param>
+/// <param name="LegendaryEventTileHidden">The Legendary Event unit tile parts the player hides, each once, in
+/// declaration order (default none: every part shows).</param>
 public sealed record UserSettingsResponse(
     int DailyEnergy,
     XpBookRarity XpBookRarity,
     UserPreference[] Preferences,
-    long Revision)
+    long Revision,
+    LegendaryEventTilePart[] LegendaryEventTileHidden)
 {
     public static UserSettingsResponse From(UserSettingsEntity settings) =>
         new(
             settings.Settings.DailyEnergy,
             NormalizeXpBookRarity(settings.Settings.XpBookRarity),
             ToList(settings.Settings.EffectivePreferences),
-            settings.Revision);
+            settings.Revision,
+            ToTileList(settings.Settings.LegendaryEventTileHidden));
+
+    private static readonly (LegendaryEventTilePart Part, LegendaryEventTileParts Flag)[] TileBits =
+        Enum.GetValues<LegendaryEventTilePart>()
+            .Select(part => (part, Enum.Parse<LegendaryEventTileParts>(part.ToString())))
+            .ToArray();
+
+    /// <summary>The hidden tile parts in declaration order; a bit no part names is dropped.</summary>
+    public static LegendaryEventTilePart[] ToTileList(LegendaryEventTileParts flags) =>
+        TileBits.Where(bit => flags.HasFlag(bit.Flag)).Select(bit => bit.Part).ToArray();
+
+    /// <summary>The listed tile parts as one bitmask (duplicates collapse).</summary>
+    public static LegendaryEventTileParts ToTileFlags(IEnumerable<LegendaryEventTilePart> parts) =>
+        parts.Aggregate(
+            LegendaryEventTileParts.None,
+            (flags, part) => flags | TileBits.Single(bit => bit.Part == part).Flag);
 
     private static readonly (UserPreference Preference, UserPreferences Flag)[] Bits =
     [
         (UserPreference.LegendaryEventShowPaidOptions, UserPreferences.LegendaryEventShowPaidOptions),
         (UserPreference.LegendaryEventSkipDailyAds, UserPreferences.LegendaryEventSkipDailyAds),
         (UserPreference.GuildRaidHideReadiness, UserPreferences.GuildRaidHideReadiness),
-        (UserPreference.LegendaryEventTileHidePortrait, UserPreferences.LegendaryEventTileHidePortrait),
-        (UserPreference.LegendaryEventTileHideName, UserPreferences.LegendaryEventTileHideName),
-        (UserPreference.LegendaryEventTileHideRarity, UserPreferences.LegendaryEventTileHideRarity),
-        (UserPreference.LegendaryEventTileHideRank, UserPreferences.LegendaryEventTileHideRank),
-        (UserPreference.LegendaryEventTileHideRankShading, UserPreferences.LegendaryEventTileHideRankShading),
-        (UserPreference.LegendaryEventTileHideActiveAbility, UserPreferences.LegendaryEventTileHideActiveAbility),
-        (UserPreference.LegendaryEventTileHidePassiveAbility, UserPreferences.LegendaryEventTileHidePassiveAbility),
-        (UserPreference.LegendaryEventTileHideSupportTraits, UserPreferences.LegendaryEventTileHideSupportTraits),
-        (UserPreference.LegendaryEventTileHideRelic, UserPreferences.LegendaryEventTileHideRelic),
     ];
 
     /// <summary>The bitmask's preferences in declaration order; a bit no preference names is dropped.</summary>

@@ -602,13 +602,13 @@ public sealed class V1LegendaryEventImportEndpointTests(PlannerApiFactory factor
     }
 
     [Fact]
-    public async Task UnitTileViewIsCopiedOntoTheAccountPreferences()
+    public async Task UnitTileViewIsCopiedOntoTheAccountSettings()
     {
         var (client, _) = await ClientAsync();
         var initial = (await client.GetFromJsonAsync<UserSettingsResponse>("/api/v1/settings", Ct))!;
         var saved = await client.PutAsJsonAsync("/api/v1/settings", new UpdateUserSettingsRequest(
-            438, XpBookRarity.Epic, initial.Revision,
-            [UserPreference.GuildRaidHideReadiness, UserPreference.LegendaryEventTileHideRarity, UserPreference.LegendaryEventTileHideRelic]), Ct);
+            438, XpBookRarity.Epic, initial.Revision, [UserPreference.GuildRaidHideReadiness],
+            [LegendaryEventTilePart.Rarity, LegendaryEventTilePart.Relic]), Ct);
         saved.EnsureSuccessStatusCode();
         var json = """
             {"viewPreferences": {
@@ -621,11 +621,11 @@ public sealed class V1LegendaryEventImportEndpointTests(PlannerApiFactory factor
         await ImportAsync(client, Configure(json));
 
         var settings = (await client.GetFromJsonAsync<UserSettingsResponse>("/api/v1/settings", Ct))!;
-        // Rarity shows again, the name and the shading are hidden; Relic (not named by V1) and the rest are kept.
+        // Rarity shows again, the name and the shading are hidden; Relic (not named by V1) is kept.
         Assert.Equal(
-            [UserPreference.GuildRaidHideReadiness, UserPreference.LegendaryEventTileHideName,
-                UserPreference.LegendaryEventTileHideRankShading, UserPreference.LegendaryEventTileHideRelic],
-            settings.Preferences);
+            [LegendaryEventTilePart.Name, LegendaryEventTilePart.RankShading, LegendaryEventTilePart.Relic],
+            settings.LegendaryEventTileHidden);
+        Assert.Equal([UserPreference.GuildRaidHideReadiness], settings.Preferences);
         Assert.Equal((438, XpBookRarity.Epic, initial.Revision + 2), (settings.DailyEnergy, settings.XpBookRarity, settings.Revision));
     }
 
@@ -637,7 +637,7 @@ public sealed class V1LegendaryEventImportEndpointTests(PlannerApiFactory factor
         await ImportAsync(client, Configure("""{"viewPreferences": {"lreTileShowUnitName": false}}"""), selected: false, onslaught: true);
 
         var settings = (await client.GetFromJsonAsync<UserSettingsResponse>("/api/v1/settings", Ct))!;
-        Assert.Empty(settings.Preferences);
+        Assert.Empty(settings.LegendaryEventTileHidden);
     }
 
     [Fact]

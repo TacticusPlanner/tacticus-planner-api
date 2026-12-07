@@ -8,11 +8,13 @@ carry over from V1.
 
 ## What Changes
 
-- Add nine on/off account preferences, `LegendaryEventTileHide{Portrait,Name,Rarity,Rank,RankShading,ActiveAbility,PassiveAbility,SupportTraits,Relic}`,
-  to the user-settings `preferences` bitmask (bits 3–11). Every flag is off by default, so a tile shows everything,
-  as V1 did.
-- The V1 import's `legendaryEventPlans` part copies V1 `viewPreferences.lreTileShow*` onto those flags. Only the
-  flags V1 names change; V1's bias option has no V2 counterpart and is not read.
+- Add `legendaryEventTileHidden` to user settings: the tile parts the player hides (`Portrait`, `Name`, `Rarity`,
+  `Rank`, `RankShading`, `ActiveAbility`, `PassiveAbility`, `SupportTraits`, `Relic`). It is its own field (its own
+  `LegendaryEventTileParts` bitmask in the settings JSON), not part of the shared `preferences` bitmask, so tile
+  options can grow without using up general preference bits. Empty by default, so a tile shows everything, as V1
+  did; a null list in an update keeps the stored one.
+- The V1 import's `legendaryEventPlans` part copies V1 `viewPreferences.lreTileShow*` onto that list. Only the
+  parts V1 names change; V1's bias option has no V2 counterpart and is not read.
 - No migration: preferences already live in the settings JSON.
 
 Companion apps change: `le-unit-tile-settings` in `tacticus-planner-apps` (Unit tiles settings in the Legendary
@@ -26,11 +28,13 @@ None.
 
 ### Modified Capabilities
 
-- `user-settings`: the Legendary Event unit tile preferences.
+- `user-settings`: the Legendary Event unit tile parts.
 - `v1-legendary-event-import`: the part also reads `viewPreferences.lreTileShow*`.
 
 ## Impact
 
-- `Domain/UserSettings/UserSettings.cs`, `Features/UserSettings` (enum and bit table), `Features/V1Import`
-  (`V1UnitTileSettingsImport`, `V1UserData.ViewPreferences`, the import endpoint).
-- OpenAPI: `UserPreference` gains nine values.
+- `Domain/UserSettings/UserSettings.cs` (`LegendaryEventTileParts`), `Features/UserSettings` (`LegendaryEventTilePart`
+  and the request/response field), `Features/V1Import` (`V1UnitTileSettingsImport`, `V1UserData.ViewPreferences`,
+  the import endpoint).
+- OpenAPI: new `LegendaryEventTilePart` enum; `legendaryEventTileHidden` on the settings response and the optional
+  update field.
