@@ -52,7 +52,8 @@ dotnet format TacticusPlanner.slnx --verify-no-changes --no-restore
 
 - Package versions are centrally managed in `Directory.Packages.props`. Lock
   files are committed for the `src/` projects and ServiceDefaults. The AppHost
-  is intentionally unlocked (Aspire injects platform-specific packages), and so
+  is intentionally unlocked (it gets most packages transitively through the
+  Aspire hosting packages), and so
   are the `tests/` projects (they get most packages transitively, and
   Dependabot only refreshes the lock file of the project that references a
   package directly).
@@ -65,7 +66,9 @@ dotnet format TacticusPlanner.slnx --verify-no-changes --no-restore
   sibling of `tacticus-planner-api`).
 - Run the API directly (outside Aspire) with `dotnet run --project src/TacticusPlanner.Api`
   after setting `ConnectionStrings__planner-db`.
-- Install the Aspire CLI (`dotnet tool install -g Aspire.Cli`) and EF Core CLI
+- Install the Aspire CLI 17+ (`dotnet tool install -g Aspire.Cli`; the AppHost
+  uses `Microsoft.NET.Sdk` plus `AddDotnetProject`, and the CLI bundle supplies
+  the dashboard and orchestrator) and EF Core CLI
   (`dotnet tool install --global dotnet-ef --version 10.*`) once per machine;
   verify the toolchain with `aspire doctor`.
 

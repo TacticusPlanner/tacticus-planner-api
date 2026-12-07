@@ -31,7 +31,6 @@ updates:
     commit-message:
       prefix: build(deps)
     groups:
-      # Bump the AppHost's Sdk="Aspire.AppHost.Sdk/x.y.z" by hand alongside this group.
       aspire:
         patterns:
           - "Aspire.*"

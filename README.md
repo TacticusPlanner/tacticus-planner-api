@@ -32,7 +32,10 @@ dotnet tool install -g Aspire.Cli
 This is the recommended install path once the .NET 10 SDK is already present: it
 produces a NativeAOT binary with instant startup and no JIT warmup. The
 curl/PowerShell installer (`curl -sSL https://aspire.dev/install.sh | bash`) is
-an equivalent alternative. After installing, verify the toolchain with:
+an equivalent alternative. The AppHost needs Aspire CLI 17 or later: since
+Aspire 17 the CLI bundle supplies the dashboard and orchestrator, so update an
+older install with `dotnet tool update -g Aspire.Cli`. After installing, verify
+the toolchain with:
 
 ```powershell
 aspire doctor
@@ -51,8 +54,8 @@ dotnet build -c Release --no-restore
 
 Package versions are managed in `Directory.Packages.props`. Lock files are
 committed for the `src/` projects and ServiceDefaults. AppHost is intentionally
-unlocked because Aspire injects platform-specific dashboard and orchestration
-packages for Windows, Linux, or macOS during restore. The `tests/` projects are
+unlocked: it gets most packages transitively through the Aspire hosting
+packages, which would break its lock file on every platform bump. The `tests/` projects are
 unlocked too: they get most packages transitively through the `src/` projects,
 and Dependabot only refreshes the lock file of the project that references a
 package directly, so locked test projects failed every such bump.

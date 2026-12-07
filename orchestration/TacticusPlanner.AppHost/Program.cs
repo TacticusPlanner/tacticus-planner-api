@@ -25,8 +25,19 @@ var persistenceProjectPath = Path.GetFullPath(
     )
 );
 
+var apiProjectPath = Path.GetFullPath(
+    Path.Combine(
+        builder.AppHostDirectory,
+        "..",
+        "..",
+        "src",
+        "TacticusPlanner.Api",
+        "TacticusPlanner.Api.csproj"
+    )
+);
+
 var api = builder
-    .AddProject<Projects.TacticusPlanner_Api>("api")
+    .AddDotnetProject("api", apiProjectPath)
     .WithReference(plannerDatabase)
     .WaitFor(plannerDatabase)
     .WithHttpHealthCheck("/health/ready");
@@ -47,16 +58,6 @@ var clientWorkspacePath = Path.GetFullPath(
 var webPort = builder.Configuration["WebPort"] is { } configuredWebPort
     ? int.Parse(configuredWebPort, CultureInfo.InvariantCulture)
     : 5173;
-var apiProjectPath = Path.GetFullPath(
-    Path.Combine(
-        builder.AppHostDirectory,
-        "..",
-        "..",
-        "src",
-        "TacticusPlanner.Api",
-        "TacticusPlanner.Api.csproj"
-    )
-);
 var webEnvPath = Path.Combine(clientAppFullPath, ".env.local");
 builder.AddLocalSetupHealthChecks(apiProjectPath, webEnvPath);
 
