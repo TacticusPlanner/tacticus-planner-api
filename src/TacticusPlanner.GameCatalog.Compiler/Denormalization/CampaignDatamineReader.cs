@@ -353,7 +353,10 @@ internal static partial class GameCatalogDenormalizer
             battle.LightningVictory,
             battle.BoardId ?? string.Empty, // battle-boards fails the build for a served battle with no board
             battle.SpawnPointsSet ?? 0,
-            lineup);
+            lineup)
+        {
+            Boss = string.IsNullOrEmpty(battle.Boss) ? null : battle.Boss,
+        };
     }
 
     // The position of the stat row an enemy's index points at. Every index is 1-based: with these rows a battle's
