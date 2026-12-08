@@ -213,6 +213,18 @@
     "requiredParameters": []
   },
   {
+    "id": "hse-deathwatch-vigil",
+    "type": "HomeScreenEvent",
+    "recurrence": { "kind": "None", "intervalDays": null, "durationDays": null, "anchorUtc": null },
+    "requiredParameters": []
+  },
+  {
+    "id": "hse-xenos-hunt",
+    "type": "HomeScreenEvent",
+    "recurrence": { "kind": "None", "intervalDays": null, "durationDays": null, "anchorUtc": null },
+    "requiredParameters": []
+  },
+  {
     "id": "anniversary-event",
     "type": "ShopEvent",
     "recurrence": { "kind": "None", "intervalDays": null, "durationDays": null, "anchorUtc": null },

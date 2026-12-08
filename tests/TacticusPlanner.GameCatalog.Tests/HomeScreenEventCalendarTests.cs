@@ -37,7 +37,7 @@ public sealed class HomeScreenEventCalendarTests
     {
         var snapshot = GameCatalogCompiler.Compile();
         var ids = snapshot.EventDefinitions.Where(d => d.Type == "HomeScreenEvent").Select(d => d.Id).ToHashSet();
-        Assert.Equal(21, ids.Count(id => id.StartsWith("hse-", StringComparison.Ordinal)));
+        Assert.Equal(23, ids.Count(id => id.StartsWith("hse-", StringComparison.Ordinal)));
         foreach (var id in Added)
             Assert.Contains($"hse-{id}", ids);
 
