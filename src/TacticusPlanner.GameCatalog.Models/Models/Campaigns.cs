@@ -50,7 +50,9 @@ public sealed record GameCatalogCampaignBattle(
     int? LightningVictoryTurns,
     // The battle's board (battle-boards) and the 0-based spawn point set it uses.
     string BoardId = "",
-    int SpawnPointsSet = 0
+    int SpawnPointsSet = 0,
+    // The enemy teams' units in game order (see GameCatalogCampaignBattleView.EnemyLineup).
+    IReadOnlyList<IReadOnlyList<GameCatalogBattleEnemy?>>? EnemyLineup = null
 )
 {
     // Zero-based index used by Tacticus campaign-progress payloads. Event groups contain multiple
@@ -163,7 +165,11 @@ public sealed record GameCatalogCampaignBattleView(
     int? LightningVictoryTurns,
     // The battle's board (the game's BoardId; a battle-boards record) and the 0-based spawn point set it uses.
     string BoardId = "",
-    int SpawnPointsSet = 0
+    int SpawnPointsSet = 0,
+    // One array per enemy team (the battle's units lists that do not fight with the player, in order), each unit in game
+    // order: enemy N of the K-th team starts on the N-th non-wave spawn point of the K-th enemy team of the spawn set.
+    // null marks an empty slot or a unit that is not an NPC (a power-up).
+    IReadOnlyList<IReadOnlyList<GameCatalogBattleEnemy?>>? EnemyLineup = null
 );
 
 // One campaign group's definition: its metadata plus the ids of the battles that belong to it (the

@@ -108,6 +108,7 @@ public sealed class BattleBoardsDenormalizerTests
 
         Assert.Equal(2, board.SpawnPointSets.Count);
         Assert.Equal([new(0, 0, 0), new(1, 0, 1), new(1, 0, 3)], board.SpawnPointSets[1].ToArray<GameCatalogBattleBoardSpawn>());
+        Assert.Empty(board.BossPlatforms!);
     }
 
     [Theory]
@@ -132,6 +133,68 @@ public sealed class BattleBoardsDenormalizerTests
             id => throw new InvalidOperationException($"Datamine file 'raw/boards/{id}.json' is not embedded.")));
 
         Assert.Contains("board 'C9_01' (used by quest-events 'astarCyrus battle 4')", error.Message, StringComparison.Ordinal);
+    }
+
+    [Fact]
+    public void ALegendaryEventBoardServesItsWaveSpawnPoints()
+    {
+        var set = Shipped("LE1_01").SpawnPointSets[0];
+
+        Assert.Equal(5, set.Count(spawn => spawn.Team == 0 && !spawn.Wave));
+        Assert.Equal(2, set.Count(spawn => spawn.Team == 1 && spawn.Wave));
+        Assert.Equal(7, set.Count);
+    }
+
+    [Fact]
+    public void PrePlacedEnemyHexesAreNotWaveSpawnPoints()
+    {
+        Assert.All(Shipped("C2_01").SpawnPointSets[1], spawn => Assert.False(spawn.Wave));
+    }
+
+    [Fact]
+    public void GuildRaidBoardsServeTheirBossPlatforms()
+    {
+        var tervigon = Shipped("GB_01").BossPlatforms!;
+        Assert.Equal(2, tervigon.Count);
+        Assert.All(tervigon, platform => Assert.True(platform.Initial && platform.Size == 3 && platform.Hexes.Count == 3));
+        Assert.Equal([new(2, 7), new(2, 8), new(1, 8)], tervigon[0].Hexes.ToArray<GameCatalogBattleBoardHex>());
+
+        Assert.Equal(7, Assert.Single(Shipped("GB_Khaine_02").BossPlatforms!).Size);
+        Assert.Empty(Shipped("C2_01").BossPlatforms!);
+    }
+
+    [Fact]
+    public void CampaignBattlesServeTheirEnemyTeamsInOrder()
+    {
+        var octarius45 = Compiled.CampaignBattleViews.Single(battle => battle.CampaignGroupId == "campaign3" && battle.Type == "Standard" && battle.NodeNumber == 45);
+        Assert.Equal([10, 3], octarius45.EnemyLineup!.Select(team => team.Count));
+        Assert.Equal("templBossAncientCamp", octarius45.EnemyLineup![0][0]!.Id);
+        Assert.Equal(["tyranNpc3Termagant", "tyranNpc2RipperSwarm", "tyranNpc2RipperSwarm"], octarius45.EnemyLineup![1].Select(enemy => enemy!.Id));
+
+        var cadia9 = Compiled.CampaignBattleViews.Single(battle => battle.CampaignGroupId == "campaign2" && battle.Type == "Standard" && battle.NodeNumber == 9);
+        var team = Assert.Single(cadia9.EnemyLineup!);
+        Assert.Equal(
+            [.. Enumerable.Repeat("astraNpc2Lascannon", 3), .. Enumerable.Repeat("astraNpc1Guardsman", 9)],
+            team.Select(enemy => enemy!.Id));
+        var lascannon = cadia9.DetailedEnemyTypes.Single(enemy => enemy.Id == "astraNpc2Lascannon");
+        Assert.Equal(lascannon.ServedIndex + 1, team[0]!.LadderIndex);
+    }
+
+    [Fact]
+    public void QuestAndIncursionBattlesServeTheirEnemiesOneByOne()
+    {
+        Assert.All(
+            Compiled.QuestEventViews.SelectMany(quest => quest.Battles),
+            battle => Assert.Equal(battle.Enemies.Sum(enemy => enemy.Count), Assert.Single(battle.EnemyLineup!).Count));
+        Assert.All(
+            Compiled.IncursionViews.SelectMany(incursion => incursion.Tiers).SelectMany(tier => tier.Battles),
+            battle =>
+            {
+                var team = Assert.Single(battle.EnemyLineup!);
+                Assert.Equal(battle.Enemies.Sum(enemy => enemy.Count), team.Count);
+                Assert.Equal(battle.Enemies[0].NpcId, team[0]!.Id);
+                Assert.Equal(battle.Enemies[0].Level, team[0]!.LadderIndex);
+            });
     }
 
     // A 1 x 4 board on a 3 x 6 visual board; each spawn set puts team 0 on (0, 0) and team 1 on (0, 1) and (0, 3).

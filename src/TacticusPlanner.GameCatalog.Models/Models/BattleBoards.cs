@@ -18,13 +18,25 @@ public sealed record GameCatalogBattleBoard(
     int VisualFirstColumn,
     int VisualFirstRow,
     IReadOnlyList<GameCatalogBattleBoardTile> Tiles,
-    IReadOnlyList<IReadOnlyList<GameCatalogBattleBoardSpawn>> SpawnPointSets
+    IReadOnlyList<IReadOnlyList<GameCatalogBattleBoardSpawn>> SpawnPointSets,
+    IReadOnlyList<GameCatalogBattleBoardBossPlatform>? BossPlatforms = null
 );
+
+// A guild raid boss's platform (game order): the size hexes it covers, and whether the boss can start the battle on it
+// (initial). A board with several initial platforms lets the boss start on any one of them.
+public sealed record GameCatalogBattleBoardBossPlatform(int Size, IReadOnlyList<GameCatalogBattleBoardHex> Hexes, bool Initial);
+
+public sealed record GameCatalogBattleBoardHex(int Column, int Row);
 
 // A hex: terrain is the game's tile id (Grass, Water, Bridge, DryBush, Swamp, Block…), elevation the game's level (2 is
 // ground), blocked whether units can't stand on it (a Block tile or one the game forces unplayable).
 public sealed record GameCatalogBattleBoardTile(int Column, int Row, string Terrain, int Elevation, bool Blocked);
 
-// A spawn point: team is the game's TeamWithPlayerIndex (0 is the player's team; 1 and up are the other sides).
-public sealed record GameCatalogBattleBoardSpawn(int Team, int Column, int Row);
+// A spawn point: team is the game's TeamWithPlayerIndex (0 is the player's team; 1 and up are the other sides); wave
+// marks a wave spawn point, where the game spawns enemies during the battle (SpawnPointType not 0, or SecondarySpawn
+// set) rather than placing one there at the start.
+public sealed record GameCatalogBattleBoardSpawn(int Team, int Column, int Row, bool Wave = false);
+
+// One unit of a battle's enemy lineup: the NPC and the 1-based row of its served stat ladder.
+public sealed record GameCatalogBattleEnemy(string Id, int LadderIndex);
 

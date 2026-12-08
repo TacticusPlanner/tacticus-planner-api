@@ -7,20 +7,21 @@ Companion change: `battle-board-enemies` in `tacticus-planner-apps` (wave spawne
 ## What Changes
 
 - `battle-boards` spawns gain `wave` (boolean): true for a wave spawn point (the game's `SpawnPointType` is not 0, or `SecondarySpawn` is set).
+- `battle-boards` records gain `bossPlatforms`: each guild raid boss platform's size, hexes and whether the boss can start on it (the boards' `BossPlatforms`, found by the Guild Raid datamine research thread).
 - Campaign battles, quest event battles and Incursion battles gain `enemyLineup`: one array per enemy team in the battle's game order, each enemy `{ id, ladderIndex }` in game order (one entry per unit, no grouping), `ladderIndex` being the 1-based NPC ladder row the battle's grouped enemies already use.
 
 ## Capabilities
 
 ### Modified Capabilities
 
-- `battle-boards-dataset`: spawns say whether they are wave spawn points.
+- `battle-boards-dataset`: spawns say whether they are wave spawn points; boards serve their guild raid boss platforms.
 - `campaign-battles-dataset`: battles serve their enemy lineup.
 - `quest-events-dataset`: battles serve their enemy lineup.
 - `incursions-dataset`: battles serve their enemy lineup.
 
 ## Impact
 
-- `TacticusPlanner.GameCatalog.Models`: `Wave` on `GameCatalogBattleBoardSpawn`; `GameCatalogBattleEnemy` and `EnemyLineup` on the campaign, quest and Incursion battle records.
+- `TacticusPlanner.GameCatalog.Models`: `Wave` on `GameCatalogBattleBoardSpawn`, `BossPlatforms` on `GameCatalogBattleBoard`; `GameCatalogBattleEnemy` and `EnemyLineup` on the campaign, quest and Incursion battle records.
 - `TacticusPlanner.GameCatalog.Compiler`: the board reader keeps the spawn type; the campaign, quest and Incursion readers keep their enemies' order.
 - Manifest: the `battle-boards`, `campaign-battles`, `quest-events` and `incursions` hashes and the derived `schemaHash` move; the OpenAPI artifact gains the new fields.
 - Additive for clients: no served field is renamed or removed.

@@ -47,7 +47,10 @@ public sealed record GameCatalogIncursionBattle(
     IReadOnlyList<string> StarRewards,
     IReadOnlyList<GameCatalogIncursionEnemy> Enemies,
     // The 0-based spawn point set of the board (battle-boards) the battle uses.
-    int SpawnPointsSet = 0
+    int SpawnPointsSet = 0,
+    // The enemies one by one in raw order (a single team; ladderIndex is the 1-based level), each starting on the spawn
+    // set's enemy spawn point of the same position.
+    IReadOnlyList<IReadOnlyList<GameCatalogBattleEnemy?>>? EnemyLineup = null
 );
 
 public sealed record GameCatalogIncursionEnemy(string NpcId, int Level, int Count);

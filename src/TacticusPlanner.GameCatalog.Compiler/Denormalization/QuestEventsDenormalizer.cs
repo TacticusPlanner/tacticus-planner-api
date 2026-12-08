@@ -76,6 +76,7 @@ internal static partial class GameCatalogDenormalizer
                 .Select(objective => new GameCatalogQuestObjectiveView(
                     objective.ObjectiveType, QuestObjectiveTarget(objective.ObjectiveTarget), objective.Score))
                 .ToArray(),
-            new GameCatalogQuestLootView(battle.Loot.Reward.UpgradeId, battle.Loot.Reward.Num, battle.Loot.Reward.Denom));
+            new GameCatalogQuestLootView(battle.Loot.Reward.UpgradeId, battle.Loot.Reward.Num, battle.Loot.Reward.Denom),
+            [[.. battle.Enemies.Select(enemy => new GameCatalogBattleEnemy(enemy.Name, enemy.ProgressionIndex ?? 1))]]);
     }
 }

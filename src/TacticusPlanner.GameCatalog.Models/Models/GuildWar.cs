@@ -157,8 +157,15 @@ public sealed record DatamineBoardConfiguration(
     int? Width,
     int? Height,
     List<DatamineBoardColumn>? Tiles,
-    List<DatamineBoardSpawnPointSet>? SpawnPointSets
+    List<DatamineBoardSpawnPointSet>? SpawnPointSets,
+    List<DatamineBoardBossPlatform>? BossPlatforms = null
 );
+
+// A guild raid boss's platform: Size hexes (Tiles, same column/row as SpawnPoints); InitialSpawnPosition 1 marks a spot
+// the boss can start on.
+public sealed record DatamineBoardBossPlatform(int? Size, List<DatamineBoardHex>? Tiles, int? InitialSpawnPosition);
+
+public sealed record DatamineBoardHex(int? Column, int? Row);
 
 // Tiles[column].Tile[row].
 public sealed record DatamineBoardColumn(List<DatamineBoardTile>? Tile);
@@ -169,6 +176,6 @@ public sealed record DatamineBoardSpawnPointSet(List<DatamineBoardSpawnPointGrou
 
 public sealed record DatamineBoardSpawnPointGroup(int? TeamWithPlayerIndex, List<DatamineBoardSpawnPoint>? SpawnPoints);
 
-public sealed record DatamineBoardSpawnPoint(int? Column, int? Row);
+public sealed record DatamineBoardSpawnPoint(int? Column, int? Row, int? SpawnPointType = null, int? SecondarySpawn = null);
 
 public sealed record DatamineBoardVisual(int? Width, int? Height, int? PlayableMinCol, int? PlayableMinRow);
