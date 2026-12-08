@@ -147,7 +147,8 @@ internal static partial class GameCatalogDenormalizer
                         var spawn = new GameCatalogBattleBoardSpawn(
                             team,
                             point.Column ?? throw invalid("a spawn point has no Column."),
-                            point.Row ?? throw invalid("a spawn point has no Row."));
+                            point.Row ?? throw invalid("a spawn point has no Row."),
+                            point.SpawnPointType is not (null or 0) || point.SecondarySpawn is not (null or 0));
                         return spawn.Column < 0 || spawn.Column >= columns || spawn.Row < 0 || spawn.Row >= rows
                             ? throw invalid($"spawn point ({spawn.Column}, {spawn.Row}) is off the grid.")
                             : spawn;
@@ -156,8 +157,24 @@ internal static partial class GameCatalogDenormalizer
             ])
             .ToArray();
 
+        var platforms = (board.BossPlatforms ?? []).Select(platform =>
+        {
+            var hexes = (platform.Tiles ?? throw invalid("a boss platform has no tiles."))
+                .Select(hex => new GameCatalogBattleBoardHex(
+                    hex.Column ?? throw invalid("a boss platform tile has no Column."),
+                    hex.Row ?? throw invalid("a boss platform tile has no Row.")))
+                .ToArray();
+            if (hexes.Length == 0 || hexes.Any(hex => hex.Column < 0 || hex.Column >= columns || hex.Row < 0 || hex.Row >= rows))
+            {
+                throw invalid("a boss platform has no tiles or a tile off the grid.");
+            }
+
+            return new GameCatalogBattleBoardBossPlatform(
+                platform.Size ?? hexes.Length, hexes, platform.InitialSpawnPosition is not (null or 0));
+        }).ToArray();
+
         return new GameCatalogBattleBoard(
-            boardId, columns, rows, visualColumns, visualRows, firstColumn, firstRow, tiles, sets);
+            boardId, columns, rows, visualColumns, visualRows, firstColumn, firstRow, tiles, sets, platforms);
     }
 
     private static InvalidOperationException InvalidBattleBoards(string message) =>

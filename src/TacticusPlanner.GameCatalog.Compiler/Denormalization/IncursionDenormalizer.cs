@@ -190,7 +190,12 @@ internal static partial class GameCatalogDenormalizer
                 loot.Base ?? [],
                 [star1, star2, star3],
                 ReadIncursionEnemies(where, battle),
-                battle.SpawnPointsSet ?? 0);
+                battle.SpawnPointsSet ?? 0,
+                [[.. (battle.Enemies ?? []).Select(enemy =>
+                {
+                    var parts = enemy.Split(':');
+                    return new GameCatalogBattleEnemy(parts[0], int.Parse(parts[1], NumberStyles.None, CultureInfo.InvariantCulture));
+                })]]);
         }).ToArray();
 
         return new GameCatalogIncursionTier(tier.Index, tier.Rarity, servedBattles, servedNodes);

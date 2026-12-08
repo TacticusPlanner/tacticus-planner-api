@@ -1,6 +1,6 @@
 ﻿{
   version: 1.44.126.3127+172433b10520,
-  schemaHash: ae0be3f9b25a80045f9766c0adf5a2c44f77b715672db888056278944797b895,
+  schemaHash: 873ab267251b9378991ca06cd45eec226d70c78505b682abed9736c82e05ae3c,
   gameVersion: 1.44.126.3127,
   sourceHash: {time-dependent},
   datasets: [
@@ -11,12 +11,12 @@
     },
     {
       key: battle-boards,
-      hash: e8b080b0246a69e95adde91d0cee89edfa41c66b57bdf6f4b2771366ac6229e2,
+      hash: 5a02c6d0eee2174d9f82d0f51dd66262167a230ac971ea092a82d38674a28151,
       url: /api/v1/game-catalog/battle-boards/{envelopeHash}
     },
     {
       key: campaign-battles,
-      hash: 4a5bc381d558518e3945662909ed5b332edb65d21f02dfa4ba7d79549f2c1854,
+      hash: db9c4c95807f37eb9c433f2bbcf2ec36363b60f14edc79fb837b3bbe41f464d7,
       url: /api/v1/game-catalog/campaign-battles/{envelopeHash}
     },
     {
@@ -91,7 +91,7 @@
     },
     {
       key: incursions,
-      hash: 78aaf82395fbbea5cdea68329edb3183477542ad245058767c0d0968c1813046,
+      hash: 83403e96b753b9fccf0e890cb437bc89ab19353b07e1854bd3336e4389ffe33a,
       url: /api/v1/game-catalog/incursions/{envelopeHash}
     },
     {
@@ -151,7 +151,7 @@
     },
     {
       key: quest-events,
-      hash: 83e62ef4a5986f92d62c2adb18dcafc694e5a3c7d4266a3e925ebd02905b6e3e,
+      hash: f407d7ac55291e879781ef844d39045675320f8a925d1d604b83540b00d807ce,
       url: /api/v1/game-catalog/quest-events/{envelopeHash}
     },
     {

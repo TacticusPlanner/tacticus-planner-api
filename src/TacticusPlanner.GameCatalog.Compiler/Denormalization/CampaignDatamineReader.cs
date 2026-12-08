@@ -288,6 +288,27 @@ internal static partial class GameCatalogDenormalizer
         }).ToArray();
         var enemyNpcs = enemies.Select(enemy => npcs[enemy.NpcId]).ToArray();
 
+        // The enemy teams' units one by one in game order, each standing on its team's spawn point of the same position:
+        // an empty slot ("") or a unit that is not an NPC (a power-up) stays as null so the positions keep lining up.
+        var lineup = battle.Units
+            .Zip(battle.PlayerTeams)
+            .Where(team => team.Second != CampaignPlayerTeam)
+            .Select(team => (IReadOnlyList<GameCatalogBattleEnemy?>)[
+                .. team.First.Select(unit =>
+                {
+                    var separator = unit.LastIndexOf(':');
+                    if (separator < 0
+                        || !int.TryParse(unit.AsSpan(separator + 1), NumberStyles.None, CultureInfo.InvariantCulture, out var index)
+                        || !npcs.TryGetValue(unit[..separator], out var npc))
+                    {
+                        return null;
+                    }
+
+                    return new GameCatalogBattleEnemy(unit[..separator], CampaignEnemyStatRow(key, id, unit[..separator], index, npc) + 1);
+                }),
+            ])
+            .ToArray();
+
         return new GameCatalogCampaignBattle(
             id,
             type,
@@ -331,7 +352,8 @@ internal static partial class GameCatalogDenormalizer
             detailed,
             battle.LightningVictory,
             battle.BoardId ?? string.Empty, // battle-boards fails the build for a served battle with no board
-            battle.SpawnPointsSet ?? 0);
+            battle.SpawnPointsSet ?? 0,
+            lineup);
     }
 
     // The position of the stat row an enemy's index points at. Every index is 1-based: with these rows a battle's

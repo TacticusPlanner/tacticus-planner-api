@@ -83,7 +83,10 @@ public sealed record GameCatalogQuestBattleView(
     int LightningVictoryTurns,
     IReadOnlyList<GameCatalogQuestEnemyView> Enemies,
     IReadOnlyList<GameCatalogQuestObjectiveView> Objectives,
-    GameCatalogQuestLootView Loot
+    GameCatalogQuestLootView Loot,
+    // The enemies one by one in raw order (a single team), each starting on the spawn set's enemy spawn point of the
+    // same position.
+    IReadOnlyList<IReadOnlyList<GameCatalogBattleEnemy?>>? EnemyLineup = null
 );
 
 public sealed record GameCatalogQuestEnemyView(string Id, int LadderIndex, int Count);
