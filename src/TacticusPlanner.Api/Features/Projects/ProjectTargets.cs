@@ -1,12 +1,20 @@
 using System.Text.Json.Serialization;
+using TacticusPlanner.Domain.LegendaryEvents;
 using TacticusPlanner.Domain.Projects;
 using TacticusPlanner.GameCatalog;
 
 namespace TacticusPlanner.Api.Features.Projects;
 
-/// <summary>A project's optional target on the wire: <c>{ kind, eventId }</c>, where <c>kind</c> is
-/// <c>legendaryEvent</c> and <c>eventId</c> a served <c>lres</c> id (spec: project-event-target).</summary>
-public sealed record ProjectTargetDto([property: JsonRequired] ProjectTargetKind Kind, string EventId);
+/// <summary>A project's optional target on the wire: <c>{ kind, eventId, run, points }</c>, where <c>kind</c> is
+/// <c>legendaryEvent</c>, <c>eventId</c> a served <c>lres</c> id, <c>run</c> the run it aims at (1-3, or null for
+/// the event's next run) and <c>points</c> the event points it aims for by that run's end (or null) (spec:
+/// project-event-target). <c>run</c> and <c>points</c> are always written in a response; a request may leave them
+/// out (they read as null).</summary>
+public sealed record ProjectTargetDto(
+    [property: JsonRequired] ProjectTargetKind Kind,
+    string EventId,
+    int? Run,
+    int? Points);
 
 /// <summary>
 /// Validates and applies project targets against the current Game Catalog. Events are catalog records, not
@@ -30,6 +38,16 @@ public sealed class ProjectTargets(IGameCatalogProvider catalog)
             return ("target", "The default project cannot have a target.");
         }
 
+        if (target.Run is { } run && run is < LegendaryEventValidation.MinRun or > LegendaryEventValidation.MaxRun)
+        {
+            return ("target.run", $"target.run must be between {LegendaryEventValidation.MinRun} and {LegendaryEventValidation.MaxRun}.");
+        }
+
+        if (target.Points is { } points && points is < 0 or > ProjectValidation.MaxTargetPoints)
+        {
+            return ("target.points", $"target.points must be between 0 and {ProjectValidation.MaxTargetPoints}.");
+        }
+
         return catalog.Current.LreViews.Any(view => view.Id == target.EventId)
             ? null
             : ("target.eventId", "target.eventId must be a Legendary Event id.");
@@ -39,10 +57,12 @@ public sealed class ProjectTargets(IGameCatalogProvider catalog)
     {
         project.TargetKind = target?.Kind;
         project.TargetEventId = target?.EventId;
+        project.TargetRun = target?.Run;
+        project.TargetPoints = target?.Points;
     }
 
     public static ProjectTargetDto? ToDto(Project project) =>
         project is { TargetKind: ProjectTargetKind.LegendaryEvent, TargetEventId: { } eventId }
-            ? new ProjectTargetDto(ProjectTargetKind.LegendaryEvent, eventId)
+            ? new ProjectTargetDto(ProjectTargetKind.LegendaryEvent, eventId, project.TargetRun, project.TargetPoints)
             : null;
 }

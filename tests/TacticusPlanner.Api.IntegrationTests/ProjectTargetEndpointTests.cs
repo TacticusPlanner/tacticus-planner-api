@@ -12,7 +12,7 @@ namespace TacticusPlanner.Api.IntegrationTests;
 public sealed class ProjectTargetEndpointTests(PlannerApiFactory factory) : IClassFixture<PlannerApiFactory>
 {
     private const string ProjectsUrl = "/api/v1/projects";
-    private static readonly ProjectTargetDto Uthar = new(ProjectTargetKind.LegendaryEvent, "votanUthar");
+    private static readonly ProjectTargetDto Uthar = new(ProjectTargetKind.LegendaryEvent, "votanUthar", null, null);
 
     private static CancellationToken Ct => TestContext.Current.CancellationToken;
 
@@ -26,6 +26,55 @@ public sealed class ProjectTargetEndpointTests(PlannerApiFactory factory) : ICla
         Assert.Equal(Uthar, project.Target);
         var list = await client.GetFromJsonAsync<ListProjectsResponse>(ProjectsUrl, Ct);
         Assert.Equal(Uthar, list!.Projects.Single(entry => entry.ProjectId == project.ProjectId).Target);
+    }
+
+    [Fact]
+    public async Task CreateWithATargetRunAndPointsReturnsThem()
+    {
+        var client = await GoalsTestHelpers.CreateProvisionedClientAsync(factory);
+        var target = Uthar with { Run = 2, Points = 16_500 };
+
+        var project = await CreateAsync(client, target);
+
+        Assert.Equal(target, project.Target);
+        var list = await client.GetFromJsonAsync<ListProjectsResponse>(ProjectsUrl, Ct);
+        Assert.Equal(target, list!.Projects.Single(entry => entry.ProjectId == project.ProjectId).Target);
+    }
+
+    [Fact]
+    public async Task CreateAcceptsATargetWithoutRunOrPoints()
+    {
+        var client = await GoalsTestHelpers.CreateProvisionedClientAsync(factory);
+
+        var response = await client.SendMutatedJsonAsync(
+            HttpMethod.Post,
+            ProjectsUrl,
+            new CreateProjectRequest("Uthar run 3", null, null, Uthar),
+            body =>
+            {
+                body["target"]!.AsObject().Remove("run");
+                body["target"]!.AsObject().Remove("points");
+            });
+
+        Assert.Equal(HttpStatusCode.OK, response.StatusCode);
+        var project = await response.Content.ReadFromJsonAsync<ProjectSummaryResponse>(Ct);
+        Assert.Equal(Uthar, project!.Target);
+    }
+
+    [Theory]
+    [InlineData(0, null, "target.run")]
+    [InlineData(4, null, "target.run")]
+    [InlineData(null, -1, "target.points")]
+    public async Task CreateRejectsATargetRunOrPointsOutOfRange(int? run, int? points, string field)
+    {
+        var client = await GoalsTestHelpers.CreateProvisionedClientAsync(factory);
+
+        var response = await client.PostAsJsonAsync(
+            ProjectsUrl,
+            new CreateProjectRequest("Uthar run 3", null, null, Uthar with { Run = run, Points = points }),
+            Ct);
+
+        await AssertBadRequestAsync(response, field);
     }
 
     [Fact]
@@ -45,7 +94,7 @@ public sealed class ProjectTargetEndpointTests(PlannerApiFactory factory) : ICla
 
         var response = await client.PostAsJsonAsync(
             ProjectsUrl,
-            new CreateProjectRequest("Uthar run 3", null, null, new ProjectTargetDto(ProjectTargetKind.LegendaryEvent, "notAnEvent")),
+            new CreateProjectRequest("Uthar run 3", null, null, new ProjectTargetDto(ProjectTargetKind.LegendaryEvent, "notAnEvent", null, null)),
             Ct);
 
         await AssertBadRequestAsync(response, "target.eventId");
@@ -124,7 +173,7 @@ public sealed class ProjectTargetEndpointTests(PlannerApiFactory factory) : ICla
         }
         var list = await client.GetFromJsonAsync<ListProjectsResponse>(ProjectsUrl, Ct);
         var current = list!.Projects.Single(entry => entry.ProjectId == project.ProjectId);
-        var retired = new ProjectTargetDto(ProjectTargetKind.LegendaryEvent, "retiredEvent");
+        var retired = new ProjectTargetDto(ProjectTargetKind.LegendaryEvent, "retiredEvent", null, null);
 
         var archived = await UpdateAsync(client, current, ProjectStatus.Archived, retired);
 
