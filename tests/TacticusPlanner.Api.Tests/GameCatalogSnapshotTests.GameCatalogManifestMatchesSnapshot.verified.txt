@@ -1,7 +1,7 @@
 ﻿{
-  version: 1.44.126.3127+172433b10520,
+  version: 1.44.648.3152+2335c6ad75c5,
   schemaHash: e0877053225a2c6d9592b01273e855f6e55870465286af5aa1fce9929ca56c72,
-  gameVersion: 1.44.126.3127,
+  gameVersion: 1.44.648.3152,
   sourceHash: {time-dependent},
   datasets: [
     {
@@ -31,7 +31,7 @@
     },
     {
       key: characters,
-      hash: 97636f9885af42c218d07064282fa6c3373c4d70c173472948a61aa8e026d02d,
+      hash: d86a0114b55e0969f41669bfd9981ea4d24d923f94ea3e4ca4c04f7f56a18ce1,
       url: /api/v1/game-catalog/characters/{envelopeHash}
     },
     {
@@ -101,7 +101,7 @@
     },
     {
       key: lres,
-      hash: 9e67e070dc4b51d9bbd9f2f53fb566bc11be3715f63797b836d14af6b5002309,
+      hash: f5083660e18d1211aa943591cb9606bd59472f42132a2d274077e1ade4bc3b80,
       url: /api/v1/game-catalog/lres/{envelopeHash}
     },
     {
@@ -116,7 +116,7 @@
     },
     {
       key: mythic-quests,
-      hash: 698f6f04002f877a68062da485546683406baf92b8766755d7c03dd7b5054209,
+      hash: f0eb344c2d30419bd392239e557520583962e36609751bbad032e87be7b2b88e,
       url: /api/v1/game-catalog/mythic-quests/{envelopeHash}
     },
     {
@@ -161,7 +161,7 @@
     },
     {
       key: shops,
-      hash: 2c077ac117fce981f6f4dfb2bbbaa9edca1b1f6253a106fbe4087958e5150518,
+      hash: db47709de4f965f9e68c0c32f2877c90820e8aa073e19befb81baaf51f96f989,
       url: /api/v1/game-catalog/shops/{envelopeHash}
     },
     {
@@ -171,7 +171,7 @@
     },
     {
       key: unit-power,
-      hash: 3b4e2a3bbd3516678f08b6d139ce8f98ccf938d7ff832efa828855f33947bb5e,
+      hash: 3e7b17590067070f205bd600c8cc747568a6005a33f6423c438a0562387d37f6,
       url: /api/v1/game-catalog/unit-power/{envelopeHash}
     },
     {

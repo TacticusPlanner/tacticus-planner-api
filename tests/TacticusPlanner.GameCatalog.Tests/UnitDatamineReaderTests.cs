@@ -132,7 +132,7 @@ public sealed class UnitDatamineReaderTests
     {
         var snapshot = GameCatalogCompiler.Compile();
 
-        Assert.Equal(120, snapshot.Characters.Count);
+        Assert.Equal(121, snapshot.Characters.Count);
         Assert.Equal(12, snapshot.Mows.Count);
         Assert.Equal(576, snapshot.Npcs.Count);
         Assert.Equal(3, snapshot.Npcs.Single(npc => npc.Id == "votanNpc2Steeljack").Movement);
