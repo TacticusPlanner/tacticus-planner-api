@@ -125,6 +125,28 @@ public sealed class HseScoringTests
     }
 
     [Fact]
+    public void XenosHuntGivesObaelHisOwnBonus()
+    {
+        // The game's third Xenos Hunt tracker (+3) restricts the player's unit to Obael (playerUnitRestrictions);
+        // dropping it would give every unit the bonus.
+        var xenosHunt = ServedVariant("hse-xenos-hunt", "default");
+        var obael = xenosHunt.GetProperty("trackers").EnumerateArray().Single(tracker => tracker.GetProperty("points").GetInt32() == 3);
+        var unitIds = obael.GetProperty("player").GetProperty("unitIds").EnumerateArray().Select(id => id.GetString()!).ToArray();
+        Assert.Equal(["astarTerminator"], unitIds);
+        Assert.Equal(["High", "Mid", "Low"], xenosHunt.GetProperty("tiers").EnumerateArray().Select(tier => tier.GetProperty("tier").GetString()!).ToArray());
+    }
+
+    [Fact]
+    public void DeathwatchVigilCountsArenaCharacterKills()
+    {
+        var vigil = ServedVariant("hse-deathwatch-vigil", "default");
+        var tracker = Assert.Single(vigil.GetProperty("trackers").EnumerateArray());
+        Assert.Equal("KillUnits", tracker.GetProperty("kind").GetString());
+        Assert.Equal(["Arena"], tracker.GetProperty("gameModes").GetProperty("allowed").EnumerateArray().Select(mode => mode.GetString()!).ToArray());
+        Assert.Equal(["Hero"], tracker.GetProperty("enemy").GetProperty("tags").GetProperty("allowed").EnumerateArray().Select(tag => tag.GetString()!).ToArray());
+    }
+
+    [Fact]
     public void BundledScoringPassesValidation()
     {
         var snapshot = GameCatalogCompiler.Compile();

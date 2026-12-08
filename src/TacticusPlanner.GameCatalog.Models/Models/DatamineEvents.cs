@@ -43,7 +43,8 @@ public sealed record DatamineHseTracker(
     DatamineHseRestriction? FactionRestrictions,
     string? UnitId,
     DatamineHseRestriction? PlayerTraitRestrictions,
-    DatamineHseRestriction? PlayerFactionRestrictions
+    DatamineHseRestriction? PlayerFactionRestrictions,
+    DatamineHseRestriction? PlayerUnitRestrictions = null
 );
 
 public sealed record DatamineHseModifier(

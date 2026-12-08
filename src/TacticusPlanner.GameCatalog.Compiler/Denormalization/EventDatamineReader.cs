@@ -152,6 +152,8 @@ internal static partial class GameCatalogDenormalizer
             ["warp_surge"] = ("hse-warp-surge", "default", "Personal"),
             ["rarity_training_rush"] = ("hse-training-rush", "default", "Personal"),
             ["kill_tyranids"] = ("hse-purge-order", "default", "Personal"),
+            ["hse_deathwatch_vigil"] = ("hse-deathwatch-vigil", "default", "Personal"),
+            ["hse_xenos_hunt"] = ("hse-xenos-hunt", "default", "Personal"),
         };
 
     private static readonly string[] HseTierOrder = ["high", "mid", "low", "default"];
@@ -307,7 +309,16 @@ internal static partial class GameCatalogDenormalizer
             tracker.PointsByRarity,
             HseRestriction(name, tracker.GameModeRestrictions, HseGameModeName),
             HseUnitFilter(name, tracker.TraitRestrictions, tracker.FactionRestrictions, tracker.UnitId is { Length: > 0 } unitId ? [unitId] : null),
-            HseUnitFilter(name, tracker.PlayerTraitRestrictions, tracker.PlayerFactionRestrictions, null));
+            HseUnitFilter(name, tracker.PlayerTraitRestrictions, tracker.PlayerFactionRestrictions, HseUnitIds(name, tracker.PlayerUnitRestrictions)));
+
+    // A unit restriction serves as the filter's unit id list, which can only allow.
+    private static IReadOnlyList<string>? HseUnitIds(string name, DatamineHseRestriction? raw) =>
+        HseRestriction(name, raw) switch
+        {
+            null => null,
+            { Disallowed: not null } => throw HseError(name, "disallows units, which a unit filter cannot represent"),
+            var restriction => restriction.Allowed,
+        };
 
     private static GameCatalogHseModifier? ReadHseModifier(
         string name, DatamineHseModifier modifier, IReadOnlyDictionary<string, DatamineAbility?> abilities)

@@ -1,5 +1,5 @@
 ﻿{
-  version: 1.44.648.3152+076384558152,
+  version: 1.44.648.3152+961efdbbeab3,
   schemaHash: e0877053225a2c6d9592b01273e855f6e55870465286af5aa1fce9929ca56c72,
   gameVersion: 1.44.648.3152,
   sourceHash: {time-dependent},
@@ -46,7 +46,7 @@
     },
     {
       key: event-definitions,
-      hash: 859922a357df724079ad6430c70432c39b9d5c1b6a4cb9fc00cebc8cd5c43eb2,
+      hash: d8cdb20a0aff7eeaf69ea34d64b891cbd9174e18c8de3e34612147b8c54deff9,
       url: /api/v1/game-catalog/event-definitions/{envelopeHash}
     },
     {
