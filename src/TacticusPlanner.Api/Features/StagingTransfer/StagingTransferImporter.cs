@@ -125,6 +125,8 @@ public sealed class StagingTransferImporter(PlannerDbContext db, TimeProvider ti
                     Type = source.Type,
                     TargetKind = source.TargetKind,
                     TargetEventId = source.TargetEventId,
+                    TargetRun = source.TargetRun,
+                    TargetPoints = source.TargetPoints,
                     SortOrder = source.SortOrder,
                 };
                 var linkedAt = now;

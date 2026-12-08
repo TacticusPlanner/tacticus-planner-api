@@ -1045,6 +1045,14 @@ namespace TacticusPlanner.Persistence.Migrations
                         .HasColumnType("text")
                         .HasColumnName("target_kind");
 
+                    b.Property<int?>("TargetPoints")
+                        .HasColumnType("integer")
+                        .HasColumnName("target_points");
+
+                    b.Property<int?>("TargetRun")
+                        .HasColumnType("integer")
+                        .HasColumnName("target_run");
+
                     b.Property<string>("Type")
                         .IsRequired()
                         .HasColumnType("text")
@@ -4024,6 +4032,8 @@ namespace TacticusPlanner.Persistence.Migrations
                             b1.Property<Guid>("UserSettingsId");
 
                             b1.Property<int>("DailyEnergy");
+
+                            b1.Property<long>("LegendaryEventTileHidden");
 
                             b1.Property<long>("Preferences");
 

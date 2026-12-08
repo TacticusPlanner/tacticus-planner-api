@@ -12071,6 +12071,12 @@
             "items": {
               "$ref": "#/components/schemas/IReadOnlyListOfGameCatalogBattleEnemy"
             }
+          },
+          "boss": {
+            "type": [
+              "null",
+              "string"
+            ]
           }
         }
       },
@@ -23282,7 +23288,9 @@
       "ProjectTargetDto": {
         "required": [
           "kind",
-          "eventId"
+          "eventId",
+          "run",
+          "points"
         ],
         "type": "object",
         "properties": {
@@ -23291,6 +23299,20 @@
           },
           "eventId": {
             "type": "string"
+          },
+          "run": {
+            "type": [
+              "null",
+              "integer"
+            ],
+            "format": "int32"
+          },
+          "points": {
+            "type": [
+              "null",
+              "integer"
+            ],
+            "format": "int32"
           }
         }
       },

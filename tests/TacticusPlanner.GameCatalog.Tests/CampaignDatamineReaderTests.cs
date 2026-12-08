@@ -267,6 +267,26 @@ public sealed class CampaignDatamineReaderTests
     }
 
     [Fact]
+    public void BattlesServeTheBossOnTheirMapNode()
+    {
+        var group = Read(Curation(), Battle("01") with { Boss = "ultraTigurius" }, Battle("02"));
+
+        Assert.Equal(["ultraTigurius", null], group.Battles.Select(battle => battle.Boss));
+    }
+
+    [Fact]
+    public void ShippedBattlesServeTheirBoss()
+    {
+        var battles = GameCatalogDenormalizer.BuildCampaignBattles(GameCatalogCompiler.Compile().CampaignGroups, [])
+            .ToDictionary(battle => battle.Id);
+
+        // Storyline boss nodes name the hero whose shards they drop; campaign-event ones an NPC.
+        Assert.Equal("necroWarden", battles["I15"].Boss);
+        Assert.Null(battles["I14"].Boss);
+        Assert.Equal(150, battles.Values.Count(battle => battle.Boss is not null));
+    }
+
+    [Fact]
     public void AStorylineBattleOfAnotherCampaignFails()
     {
         var campaigns = new Dictionary<string, List<DatamineCampaign>>

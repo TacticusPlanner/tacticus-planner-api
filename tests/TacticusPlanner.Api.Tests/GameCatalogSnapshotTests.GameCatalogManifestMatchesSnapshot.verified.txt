@@ -1,6 +1,6 @@
 ﻿{
   version: 1.44.648.3152+961efdbbeab3,
-  schemaHash: e0877053225a2c6d9592b01273e855f6e55870465286af5aa1fce9929ca56c72,
+  schemaHash: 2024dc2ee8a9e48ad0b9119f012781a19a54d07be56468b6e26b745b34aeadb5,
   gameVersion: 1.44.648.3152,
   sourceHash: {time-dependent},
   datasets: [
@@ -16,7 +16,7 @@
     },
     {
       key: campaign-battles,
-      hash: db9c4c95807f37eb9c433f2bbcf2ec36363b60f14edc79fb837b3bbe41f464d7,
+      hash: 52e3356106689ea0c7c49f0adf268c304102469d9526ea84751cab221a7432ad,
       url: /api/v1/game-catalog/campaign-battles/{envelopeHash}
     },
     {
