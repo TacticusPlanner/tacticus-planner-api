@@ -19,6 +19,8 @@ public sealed class ProjectMapper : Mapper<CreateProjectRequest, ProjectSummaryR
         Status = ProjectStatus.Active,
         TargetKind = r.Target?.Kind,
         TargetEventId = r.Target?.EventId,
+        TargetRun = r.Target?.Run,
+        TargetPoints = r.Target?.Points,
     };
 
     public ProjectSummaryResponse ToSummary(Project project, List<Guid> goalIds) => new(

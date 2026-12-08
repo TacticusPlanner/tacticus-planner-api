@@ -35,3 +35,22 @@ A project SHALL store an optional target of `kind` `legendaryEvent` and an `even
 - **GIVEN** a project targeting an event the catalog no longer serves
 - **WHEN** the caller archives it, resending that target
 - **THEN** the response is 200 and the project keeps the target
+
+### Requirement: A target names its run and target points
+
+A project target SHALL also store `run` (an integer 1-3, or null for the event's next run) and `points` (the event points it aims for by the end of that run, 0-1,000,000, or null). Every project response SHALL carry both (null when unset). A request MAY leave either out, which stores null. The system SHALL reject with 400 a `run` outside 1-3 (naming `target.run`) and negative or too many `points` (naming `target.points`).
+
+#### Scenario: The plan wizard's target
+
+- **WHEN** the caller posts `{ name "Lysander · 5 stars", target { kind "legendaryEvent", eventId "astarLysander", run 2, points 16500 } }`
+- **THEN** the response is 200 and the project carries that run and points
+
+#### Scenario: Run out of range
+
+- **WHEN** the caller posts a target with `run` 4
+- **THEN** the response is 400 naming `target.run`
+
+#### Scenario: An older client
+
+- **WHEN** the caller posts a target with only `kind` and `eventId`
+- **THEN** the response is 200 and the target's `run` and `points` are null

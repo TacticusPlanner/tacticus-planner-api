@@ -110,6 +110,12 @@ public sealed record StagingTransferProject
 
     public string? TargetEventId { get; init; }
 
+    /// <summary>The target's run; absent (null) in bundles exported before project target runs.</summary>
+    public int? TargetRun { get; init; }
+
+    /// <summary>The target's points; absent (null) in bundles exported before project target points.</summary>
+    public int? TargetPoints { get; init; }
+
     /// <summary>The project's place in the list; absent (0) in bundles exported before project ordering.</summary>
     public int SortOrder { get; init; }
 
