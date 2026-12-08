@@ -7033,5 +7033,590 @@
     "unlockRequirements": {
       "PowerLevel": 7
     }
+  },
+  {
+    "eventType": "homeScreenEvent",
+    "eventName": "hse_deathwatch_vigil",
+    "subtitleLocaKey": "",
+    "titleLocaKey": "",
+    "previewTitleLocaKey": "HomeScreenEvents/HomeScreenEvent_deathwatch_vigil_Interstitial_Header",
+    "visualId": "homescreenevent_deathwatch_vigil",
+    "offerId": "",
+    "shortDescriptionLocaKey": "",
+    "longDescriptionLocaKey": "",
+    "removalDelayAfterPurchase": "",
+    "previewSubtitleLocaKey": "HomeScreenEvents/HomeScreenEvent_deathwatch_vigil_Interstitial_Description",
+    "eventId": "hse_deathwatch_vigil",
+    "rewardProgressId": "hse_deathwatch_vigil",
+    "theme": "deathwatch_vigil",
+    "tradeInResourceCurrency": "gold",
+    "tradeInResourceAmountPerPoint": 100,
+    "endRewardTitle": "Inbox/SeasonalEvent_UnclaimedRewards_Title",
+    "endRewardBody": "Inbox/SeasonalEvent_UnclaimedRewards_Body",
+    "endRewardSender": "Inbox/Sender_Tacticus",
+    "endRewardValidFor": {
+      "seconds": 0,
+      "minutes": 0,
+      "hours": 0,
+      "days": 1
+    },
+    "trackers": [
+      {
+        "type": "killUnits",
+        "scope": "personal",
+        "points": 1,
+        "locaKey": "HomeScreenEvents/Tracker_killunits_deathwatch_vigil_Description",
+        "gameModeRestrictions": {
+          "allowed": [
+            "PvP"
+          ]
+        },
+        "traitRestrictions": {
+          "allowed": [
+            "Hero"
+          ]
+        }
+      }
+    ],
+    "unlockRequirements": {
+      "PowerLevel": 7
+    }
+  },
+  {
+    "eventType": "homeScreenEvent",
+    "eventName": "hse_xenos_hunt_tier_high",
+    "subtitleLocaKey": "",
+    "titleLocaKey": "",
+    "previewTitleLocaKey": "HomeScreenEvents/HomeScreenEvent_xenos_hunt_Interstitial_Header",
+    "visualId": "homescreenevent_xenos_hunt",
+    "offerId": "",
+    "shortDescriptionLocaKey": "",
+    "longDescriptionLocaKey": "",
+    "removalDelayAfterPurchase": "",
+    "previewSubtitleLocaKey": "HomeScreenEvents/HomeScreenEvent_xenos_hunt_Interstitial_Description",
+    "eventId": "hse_xenos_hunt_tier_high",
+    "rewardProgressId": "hse_xenos_hunt_tier_high",
+    "theme": "xenos_hunt",
+    "tradeInResourceCurrency": "gold",
+    "tradeInResourceAmountPerPoint": 25,
+    "endRewardTitle": "Inbox/SeasonalEvent_UnclaimedRewards_Title",
+    "endRewardBody": "Inbox/SeasonalEvent_UnclaimedRewards_Body",
+    "endRewardSender": "Inbox/Sender_Tacticus",
+    "endRewardValidFor": {
+      "seconds": 0,
+      "minutes": 0,
+      "hours": 0,
+      "days": 1
+    },
+    "initialOfferIds": [
+      "offer_homescreen_event_xenos_hunt_tier_high_bundle",
+      "offer_homescreen_event_xenos_hunt_tier_high_playmore",
+      "offer_homescreen_event_xenos_hunt_tier_high_booster"
+    ],
+    "modifiers": [
+      {
+        "type": "unitXp",
+        "operator": "multiply",
+        "modifier": 200,
+        "percentageModifier": true,
+        "sameFactionBonus": true,
+        "locaKey": "HomeScreenEvents/Modifier_unitxp_xenos_hunt_Description",
+        "gameModeRestrictions": {
+          "allowed": [
+            "PvP",
+            "TreasureBeach",
+            "Waves"
+          ]
+        },
+        "playerFactionRestrictions": {
+          "allowed": [
+            "AdeptusAstartes"
+          ]
+        }
+      },
+      {
+        "type": "battleEnvironmentAbility",
+        "abilityId": "EnvStatBoost:FactionBoost_AdeptusAstartes",
+        "locaKey": "HomeScreenEvents/Modifier_battleEnvironmentAbility_statBoost_adeptus_astartes_Description",
+        "gameModeRestrictions": {
+          "allowed": [
+            "PvP"
+          ]
+        }
+      }
+    ],
+    "trackers": [
+      {
+        "type": "killUnits",
+        "scope": "personal",
+        "points": 1,
+        "locaKey": "HomeScreenEvents/Tracker_killunits_xenos_hunt_Description",
+        "gameModeRestrictions": {
+          "allowed": [
+            "PvP",
+            "TreasureBeach",
+            "Waves"
+          ]
+        },
+        "traitRestrictions": {
+          "disallowed": [
+            "Summon",
+            "Steppable"
+          ]
+        },
+        "playerTraitRestrictions": {
+          "allowed": [
+            "Imperial"
+          ],
+          "disallowed": [
+            "MachineOfWar"
+          ]
+        }
+      },
+      {
+        "type": "killUnits",
+        "scope": "personal",
+        "points": 2,
+        "locaKey": "HomeScreenEvents/Tracker_killunits2_xenos_hunt_Description",
+        "gameModeRestrictions": {
+          "allowed": [
+            "PvP",
+            "TreasureBeach",
+            "Waves"
+          ]
+        },
+        "traitRestrictions": {
+          "disallowed": [
+            "Summon",
+            "Steppable"
+          ]
+        },
+        "playerFactionRestrictions": {
+          "allowed": [
+            "AdeptusAstartes"
+          ]
+        },
+        "playerTraitRestrictions": {
+          "disallowed": [
+            "MachineOfWar"
+          ]
+        }
+      },
+      {
+        "type": "killUnits",
+        "scope": "personal",
+        "points": 3,
+        "locaKey": "HomeScreenEvents/Tracker_killunits3_xenos_hunt_Description",
+        "gameModeRestrictions": {
+          "allowed": [
+            "PvP",
+            "TreasureBeach",
+            "Waves"
+          ]
+        },
+        "traitRestrictions": {
+          "disallowed": [
+            "Summon",
+            "Steppable"
+          ]
+        },
+        "playerUnitRestrictions": {
+          "allowed": [
+            "astarTerminator"
+          ]
+        }
+      },
+      {
+        "type": "killUnits",
+        "scope": "personal",
+        "points": 1,
+        "locaKey": "HomeScreenEvents/Tracker_killunits4_xenos_hunt_Description",
+        "gameModeRestrictions": {
+          "allowed": [
+            "PvP",
+            "TreasureBeach",
+            "Waves"
+          ]
+        },
+        "traitRestrictions": {
+          "allowed": [
+            "Xenos"
+          ],
+          "disallowed": [
+            "Summon",
+            "Steppable"
+          ]
+        },
+        "playerTraitRestrictions": {
+          "allowed": [
+            "Imperial"
+          ],
+          "disallowed": [
+            "MachineOfWar"
+          ]
+        }
+      }
+    ],
+    "unlockRequirements": {
+      "PowerLevel": 7
+    }
+  },
+  {
+    "eventType": "homeScreenEvent",
+    "eventName": "hse_xenos_hunt_tier_mid",
+    "subtitleLocaKey": "",
+    "titleLocaKey": "",
+    "previewTitleLocaKey": "HomeScreenEvents/HomeScreenEvent_xenos_hunt_Interstitial_Header",
+    "visualId": "homescreenevent_xenos_hunt",
+    "offerId": "",
+    "shortDescriptionLocaKey": "",
+    "longDescriptionLocaKey": "",
+    "removalDelayAfterPurchase": "",
+    "previewSubtitleLocaKey": "HomeScreenEvents/HomeScreenEvent_xenos_hunt_Interstitial_Description",
+    "eventId": "hse_xenos_hunt_tier_mid",
+    "rewardProgressId": "hse_xenos_hunt_tier_mid",
+    "theme": "xenos_hunt",
+    "tradeInResourceCurrency": "gold",
+    "tradeInResourceAmountPerPoint": 15,
+    "endRewardTitle": "Inbox/SeasonalEvent_UnclaimedRewards_Title",
+    "endRewardBody": "Inbox/SeasonalEvent_UnclaimedRewards_Body",
+    "endRewardSender": "Inbox/Sender_Tacticus",
+    "endRewardValidFor": {
+      "seconds": 0,
+      "minutes": 0,
+      "hours": 0,
+      "days": 1
+    },
+    "initialOfferIds": [
+      "offer_homescreen_event_xenos_hunt_tier_mid_bundle",
+      "offer_homescreen_event_xenos_hunt_tier_mid_playmore",
+      "offer_homescreen_event_xenos_hunt_tier_mid_booster"
+    ],
+    "modifiers": [
+      {
+        "type": "unitXp",
+        "operator": "multiply",
+        "modifier": 200,
+        "percentageModifier": true,
+        "sameFactionBonus": true,
+        "locaKey": "HomeScreenEvents/Modifier_unitxp_xenos_hunt_Description",
+        "gameModeRestrictions": {
+          "allowed": [
+            "PvP",
+            "TreasureBeach",
+            "Waves"
+          ]
+        },
+        "playerFactionRestrictions": {
+          "allowed": [
+            "AdeptusAstartes"
+          ]
+        }
+      },
+      {
+        "type": "battleEnvironmentAbility",
+        "abilityId": "EnvStatBoost:FactionBoost_AdeptusAstartes",
+        "locaKey": "HomeScreenEvents/Modifier_battleEnvironmentAbility_statBoost_adeptus_astartes_Description",
+        "gameModeRestrictions": {
+          "allowed": [
+            "PvP"
+          ]
+        }
+      }
+    ],
+    "trackers": [
+      {
+        "type": "killUnits",
+        "scope": "personal",
+        "points": 1,
+        "locaKey": "HomeScreenEvents/Tracker_killunits_xenos_hunt_Description",
+        "gameModeRestrictions": {
+          "allowed": [
+            "PvP",
+            "TreasureBeach",
+            "Waves"
+          ]
+        },
+        "traitRestrictions": {
+          "disallowed": [
+            "Summon",
+            "Steppable"
+          ]
+        },
+        "playerTraitRestrictions": {
+          "allowed": [
+            "Imperial"
+          ],
+          "disallowed": [
+            "MachineOfWar"
+          ]
+        }
+      },
+      {
+        "type": "killUnits",
+        "scope": "personal",
+        "points": 2,
+        "locaKey": "HomeScreenEvents/Tracker_killunits2_xenos_hunt_Description",
+        "gameModeRestrictions": {
+          "allowed": [
+            "PvP",
+            "TreasureBeach",
+            "Waves"
+          ]
+        },
+        "traitRestrictions": {
+          "disallowed": [
+            "Summon",
+            "Steppable"
+          ]
+        },
+        "playerFactionRestrictions": {
+          "allowed": [
+            "AdeptusAstartes"
+          ]
+        },
+        "playerTraitRestrictions": {
+          "disallowed": [
+            "MachineOfWar"
+          ]
+        }
+      },
+      {
+        "type": "killUnits",
+        "scope": "personal",
+        "points": 3,
+        "locaKey": "HomeScreenEvents/Tracker_killunits3_xenos_hunt_Description",
+        "gameModeRestrictions": {
+          "allowed": [
+            "PvP",
+            "TreasureBeach",
+            "Waves"
+          ]
+        },
+        "traitRestrictions": {
+          "disallowed": [
+            "Summon",
+            "Steppable"
+          ]
+        },
+        "playerUnitRestrictions": {
+          "allowed": [
+            "astarTerminator"
+          ]
+        }
+      },
+      {
+        "type": "killUnits",
+        "scope": "personal",
+        "points": 1,
+        "locaKey": "HomeScreenEvents/Tracker_killunits4_xenos_hunt_Description",
+        "gameModeRestrictions": {
+          "allowed": [
+            "PvP",
+            "TreasureBeach",
+            "Waves"
+          ]
+        },
+        "traitRestrictions": {
+          "allowed": [
+            "Xenos"
+          ],
+          "disallowed": [
+            "Summon",
+            "Steppable"
+          ]
+        },
+        "playerTraitRestrictions": {
+          "allowed": [
+            "Imperial"
+          ],
+          "disallowed": [
+            "MachineOfWar"
+          ]
+        }
+      }
+    ],
+    "unlockRequirements": {
+      "PowerLevel": 7
+    }
+  },
+  {
+    "eventType": "homeScreenEvent",
+    "eventName": "hse_xenos_hunt_tier_low",
+    "subtitleLocaKey": "",
+    "titleLocaKey": "",
+    "previewTitleLocaKey": "HomeScreenEvents/HomeScreenEvent_xenos_hunt_Interstitial_Header",
+    "visualId": "homescreenevent_xenos_hunt",
+    "offerId": "",
+    "shortDescriptionLocaKey": "",
+    "longDescriptionLocaKey": "",
+    "removalDelayAfterPurchase": "",
+    "previewSubtitleLocaKey": "HomeScreenEvents/HomeScreenEvent_xenos_hunt_Interstitial_Description",
+    "eventId": "hse_xenos_hunt_tier_low",
+    "rewardProgressId": "hse_xenos_hunt_tier_low",
+    "theme": "xenos_hunt",
+    "tradeInResourceCurrency": "gold",
+    "tradeInResourceAmountPerPoint": 5,
+    "endRewardTitle": "Inbox/SeasonalEvent_UnclaimedRewards_Title",
+    "endRewardBody": "Inbox/SeasonalEvent_UnclaimedRewards_Body",
+    "endRewardSender": "Inbox/Sender_Tacticus",
+    "endRewardValidFor": {
+      "seconds": 0,
+      "minutes": 0,
+      "hours": 0,
+      "days": 1
+    },
+    "initialOfferIds": [
+      "offer_homescreen_event_xenos_hunt_tier_low_bundle",
+      "offer_homescreen_event_xenos_hunt_tier_low_playmore",
+      "offer_homescreen_event_xenos_hunt_tier_low_booster"
+    ],
+    "modifiers": [
+      {
+        "type": "unitXp",
+        "operator": "multiply",
+        "modifier": 200,
+        "percentageModifier": true,
+        "sameFactionBonus": true,
+        "locaKey": "HomeScreenEvents/Modifier_unitxp_xenos_hunt_Description",
+        "gameModeRestrictions": {
+          "allowed": [
+            "PvP",
+            "TreasureBeach",
+            "Waves"
+          ]
+        },
+        "playerFactionRestrictions": {
+          "allowed": [
+            "AdeptusAstartes"
+          ]
+        }
+      },
+      {
+        "type": "battleEnvironmentAbility",
+        "abilityId": "EnvStatBoost:FactionBoost_AdeptusAstartes",
+        "locaKey": "HomeScreenEvents/Modifier_battleEnvironmentAbility_statBoost_adeptus_astartes_Description",
+        "gameModeRestrictions": {
+          "allowed": [
+            "PvP"
+          ]
+        }
+      }
+    ],
+    "trackers": [
+      {
+        "type": "killUnits",
+        "scope": "personal",
+        "points": 1,
+        "locaKey": "HomeScreenEvents/Tracker_killunits_xenos_hunt_Description",
+        "gameModeRestrictions": {
+          "allowed": [
+            "PvP",
+            "TreasureBeach",
+            "Waves"
+          ]
+        },
+        "traitRestrictions": {
+          "disallowed": [
+            "Summon",
+            "Steppable"
+          ]
+        },
+        "playerTraitRestrictions": {
+          "allowed": [
+            "Imperial"
+          ],
+          "disallowed": [
+            "MachineOfWar"
+          ]
+        }
+      },
+      {
+        "type": "killUnits",
+        "scope": "personal",
+        "points": 2,
+        "locaKey": "HomeScreenEvents/Tracker_killunits2_xenos_hunt_Description",
+        "gameModeRestrictions": {
+          "allowed": [
+            "PvP",
+            "TreasureBeach",
+            "Waves"
+          ]
+        },
+        "traitRestrictions": {
+          "disallowed": [
+            "Summon",
+            "Steppable"
+          ]
+        },
+        "playerFactionRestrictions": {
+          "allowed": [
+            "AdeptusAstartes"
+          ]
+        },
+        "playerTraitRestrictions": {
+          "disallowed": [
+            "MachineOfWar"
+          ]
+        }
+      },
+      {
+        "type": "killUnits",
+        "scope": "personal",
+        "points": 3,
+        "locaKey": "HomeScreenEvents/Tracker_killunits3_xenos_hunt_Description",
+        "gameModeRestrictions": {
+          "allowed": [
+            "PvP",
+            "TreasureBeach",
+            "Waves"
+          ]
+        },
+        "traitRestrictions": {
+          "disallowed": [
+            "Summon",
+            "Steppable"
+          ]
+        },
+        "playerUnitRestrictions": {
+          "allowed": [
+            "astarTerminator"
+          ]
+        }
+      },
+      {
+        "type": "killUnits",
+        "scope": "personal",
+        "points": 1,
+        "locaKey": "HomeScreenEvents/Tracker_killunits4_xenos_hunt_Description",
+        "gameModeRestrictions": {
+          "allowed": [
+            "PvP",
+            "TreasureBeach",
+            "Waves"
+          ]
+        },
+        "traitRestrictions": {
+          "allowed": [
+            "Xenos"
+          ],
+          "disallowed": [
+            "Summon",
+            "Steppable"
+          ]
+        },
+        "playerTraitRestrictions": {
+          "allowed": [
+            "Imperial"
+          ],
+          "disallowed": [
+            "MachineOfWar"
+          ]
+        }
+      }
+    ],
+    "unlockRequirements": {
+      "PowerLevel": 7
+    }
   }
 ]

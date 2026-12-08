@@ -206,6 +206,20 @@
       "target": "aoe"
     }
   },
+  "astarTerminator": {
+    "DeathwatchTactics": {
+      "roles": [
+        "damage"
+      ],
+      "target": "single"
+    },
+    "FeastOfTheUltimateWarrior": {
+      "roles": [
+        "damage"
+      ],
+      "target": "none"
+    }
+  },
   "astraBullgryn": {
     "FragBomb": {
       "roles": [
