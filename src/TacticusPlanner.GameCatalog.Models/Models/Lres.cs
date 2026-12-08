@@ -68,7 +68,9 @@ public sealed record GameCatalogLreBattle(
     int Power,
     int Tier,
     IReadOnlyList<string> DisallowedFactions,
-    IReadOnlyList<GameCatalogLreWave> Waves
+    IReadOnlyList<GameCatalogLreWave> Waves,
+    // The 0-based spawn point set of the board (battle-boards) the battle uses.
+    int SpawnPointsSet = 0
 );
 
 public sealed record GameCatalogLreWave(
@@ -186,7 +188,9 @@ public sealed record GameCatalogLreBattleView(
     int Power,
     int Tier,
     IReadOnlyList<string> DisallowedFactions,
-    IReadOnlyList<GameCatalogLreWave> Waves
+    IReadOnlyList<GameCatalogLreWave> Waves,
+    // The 0-based spawn point set of the board (battle-boards `mapId`) the battle uses.
+    int SpawnPointsSet = 0
 );
 
 /// <summary>The served <c>kind</c> values of <see cref="GameCatalogLreMission"/>.</summary>

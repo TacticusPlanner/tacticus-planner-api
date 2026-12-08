@@ -329,7 +329,9 @@ internal static partial class GameCatalogDenormalizer
             enemies.Select(enemy => JsonSerializer.SerializeToElement(
                 new { id = $"{enemy.NpcId}:{enemy.Index.ToString(CultureInfo.InvariantCulture)}", count = enemy.Count })).ToArray(),
             detailed,
-            battle.LightningVictory);
+            battle.LightningVictory,
+            battle.BoardId ?? string.Empty, // battle-boards fails the build for a served battle with no board
+            battle.SpawnPointsSet ?? 0);
     }
 
     // The position of the stat row an enemy's index points at. Every index is 1-based: with these rows a battle's

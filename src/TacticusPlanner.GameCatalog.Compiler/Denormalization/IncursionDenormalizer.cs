@@ -189,7 +189,8 @@ internal static partial class GameCatalogDenormalizer
                 battle.LightningVictory,
                 loot.Base ?? [],
                 [star1, star2, star3],
-                ReadIncursionEnemies(where, battle));
+                ReadIncursionEnemies(where, battle),
+                battle.SpawnPointsSet ?? 0);
         }).ToArray();
 
         return new GameCatalogIncursionTier(tier.Index, tier.Rarity, servedBattles, servedNodes);

@@ -108,85 +108,33 @@ internal static partial class GameCatalogDenormalizer
     {
         InvalidOperationException Invalid(string message) => invalid($"board '{boardId}': {message}");
 
-        var board = source.Board ?? throw Invalid("'board' is missing.");
-        var visual = source.Visual ?? throw Invalid("'visual' is missing.");
-        if (board.Id != boardId)
+        var board = ReadBattleBoard(boardId, source, Invalid);
+        if (spawnPointsSet < 0 || spawnPointsSet >= board.SpawnPointSets.Count)
         {
-            throw Invalid($"the file is board '{board.Id}'.");
+            throw Invalid($"spawnPointsSet {spawnPointsSet} is not one of its {board.SpawnPointSets.Count} spawn point sets.");
         }
 
-        var columns = board.Width is { } width and > 0 ? width : throw Invalid("'Width' must be positive.");
-        var rows = board.Height is { } height and > 0 ? height : throw Invalid("'Height' must be positive.");
-        var grid = board.Tiles ?? throw Invalid("'Tiles' is missing.");
-        if (grid.Count != columns || grid.Any(column => column.Tile?.Count != rows))
-        {
-            throw Invalid($"'Tiles' is not {columns} columns of {rows} tiles.");
-        }
-
-        var visualColumns = visual.Width ?? throw Invalid("visual 'Width' is missing.");
-        var visualRows = visual.Height ?? throw Invalid("visual 'Height' is missing.");
-        var firstColumn = visual.PlayableMinCol ?? throw Invalid("'PlayableMinCol' is missing.");
-        var firstRow = visual.PlayableMinRow ?? throw Invalid("'PlayableMinRow' is missing.");
-        if (firstColumn < 0 || firstRow < 0 || firstColumn + columns > visualColumns || firstRow + rows > visualRows)
-        {
-            throw Invalid("the grid does not fit its visual board.");
-        }
-
-        var tiles = new List<GameCatalogGuildWarTile>(columns * rows);
-        for (var row = 0; row < rows; row++)
-        {
-            for (var column = 0; column < columns; column++)
-            {
-                var tile = grid[column].Tile![row];
-                var terrain = string.IsNullOrEmpty(tile.TileId)
-                    ? throw Invalid($"tile ({column}, {row}) has no TileId.")
-                    : tile.TileId;
-                tiles.Add(new GameCatalogGuildWarTile(
-                    column,
-                    row,
-                    terrain,
-                    tile.Elevation ?? throw Invalid($"tile ({column}, {row}) has no Elevation."),
-                    terrain == BlockTile || tile.ForceUnplayable is not (null or 0)));
-            }
-        }
-
-        var sets = board.SpawnPointSets ?? throw Invalid("'SpawnPointSets' is missing.");
-        if (spawnPointsSet < 0 || spawnPointsSet >= sets.Count)
-        {
-            throw Invalid($"spawnPointsSet {spawnPointsSet} is not one of its {sets.Count} spawn point sets.");
-        }
-
-        var spawns = new[] { new List<GameCatalogGuildWarCell>(), new List<GameCatalogGuildWarCell>() };
-        foreach (var group in sets[spawnPointsSet].SpawnPointGroups ?? throw Invalid("a spawn point set has no groups."))
-        {
-            // Other teams (2, 3, 6: extra sides of other modes) can share a set; Guild War plays teams 0 and 1 only.
-            if (group.TeamWithPlayerIndex is not (0 or 1))
-            {
-                continue;
-            }
-
-            var team = group.TeamWithPlayerIndex.Value;
-            foreach (var point in group.SpawnPoints ?? throw Invalid("a spawn point group has no points."))
-            {
-                var cell = new GameCatalogGuildWarCell(
-                    point.Column ?? throw Invalid("a spawn point has no Column."),
-                    point.Row ?? throw Invalid("a spawn point has no Row."));
-                if (cell.Column < 0 || cell.Column >= columns || cell.Row < 0 || cell.Row >= rows)
-                {
-                    throw Invalid($"spawn point ({cell.Column}, {cell.Row}) is off the grid.");
-                }
-
-                spawns[team].Add(cell);
-            }
-        }
-
-        if (spawns[0].Count == 0 || spawns[1].Count == 0)
+        // Other teams (2, 3, 6: extra sides of other modes) can share a set; Guild War plays teams 0 and 1 only.
+        var spawns = board.SpawnPointSets[spawnPointsSet];
+        GameCatalogGuildWarCell[] Team(int team) =>
+            [.. spawns.Where(spawn => spawn.Team == team).Select(spawn => new GameCatalogGuildWarCell(spawn.Column, spawn.Row))];
+        var attackers = Team(0);
+        var defenders = Team(1);
+        if (attackers.Length == 0 || defenders.Length == 0)
         {
             throw Invalid($"spawn point set {spawnPointsSet} lacks attacker or defender spawns.");
         }
 
         return new GameCatalogGuildWarBoard(
-            columns, rows, visualColumns, visualRows, firstColumn, firstRow, tiles, spawns[0], spawns[1]);
+            board.Columns,
+            board.Rows,
+            board.VisualColumns,
+            board.VisualRows,
+            board.VisualFirstColumn,
+            board.VisualFirstRow,
+            [.. board.Tiles.Select(tile => new GameCatalogGuildWarTile(tile.Column, tile.Row, tile.Terrain, tile.Elevation, tile.Blocked))],
+            attackers,
+            defenders);
     }
 
     private static SortedDictionary<string, GameCatalogGuildWarBuff> ReadGuildWarBuffs(

@@ -459,3 +459,15 @@ public sealed class GetGameCatalogSurvivalEventsEndpoint(IGameCatalogProvider ca
             "One record per seasonal event with Survival, ordered by id (december-2026, crescendo-a, ...): the featured hero, the team rules (allowed factions, character and MoW caps, stamina, stat boost, Last Stand, global summon), the waves with grouped enemies, clone waves and what each wave grants, scoring (medals, points per kill), the points each source pays, milestones, progress chests, missions and offers with their US price. Dates come from the calendar's survival occurrences and are null while undated.");
     }
 }
+
+public sealed class GetGameCatalogBattleBoardsEndpoint(IGameCatalogProvider catalog)
+    : ServedDatasetEndpoint<IReadOnlyList<GameCatalogBattleBoard>>(catalog, GameCatalogDatasets.BattleBoards)
+{
+    public override void Configure()
+    {
+        Get("game-catalog/battle-boards", "game-catalog/battle-boards/{envelopeHash}");
+        ConfigureServed(
+            "Gets the battle boards served battles play on.",
+            "One record per board a served campaign, Legendary Event, quest event, Incursion, guild raid or Guild War battle uses, ordered by id: the logical grid, where it sits on the game's visual board, every tile's terrain, elevation and blocked flag, and every spawn point set (a battle's 0-based spawnPointsSet) with each spawn's team (0 is the player's).");
+    }
+}

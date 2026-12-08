@@ -1,0 +1,674 @@
+{
+  "board": {
+    "m_Name": "C6_01",
+    "Id": "C6_01",
+    "Width": 5,
+    "Height": 7,
+    "Tiles": [
+      {
+        "Tile": [
+          {
+            "TileId": "Grass",
+            "Elevation": 0,
+            "Rotation": 0,
+            "RoomID": -1,
+            "ForceUnplayable": 0
+          },
+          {
+            "TileId": "Grass",
+            "Elevation": 0,
+            "Rotation": 0,
+            "RoomID": -1,
+            "ForceUnplayable": 0
+          },
+          {
+            "TileId": "Swamp",
+            "Elevation": 0,
+            "Rotation": 2,
+            "RoomID": -1,
+            "ForceUnplayable": 0
+          },
+          {
+            "TileId": "Grass",
+            "Elevation": 0,
+            "Rotation": 0,
+            "RoomID": -1,
+            "ForceUnplayable": 0
+          },
+          {
+            "TileId": "Grass",
+            "Elevation": 0,
+            "Rotation": 0,
+            "RoomID": -1,
+            "ForceUnplayable": 1
+          },
+          {
+            "TileId": "Grass",
+            "Elevation": 0,
+            "Rotation": 0,
+            "RoomID": -1,
+            "ForceUnplayable": 1
+          },
+          {
+            "TileId": "Grass",
+            "Elevation": 0,
+            "Rotation": 0,
+            "RoomID": -1,
+            "ForceUnplayable": 0
+          }
+        ]
+      },
+      {
+        "Tile": [
+          {
+            "TileId": "Grass",
+            "Elevation": 0,
+            "Rotation": 0,
+            "RoomID": -1,
+            "ForceUnplayable": 0
+          },
+          {
+            "TileId": "Grass",
+            "Elevation": 0,
+            "Rotation": 0,
+            "RoomID": -1,
+            "ForceUnplayable": 0
+          },
+          {
+            "TileId": "Grass",
+            "Elevation": 0,
+            "Rotation": 0,
+            "RoomID": -1,
+            "ForceUnplayable": 0
+          },
+          {
+            "TileId": "Grass",
+            "Elevation": 0,
+            "Rotation": 0,
+            "RoomID": -1,
+            "ForceUnplayable": 0
+          },
+          {
+            "TileId": "Grass",
+            "Elevation": 0,
+            "Rotation": 0,
+            "RoomID": -1,
+            "ForceUnplayable": 0
+          },
+          {
+            "TileId": "Grass",
+            "Elevation": 0,
+            "Rotation": 0,
+            "RoomID": -1,
+            "ForceUnplayable": 0
+          },
+          {
+            "TileId": "Grass",
+            "Elevation": 0,
+            "Rotation": 0,
+            "RoomID": -1,
+            "ForceUnplayable": 0
+          }
+        ]
+      },
+      {
+        "Tile": [
+          {
+            "TileId": "Grass",
+            "Elevation": 0,
+            "Rotation": 0,
+            "RoomID": -1,
+            "ForceUnplayable": 0
+          },
+          {
+            "TileId": "Grass",
+            "Elevation": 0,
+            "Rotation": 0,
+            "RoomID": -1,
+            "ForceUnplayable": 0
+          },
+          {
+            "TileId": "Swamp",
+            "Elevation": 0,
+            "Rotation": 1,
+            "RoomID": -1,
+            "ForceUnplayable": 0
+          },
+          {
+            "TileId": "Grass",
+            "Elevation": 0,
+            "Rotation": 0,
+            "RoomID": -1,
+            "ForceUnplayable": 0
+          },
+          {
+            "TileId": "Grass",
+            "Elevation": 0,
+            "Rotation": 0,
+            "RoomID": -1,
+            "ForceUnplayable": 0
+          },
+          {
+            "TileId": "Grass",
+            "Elevation": 0,
+            "Rotation": 0,
+            "RoomID": -1,
+            "ForceUnplayable": 0
+          },
+          {
+            "TileId": "Grass",
+            "Elevation": 0,
+            "Rotation": 0,
+            "RoomID": -1,
+            "ForceUnplayable": 0
+          }
+        ]
+      },
+      {
+        "Tile": [
+          {
+            "TileId": "Grass",
+            "Elevation": 0,
+            "Rotation": 0,
+            "RoomID": -1,
+            "ForceUnplayable": 0
+          },
+          {
+            "TileId": "Grass",
+            "Elevation": 0,
+            "Rotation": 0,
+            "RoomID": -1,
+            "ForceUnplayable": 0
+          },
+          {
+            "TileId": "Grass",
+            "Elevation": 0,
+            "Rotation": 0,
+            "RoomID": -1,
+            "ForceUnplayable": 0
+          },
+          {
+            "TileId": "Swamp",
+            "Elevation": 0,
+            "Rotation": 1,
+            "RoomID": -1,
+            "ForceUnplayable": 0
+          },
+          {
+            "TileId": "Grass",
+            "Elevation": 0,
+            "Rotation": 0,
+            "RoomID": -1,
+            "ForceUnplayable": 0
+          },
+          {
+            "TileId": "Grass",
+            "Elevation": 0,
+            "Rotation": 0,
+            "RoomID": -1,
+            "ForceUnplayable": 0
+          },
+          {
+            "TileId": "Grass",
+            "Elevation": 0,
+            "Rotation": 0,
+            "RoomID": -1,
+            "ForceUnplayable": 0
+          }
+        ]
+      },
+      {
+        "Tile": [
+          {
+            "TileId": "Grass",
+            "Elevation": 0,
+            "Rotation": 0,
+            "RoomID": -1,
+            "ForceUnplayable": 0
+          },
+          {
+            "TileId": "Grass",
+            "Elevation": 0,
+            "Rotation": 0,
+            "RoomID": -1,
+            "ForceUnplayable": 0
+          },
+          {
+            "TileId": "Grass",
+            "Elevation": 0,
+            "Rotation": 0,
+            "RoomID": -1,
+            "ForceUnplayable": 0
+          },
+          {
+            "TileId": "Grass",
+            "Elevation": 0,
+            "Rotation": 0,
+            "RoomID": -1,
+            "ForceUnplayable": 0
+          },
+          {
+            "TileId": "Grass",
+            "Elevation": 0,
+            "Rotation": 0,
+            "RoomID": -1,
+            "ForceUnplayable": 0
+          },
+          {
+            "TileId": "Grass",
+            "Elevation": 0,
+            "Rotation": 0,
+            "RoomID": -1,
+            "ForceUnplayable": 0
+          },
+          {
+            "TileId": "Grass",
+            "Elevation": 0,
+            "Rotation": 0,
+            "RoomID": -1,
+            "ForceUnplayable": 0
+          }
+        ]
+      }
+    ],
+    "SpawnPointSets": [
+      {
+        "SpawnPointGroups": [
+          {
+            "TeamWithPlayerIndex": 0,
+            "MachineOfWarPosition": 0,
+            "SpawnPoints": [
+              {
+                "Column": 1,
+                "Row": 0,
+                "Direction": 0,
+                "Room": -1,
+                "SpawnPointType": 0,
+                "Tag": "",
+                "SecondarySpawn": 0
+              },
+              {
+                "Column": 2,
+                "Row": 0,
+                "Direction": 0,
+                "Room": -1,
+                "SpawnPointType": 0,
+                "Tag": "",
+                "SecondarySpawn": 0
+              },
+              {
+                "Column": 3,
+                "Row": 0,
+                "Direction": 0,
+                "Room": -1,
+                "SpawnPointType": 0,
+                "Tag": "",
+                "SecondarySpawn": 0
+              }
+            ]
+          },
+          {
+            "TeamWithPlayerIndex": 1,
+            "MachineOfWarPosition": 0,
+            "SpawnPoints": [
+              {
+                "Column": 1,
+                "Row": 6,
+                "Direction": 3,
+                "Room": -1,
+                "SpawnPointType": 0,
+                "Tag": "",
+                "SecondarySpawn": 0
+              },
+              {
+                "Column": 0,
+                "Row": 3,
+                "Direction": 3,
+                "Room": -1,
+                "SpawnPointType": 0,
+                "Tag": "",
+                "SecondarySpawn": 0
+              },
+              {
+                "Column": 2,
+                "Row": 4,
+                "Direction": 3,
+                "Room": -1,
+                "SpawnPointType": 0,
+                "Tag": "",
+                "SecondarySpawn": 0
+              },
+              {
+                "Column": 3,
+                "Row": 5,
+                "Direction": 3,
+                "Room": -1,
+                "SpawnPointType": 0,
+                "Tag": "",
+                "SecondarySpawn": 0
+              },
+              {
+                "Column": 4,
+                "Row": 3,
+                "Direction": 3,
+                "Room": -1,
+                "SpawnPointType": 0,
+                "Tag": "",
+                "SecondarySpawn": 0
+              },
+              {
+                "Column": 3,
+                "Row": 6,
+                "Direction": 3,
+                "Room": -1,
+                "SpawnPointType": 0,
+                "Tag": "",
+                "SecondarySpawn": 1
+              },
+              {
+                "Column": 1,
+                "Row": 5,
+                "Direction": 3,
+                "Room": -1,
+                "SpawnPointType": 0,
+                "Tag": "",
+                "SecondarySpawn": 1
+              },
+              {
+                "Column": 1,
+                "Row": 4,
+                "Direction": 3,
+                "Room": -1,
+                "SpawnPointType": 0,
+                "Tag": "",
+                "SecondarySpawn": 1
+              },
+              {
+                "Column": 2,
+                "Row": 5,
+                "Direction": 3,
+                "Room": -1,
+                "SpawnPointType": 0,
+                "Tag": "",
+                "SecondarySpawn": 1
+              }
+            ]
+          }
+        ],
+        "TileEffectSpawnPoints": [],
+        "GameModeTiles": [],
+        "OverrideDeploymentCameraZ": 0,
+        "DeploymentCameraZ": 0,
+        "OverrideSettings": {
+          "OverrideTheme": 0,
+          "OverrideVignette": 0,
+          "VignetteTheme": 0,
+          "OverrideFog": 0,
+          "FogTheme": 0,
+          "AmbientVFX": 0,
+          "PropOverrideBehaviour": 0,
+          "BackwallReplacement": 0,
+          "BackwallOffset": 0.0
+        }
+      },
+      {
+        "SpawnPointGroups": [
+          {
+            "TeamWithPlayerIndex": 0,
+            "MachineOfWarPosition": 0,
+            "SpawnPoints": [
+              {
+                "Column": 0,
+                "Row": 0,
+                "Direction": 0,
+                "Room": -1,
+                "SpawnPointType": 0,
+                "Tag": "",
+                "SecondarySpawn": 0
+              },
+              {
+                "Column": 2,
+                "Row": 0,
+                "Direction": 0,
+                "Room": -1,
+                "SpawnPointType": 0,
+                "Tag": "",
+                "SecondarySpawn": 0
+              },
+              {
+                "Column": 4,
+                "Row": 0,
+                "Direction": 0,
+                "Room": -1,
+                "SpawnPointType": 0,
+                "Tag": "",
+                "SecondarySpawn": 0
+              }
+            ]
+          },
+          {
+            "TeamWithPlayerIndex": 1,
+            "MachineOfWarPosition": 0,
+            "SpawnPoints": [
+              {
+                "Column": 2,
+                "Row": 4,
+                "Direction": 3,
+                "Room": -1,
+                "SpawnPointType": 0,
+                "Tag": "",
+                "SecondarySpawn": 0
+              },
+              {
+                "Column": 1,
+                "Row": 3,
+                "Direction": 3,
+                "Room": -1,
+                "SpawnPointType": 0,
+                "Tag": "",
+                "SecondarySpawn": 0
+              },
+              {
+                "Column": 4,
+                "Row": 3,
+                "Direction": 3,
+                "Room": -1,
+                "SpawnPointType": 0,
+                "Tag": "",
+                "SecondarySpawn": 0
+              },
+              {
+                "Column": 3,
+                "Row": 6,
+                "Direction": 3,
+                "Room": -1,
+                "SpawnPointType": 0,
+                "Tag": "",
+                "SecondarySpawn": 0
+              },
+              {
+                "Column": 1,
+                "Row": 6,
+                "Direction": 3,
+                "Room": -1,
+                "SpawnPointType": 0,
+                "Tag": "",
+                "SecondarySpawn": 0
+              },
+              {
+                "Column": 0,
+                "Row": 6,
+                "Direction": 3,
+                "Room": -1,
+                "SpawnPointType": 0,
+                "Tag": "",
+                "SecondarySpawn": 0
+              },
+              {
+                "Column": 4,
+                "Row": 5,
+                "Direction": 3,
+                "Room": -1,
+                "SpawnPointType": 0,
+                "Tag": "",
+                "SecondarySpawn": 0
+              }
+            ]
+          }
+        ],
+        "TileEffectSpawnPoints": [],
+        "GameModeTiles": [],
+        "OverrideDeploymentCameraZ": 0,
+        "DeploymentCameraZ": 0,
+        "OverrideSettings": {
+          "OverrideTheme": 0,
+          "OverrideVignette": 0,
+          "VignetteTheme": 0,
+          "OverrideFog": 0,
+          "FogTheme": 0,
+          "AmbientVFX": 0,
+          "PropOverrideBehaviour": 0,
+          "BackwallReplacement": 0,
+          "BackwallOffset": 0.0
+        }
+      },
+      {
+        "SpawnPointGroups": [
+          {
+            "TeamWithPlayerIndex": 0,
+            "MachineOfWarPosition": 0,
+            "SpawnPoints": [
+              {
+                "Column": 1,
+                "Row": 0,
+                "Direction": 0,
+                "Room": -1,
+                "SpawnPointType": 0,
+                "Tag": "",
+                "SecondarySpawn": 0
+              },
+              {
+                "Column": 2,
+                "Row": 0,
+                "Direction": 0,
+                "Room": -1,
+                "SpawnPointType": 0,
+                "Tag": "",
+                "SecondarySpawn": 0
+              },
+              {
+                "Column": 3,
+                "Row": 0,
+                "Direction": 0,
+                "Room": -1,
+                "SpawnPointType": 0,
+                "Tag": "",
+                "SecondarySpawn": 0
+              }
+            ]
+          },
+          {
+            "TeamWithPlayerIndex": 1,
+            "MachineOfWarPosition": 0,
+            "SpawnPoints": [
+              {
+                "Column": 1,
+                "Row": 5,
+                "Direction": 3,
+                "Room": -1,
+                "SpawnPointType": 0,
+                "Tag": "",
+                "SecondarySpawn": 0
+              },
+              {
+                "Column": 1,
+                "Row": 4,
+                "Direction": 3,
+                "Room": -1,
+                "SpawnPointType": 0,
+                "Tag": "",
+                "SecondarySpawn": 0
+              },
+              {
+                "Column": 1,
+                "Row": 3,
+                "Direction": 3,
+                "Room": -1,
+                "SpawnPointType": 0,
+                "Tag": "",
+                "SecondarySpawn": 0
+              },
+              {
+                "Column": 3,
+                "Row": 6,
+                "Direction": 3,
+                "Room": -1,
+                "SpawnPointType": 0,
+                "Tag": "",
+                "SecondarySpawn": 0
+              },
+              {
+                "Column": 4,
+                "Row": 4,
+                "Direction": 3,
+                "Room": -1,
+                "SpawnPointType": 0,
+                "Tag": "",
+                "SecondarySpawn": 0
+              }
+            ]
+          }
+        ],
+        "TileEffectSpawnPoints": [
+          {
+            "Column": 2,
+            "Row": 3,
+            "EffectType": 1244,
+            "Turns": 4
+          },
+          {
+            "Column": 4,
+            "Row": 6,
+            "EffectType": 1244,
+            "Turns": 4
+          }
+        ],
+        "GameModeTiles": [],
+        "OverrideDeploymentCameraZ": 0,
+        "DeploymentCameraZ": 0,
+        "OverrideSettings": {
+          "OverrideTheme": 0,
+          "OverrideVignette": 0,
+          "VignetteTheme": 0,
+          "OverrideFog": 0,
+          "FogTheme": 0,
+          "AmbientVFX": 0,
+          "PropOverrideBehaviour": 0,
+          "BackwallReplacement": 0,
+          "BackwallOffset": 0.0
+        }
+      }
+    ],
+    "BossPlatforms": [],
+    "Doors": [],
+    "TreasureBeachWaveHeight": 0
+  },
+  "visual": {
+    "m_Name": "C6_01_Config_Visual",
+    "Theme": 5,
+    "VignetteVariant": 0,
+    "FogVariant": 0,
+    "Height": 12,
+    "Width": 11,
+    "PlayableMinCol": 3,
+    "PlayableMaxCol": 7,
+    "PlayableMinRow": 2,
+    "PlayableMaxRow": 8,
+    "NeedsLightmapRebaking": 0,
+    "MayaHexTileFileIndex": 5,
+    "MayaLightingFileIndex": 14,
+    "MayaGameGrassFileIndex": 0,
+    "Has1HexPlatformSize": 0,
+    "Has7HexPlatformSize": 0
+  }
+}

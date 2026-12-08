@@ -198,7 +198,8 @@ internal static partial class GameCatalogDenormalizer
             raw.BossType,
             fieldNpcIds,
             raw.DisallowedFactions?.ToArray() ?? [],
-            encounterModifiers);
+            encounterModifiers,
+            raw.SpawnPointsSet ?? 0);
     }
 
     /// <summary>Strips a trailing <c>:N</c> progression suffix (e.g. <c>Foo:3</c> → <c>Foo</c>).</summary>

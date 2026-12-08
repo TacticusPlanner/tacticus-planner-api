@@ -65,6 +65,9 @@ public static class GameCatalogDatasets
     // offers) from the datamine liveEvents/seasonalEvent.json and its battle set, ladders, chest products, quest groups
     // and offers, dated by the calendar's Survival occurrences. See Denormalization/SurvivalEventsDenormalizer.cs.
     public const string SurvivalEvents = "survival-events";
+    // battle-boards: one record per board a served battle uses (grid, visual placement, terrain, every spawn point set)
+    // from the datamine boards/<boardId>.json. See Denormalization/BattleBoardsDenormalizer.cs.
+    public const string BattleBoards = "battle-boards";
 
     // Route/key prefixes for the split dataset families.
     public const string UnitsPrefix = "units";
@@ -323,5 +326,6 @@ public static class GameCatalogDatasets
         NpcEncounters,
         GuildWar,
         SurvivalEvents,
+        BattleBoards,
     ];
 }

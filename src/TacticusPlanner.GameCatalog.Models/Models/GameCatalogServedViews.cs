@@ -36,7 +36,8 @@ public sealed record GameCatalogServedViews(
     IReadOnlyList<GameCatalogIncursion> IncursionViews,
     IReadOnlyList<GameCatalogNpcEncounter> NpcEncounterViews,
     IReadOnlyList<GameCatalogGuildWarSeason> GuildWarViews,
-    IReadOnlyList<GameCatalogSurvivalEvent> SurvivalEventViews
+    IReadOnlyList<GameCatalogSurvivalEvent> SurvivalEventViews,
+    IReadOnlyList<GameCatalogBattleBoard> BattleBoardViews
 )
 {
     /// <summary>The served dataset key of each payload, mapped to its property here. Every served dataset except
@@ -68,6 +69,7 @@ public sealed record GameCatalogServedViews(
         [GameCatalogDatasets.GlobalValues] = nameof(GlobalValuesViews),
         [GameCatalogDatasets.GuildWar] = nameof(GuildWarViews),
         [GameCatalogDatasets.SurvivalEvents] = nameof(SurvivalEventViews),
+        [GameCatalogDatasets.BattleBoards] = nameof(BattleBoardViews),
         [GameCatalogDatasets.ProgressionRules] = nameof(ProgressionRulesViews),
         [GameCatalogDatasets.Hre] = nameof(HreViews),
         [GameCatalogDatasets.Incursions] = nameof(IncursionViews),

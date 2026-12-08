@@ -294,6 +294,14 @@ restrictions); these are silently ignored on deserialize.
   `abilities` entry keyed by its `abilityId` (rarity null) or `{abilityId}_{Rarity}`, variables served uninterpreted.
   The game names no live season: wars store the one the player picks. A zone, tier, buff or level that doesn't hold
   together fails the load.
+- **battle-boards** is one record per board a served battle names (`campaign-battles` `boardId`, `lre-battles` `mapId`,
+  `quest-events`, `incursions` and `raid-bosses` `boardId`, `guild-war` maps), ordered by id, read from the datamine
+  `boards/<boardId>.json` (`Denormalization/BattleBoardsDenormalizer.cs`, built after those views). It serves the grid,
+  the visual-board placement, every tile and **every** spawn point set as `{ team, column, row }` (team 0 = player);
+  each battle names its set by `spawnPointsSet` (raw `SpawnPointsSet`/`spawnPointsSet`, 0 when absent). Each board
+  file is listed in `files.txt`: a bump that adds a battle on a new board fails the build naming the board and
+  battle, so add its `boards/<id>.json` line and re-pull; `BattleBoardsDenormalizerTests` fails on a listed board no
+  served battle uses. `guild-war` still embeds its own `board` per map.
 - **survival-events** is one record per `liveEvents/seasonalEvent.json` entry with `includesSurvival`, id from the
   event name (`season_december_2026_event` → `december-2026`), ordered by id
   (`Denormalization/SurvivalEventsDenormalizer.cs`). Waves come from the `survival.battleSetId` battle set (one battle),

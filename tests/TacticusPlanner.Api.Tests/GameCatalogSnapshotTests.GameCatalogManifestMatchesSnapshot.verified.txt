@@ -1,6 +1,6 @@
 ﻿{
-  version: 1.44.126.3127+674f4b742afb,
-  schemaHash: 587adf8bcbf37d1918653af3dbfef2987a38856386baa3a653e196b090a5c203,
+  version: 1.44.126.3127+172433b10520,
+  schemaHash: ae0be3f9b25a80045f9766c0adf5a2c44f77b715672db888056278944797b895,
   gameVersion: 1.44.126.3127,
   sourceHash: {time-dependent},
   datasets: [
@@ -10,8 +10,13 @@
       url: /api/v1/game-catalog/ascension-costs/{envelopeHash}
     },
     {
+      key: battle-boards,
+      hash: e8b080b0246a69e95adde91d0cee89edfa41c66b57bdf6f4b2771366ac6229e2,
+      url: /api/v1/game-catalog/battle-boards/{envelopeHash}
+    },
+    {
       key: campaign-battles,
-      hash: 151bff5e6eb3d237aefc603abf9b16262864d278227172d65efc5116e3d93d4a,
+      hash: 4a5bc381d558518e3945662909ed5b332edb65d21f02dfa4ba7d79549f2c1854,
       url: /api/v1/game-catalog/campaign-battles/{envelopeHash}
     },
     {
@@ -86,12 +91,12 @@
     },
     {
       key: incursions,
-      hash: 49d3ab320f95d2ed4d5ee788d15ac5bb984dac0a23ce1e1e546f72459c1741c0,
+      hash: 78aaf82395fbbea5cdea68329edb3183477542ad245058767c0d0968c1813046,
       url: /api/v1/game-catalog/incursions/{envelopeHash}
     },
     {
       key: lre-battles,
-      hash: 452213407b5fc6e2ca2066c2398ccc48a2bd953dd31ddbf4ee79c72e88a23582,
+      hash: 1c3506bb1fc76644d86dd0159e655d5b75443550b2895286c2019ce652e90bce,
       url: /api/v1/game-catalog/lre-battles/{envelopeHash}
     },
     {
@@ -151,7 +156,7 @@
     },
     {
       key: raid-bosses,
-      hash: 6848331ec570239571e66d38e702b4f4a9bd46a28cc7003477d4498792d478c4,
+      hash: b83ef47ecb2456de7b9e43724ab432168cb25dedd97a654aad2be7e8eccabd4b,
       url: /api/v1/game-catalog/raid-bosses/{envelopeHash}
     },
     {

@@ -38,7 +38,9 @@ public sealed record DatamineLreBattle(
     int Power,
     IReadOnlyList<DatamineLreWave> Waves,
     IReadOnlyList<DatamineLreObjective> Objectives,
-    IReadOnlyList<string>? DisallowedFactions
+    IReadOnlyList<string>? DisallowedFactions,
+    // The board's spawn point set (0-based; absent ⇒ 0).
+    int? SpawnPointsSet = null
 );
 
 public sealed record DatamineLreWave(int Round, int Power, IReadOnlyList<string> Army);

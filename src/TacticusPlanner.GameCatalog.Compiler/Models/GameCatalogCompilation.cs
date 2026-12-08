@@ -80,7 +80,8 @@ public sealed record GameCatalogCompilation(
     IReadOnlyList<GameCatalogIncursion> IncursionViews,
     IReadOnlyList<GameCatalogNpcEncounter> NpcEncounterViews,
     IReadOnlyList<GameCatalogGuildWarSeason> GuildWarViews,
-    IReadOnlyList<GameCatalogSurvivalEvent> SurvivalEventViews
+    IReadOnlyList<GameCatalogSurvivalEvent> SurvivalEventViews,
+    IReadOnlyList<GameCatalogBattleBoard> BattleBoardViews
 )
 {
     /// <summary>The served payloads of this compilation, except the day-dependent calendar.</summary>
@@ -118,7 +119,8 @@ public sealed record GameCatalogCompilation(
             IncursionViews,
             NpcEncounterViews,
             GuildWarViews,
-            SurvivalEventViews);
+            SurvivalEventViews,
+            BattleBoardViews);
 
     /// <summary>The lean runtime snapshot of this compilation: its release metadata, served payloads, calendar and
     /// runtime data. The runtime builds the same snapshot from the compiled catalog.</summary>

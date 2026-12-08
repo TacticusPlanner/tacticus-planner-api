@@ -72,7 +72,9 @@ internal static partial class GameCatalogDenormalizer
             battle.EnemiesTotal,
             battle.EnemiesTypes,
             battle.DetailedEnemyTypes,
-            battle.LightningVictoryTurns);
+            battle.LightningVictoryTurns,
+            battle.BoardId,
+            battle.SpawnPointsSet);
     }
 
     // The early Indomitus nodes I06-I14 (the 3-energy ones) cap at 3 attempts/day (confirmed by the product owner).

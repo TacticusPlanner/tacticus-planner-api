@@ -261,7 +261,8 @@ internal static partial class GameCatalogDenormalizer
                 battle.Waves.Select(wave => new GameCatalogLreWave(
                     wave.Round,
                     wave.Power,
-                    ReadLreArmy(unitId, trackKey, battle.BattleNr, wave.Army))).ToArray())).ToArray());
+                    ReadLreArmy(unitId, trackKey, battle.BattleNr, wave.Army))).ToArray(),
+                battle.SpawnPointsSet ?? 0)).ToArray());
     }
 
     // A restriction's display name, as V1's objectiveDisplayName writes it.

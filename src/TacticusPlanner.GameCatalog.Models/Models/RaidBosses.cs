@@ -75,7 +75,9 @@ public sealed record GameCatalogRaidBossRawEncounter(
     string? Npc2Id,
     IReadOnlyList<string>? Enemies,
     IReadOnlyList<string>? DisallowedFactions,
-    IReadOnlyList<GameCatalogRaidBossRawEncounterModifier>? Modifiers);
+    IReadOnlyList<GameCatalogRaidBossRawEncounterModifier>? Modifiers,
+    // The board's spawn point set (0-based; absent ⇒ 0).
+    int? SpawnPointsSet = null);
 
 public sealed record GameCatalogRaidBossRawEncounterModifier(double HpLost, string Modifier);
 
@@ -187,7 +189,9 @@ public sealed record GameCatalogRaidBossEncounterView(
     string? BossType,
     IReadOnlyList<string> FieldNpcIds,
     IReadOnlyList<string> DisallowedFactionIds,
-    IReadOnlyList<GameCatalogRaidBossEncounterModifierView> Modifiers);
+    IReadOnlyList<GameCatalogRaidBossEncounterModifierView> Modifiers,
+    // The 0-based spawn point set of the board (battle-boards) the encounter uses.
+    int SpawnPointsSet = 0);
 
 /// <summary>
 /// An encounter modifier with its definition inlined. <see cref="HpLost"/> is the boss-HP-lost threshold
