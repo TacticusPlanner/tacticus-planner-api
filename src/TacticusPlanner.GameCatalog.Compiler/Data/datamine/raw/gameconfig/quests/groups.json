@@ -43343,6 +43343,95 @@
         ]
       },
       {
+        "name": "hero_astarTerminator_01",
+        "questXp": 20,
+        "sortPriority": 9,
+        "locaKey": "hero_astarTerminator_name",
+        "positionInSuccessorQuests": "1",
+        "totalLengthOfSuccessorQuestChain": "3",
+        "rewards": [
+          "shards_astarTerminator:10",
+          "abilityTokenCommon_Imperial:2"
+        ],
+        "successorQuests": [
+          "hero_astarTerminator_02"
+        ],
+        "icon": "icon_quest_hero, ui_quest_background_general, portrait_astarTerminator, ui_quest_frame_hero, faction_AdeptusAstartes",
+        "tasks": [
+          {
+            "name": "WinBattlesWithHero",
+            "target": 5,
+            "locaKey": "WinBattlesWithHero_description",
+            "taskParameters": {
+              "heroId": "astarTerminator"
+            }
+          },
+          {
+            "name": "PlayPvpBattles",
+            "target": 5,
+            "locaKey": "PlayPvpBattles_description"
+          }
+        ]
+      },
+      {
+        "name": "hero_astarTerminator_02",
+        "questXp": 30,
+        "sortPriority": 10,
+        "locaKey": "hero_astarTerminator_name",
+        "positionInSuccessorQuests": "2",
+        "totalLengthOfSuccessorQuestChain": "3",
+        "rewards": [
+          "shards_astarTerminator:15",
+          "abilityTokenCommon_Imperial:3"
+        ],
+        "successorQuests": [
+          "hero_astarTerminator_03"
+        ],
+        "icon": "icon_quest_hero, ui_quest_background_general, portrait_astarTerminator, ui_quest_frame_hero, faction_AdeptusAstartes",
+        "tasks": [
+          {
+            "name": "SlayEnemiesWithHero",
+            "target": 50,
+            "locaKey": "SlayEnemiesWithHero_description",
+            "taskParameters": {
+              "heroId": "astarTerminator"
+            }
+          },
+          {
+            "name": "UseAbilityWithHero",
+            "target": 10,
+            "locaKey": "UseAbilityWithHero_description",
+            "taskParameters": {
+              "heroId": "astarTerminator"
+            }
+          }
+        ]
+      },
+      {
+        "name": "hero_astarTerminator_03",
+        "questXp": 50,
+        "sortPriority": 11,
+        "locaKey": "hero_astarTerminator_name",
+        "positionInSuccessorQuests": "3",
+        "totalLengthOfSuccessorQuestChain": "3",
+        "rewards": [
+          "shards_astarTerminator:25",
+          "abilityTokenCommon_Imperial:5"
+        ],
+        "followedBy": "none",
+        "icon": "icon_quest_hero, ui_quest_background_general, portrait_astarTerminator, ui_quest_frame_hero, faction_AdeptusAstartes",
+        "tasks": [
+          {
+            "name": "DealDamageWithHero",
+            "target": 4000,
+            "locaKey": "DealDamageWithHero_description",
+            "taskParameters": {
+              "heroId": "astarTerminator"
+            }
+          }
+        ]
+      },
+      {
         "name": "hero_astarEradicator_01",
         "questXp": 20,
         "sortPriority": 9,
@@ -60414,6 +60503,164 @@
             "locaKey": "DealDamageWithHero_description",
             "taskParameters": {
               "heroId": "astarEradicator"
+            }
+          }
+        ]
+      },
+      {
+        "name": "mythic_astarTerminator_01",
+        "questXp": 25,
+        "sortPriority": 12,
+        "locaKey": "mythic_astarTerminator_name",
+        "positionInSuccessorQuests": "1",
+        "totalLengthOfSuccessorQuestChain": "5",
+        "rewards": [
+          "mythicShards_astarTerminator:4",
+          "heroAscensionOrbMythic_Imperial:2",
+          "xpMythic:1"
+        ],
+        "successorQuests": [
+          "mythic_astarTerminator_02"
+        ],
+        "icon": "icon_quest_hero, ui_quest_background_general, portrait_astarTerminator, ui_quest_frame_hero_mythic, faction_AdeptusAstartes",
+        "tasks": [
+          {
+            "name": "SlayEnemiesWithHeroToTraitInOneBattle",
+            "target": 1,
+            "locaKey": "SlayEnemiesWithHeroToTraitInOneBattle_description",
+            "taskParameters": {
+              "trait": "Synapse",
+              "heroId": "astarTerminator",
+              "killAmount": "5"
+            }
+          }
+        ]
+      },
+      {
+        "name": "mythic_astarTerminator_02",
+        "questXp": 25,
+        "sortPriority": 13,
+        "locaKey": "mythic_astarTerminator_name",
+        "positionInSuccessorQuests": "2",
+        "totalLengthOfSuccessorQuestChain": "5",
+        "rewards": [
+          "mythicShards_astarTerminator:4",
+          "heroAscensionOrbMythic_Imperial:2",
+          "gold:250000"
+        ],
+        "successorQuests": [
+          "mythic_astarTerminator_03"
+        ],
+        "icon": "icon_quest_hero, ui_quest_background_general, portrait_astarTerminator, ui_quest_frame_hero_mythic, faction_AdeptusAstartes",
+        "tasks": [
+          {
+            "name": "DealDamageWithHeroInOneTurn",
+            "target": 1,
+            "locaKey": "DealDamageWithHeroInOneTurn_description",
+            "taskParameters": {
+              "heroId": "astarTerminator",
+              "damageAmount": "14000"
+            }
+          }
+        ]
+      },
+      {
+        "name": "mythic_astarTerminator_03",
+        "questXp": 25,
+        "sortPriority": 14,
+        "locaKey": "mythic_astarTerminator_name",
+        "positionInSuccessorQuests": "3",
+        "totalLengthOfSuccessorQuestChain": "5",
+        "rewards": [
+          "mythicShards_astarTerminator:4",
+          "heroAscensionOrbMythic_Imperial:2",
+          "abilityTokenMythic_Imperial:5"
+        ],
+        "successorQuests": [
+          "mythic_astarTerminator_04"
+        ],
+        "icon": "icon_quest_hero, ui_quest_background_general, portrait_astarTerminator, ui_quest_frame_hero_mythic, faction_AdeptusAstartes",
+        "tasks": [
+          {
+            "name": "OverkillWithHero",
+            "target": 200,
+            "locaKey": "OverkillWithHero_description",
+            "taskParameters": {
+              "heroId": "astarTerminator"
+            }
+          }
+        ]
+      },
+      {
+        "name": "mythic_astarTerminator_04",
+        "questXp": 25,
+        "sortPriority": 15,
+        "locaKey": "mythic_astarTerminator_name",
+        "positionInSuccessorQuests": "4",
+        "totalLengthOfSuccessorQuestChain": "5",
+        "rewards": [
+          "mythicShards_astarTerminator:4",
+          "heroAscensionOrbMythic_Imperial:2",
+          "gold:250000"
+        ],
+        "successorQuests": [
+          "mythic_astarTerminator_05"
+        ],
+        "icon": "icon_quest_hero, ui_quest_background_general, portrait_astarTerminator, ui_quest_frame_hero_mythic, faction_AdeptusAstartes",
+        "tasks": [
+          {
+            "name": "SlayEnemiesWithHeroWithUnitEffectInOneBattle",
+            "target": 1,
+            "locaKey": "SlayEnemiesWithHeroWithUnitEffectInOneBattle_UnitEffect_description",
+            "taskParameters": {
+              "unitEffect": "Neuroparasite",
+              "heroId": "astarTerminator",
+              "killAmount": "5"
+            }
+          },
+          {
+            "name": "SlayEnemiesWithHeroWithUnitEffectInOneBattle",
+            "target": 1,
+            "locaKey": "SlayEnemiesWithHeroWithUnitEffectInOneBattle_UnitEffect_description",
+            "taskParameters": {
+              "unitEffect": "Markerlight",
+              "heroId": "astarTerminator",
+              "killAmount": "2"
+            }
+          }
+        ]
+      },
+      {
+        "name": "mythic_astarTerminator_05",
+        "questXp": 25,
+        "sortPriority": 16,
+        "locaKey": "mythic_astarTerminator_name",
+        "positionInSuccessorQuests": "5",
+        "totalLengthOfSuccessorQuestChain": "5",
+        "rewards": [
+          "mythicShards_astarTerminator:4",
+          "heroAscensionOrbMythic_Imperial:2",
+          "I_Crit_M002"
+        ],
+        "followedBy": "none",
+        "icon": "icon_quest_hero, ui_quest_background_general, portrait_astarTerminator, ui_quest_frame_hero_mythic, faction_AdeptusAstartes",
+        "tasks": [
+          {
+            "name": "DealDamageOfProfileTypeWithHero",
+            "target": 100000,
+            "locaKey": "DealDamageOfProfileTypeWithHero_description",
+            "taskParameters": {
+              "damageProfileType": "Bolter",
+              "heroId": "astarTerminator"
+            }
+          },
+          {
+            "name": "DealDamageOfProfileTypeWithHero",
+            "target": 100000,
+            "locaKey": "DealDamageOfProfileTypeWithHero_description",
+            "taskParameters": {
+              "damageProfileType": "Power",
+              "heroId": "astarTerminator"
             }
           }
         ]

@@ -1451,6 +1451,9 @@
   "EnvStatBoost:FactionBoost_WorldEaters": {
     "baseMultiplier": 100
   },
+  "EnvStatBoost:FactionBoost_AdeptusAstartes": {
+    "baseMultiplier": 100
+  },
   "EnvStatBoost:TraitBoost_Flying": {
     "baseMultiplier": 100
   },
@@ -1773,6 +1776,12 @@
     "baseMultiplier": 100
   },
   "CrucibleOfBattle": {
+    "baseMultiplier": 100
+  },
+  "DeathwatchTactics": {
+    "baseMultiplier": 100
+  },
+  "FeastOfTheUltimateWarrior": {
     "baseMultiplier": 100
   },
   "PrimeTestSubject": {

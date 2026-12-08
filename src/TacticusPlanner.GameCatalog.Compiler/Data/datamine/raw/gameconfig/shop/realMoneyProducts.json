@@ -17418,6 +17418,18 @@
       "gems:100"
     ]
   },
+  "product_homescreen_event_defeat_waves_tier_low_bundle_v4": {
+    "category": "HSE Offers",
+    "nativeStoreProductType": "Consumable",
+    "nativeStoreProductId": "com.snowprintstudios.tacticus.iap.offer_01999",
+    "price": 1999,
+    "mercadoId": "offer_01999",
+    "rewards": [
+      "tieredRewardPoints_defeat_waves_tier_low:40",
+      "summoningToken:10",
+      "gems:400"
+    ]
+  },
   "product_homescreen_event_defeat_waves_tier_low_playmore_v3": {
     "category": "HSE Offers",
     "nativeStoreProductType": "Consumable",
@@ -17763,6 +17775,20 @@
       "summoningToken:5",
       "specialSummoningToken:5",
       "gems:200",
+      "xpLegendary:5",
+      "gold:5000"
+    ]
+  },
+  "product_homescreen_event_rarity_training_rush_tier_low_bundle_v2": {
+    "category": "HSE Offers",
+    "nativeStoreProductType": "Consumable",
+    "nativeStoreProductId": "com.snowprintstudios.tacticus.iap.offer_01999",
+    "price": 1999,
+    "mercadoId": "offer_01999",
+    "rewards": [
+      "tieredRewardPoints_rarity_training_rush_tier_low:1000",
+      "summoningToken:10",
+      "gems:500",
       "xpLegendary:5",
       "gold:5000"
     ]
@@ -19687,6 +19713,108 @@
     "mercadoId": "offer_00499",
     "rewards": [
       "tieredRewardPoints_hse_faction_boost_world_eaters:80",
+      "gems:500"
+    ]
+  },
+  "product_homescreen_event_xenos_hunt_tier_high_bundle": {
+    "category": "HSE Offers",
+    "nativeStoreProductType": "Consumable",
+    "nativeStoreProductId": "com.snowprintstudios.tacticus.iap.offer_04499",
+    "price": 4499,
+    "mercadoId": "offer_04499",
+    "rewards": [
+      "tieredRewardPoints_hse_xenos_hunt_tier_high:500",
+      "eventSummoningToken_AdeptusAstartes:15"
+    ]
+  },
+  "product_homescreen_event_xenos_hunt_tier_high_playmore": {
+    "category": "HSE Offers",
+    "nativeStoreProductType": "Consumable",
+    "nativeStoreProductId": "com.snowprintstudios.tacticus.iap.offer_01999",
+    "price": 1999,
+    "mercadoId": "offer_01999",
+    "rewards": [
+      "tieredRewardPoints_hse_xenos_hunt_tier_high:300",
+      "stamina_waves:2",
+      "stamina_treasureBeach:2"
+    ]
+  },
+  "product_homescreen_event_xenos_hunt_tier_high_booster": {
+    "category": "HSE Offers",
+    "nativeStoreProductType": "Consumable",
+    "nativeStoreProductId": "com.snowprintstudios.tacticus.iap.offer_01499",
+    "price": 1499,
+    "mercadoId": "offer_01499",
+    "rewards": [
+      "tieredRewardPoints_hse_xenos_hunt_tier_high:275",
+      "gems:800"
+    ]
+  },
+  "product_homescreen_event_xenos_hunt_tier_mid_bundle": {
+    "category": "HSE Offers",
+    "nativeStoreProductType": "Consumable",
+    "nativeStoreProductId": "com.snowprintstudios.tacticus.iap.offer_03999_b",
+    "price": 3999,
+    "mercadoId": "offer_03999_b",
+    "rewards": [
+      "tieredRewardPoints_hse_xenos_hunt_tier_mid:450",
+      "eventSummoningToken_AdeptusAstartes:15"
+    ]
+  },
+  "product_homescreen_event_xenos_hunt_tier_mid_playmore": {
+    "category": "HSE Offers",
+    "nativeStoreProductType": "Consumable",
+    "nativeStoreProductId": "com.snowprintstudios.tacticus.iap.offer_01399",
+    "price": 1399,
+    "mercadoId": "offer_01399",
+    "rewards": [
+      "tieredRewardPoints_hse_xenos_hunt_tier_mid:250",
+      "stamina_waves:2",
+      "stamina_treasureBeach:2"
+    ]
+  },
+  "product_homescreen_event_xenos_hunt_tier_mid_booster": {
+    "category": "HSE Offers",
+    "nativeStoreProductType": "Consumable",
+    "nativeStoreProductId": "com.snowprintstudios.tacticus.iap.offer_00999",
+    "price": 999,
+    "mercadoId": "offer_00999",
+    "rewards": [
+      "tieredRewardPoints_hse_xenos_hunt_tier_mid:250",
+      "gems:800"
+    ]
+  },
+  "product_homescreen_event_xenos_hunt_tier_low_bundle": {
+    "category": "HSE Offers",
+    "nativeStoreProductType": "Consumable",
+    "nativeStoreProductId": "com.snowprintstudios.tacticus.iap.offer_02499",
+    "price": 2499,
+    "mercadoId": "offer_02499",
+    "rewards": [
+      "tieredRewardPoints_hse_xenos_hunt_tier_low:350",
+      "eventSummoningToken_AdeptusAstartes:10"
+    ]
+  },
+  "product_homescreen_event_xenos_hunt_tier_low_playmore": {
+    "category": "HSE Offers",
+    "nativeStoreProductType": "Consumable",
+    "nativeStoreProductId": "com.snowprintstudios.tacticus.iap.offer_00899",
+    "price": 899,
+    "mercadoId": "offer_00899",
+    "rewards": [
+      "tieredRewardPoints_hse_xenos_hunt_tier_low:150",
+      "stamina_waves:2",
+      "stamina_treasureBeach:2"
+    ]
+  },
+  "product_homescreen_event_xenos_hunt_tier_low_booster": {
+    "category": "HSE Offers",
+    "nativeStoreProductType": "Consumable",
+    "nativeStoreProductId": "com.snowprintstudios.tacticus.iap.offer_00499",
+    "price": 499,
+    "mercadoId": "offer_00499",
+    "rewards": [
+      "tieredRewardPoints_hse_xenos_hunt_tier_low:250",
       "gems:500"
     ]
   },
@@ -26333,6 +26461,333 @@
       "specialSummoningToken:5",
       "xpLegendary:10",
       "gems:1000"
+    ]
+  },
+  "product_astartes_launch_offer_SHD": {
+    "category": "Seasonal Offers",
+    "nativeStoreProductType": "Consumable",
+    "nativeStoreProductId": "com.snowprintstudios.tacticus.iap.offer_06999_b",
+    "price": 6999,
+    "mercadoId": "offer_06999_b",
+    "rewards": [
+      "eventSummoningToken_AdeptusAstartes:50"
+    ]
+  },
+  "product_astartes_launch_offer_HD": {
+    "category": "Seasonal Offers",
+    "nativeStoreProductType": "Consumable",
+    "nativeStoreProductId": "com.snowprintstudios.tacticus.iap.offer_03499",
+    "price": 3499,
+    "mercadoId": "offer_03499",
+    "rewards": [
+      "eventSummoningToken_AdeptusAstartes:25"
+    ]
+  },
+  "product_astartes_launch_offer_MD": {
+    "category": "Seasonal Offers",
+    "nativeStoreProductType": "Consumable",
+    "nativeStoreProductId": "com.snowprintstudios.tacticus.iap.offer_01399",
+    "price": 1399,
+    "mercadoId": "offer_01399",
+    "rewards": [
+      "eventSummoningToken_AdeptusAstartes:10"
+    ]
+  },
+  "product_astartes_launch_offer_LD": {
+    "category": "Seasonal Offers",
+    "nativeStoreProductType": "Consumable",
+    "nativeStoreProductId": "com.snowprintstudios.tacticus.iap.offer_00699",
+    "price": 699,
+    "mercadoId": "offer_00699",
+    "rewards": [
+      "eventSummoningToken_AdeptusAstartes:5"
+    ]
+  },
+  "product_astartes_daily_bundle_S4_SHD": {
+    "category": "Seasonal Offers",
+    "nativeStoreProductType": "Consumable",
+    "nativeStoreProductId": "com.snowprintstudios.tacticus.iap.offer_02499",
+    "price": 2499,
+    "mercadoId": "offer_02499",
+    "rewards": [
+      "eventSummoningToken_AdeptusAstartes:5",
+      "summoningToken:5",
+      "specialSummoningToken:5"
+    ]
+  },
+  "product_astartes_daily_bundle_S4_HD": {
+    "category": "Seasonal Offers",
+    "nativeStoreProductType": "Consumable",
+    "nativeStoreProductId": "com.snowprintstudios.tacticus.iap.offer_01999",
+    "price": 1999,
+    "mercadoId": "offer_01999",
+    "rewards": [
+      "eventSummoningToken_AdeptusAstartes:4",
+      "summoningToken:4",
+      "specialSummoningToken:4"
+    ]
+  },
+  "product_astartes_daily_bundle_S4_MD": {
+    "category": "Seasonal Offers",
+    "nativeStoreProductType": "Consumable",
+    "nativeStoreProductId": "com.snowprintstudios.tacticus.iap.offer_00999",
+    "price": 999,
+    "mercadoId": "offer_00999",
+    "rewards": [
+      "eventSummoningToken_AdeptusAstartes:2",
+      "summoningToken:2",
+      "specialSummoningToken:2"
+    ]
+  },
+  "product_astartes_daily_bundle_S4_LD": {
+    "category": "Seasonal Offers",
+    "nativeStoreProductType": "Consumable",
+    "nativeStoreProductId": "com.snowprintstudios.tacticus.iap.offer_00499",
+    "price": 499,
+    "mercadoId": "offer_00499",
+    "rewards": [
+      "eventSummoningToken_AdeptusAstartes:1",
+      "summoningToken:1",
+      "specialSummoningToken:1"
+    ]
+  },
+  "product_astartes_daily_bundle_S4_under15_SHD": {
+    "category": "Seasonal Offers",
+    "nativeStoreProductType": "Consumable",
+    "nativeStoreProductId": "com.snowprintstudios.tacticus.iap.offer_02499",
+    "price": 2499,
+    "mercadoId": "offer_02499",
+    "rewards": [
+      "eventSummoningToken_AdeptusAstartes:5",
+      "summoningToken:11",
+      "gems:200"
+    ]
+  },
+  "product_astartes_daily_bundle_S4_under15_HD": {
+    "category": "Seasonal Offers",
+    "nativeStoreProductType": "Consumable",
+    "nativeStoreProductId": "com.snowprintstudios.tacticus.iap.offer_01999",
+    "price": 1999,
+    "mercadoId": "offer_01999",
+    "rewards": [
+      "eventSummoningToken_AdeptusAstartes:4",
+      "summoningToken:9",
+      "gems:100"
+    ]
+  },
+  "product_astartes_daily_bundle_S4_under15_MD": {
+    "category": "Seasonal Offers",
+    "nativeStoreProductType": "Consumable",
+    "nativeStoreProductId": "com.snowprintstudios.tacticus.iap.offer_00999",
+    "price": 999,
+    "mercadoId": "offer_00999",
+    "rewards": [
+      "eventSummoningToken_AdeptusAstartes:2",
+      "summoningToken:4",
+      "gems:200"
+    ]
+  },
+  "product_astartes_daily_bundle_S4_under15_LD": {
+    "category": "Seasonal Offers",
+    "nativeStoreProductType": "Consumable",
+    "nativeStoreProductId": "com.snowprintstudios.tacticus.iap.offer_00499",
+    "price": 499,
+    "mercadoId": "offer_00499",
+    "rewards": [
+      "eventSummoningToken_AdeptusAstartes:1",
+      "summoningToken:2",
+      "gems:100"
+    ]
+  },
+  "product_astartes_daily_bundle_L1_SHD": {
+    "category": "Seasonal Offers",
+    "nativeStoreProductType": "Consumable",
+    "nativeStoreProductId": "com.snowprintstudios.tacticus.iap.offer_04999",
+    "price": 4999,
+    "mercadoId": "offer_04999",
+    "rewards": [
+      "eventSummoningToken_AdeptusAstartes:10",
+      "summoningToken:10",
+      "specialSummoningToken:10"
+    ]
+  },
+  "product_astartes_daily_bundle_L1_HD": {
+    "category": "Seasonal Offers",
+    "nativeStoreProductType": "Consumable",
+    "nativeStoreProductId": "com.snowprintstudios.tacticus.iap.offer_02999",
+    "price": 2999,
+    "mercadoId": "offer_02999",
+    "rewards": [
+      "eventSummoningToken_AdeptusAstartes:6",
+      "summoningToken:6",
+      "specialSummoningToken:6"
+    ]
+  },
+  "product_astartes_daily_bundle_L1_MD": {
+    "category": "Seasonal Offers",
+    "nativeStoreProductType": "Consumable",
+    "nativeStoreProductId": "com.snowprintstudios.tacticus.iap.offer_01999",
+    "price": 1999,
+    "mercadoId": "offer_01999",
+    "rewards": [
+      "eventSummoningToken_AdeptusAstartes:4",
+      "summoningToken:4",
+      "specialSummoningToken:4"
+    ]
+  },
+  "product_astartes_daily_bundle_L1_LD": {
+    "category": "Seasonal Offers",
+    "nativeStoreProductType": "Consumable",
+    "nativeStoreProductId": "com.snowprintstudios.tacticus.iap.offer_00999",
+    "price": 999,
+    "mercadoId": "offer_00999",
+    "rewards": [
+      "eventSummoningToken_AdeptusAstartes:2",
+      "summoningToken:2",
+      "specialSummoningToken:2"
+    ]
+  },
+  "product_astartes_daily_bundle_L1_under15_SHD": {
+    "category": "Seasonal Offers",
+    "nativeStoreProductType": "Consumable",
+    "nativeStoreProductId": "com.snowprintstudios.tacticus.iap.offer_04999",
+    "price": 4999,
+    "mercadoId": "offer_04999",
+    "rewards": [
+      "eventSummoningToken_AdeptusAstartes:10",
+      "summoningToken:23",
+      "gems:100"
+    ]
+  },
+  "product_astartes_daily_bundle_L1_under15_HD": {
+    "category": "Seasonal Offers",
+    "nativeStoreProductType": "Consumable",
+    "nativeStoreProductId": "com.snowprintstudios.tacticus.iap.offer_02999",
+    "price": 2999,
+    "mercadoId": "offer_02999",
+    "rewards": [
+      "eventSummoningToken_AdeptusAstartes:6",
+      "summoningToken:14"
+    ]
+  },
+  "product_astartes_daily_bundle_L1_under15_MD": {
+    "category": "Seasonal Offers",
+    "nativeStoreProductType": "Consumable",
+    "nativeStoreProductId": "com.snowprintstudios.tacticus.iap.offer_01999",
+    "price": 1999,
+    "mercadoId": "offer_01999",
+    "rewards": [
+      "eventSummoningToken_AdeptusAstartes:4",
+      "summoningToken:9",
+      "gems:100"
+    ]
+  },
+  "product_astartes_daily_bundle_L1_under15_LD": {
+    "category": "Seasonal Offers",
+    "nativeStoreProductType": "Consumable",
+    "nativeStoreProductId": "com.snowprintstudios.tacticus.iap.offer_00999",
+    "price": 999,
+    "mercadoId": "offer_00999",
+    "rewards": [
+      "eventSummoningToken_AdeptusAstartes:2",
+      "summoningToken:4",
+      "gems:200"
+    ]
+  },
+  "product_astartes_daily_bundle_XL1_SHD": {
+    "category": "Seasonal Offers",
+    "nativeStoreProductType": "Consumable",
+    "nativeStoreProductId": "com.snowprintstudios.tacticus.iap.offer_09999",
+    "price": 9999,
+    "mercadoId": "offer_09999",
+    "rewards": [
+      "eventSummoningToken_AdeptusAstartes:20",
+      "summoningToken:20",
+      "specialSummoningToken:20"
+    ]
+  },
+  "product_astartes_daily_bundle_XL1_HD": {
+    "category": "Seasonal Offers",
+    "nativeStoreProductType": "Consumable",
+    "nativeStoreProductId": "com.snowprintstudios.tacticus.iap.offer_06999_b",
+    "price": 6999,
+    "mercadoId": "offer_06999_b",
+    "rewards": [
+      "eventSummoningToken_AdeptusAstartes:14",
+      "summoningToken:14",
+      "specialSummoningToken:14"
+    ]
+  },
+  "product_astartes_daily_bundle_XL1_MD": {
+    "category": "Seasonal Offers",
+    "nativeStoreProductType": "Consumable",
+    "nativeStoreProductId": "com.snowprintstudios.tacticus.iap.offer_04999",
+    "price": 4999,
+    "mercadoId": "offer_04999",
+    "rewards": [
+      "eventSummoningToken_AdeptusAstartes:10",
+      "summoningToken:10",
+      "specialSummoningToken:10"
+    ]
+  },
+  "product_astartes_daily_bundle_XL1_LD": {
+    "category": "Seasonal Offers",
+    "nativeStoreProductType": "Consumable",
+    "nativeStoreProductId": "com.snowprintstudios.tacticus.iap.offer_02499",
+    "price": 2499,
+    "mercadoId": "offer_02499",
+    "rewards": [
+      "eventSummoningToken_AdeptusAstartes:5",
+      "summoningToken:5",
+      "specialSummoningToken:5"
+    ]
+  },
+  "product_astartes_daily_bundle_XL1_under15_SHD": {
+    "category": "Seasonal Offers",
+    "nativeStoreProductType": "Consumable",
+    "nativeStoreProductId": "com.snowprintstudios.tacticus.iap.offer_09999",
+    "price": 9999,
+    "mercadoId": "offer_09999",
+    "rewards": [
+      "eventSummoningToken_AdeptusAstartes:20",
+      "summoningToken:45",
+      "gems:500"
+    ]
+  },
+  "product_astartes_daily_bundle_XL1_under15_HD": {
+    "category": "Seasonal Offers",
+    "nativeStoreProductType": "Consumable",
+    "nativeStoreProductId": "com.snowprintstudios.tacticus.iap.offer_06999_b",
+    "price": 6999,
+    "mercadoId": "offer_06999_b",
+    "rewards": [
+      "eventSummoningToken_AdeptusAstartes:14",
+      "summoningToken:32",
+      "gems:200"
+    ]
+  },
+  "product_astartes_daily_bundle_XL1_under15_MD": {
+    "category": "Seasonal Offers",
+    "nativeStoreProductType": "Consumable",
+    "nativeStoreProductId": "com.snowprintstudios.tacticus.iap.offer_04999",
+    "price": 4999,
+    "mercadoId": "offer_04999",
+    "rewards": [
+      "eventSummoningToken_AdeptusAstartes:10",
+      "summoningToken:23",
+      "gems:100"
+    ]
+  },
+  "product_astartes_daily_bundle_XL1_under15_LD": {
+    "category": "Seasonal Offers",
+    "nativeStoreProductType": "Consumable",
+    "nativeStoreProductId": "com.snowprintstudios.tacticus.iap.offer_02499",
+    "price": 2499,
+    "mercadoId": "offer_02499",
+    "rewards": [
+      "eventSummoningToken_AdeptusAstartes:5",
+      "summoningToken:11",
+      "gems:200"
     ]
   },
   "product_seasonal_event_november_2026_pass": {

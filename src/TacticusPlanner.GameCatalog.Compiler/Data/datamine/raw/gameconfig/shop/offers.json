@@ -14629,7 +14629,7 @@
     "originalPriceMercadoId": "",
     "visualId": "template_offer",
     "segment": "specialOffer",
-    "realMoneyProductId": "product_homescreen_event_defeat_waves_tier_low_bundle_v3"
+    "realMoneyProductId": "product_homescreen_event_defeat_waves_tier_low_bundle_v4"
   },
   {
     "offerId": "offer_homescreen_event_defeat_waves_tier_low_playmore",
@@ -14863,7 +14863,7 @@
     "originalPriceMercadoId": "",
     "visualId": "template_offer",
     "segment": "specialOffer",
-    "realMoneyProductId": "product_homescreen_event_rarity_training_rush_tier_low_bundle"
+    "realMoneyProductId": "product_homescreen_event_rarity_training_rush_tier_low_bundle_v2"
   },
   {
     "offerId": "offer_homescreen_event_rarity_training_rush_tier_low_playmore",
@@ -16840,6 +16840,123 @@
     "visualId": "template_offer",
     "segment": "specialOffer",
     "realMoneyProductId": "product_homescreen_event_faction_boost_world_eaters_booster"
+  },
+  {
+    "offerId": "offer_homescreen_event_xenos_hunt_tier_high_bundle",
+    "conditions": {
+      "needsAssetBundlesDownloaded": true
+    },
+    "interstitialPriority": 3100,
+    "interstitialInterval": 86400,
+    "maxPurchases": 2,
+    "originalPriceMercadoId": "",
+    "visualId": "template_offer",
+    "segment": "specialOffer",
+    "realMoneyProductId": "product_homescreen_event_xenos_hunt_tier_high_bundle"
+  },
+  {
+    "offerId": "offer_homescreen_event_xenos_hunt_tier_high_playmore",
+    "conditions": {
+      "needsAssetBundlesDownloaded": true
+    },
+    "interstitialPriority": 7900,
+    "interstitialInterval": 86400,
+    "maxPurchases": 3,
+    "originalPriceMercadoId": "",
+    "visualId": "template_offer",
+    "segment": "specialOffer",
+    "realMoneyProductId": "product_homescreen_event_xenos_hunt_tier_high_playmore"
+  },
+  {
+    "offerId": "offer_homescreen_event_xenos_hunt_tier_high_booster",
+    "conditions": {
+      "needsAssetBundlesDownloaded": true
+    },
+    "interstitialPriority": 2000,
+    "interstitialInterval": 86400,
+    "maxPurchases": 3,
+    "originalPriceMercadoId": "",
+    "visualId": "template_offer",
+    "segment": "specialOffer",
+    "realMoneyProductId": "product_homescreen_event_xenos_hunt_tier_high_booster"
+  },
+  {
+    "offerId": "offer_homescreen_event_xenos_hunt_tier_mid_bundle",
+    "conditions": {
+      "needsAssetBundlesDownloaded": true
+    },
+    "interstitialPriority": 3100,
+    "interstitialInterval": 86400,
+    "maxPurchases": 2,
+    "originalPriceMercadoId": "",
+    "visualId": "template_offer",
+    "segment": "specialOffer",
+    "realMoneyProductId": "product_homescreen_event_xenos_hunt_tier_mid_bundle"
+  },
+  {
+    "offerId": "offer_homescreen_event_xenos_hunt_tier_mid_playmore",
+    "conditions": {
+      "needsAssetBundlesDownloaded": true
+    },
+    "interstitialPriority": 7900,
+    "interstitialInterval": 86400,
+    "maxPurchases": 3,
+    "originalPriceMercadoId": "",
+    "visualId": "template_offer",
+    "segment": "specialOffer",
+    "realMoneyProductId": "product_homescreen_event_xenos_hunt_tier_mid_playmore"
+  },
+  {
+    "offerId": "offer_homescreen_event_xenos_hunt_tier_mid_booster",
+    "conditions": {
+      "needsAssetBundlesDownloaded": true
+    },
+    "interstitialPriority": 2000,
+    "interstitialInterval": 86400,
+    "maxPurchases": 3,
+    "originalPriceMercadoId": "",
+    "visualId": "template_offer",
+    "segment": "specialOffer",
+    "realMoneyProductId": "product_homescreen_event_xenos_hunt_tier_mid_booster"
+  },
+  {
+    "offerId": "offer_homescreen_event_xenos_hunt_tier_low_bundle",
+    "conditions": {
+      "needsAssetBundlesDownloaded": true
+    },
+    "interstitialPriority": 3100,
+    "interstitialInterval": 86400,
+    "maxPurchases": 2,
+    "originalPriceMercadoId": "",
+    "visualId": "template_offer",
+    "segment": "specialOffer",
+    "realMoneyProductId": "product_homescreen_event_xenos_hunt_tier_low_bundle"
+  },
+  {
+    "offerId": "offer_homescreen_event_xenos_hunt_tier_low_playmore",
+    "conditions": {
+      "needsAssetBundlesDownloaded": true
+    },
+    "interstitialPriority": 7900,
+    "interstitialInterval": 86400,
+    "maxPurchases": 3,
+    "originalPriceMercadoId": "",
+    "visualId": "template_offer",
+    "segment": "specialOffer",
+    "realMoneyProductId": "product_homescreen_event_xenos_hunt_tier_low_playmore"
+  },
+  {
+    "offerId": "offer_homescreen_event_xenos_hunt_tier_low_booster",
+    "conditions": {
+      "needsAssetBundlesDownloaded": true
+    },
+    "interstitialPriority": 2000,
+    "interstitialInterval": 86400,
+    "maxPurchases": 3,
+    "originalPriceMercadoId": "",
+    "visualId": "template_offer",
+    "segment": "specialOffer",
+    "realMoneyProductId": "product_homescreen_event_xenos_hunt_tier_low_booster"
   },
   {
     "offerId": "offer_loyalty_program_free_recurring_gems_01",
@@ -27081,6 +27198,370 @@
     "visualId": "template_offer",
     "duration": 86400,
     "segment": "specialOffer"
+  },
+  {
+    "offerId": "offer_astartes_launch_offer_SHD",
+    "conditions": {
+      "needsAssetBundlesDownloaded": true
+    },
+    "interstitialPriority": 17000,
+    "interstitialInterval": 86400,
+    "maxPurchases": 1,
+    "originalPriceMercadoId": "",
+    "visualId": "template_offer",
+    "segment": "specialOffer",
+    "realMoneyProductId": "product_astartes_launch_offer_SHD"
+  },
+  {
+    "offerId": "offer_astartes_launch_offer_HD",
+    "conditions": {
+      "needsAssetBundlesDownloaded": true
+    },
+    "interstitialPriority": 17000,
+    "interstitialInterval": 86400,
+    "maxPurchases": 1,
+    "originalPriceMercadoId": "",
+    "visualId": "template_offer",
+    "segment": "specialOffer",
+    "realMoneyProductId": "product_astartes_launch_offer_HD"
+  },
+  {
+    "offerId": "offer_astartes_launch_offer_MD",
+    "conditions": {
+      "needsAssetBundlesDownloaded": true
+    },
+    "interstitialPriority": 17000,
+    "interstitialInterval": 86400,
+    "maxPurchases": 1,
+    "originalPriceMercadoId": "",
+    "visualId": "template_offer",
+    "segment": "specialOffer",
+    "realMoneyProductId": "product_astartes_launch_offer_MD"
+  },
+  {
+    "offerId": "offer_astartes_launch_offer_LD",
+    "conditions": {
+      "needsAssetBundlesDownloaded": true
+    },
+    "interstitialPriority": 17000,
+    "interstitialInterval": 86400,
+    "maxPurchases": 1,
+    "originalPriceMercadoId": "",
+    "visualId": "template_offer",
+    "segment": "specialOffer",
+    "realMoneyProductId": "product_astartes_launch_offer_LD"
+  },
+  {
+    "offerId": "offer_astartes_daily_bundle_S4_SHD",
+    "conditions": {
+      "needsAssetBundlesDownloaded": true
+    },
+    "interstitialPriority": 17000,
+    "interstitialInterval": 86400,
+    "maxPurchases": 1,
+    "originalPriceMercadoId": "",
+    "visualId": "template_offer",
+    "segment": "specialOffer",
+    "realMoneyProductId": "product_astartes_daily_bundle_S4_SHD"
+  },
+  {
+    "offerId": "offer_astartes_daily_bundle_S4_HD",
+    "conditions": {
+      "needsAssetBundlesDownloaded": true
+    },
+    "interstitialPriority": 17000,
+    "interstitialInterval": 86400,
+    "maxPurchases": 1,
+    "originalPriceMercadoId": "",
+    "visualId": "template_offer",
+    "segment": "specialOffer",
+    "realMoneyProductId": "product_astartes_daily_bundle_S4_HD"
+  },
+  {
+    "offerId": "offer_astartes_daily_bundle_S4_MD",
+    "conditions": {
+      "needsAssetBundlesDownloaded": true
+    },
+    "interstitialPriority": 17000,
+    "interstitialInterval": 86400,
+    "maxPurchases": 1,
+    "originalPriceMercadoId": "",
+    "visualId": "template_offer",
+    "segment": "specialOffer",
+    "realMoneyProductId": "product_astartes_daily_bundle_S4_MD"
+  },
+  {
+    "offerId": "offer_astartes_daily_bundle_S4_LD",
+    "conditions": {
+      "needsAssetBundlesDownloaded": true
+    },
+    "interstitialPriority": 17000,
+    "interstitialInterval": 86400,
+    "maxPurchases": 1,
+    "originalPriceMercadoId": "",
+    "visualId": "template_offer",
+    "segment": "specialOffer",
+    "realMoneyProductId": "product_astartes_daily_bundle_S4_LD"
+  },
+  {
+    "offerId": "offer_astartes_daily_bundle_S4_under15_SHD",
+    "conditions": {
+      "needsAssetBundlesDownloaded": true
+    },
+    "interstitialPriority": 17000,
+    "interstitialInterval": 86400,
+    "maxPurchases": 1,
+    "originalPriceMercadoId": "",
+    "visualId": "template_offer",
+    "segment": "specialOffer",
+    "realMoneyProductId": "product_astartes_daily_bundle_S4_under15_SHD"
+  },
+  {
+    "offerId": "offer_astartes_daily_bundle_S4_under15_HD",
+    "conditions": {
+      "needsAssetBundlesDownloaded": true
+    },
+    "interstitialPriority": 17000,
+    "interstitialInterval": 86400,
+    "maxPurchases": 1,
+    "originalPriceMercadoId": "",
+    "visualId": "template_offer",
+    "segment": "specialOffer",
+    "realMoneyProductId": "product_astartes_daily_bundle_S4_under15_HD"
+  },
+  {
+    "offerId": "offer_astartes_daily_bundle_S4_under15_MD",
+    "conditions": {
+      "needsAssetBundlesDownloaded": true
+    },
+    "interstitialPriority": 17000,
+    "interstitialInterval": 86400,
+    "maxPurchases": 1,
+    "originalPriceMercadoId": "",
+    "visualId": "template_offer",
+    "segment": "specialOffer",
+    "realMoneyProductId": "product_astartes_daily_bundle_S4_under15_MD"
+  },
+  {
+    "offerId": "offer_astartes_daily_bundle_S4_under15_LD",
+    "conditions": {
+      "needsAssetBundlesDownloaded": true
+    },
+    "interstitialPriority": 17000,
+    "interstitialInterval": 86400,
+    "maxPurchases": 1,
+    "originalPriceMercadoId": "",
+    "visualId": "template_offer",
+    "segment": "specialOffer",
+    "realMoneyProductId": "product_astartes_daily_bundle_S4_under15_LD"
+  },
+  {
+    "offerId": "offer_astartes_daily_bundle_L1_SHD",
+    "conditions": {
+      "needsAssetBundlesDownloaded": true
+    },
+    "interstitialPriority": 17000,
+    "interstitialInterval": 86400,
+    "maxPurchases": 1,
+    "originalPriceMercadoId": "",
+    "visualId": "template_offer",
+    "segment": "specialOffer",
+    "realMoneyProductId": "product_astartes_daily_bundle_L1_SHD"
+  },
+  {
+    "offerId": "offer_astartes_daily_bundle_L1_HD",
+    "conditions": {
+      "needsAssetBundlesDownloaded": true
+    },
+    "interstitialPriority": 17000,
+    "interstitialInterval": 86400,
+    "maxPurchases": 1,
+    "originalPriceMercadoId": "",
+    "visualId": "template_offer",
+    "segment": "specialOffer",
+    "realMoneyProductId": "product_astartes_daily_bundle_L1_HD"
+  },
+  {
+    "offerId": "offer_astartes_daily_bundle_L1_MD",
+    "conditions": {
+      "needsAssetBundlesDownloaded": true
+    },
+    "interstitialPriority": 17000,
+    "interstitialInterval": 86400,
+    "maxPurchases": 1,
+    "originalPriceMercadoId": "",
+    "visualId": "template_offer",
+    "segment": "specialOffer",
+    "realMoneyProductId": "product_astartes_daily_bundle_L1_MD"
+  },
+  {
+    "offerId": "offer_astartes_daily_bundle_L1_LD",
+    "conditions": {
+      "needsAssetBundlesDownloaded": true
+    },
+    "interstitialPriority": 17000,
+    "interstitialInterval": 86400,
+    "maxPurchases": 1,
+    "originalPriceMercadoId": "",
+    "visualId": "template_offer",
+    "segment": "specialOffer",
+    "realMoneyProductId": "product_astartes_daily_bundle_L1_LD"
+  },
+  {
+    "offerId": "offer_astartes_daily_bundle_L1_under15_SHD",
+    "conditions": {
+      "needsAssetBundlesDownloaded": true
+    },
+    "interstitialPriority": 17000,
+    "interstitialInterval": 86400,
+    "maxPurchases": 1,
+    "originalPriceMercadoId": "",
+    "visualId": "template_offer",
+    "segment": "specialOffer",
+    "realMoneyProductId": "product_astartes_daily_bundle_L1_under15_SHD"
+  },
+  {
+    "offerId": "offer_astartes_daily_bundle_L1_under15_HD",
+    "conditions": {
+      "needsAssetBundlesDownloaded": true
+    },
+    "interstitialPriority": 17000,
+    "interstitialInterval": 86400,
+    "maxPurchases": 1,
+    "originalPriceMercadoId": "",
+    "visualId": "template_offer",
+    "segment": "specialOffer",
+    "realMoneyProductId": "product_astartes_daily_bundle_L1_under15_HD"
+  },
+  {
+    "offerId": "offer_astartes_daily_bundle_L1_under15_MD",
+    "conditions": {
+      "needsAssetBundlesDownloaded": true
+    },
+    "interstitialPriority": 17000,
+    "interstitialInterval": 86400,
+    "maxPurchases": 1,
+    "originalPriceMercadoId": "",
+    "visualId": "template_offer",
+    "segment": "specialOffer",
+    "realMoneyProductId": "product_astartes_daily_bundle_L1_under15_MD"
+  },
+  {
+    "offerId": "offer_astartes_daily_bundle_L1_under15_LD",
+    "conditions": {
+      "needsAssetBundlesDownloaded": true
+    },
+    "interstitialPriority": 17000,
+    "interstitialInterval": 86400,
+    "maxPurchases": 1,
+    "originalPriceMercadoId": "",
+    "visualId": "template_offer",
+    "segment": "specialOffer",
+    "realMoneyProductId": "product_astartes_daily_bundle_L1_under15_LD"
+  },
+  {
+    "offerId": "offer_astartes_daily_bundle_XL1_SHD",
+    "conditions": {
+      "needsAssetBundlesDownloaded": true
+    },
+    "interstitialPriority": 17000,
+    "interstitialInterval": 86400,
+    "maxPurchases": 1,
+    "originalPriceMercadoId": "",
+    "visualId": "template_offer",
+    "segment": "specialOffer",
+    "realMoneyProductId": "product_astartes_daily_bundle_XL1_SHD"
+  },
+  {
+    "offerId": "offer_astartes_daily_bundle_XL1_HD",
+    "conditions": {
+      "needsAssetBundlesDownloaded": true
+    },
+    "interstitialPriority": 17000,
+    "interstitialInterval": 86400,
+    "maxPurchases": 1,
+    "originalPriceMercadoId": "",
+    "visualId": "template_offer",
+    "segment": "specialOffer",
+    "realMoneyProductId": "product_astartes_daily_bundle_XL1_HD"
+  },
+  {
+    "offerId": "offer_astartes_daily_bundle_XL1_MD",
+    "conditions": {
+      "needsAssetBundlesDownloaded": true
+    },
+    "interstitialPriority": 17000,
+    "interstitialInterval": 86400,
+    "maxPurchases": 1,
+    "originalPriceMercadoId": "",
+    "visualId": "template_offer",
+    "segment": "specialOffer",
+    "realMoneyProductId": "product_astartes_daily_bundle_XL1_MD"
+  },
+  {
+    "offerId": "offer_astartes_daily_bundle_XL1_LD",
+    "conditions": {
+      "needsAssetBundlesDownloaded": true
+    },
+    "interstitialPriority": 17000,
+    "interstitialInterval": 86400,
+    "maxPurchases": 1,
+    "originalPriceMercadoId": "",
+    "visualId": "template_offer",
+    "segment": "specialOffer",
+    "realMoneyProductId": "product_astartes_daily_bundle_XL1_LD"
+  },
+  {
+    "offerId": "offer_astartes_daily_bundle_XL1_under15_SHD",
+    "conditions": {
+      "needsAssetBundlesDownloaded": true
+    },
+    "interstitialPriority": 17000,
+    "interstitialInterval": 86400,
+    "maxPurchases": 1,
+    "originalPriceMercadoId": "",
+    "visualId": "template_offer",
+    "segment": "specialOffer",
+    "realMoneyProductId": "product_astartes_daily_bundle_XL1_under15_SHD"
+  },
+  {
+    "offerId": "offer_astartes_daily_bundle_XL1_under15_HD",
+    "conditions": {
+      "needsAssetBundlesDownloaded": true
+    },
+    "interstitialPriority": 17000,
+    "interstitialInterval": 86400,
+    "maxPurchases": 1,
+    "originalPriceMercadoId": "",
+    "visualId": "template_offer",
+    "segment": "specialOffer",
+    "realMoneyProductId": "product_astartes_daily_bundle_XL1_under15_HD"
+  },
+  {
+    "offerId": "offer_astartes_daily_bundle_XL1_under15_MD",
+    "conditions": {
+      "needsAssetBundlesDownloaded": true
+    },
+    "interstitialPriority": 17000,
+    "interstitialInterval": 86400,
+    "maxPurchases": 1,
+    "originalPriceMercadoId": "",
+    "visualId": "template_offer",
+    "segment": "specialOffer",
+    "realMoneyProductId": "product_astartes_daily_bundle_XL1_under15_MD"
+  },
+  {
+    "offerId": "offer_astartes_daily_bundle_XL1_under15_LD",
+    "conditions": {
+      "needsAssetBundlesDownloaded": true
+    },
+    "interstitialPriority": 17000,
+    "interstitialInterval": 86400,
+    "maxPurchases": 1,
+    "originalPriceMercadoId": "",
+    "visualId": "template_offer",
+    "segment": "specialOffer",
+    "realMoneyProductId": "product_astartes_daily_bundle_XL1_under15_LD"
   },
   {
     "offerId": "offer_seasonal_event_november_2026_pass",
