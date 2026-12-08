@@ -2,7 +2,7 @@
 
 ## Purpose
 
-TBD - created by archiving change battle-boards-for-all-modes. Update Purpose after archive.
+Serve the grid, visual offsets and spawn point sets of every board a served battle plays on, so the client can draw any battle's board with its deployment hexes.
 
 ## Requirements
 
