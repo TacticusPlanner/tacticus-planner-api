@@ -58,6 +58,10 @@ public sealed record GameCatalogCampaignBattle(
     // Zero-based index used by Tacticus campaign-progress payloads. Event groups contain multiple
     // tracks, so this is assigned independently within each Type when the catalog is loaded.
     public int BattleIndex { get; init; } = -1;
+
+    // The unit the game shows on a boss battle's map node (the game's `boss`): a character id on storyline battles
+    // (the hero whose shards the battle drops), an NPC id on campaign-event battles; null on other battles.
+    public string? Boss { get; init; }
 }
 
 public sealed record GameCatalogCampaignRewards(
@@ -169,7 +173,9 @@ public sealed record GameCatalogCampaignBattleView(
     // One array per enemy team (the battle's units lists that do not fight with the player, in order), each unit in game
     // order: enemy N of the K-th team starts on the N-th non-wave spawn point of the K-th enemy team of the spawn set.
     // null marks an empty slot or a unit that is not an NPC (a power-up).
-    IReadOnlyList<IReadOnlyList<GameCatalogBattleEnemy?>>? EnemyLineup = null
+    IReadOnlyList<IReadOnlyList<GameCatalogBattleEnemy?>>? EnemyLineup = null,
+    // The unit on a boss battle's map node, or null (see GameCatalogCampaignBattle.Boss).
+    string? Boss = null
 );
 
 // One campaign group's definition: its metadata plus the ids of the battles that belong to it (the
@@ -215,6 +221,7 @@ public sealed record DatamineCompletedCampaign(string CampaignType, string Campa
 // list of "npcId:index" entries per team, `playerTeams` the matching team ids (1 fights with the player). A unit
 // entry without an index is a board power-up, not an enemy. `lightningVictory` is the turn limit of a lightning
 // victory (absent when the battle has none); `campaignId` is the storyline number (event campaigns share ids).
+// `boss` names the unit on a boss battle's map node.
 public sealed record DatamineCampaignBattle(
     string BattleId,
     int? StaminaCost,
@@ -227,7 +234,9 @@ public sealed record DatamineCampaignBattle(
     int? CampaignId = null,
     string? BoardId = null,
     // The board's spawn point set (0-based; absent ⇒ 0).
-    int? SpawnPointsSet = null
+    int? SpawnPointsSet = null,
+    // The unit shown on the battle's map node when it is a boss battle (a character or NPC id); absent otherwise.
+    string? Boss = null
 );
 
 // `base` are "id[:min[-max]]" guaranteed rewards; `chanceOf` is "id%num/denom"; `star1`-`star3` are the one-time
