@@ -1,6 +1,6 @@
 ﻿{
   version: 1.44.126.3127+172433b10520,
-  schemaHash: 873ab267251b9378991ca06cd45eec226d70c78505b682abed9736c82e05ae3c,
+  schemaHash: e0877053225a2c6d9592b01273e855f6e55870465286af5aa1fce9929ca56c72,
   gameVersion: 1.44.126.3127,
   sourceHash: {time-dependent},
   datasets: [
@@ -11,7 +11,7 @@
     },
     {
       key: battle-boards,
-      hash: 5a02c6d0eee2174d9f82d0f51dd66262167a230ac971ea092a82d38674a28151,
+      hash: 98c8248f276430babe0e0f498b8d9d480f900f0860212d6d489b1baac57ac91b,
       url: /api/v1/game-catalog/battle-boards/{envelopeHash}
     },
     {

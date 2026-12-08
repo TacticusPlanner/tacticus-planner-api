@@ -158,8 +158,16 @@ public sealed record DatamineBoardConfiguration(
     int? Height,
     List<DatamineBoardColumn>? Tiles,
     List<DatamineBoardSpawnPointSet>? SpawnPointSets,
-    List<DatamineBoardBossPlatform>? BossPlatforms = null
+    List<DatamineBoardBossPlatform>? BossPlatforms = null,
+    List<DatamineBoardDoor>? Doors = null
 );
+
+// A Space Hulk door between sectors (LogicalPosition) and the hexes that open it when a unit steps on them.
+public sealed record DatamineBoardDoor(DatamineBoardPosition? LogicalPosition, List<DatamineBoardDoorTile>? DoorActivationTiles);
+
+public sealed record DatamineBoardDoorTile(DatamineBoardPosition? LogicalPosition);
+
+public sealed record DatamineBoardPosition(int? Column, int? Row);
 
 // A guild raid boss's platform: Size hexes (Tiles, same column/row as SpawnPoints); InitialSpawnPosition 1 marks a spot
 // the boss can start on.
