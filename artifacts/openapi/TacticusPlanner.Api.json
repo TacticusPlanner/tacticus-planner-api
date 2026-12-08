@@ -11816,6 +11816,15 @@
             "items": {
               "$ref": "#/components/schemas/GameCatalogBattleBoardBossPlatform"
             }
+          },
+          "doors": {
+            "type": [
+              "null",
+              "array"
+            ],
+            "items": {
+              "$ref": "#/components/schemas/GameCatalogBattleBoardDoor"
+            }
           }
         }
       },
@@ -11836,6 +11845,27 @@
           },
           "initial": {
             "type": "boolean"
+          }
+        }
+      },
+      "GameCatalogBattleBoardDoor": {
+        "required": [
+          "column",
+          "row",
+          "triggers"
+        ],
+        "type": "object",
+        "properties": {
+          "column": {
+            "type": "integer",
+            "format": "int32"
+          },
+          "row": {
+            "type": "integer",
+            "format": "int32"
+          },
+          "triggers": {
+            "$ref": "#/components/schemas/IReadOnlyListOfGameCatalogBattleBoardHex"
           }
         }
       },
@@ -11877,6 +11907,10 @@
             "format": "int32"
           },
           "wave": {
+            "type": "boolean",
+            "default": false
+          },
+          "secondary": {
             "type": "boolean",
             "default": false
           }

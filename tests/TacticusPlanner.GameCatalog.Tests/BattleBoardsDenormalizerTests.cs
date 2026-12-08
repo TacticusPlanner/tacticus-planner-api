@@ -152,6 +152,27 @@ public sealed class BattleBoardsDenormalizerTests
     }
 
     [Fact]
+    public void SpaceHulkEnemiesArePrePlacedAndSpareHexesAreSecondary()
+    {
+        var sets = Shipped("C6_04").SpawnPointSets;
+        Assert.All(sets.SelectMany(set => set), spawn => Assert.False(spawn.Wave));
+        // Death Guard 4 Extremis: 11 enemies on the 11 primary hexes; the 9 secondary ones start empty.
+        Assert.Equal(11, sets[2].Count(spawn => spawn.Team != 0 && !spawn.Secondary));
+        Assert.Equal(9, sets[2].Count(spawn => spawn.Secondary));
+    }
+
+    [Fact]
+    public void SpaceHulkBoardsServeTheirDoorsAndTheirTriggers()
+    {
+        var door = Assert.Single(Shipped("C6_02").Doors!);
+        Assert.Equal((3, 4), (door.Column, door.Row));
+        Assert.Equal([new(3, 3), new(3, 5)], door.Triggers.ToArray<GameCatalogBattleBoardHex>());
+
+        Assert.Equal(3, Shipped("C6_09").Doors!.Count);
+        Assert.Empty(Shipped("C2_01").Doors!);
+    }
+
+    [Fact]
     public void GuildRaidBoardsServeTheirBossPlatforms()
     {
         var tervigon = Shipped("GB_01").BossPlatforms!;

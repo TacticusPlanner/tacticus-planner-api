@@ -148,7 +148,8 @@ internal static partial class GameCatalogDenormalizer
                             team,
                             point.Column ?? throw invalid("a spawn point has no Column."),
                             point.Row ?? throw invalid("a spawn point has no Row."),
-                            point.SpawnPointType is not (null or 0) || point.SecondarySpawn is not (null or 0));
+                            point.SpawnPointType is WaveSpawnPoint or OnslaughtSpawnPoint,
+                            point.SecondarySpawn is not (null or 0));
                         return spawn.Column < 0 || spawn.Column >= columns || spawn.Row < 0 || spawn.Row >= rows
                             ? throw invalid($"spawn point ({spawn.Column}, {spawn.Row}) is off the grid.")
                             : spawn;
@@ -173,9 +174,33 @@ internal static partial class GameCatalogDenormalizer
                 platform.Size ?? hexes.Length, hexes, platform.InitialSpawnPosition is not (null or 0));
         }).ToArray();
 
+        GameCatalogBattleBoardHex OnGrid(DatamineBoardPosition? position, string what)
+        {
+            var hex = new GameCatalogBattleBoardHex(
+                position?.Column ?? throw invalid($"a {what} has no Column."),
+                position.Row ?? throw invalid($"a {what} has no Row."));
+            return hex.Column < 0 || hex.Column >= columns || hex.Row < 0 || hex.Row >= rows
+                ? throw invalid($"a {what} ({hex.Column}, {hex.Row}) is off the grid.")
+                : hex;
+        }
+
+        var doors = (board.Doors ?? []).Select(door =>
+        {
+            var at = OnGrid(door.LogicalPosition, "door");
+            var triggers = (door.DoorActivationTiles ?? [])
+                .Select(tile => OnGrid(tile.LogicalPosition, "door trigger"))
+                .ToArray();
+            return new GameCatalogBattleBoardDoor(at.Column, at.Row, triggers);
+        }).ToArray();
+
         return new GameCatalogBattleBoard(
-            boardId, columns, rows, visualColumns, visualRows, firstColumn, firstRow, tiles, sets, platforms);
+            boardId, columns, rows, visualColumns, visualRows, firstColumn, firstRow, tiles, sets, platforms, doors);
     }
+
+    // SpawnPointType values where the game spawns enemies during the battle: Onslaught (survival boards) and waves
+    // (Legendary Events and a few campaign boards). 0 is a pre-placed hex, 12 a Space Hulk pre-placed hex.
+    private const int OnslaughtSpawnPoint = 10;
+    private const int WaveSpawnPoint = 11;
 
     private static InvalidOperationException InvalidBattleBoards(string message) =>
         new($"Dataset '{GameCatalogDatasets.BattleBoards}': {message}");

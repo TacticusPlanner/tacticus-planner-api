@@ -19,8 +19,13 @@ public sealed record GameCatalogBattleBoard(
     int VisualFirstRow,
     IReadOnlyList<GameCatalogBattleBoardTile> Tiles,
     IReadOnlyList<IReadOnlyList<GameCatalogBattleBoardSpawn>> SpawnPointSets,
-    IReadOnlyList<GameCatalogBattleBoardBossPlatform>? BossPlatforms = null
+    IReadOnlyList<GameCatalogBattleBoardBossPlatform>? BossPlatforms = null,
+    IReadOnlyList<GameCatalogBattleBoardDoor>? Doors = null
 );
+
+// A Space Hulk door (game order): the hex it stands on, closing off the next sector, and the trigger hexes that open it
+// when a unit steps on one.
+public sealed record GameCatalogBattleBoardDoor(int Column, int Row, IReadOnlyList<GameCatalogBattleBoardHex> Triggers);
 
 // A guild raid boss's platform (game order): the size hexes it covers, and whether the boss can start the battle on it
 // (initial). A board with several initial platforms lets the boss start on any one of them.
@@ -33,9 +38,10 @@ public sealed record GameCatalogBattleBoardHex(int Column, int Row);
 public sealed record GameCatalogBattleBoardTile(int Column, int Row, string Terrain, int Elevation, bool Blocked);
 
 // A spawn point: team is the game's TeamWithPlayerIndex (0 is the player's team; 1 and up are the other sides); wave
-// marks a wave spawn point, where the game spawns enemies during the battle (SpawnPointType not 0, or SecondarySpawn
-// set) rather than placing one there at the start.
-public sealed record GameCatalogBattleBoardSpawn(int Team, int Column, int Row, bool Wave = false);
+// marks a wave spawn point, where the game spawns enemies during the battle (SpawnPointType 10 Onslaught or 11 wave)
+// rather than placing one there at the start. Space Hulk points (SpawnPointType 12) are pre-placed. Secondary marks a
+// spare point the game does not fill at the start (SecondarySpawn set, Space Hulk boards).
+public sealed record GameCatalogBattleBoardSpawn(int Team, int Column, int Row, bool Wave = false, bool Secondary = false);
 
 // One unit of a battle's enemy lineup: the NPC and the 1-based row of its served stat ladder.
 public sealed record GameCatalogBattleEnemy(string Id, int LadderIndex);
