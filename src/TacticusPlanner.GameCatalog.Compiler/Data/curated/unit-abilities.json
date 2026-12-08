@@ -215,7 +215,7 @@
     },
     "FeastOfTheUltimateWarrior": {
       "roles": [
-        "support"
+        "damage"
       ],
       "target": "none"
     }

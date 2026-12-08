@@ -1,5 +1,5 @@
 ﻿{
-  version: 1.44.648.3152+2335c6ad75c5,
+  version: 1.44.648.3152+076384558152,
   schemaHash: e0877053225a2c6d9592b01273e855f6e55870465286af5aa1fce9929ca56c72,
   gameVersion: 1.44.648.3152,
   sourceHash: {time-dependent},
@@ -31,7 +31,7 @@
     },
     {
       key: characters,
-      hash: d86a0114b55e0969f41669bfd9981ea4d24d923f94ea3e4ca4c04f7f56a18ce1,
+      hash: 6fef9958556663dafc5adefce7cb20186124b2e03a05b868c1c353bc9eb61802,
       url: /api/v1/game-catalog/characters/{envelopeHash}
     },
     {
