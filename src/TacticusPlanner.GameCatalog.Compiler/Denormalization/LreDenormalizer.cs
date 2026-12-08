@@ -64,7 +64,8 @@ internal static partial class GameCatalogDenormalizer
                     battle.Power,
                     battle.Tier,
                     battle.DisallowedFactions,
-                    battle.Waves))))
+                    battle.Waves,
+                    battle.SpawnPointsSet))))
             .ToArray();
 
     // The raw file lists the announced run starts in run order (e.g. "Sun, 08 March 2026 00:00:00 GMT").

@@ -1,0 +1,30 @@
+namespace TacticusPlanner.GameCatalog.Models;
+
+// ---- served view (battle-boards) ---------------------------------------------------------------------
+//
+// One record per board a served battle uses (campaign-battles, lre-battles, quest-events, incursions, raid-bosses,
+// guild-war), read from the datamine boards/<boardId>.json. A battle names its record by boardId (lre-battles: mapId)
+// and its spawn set by spawnPointsSet, a 0-based index into SpawnPointSets.
+
+// A board: columns x rows pointy-top hexes, row 0 on the player's side, placed on the game's larger visual board
+// (visualColumns x visualRows, the art's grid) with logical (0, 0) at (visualFirstColumn, visualFirstRow). Tiles are
+// row 0 first, each row left to right. Each spawn point set lists its spawns in game order.
+public sealed record GameCatalogBattleBoard(
+    string Id,
+    int Columns,
+    int Rows,
+    int VisualColumns,
+    int VisualRows,
+    int VisualFirstColumn,
+    int VisualFirstRow,
+    IReadOnlyList<GameCatalogBattleBoardTile> Tiles,
+    IReadOnlyList<IReadOnlyList<GameCatalogBattleBoardSpawn>> SpawnPointSets
+);
+
+// A hex: terrain is the game's tile id (Grass, Water, Bridge, DryBush, Swamp, Block…), elevation the game's level (2 is
+// ground), blocked whether units can't stand on it (a Block tile or one the game forces unplayable).
+public sealed record GameCatalogBattleBoardTile(int Column, int Row, string Terrain, int Elevation, bool Blocked);
+
+// A spawn point: team is the game's TeamWithPlayerIndex (0 is the player's team; 1 and up are the other sides).
+public sealed record GameCatalogBattleBoardSpawn(int Team, int Column, int Row);
+

@@ -47,7 +47,10 @@ public sealed record GameCatalogCampaignBattle(
     IReadOnlyList<JsonElement> RawEnemyTypes,
     IReadOnlyList<GameCatalogCampaignDetailedEnemy> DetailedEnemyTypes,
     // The turn limit of the battle's lightning victory, or null when the battle has none (early Indomitus nodes).
-    int? LightningVictoryTurns
+    int? LightningVictoryTurns,
+    // The battle's board (battle-boards) and the 0-based spawn point set it uses.
+    string BoardId = "",
+    int SpawnPointsSet = 0
 )
 {
     // Zero-based index used by Tacticus campaign-progress payloads. Event groups contain multiple
@@ -157,7 +160,10 @@ public sealed record GameCatalogCampaignBattleView(
     IReadOnlyList<string> EnemiesTypes,
     IReadOnlyList<GameCatalogCampaignDetailedEnemy> DetailedEnemyTypes,
     // The turn limit of a lightning victory (the game's lightningVictory), or null when the battle has none.
-    int? LightningVictoryTurns
+    int? LightningVictoryTurns,
+    // The battle's board (the game's BoardId; a battle-boards record) and the 0-based spawn point set it uses.
+    string BoardId = "",
+    int SpawnPointsSet = 0
 );
 
 // One campaign group's definition: its metadata plus the ids of the battles that belong to it (the
@@ -212,7 +218,10 @@ public sealed record DatamineCampaignBattle(
     IReadOnlyList<int> PlayerTeams,
     DatamineCampaignLoot Loot,
     int? LightningVictory = null,
-    int? CampaignId = null
+    int? CampaignId = null,
+    string? BoardId = null,
+    // The board's spawn point set (0-based; absent ⇒ 0).
+    int? SpawnPointsSet = null
 );
 
 // `base` are "id[:min[-max]]" guaranteed rewards; `chanceOf` is "id%num/denom"; `star1`-`star3` are the one-time

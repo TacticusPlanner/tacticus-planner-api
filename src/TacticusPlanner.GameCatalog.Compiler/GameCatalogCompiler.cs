@@ -213,6 +213,12 @@ public static class GameCatalogCompiler
             survivalSeasons,
             onslaught.TierWaves));
 
+        // Built after every battle view: one record per board a served battle names.
+        var battleBoardViews = GameCatalogDenormalizer.BuildBattleBoards(
+            GameCatalogDenormalizer.CollectBattleBoardUses(
+                campaignBattleViews, lreBattleViews, questEventViews, incursionViews, raidBossesView, guildWarViews),
+            boardId => LoadDatamine<DatamineBoard>(GameCatalogDenormalizer.DatamineBoardPath(boardId)));
+
         // Served dataset hashes are computed over the canonical JSON of each denormalized payload; the payload
         // types are recorded on the way for the schema hash.
         var payloadTypes = new Dictionary<string, Type>(StringComparer.Ordinal);
@@ -259,6 +265,7 @@ public static class GameCatalogCompiler
             [GameCatalogDatasets.NpcEncounters] = HashServed(GameCatalogDatasets.NpcEncounters, npcEncounterViews),
             [GameCatalogDatasets.GuildWar] = HashServed(GameCatalogDatasets.GuildWar, guildWarViews),
             [GameCatalogDatasets.SurvivalEvents] = HashServed(GameCatalogDatasets.SurvivalEvents, survivalEventViews),
+            [GameCatalogDatasets.BattleBoards] = HashServed(GameCatalogDatasets.BattleBoards, battleBoardViews),
         };
 
         var schemaHash = GameCatalogContractHashing.ComputeContractHash(payloadTypes, JsonOptions);
@@ -326,7 +333,8 @@ public static class GameCatalogCompiler
             incursionViews,
             npcEncounterViews,
             guildWarViews,
-            survivalEventViews);
+            survivalEventViews,
+            battleBoardViews);
 
         var errors = GameCatalogValidator.Validate(snapshot);
         if (errors.Count > 0)

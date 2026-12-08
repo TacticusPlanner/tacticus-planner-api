@@ -18,7 +18,7 @@ Boards repeat across modes (an LE board is reused in quests and Incursions), and
 
 A spawn serves its `team` (`TeamWithPlayerIndex`) instead of the Guild War split into attacker/defender: campaign and Incursion boards have up to seven teams (team 0 is always the player; 1 and up are enemy groups or neutral). The client draws team 0 as the player's deployment and every other team as the enemy's.
 
-Alternative considered: embed the grid in each battle like `guild-war`. Rejected: about 1,900 served battles over 640 boards would repeat each grid three times on average and bloat four datasets.
+Alternative considered: embed the grid in each battle like `guild-war`. Rejected: about 1,900 served battles over 630 boards would repeat each grid three times on average and bloat four datasets.
 
 ### Which boards are served
 
@@ -39,7 +39,7 @@ Shared reading with `GuildWarDenormalizer` (tile, size, fit checks) moves to one
 
 ## Risks / Trade-offs
 
-- [Dataset size, ~3.7 MB raw / ~170 KB gzipped, synced on first load and on every bump that changes a board] → acceptable next to `npc-encounters`/`lre-battles`; tiles are the bulk and are needed for terrain and blocked hexes.
+- [Dataset size, ~4 MB raw / ~210 KB gzipped, synced on first load and on every bump that changes a board] → acceptable next to `npc-encounters`/`lre-battles`; tiles are the bulk and are needed for terrain and blocked hexes.
 - [Compiler source grows by ~25 MB of board JSON] → embedded in the compiler only; the compiled runtime carries the served dataset.
 - [A bump adds boards] → the build fails with the board and battle named; adding the allowlist line fixes it.
 

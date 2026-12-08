@@ -45,7 +45,9 @@ public sealed record GameCatalogIncursionBattle(
     int? LightningVictoryTurns,
     IReadOnlyList<string> BaseRewards,
     IReadOnlyList<string> StarRewards,
-    IReadOnlyList<GameCatalogIncursionEnemy> Enemies
+    IReadOnlyList<GameCatalogIncursionEnemy> Enemies,
+    // The 0-based spawn point set of the board (battle-boards) the battle uses.
+    int SpawnPointsSet = 0
 );
 
 public sealed record GameCatalogIncursionEnemy(string NpcId, int Level, int Count);
@@ -105,7 +107,9 @@ public sealed record DatamineMowEventBattle(
     string BoardId,
     int? LightningVictory,
     DatamineMowEventLoot? Loot,
-    IReadOnlyList<string>? Enemies
+    IReadOnlyList<string>? Enemies,
+    // The board's spawn point set (0-based; absent ⇒ 0).
+    int? SpawnPointsSet = null
 );
 
 public sealed record DatamineMowEventLoot(IReadOnlyList<string>? Base, string? Star1, string? Star2, string? Star3);

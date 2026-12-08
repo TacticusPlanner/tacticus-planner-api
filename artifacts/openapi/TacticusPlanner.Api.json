@@ -945,6 +945,104 @@
         }
       }
     },
+    "/api/v1/game-catalog/battle-boards": {
+      "get": {
+        "tags": [
+          "Game-Catalog"
+        ],
+        "summary": "Gets the battle boards served battles play on.",
+        "operationId": "TacticusPlannerApiFeaturesGameCatalogGetGameCatalogBattleBoardsEndpoint1",
+        "responses": {
+          "200": {
+            "description": "One record per board a served campaign, Legendary Event, quest event, Incursion, guild raid or Guild War battle uses, ordered by id: the logical grid, where it sits on the game's visual board, every tile's terrain, elevation and blocked flag, and every spawn point set (a battle's 0-based spawnPointsSet) with each spawn's team (0 is the player's).",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/GameCatalogDatasetEnvelopeOfIReadOnlyListOfGameCatalogBattleBoard"
+                }
+              }
+            }
+          },
+          "304": {
+            "description": "The dataset has not changed."
+          },
+          "403": {
+            "description": "Forbidden",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiProblem"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "The envelope hash is not the current release's.",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiProblem"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/game-catalog/battle-boards/{envelopeHash}": {
+      "get": {
+        "tags": [
+          "Game-Catalog"
+        ],
+        "summary": "Gets the battle boards served battles play on.",
+        "operationId": "TacticusPlannerApiFeaturesGameCatalogGetGameCatalogBattleBoardsEndpoint2",
+        "parameters": [
+          {
+            "name": "envelopeHash",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "One record per board a served campaign, Legendary Event, quest event, Incursion, guild raid or Guild War battle uses, ordered by id: the logical grid, where it sits on the game's visual board, every tile's terrain, elevation and blocked flag, and every spawn point set (a battle's 0-based spawnPointsSet) with each spawn's team (0 is the player's).",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/GameCatalogDatasetEnvelopeOfIReadOnlyListOfGameCatalogBattleBoard"
+                }
+              }
+            }
+          },
+          "304": {
+            "description": "The dataset has not changed."
+          },
+          "403": {
+            "description": "Forbidden",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiProblem"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "The envelope hash is not the current release's.",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiProblem"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "/api/v1/game-catalog/campaign-battles": {
       "get": {
         "tags": [
@@ -11663,6 +11761,107 @@
           }
         }
       },
+      "GameCatalogBattleBoard": {
+        "required": [
+          "id",
+          "columns",
+          "rows",
+          "visualColumns",
+          "visualRows",
+          "visualFirstColumn",
+          "visualFirstRow",
+          "tiles",
+          "spawnPointSets"
+        ],
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string"
+          },
+          "columns": {
+            "type": "integer",
+            "format": "int32"
+          },
+          "rows": {
+            "type": "integer",
+            "format": "int32"
+          },
+          "visualColumns": {
+            "type": "integer",
+            "format": "int32"
+          },
+          "visualRows": {
+            "type": "integer",
+            "format": "int32"
+          },
+          "visualFirstColumn": {
+            "type": "integer",
+            "format": "int32"
+          },
+          "visualFirstRow": {
+            "type": "integer",
+            "format": "int32"
+          },
+          "tiles": {
+            "$ref": "#/components/schemas/IReadOnlyListOfGameCatalogBattleBoardTile"
+          },
+          "spawnPointSets": {
+            "$ref": "#/components/schemas/IReadOnlyListOfIReadOnlyListOfGameCatalogBattleBoardSpawn"
+          }
+        }
+      },
+      "GameCatalogBattleBoardSpawn": {
+        "required": [
+          "team",
+          "column",
+          "row"
+        ],
+        "type": "object",
+        "properties": {
+          "team": {
+            "type": "integer",
+            "format": "int32"
+          },
+          "column": {
+            "type": "integer",
+            "format": "int32"
+          },
+          "row": {
+            "type": "integer",
+            "format": "int32"
+          }
+        }
+      },
+      "GameCatalogBattleBoardTile": {
+        "required": [
+          "column",
+          "row",
+          "terrain",
+          "elevation",
+          "blocked"
+        ],
+        "type": "object",
+        "properties": {
+          "column": {
+            "type": "integer",
+            "format": "int32"
+          },
+          "row": {
+            "type": "integer",
+            "format": "int32"
+          },
+          "terrain": {
+            "type": "string"
+          },
+          "elevation": {
+            "type": "integer",
+            "format": "int32"
+          },
+          "blocked": {
+            "type": "boolean"
+          }
+        }
+      },
       "GameCatalogCampaignBattleView": {
         "required": [
           "id",
@@ -11754,6 +11953,15 @@
               "integer"
             ],
             "format": "int32"
+          },
+          "boardId": {
+            "type": "string",
+            "default": ""
+          },
+          "spawnPointsSet": {
+            "type": "integer",
+            "format": "int32",
+            "default": 0
           }
         }
       },
@@ -12336,6 +12544,47 @@
             ],
             "items": {
               "$ref": "#/components/schemas/GameCatalogAscensionCostView"
+            }
+          }
+        }
+      },
+      "GameCatalogDatasetEnvelopeOfIReadOnlyListOfGameCatalogBattleBoard": {
+        "required": [
+          "version",
+          "schemaHash",
+          "gameVersion",
+          "sourceHash",
+          "datasetKey",
+          "datasetHash",
+          "data"
+        ],
+        "type": "object",
+        "properties": {
+          "version": {
+            "type": "string"
+          },
+          "schemaHash": {
+            "type": "string"
+          },
+          "gameVersion": {
+            "type": "string"
+          },
+          "sourceHash": {
+            "type": "string"
+          },
+          "datasetKey": {
+            "type": "string"
+          },
+          "datasetHash": {
+            "type": "string"
+          },
+          "data": {
+            "type": [
+              "null",
+              "array"
+            ],
+            "items": {
+              "$ref": "#/components/schemas/GameCatalogBattleBoard"
             }
           }
         }
@@ -15219,6 +15468,11 @@
           },
           "enemies": {
             "$ref": "#/components/schemas/IReadOnlyListOfGameCatalogIncursionEnemy"
+          },
+          "spawnPointsSet": {
+            "type": "integer",
+            "format": "int32",
+            "default": 0
           }
         }
       },
@@ -15449,6 +15703,11 @@
           },
           "waves": {
             "$ref": "#/components/schemas/IReadOnlyListOfGameCatalogLreWave"
+          },
+          "spawnPointsSet": {
+            "type": "integer",
+            "format": "int32",
+            "default": 0
           }
         }
       },
@@ -16882,6 +17141,11 @@
           },
           "modifiers": {
             "$ref": "#/components/schemas/IReadOnlyListOfGameCatalogRaidBossEncounterModifierView"
+          },
+          "spawnPointsSet": {
+            "type": "integer",
+            "format": "int32",
+            "default": 0
           }
         }
       },
@@ -20950,6 +21214,18 @@
           "$ref": "#/components/schemas/GameCatalogAmountByRarity"
         }
       },
+      "IReadOnlyListOfGameCatalogBattleBoardSpawn": {
+        "type": "array",
+        "items": {
+          "$ref": "#/components/schemas/GameCatalogBattleBoardSpawn"
+        }
+      },
+      "IReadOnlyListOfGameCatalogBattleBoardTile": {
+        "type": "array",
+        "items": {
+          "$ref": "#/components/schemas/GameCatalogBattleBoardTile"
+        }
+      },
       "IReadOnlyListOfGameCatalogCampaignDetailedEnemy": {
         "type": "array",
         "items": {
@@ -21659,6 +21935,12 @@
         "items": {
           "type": "integer",
           "format": "int64"
+        }
+      },
+      "IReadOnlyListOfIReadOnlyListOfGameCatalogBattleBoardSpawn": {
+        "type": "array",
+        "items": {
+          "$ref": "#/components/schemas/IReadOnlyListOfGameCatalogBattleBoardSpawn"
         }
       },
       "IReadOnlyListOfIReadOnlyListOfInt32": {
