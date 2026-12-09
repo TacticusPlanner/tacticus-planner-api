@@ -21,7 +21,8 @@ internal static partial class GameCatalogDenormalizer
                     .OrderBy(battle => battle.Number)
                     .ToArray(),
                 quest.Tokens,
-                quest.ScorePoints))
+                quest.ScorePoints,
+                quest.Bundle))
             .ToArray();
 
     public static IReadOnlyList<GameCatalogQuestCrate> BuildQuestCrates(IReadOnlyList<GameCatalogQuestCrate> raw) =>

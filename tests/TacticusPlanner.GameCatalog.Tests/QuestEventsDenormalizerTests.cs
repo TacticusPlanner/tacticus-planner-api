@@ -71,6 +71,27 @@ public sealed class QuestEventsDenormalizerTests
     }
 
     [Fact]
+    public void EachQuestServesItsBundleFromTheTrackingNumbersProduct()
+    {
+        var bundle = Quest("tyranParasite").Bundle;
+
+        Assert.NotNull(bundle);
+        Assert.Equal((1999, 2), (bundle.PriceCents, bundle.ShardsPerMedal));
+        Assert.Equal(
+            [
+                new GameCatalogRewardRangeView("heroAscensionOrbRare_Xenos", 3, 3),
+                new GameCatalogRewardRangeView("heroAscensionOrbEpic_Xenos", 2, 2),
+                new GameCatalogRewardRangeView("heroAscensionOrbLegendary_Xenos", 1, 1),
+                new GameCatalogRewardRangeView("summoningToken", 5, 5),
+                new GameCatalogRewardRangeView("stamina_lhe", 6, 6),
+                new GameCatalogRewardRangeView("raidTicket", 20, 20),
+            ],
+            bundle.Rewards);
+        Assert.Equal("heroAscensionOrbRare_Imperial", Quest("astarEradicator").Bundle!.Rewards[0].Type);
+        Assert.All(Snapshot.QuestEventViews, quest => Assert.NotNull(quest.Bundle));
+    }
+
+    [Fact]
     public void APowerUpWithoutAnIndexIsServedAtIndexOne()
     {
         Assert.Contains(new GameCatalogQuestEnemyView("powupArmor", 1, 1), Quest("astarEradicator").Battles[8].Enemies);

@@ -66,7 +66,8 @@ public static class GameCatalogCompiler
                 : throw new InvalidOperationException($"GameCatalog dataset '{GameCatalogDatasets.MythicQuests}': groups.json has no hero quest group."));
         var unitPower = LoadUnitPower();
         var questEvents = GameCatalogDenormalizer.ReadDatamineQuestEvents(
-            LoadDatamine<List<DatamineLinearHeroEvent>>(GameCatalogDenormalizer.DatamineLinearHeroEventsPath));
+            LoadDatamine<List<DatamineLinearHeroEvent>>(GameCatalogDenormalizer.DatamineLinearHeroEventsPath),
+            LoadDatamine<Dictionary<string, JsonElement>>(GameCatalogDenormalizer.DatamineRealMoneyProductsPath));
         var questCrates = LoadDataset<IReadOnlyList<GameCatalogQuestCrate>>(GameCatalogDatasets.QuestCrates);
         var factionViews = GameCatalogDenormalizer.ReadDatamineFactions(
             LoadDatamine<Dictionary<string, DatamineFaction>>(GameCatalogDenormalizer.DatamineFactionsPath));

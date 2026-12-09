@@ -423,7 +423,9 @@ internal static partial class GameCatalogDenormalizer
     /// the <c>"npcId:progressionIndex"</c> strings, and the token bank and score points of the event.
     /// </summary>
     /// <exception cref="InvalidOperationException">A battle, the token bank or the score points cannot be read.</exception>
-    public static IReadOnlyList<GameCatalogRawQuestEvent> ReadDatamineQuestEvents(IReadOnlyList<DatamineLinearHeroEvent> events) =>
+    public static IReadOnlyList<GameCatalogRawQuestEvent> ReadDatamineQuestEvents(
+        IReadOnlyList<DatamineLinearHeroEvent> events,
+        IReadOnlyDictionary<string, JsonElement>? realMoneyProducts = null) =>
         events.Select(quest => new GameCatalogRawQuestEvent(
             quest.UnitId,
             quest.AllowedFactions,
@@ -436,7 +438,40 @@ internal static partial class GameCatalogDenormalizer
             ReadQuestTokens(quest),
             quest.ScorePoints is { PointsPerStar: > 0, MaxPointsForLightningVictory: >= 0 } scorePoints
                 ? scorePoints
-                : throw QuestError(quest.UnitId, "has no scorePoints with a positive pointsPerStar"))).ToArray();
+                : throw QuestError(quest.UnitId, "has no scorePoints with a positive pointsPerStar"),
+            ReadQuestBundle(quest, realMoneyProducts))).ToArray();
+
+    /// <summary>The bundle product named by the quest's tracking number; the in-game bundle bonus (2 hero shards
+    /// per medal) is served as <c>ShardsPerMedal</c>, not as a reward.</summary>
+    private static GameCatalogQuestBundle? ReadQuestBundle(
+        DatamineLinearHeroEvent quest, IReadOnlyDictionary<string, JsonElement>? realMoneyProducts)
+    {
+        if (realMoneyProducts is null || quest.TrackingEventNumber is not int number
+            || !realMoneyProducts.TryGetValue($"{QuestBundleProductPrefix}{number.ToString(CultureInfo.InvariantCulture)}", out var product)
+            || product.ValueKind != JsonValueKind.Object)
+        {
+            return null;
+        }
+
+        var price = product.TryGetProperty("price", out var priceValue) && priceValue.ValueKind == JsonValueKind.Number
+            ? priceValue.GetInt32()
+            : throw QuestError(quest.UnitId, "bundle product has no price");
+        var rewards = product.TryGetProperty("rewards", out var list) && list.ValueKind == JsonValueKind.Array
+            ? list.EnumerateArray()
+                .Select(reward => reward.GetString() ?? string.Empty)
+                .Where(reward => reward != QuestBundleBonusReward)
+                .Select(reward => ParseRewardRange(GameCatalogDatasets.QuestEvents, quest.UnitId, "bundle", reward))
+                .ToArray()
+            : [];
+        var heroShards = $"shards_{quest.UnitId}";
+        var perMedal = quest.OfferBundleBonus?.RewardsPerStar?
+            .Select(reward => ShopNormalization.TryParseRewardRange(reward, out var type, out var min, out _) && type == heroShards ? min : 0)
+            .Sum() ?? 0;
+        return new GameCatalogQuestBundle(price, rewards, perMedal);
+    }
+
+    private const string QuestBundleProductPrefix = "realMoneyProduct_lhe_adventure_bundle_";
+    private const string QuestBundleBonusReward = "lhe_bundle_bonus";
 
     // The token bank: a positive cap regenerating a positive amount on a positive timer, refilled for gems.
     private static GameCatalogQuestTokens ReadQuestTokens(DatamineLinearHeroEvent quest) =>

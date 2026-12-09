@@ -1,6 +1,6 @@
 ﻿{
   version: 1.44.648.3152+961efdbbeab3,
-  schemaHash: 2c0a2c4fedcd4a28453f86cceec34d5719c88ef16ac67905614e4be98dd1d069,
+  schemaHash: 1f69ecd1ae8aad18597c4a1e48d86e574435039e6d94674fe158d42a5a47e0a0,
   gameVersion: 1.44.648.3152,
   sourceHash: {time-dependent},
   datasets: [
@@ -151,7 +151,7 @@
     },
     {
       key: quest-events,
-      hash: 6df62839be8b78afff05e49c7f5dca638202849e45de14e9830ead6e4bbc4701,
+      hash: 79a4a6b73cd6490e2c178f5cbad56ee1634cabdeebab8ecef44fb154897d7b1a,
       url: /api/v1/game-catalog/quest-events/{envelopeHash}
     },
     {

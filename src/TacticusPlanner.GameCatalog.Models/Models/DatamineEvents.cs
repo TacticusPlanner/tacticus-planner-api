@@ -65,6 +65,8 @@ public sealed record DatamineTieredProgressReward(int RequiredProgress, string C
 
 // liveEvents/linearHeroEvent.json: one Quest Event per featured hero. `trackingAdditionalData` is a JSON string
 // holding the enemy faction. The stamina fields are the token bank (regeneration time in seconds).
+// `trackingEventNumber` N names the quest's bundle, shop product `realMoneyProduct_lhe_adventure_bundle_N`;
+// `offerBundleBonus.rewardsPerStar` is what the bundle adds per medal ("shards_<hero>:2").
 public sealed record DatamineLinearHeroEvent(
     string UnitId,
     string TrackingAdditionalData,
@@ -74,8 +76,12 @@ public sealed record DatamineLinearHeroEvent(
     int? StaminaRegenerationTime = null,
     int? StaminaRegenerationAmount = null,
     int? StaminaRefillGemsCost = null,
-    GameCatalogQuestScorePoints? ScorePoints = null
+    GameCatalogQuestScorePoints? ScorePoints = null,
+    int? TrackingEventNumber = null,
+    DatamineLinearHeroBundleBonus? OfferBundleBonus = null
 );
+
+public sealed record DatamineLinearHeroBundleBonus(IReadOnlyList<string>? RewardsPerStar);
 
 public sealed record DatamineLinearHeroTier(int Index, IReadOnlyList<DatamineLinearHeroBattle> Battles);
 
