@@ -12077,6 +12077,12 @@
               "null",
               "string"
             ]
+          },
+          "rarityCap": {
+            "type": [
+              "null",
+              "string"
+            ]
           }
         }
       },

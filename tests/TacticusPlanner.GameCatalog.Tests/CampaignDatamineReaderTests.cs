@@ -60,7 +60,7 @@ public sealed class CampaignDatamineReaderTests
             .Select(campaign => new DatamineCampaignEventCampaign(
                 campaign.Id,
                 campaign.Id + "-extremis",
-                campaign.Battles.Select(battle => new DatamineCampaignEventBattle(battle.BattleId, Milestones)).ToArray(),
+                campaign.Battles.Select(battle => new DatamineCampaignEventBattle(battle.BattleId, Milestones, "Uncommon")).ToArray(),
                 []))
             .ToArray()),
     ];
@@ -284,6 +284,26 @@ public sealed class CampaignDatamineReaderTests
         Assert.Equal("necroWarden", battles["I15"].Boss);
         Assert.Null(battles["I14"].Boss);
         Assert.Equal(150, battles.Values.Count(battle => battle.Boss is not null));
+    }
+
+    [Fact]
+    public void EventBattlesServeTheirRarityCap()
+    {
+        var group = Read(Curation(), Battle("01"));
+
+        Assert.Equal("Uncommon", Assert.Single(group.Battles).RarityCap);
+    }
+
+    [Fact]
+    public void ShippedBattlesServeTheirRarityCap()
+    {
+        var battles = GameCatalogDenormalizer.BuildCampaignBattles(GameCatalogCompiler.Compile().CampaignGroups, []).ToArray();
+
+        // Campaign events cap units by rarity in three sections a track; storyline battles have no cap.
+        Assert.All(battles.Where(battle => battle.CampaignGroupId.StartsWith("eventCampaign", StringComparison.Ordinal)), battle =>
+            Assert.Contains(battle.RarityCap, battle.Type == "Extremis" ? (string[])["Epic", "Legendary", "Mythic"] : ["Common", "Uncommon", "Rare"]));
+        Assert.All(battles.Where(battle => !battle.CampaignGroupId.StartsWith("eventCampaign", StringComparison.Ordinal)), battle =>
+            Assert.Null(battle.RarityCap));
     }
 
     [Fact]

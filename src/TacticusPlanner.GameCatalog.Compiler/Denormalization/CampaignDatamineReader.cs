@@ -126,7 +126,7 @@ internal static partial class GameCatalogDenormalizer
             var battles = sources
                 .SelectMany(source => source.Campaign.Battles.Select(battle =>
                     ReadCampaignBattle(key, source.Kind, source.Type, source.Source, battle, npcs, upgrades,
-                        CampaignBattleMilestones(key, source.Kind, source.Campaign.Id, battle.BattleId, milestonesByCampaign))))
+                        CampaignEventBattle(key, source.Kind, source.Campaign.Id, battle.BattleId, milestonesByCampaign))))
                 .ToArray();
 
             groups[key] = new GameCatalogCampaignGroup(
@@ -237,8 +237,9 @@ internal static partial class GameCatalogDenormalizer
         DatamineCampaignBattle battle,
         IReadOnlyDictionary<string, DatamineNpc> npcs,
         IReadOnlyDictionary<string, DatamineUpgrade> upgrades,
-        DatamineCampaignEventLoot? milestones)
+        DatamineCampaignEventBattle? eventBattle)
     {
+        var milestones = eventBattle?.Loot;
         var number = CampaignBattleIdRegex().Match(battle.BattleId);
         if (!number.Success)
         {
@@ -356,6 +357,12 @@ internal static partial class GameCatalogDenormalizer
             lineup)
         {
             Boss = string.IsNullOrEmpty(battle.Boss) ? null : battle.Boss,
+            RarityCap = eventBattle?.Rarity switch
+            {
+                null or "" => null,
+                "Common" or "Uncommon" or "Rare" or "Epic" or "Legendary" or "Mythic" => eventBattle.Rarity,
+                var unknown => throw CampaignError(key, $"battle '{id}' has unknown rarity cap '{unknown}'"),
+            },
         };
     }
 
@@ -379,37 +386,39 @@ internal static partial class GameCatalogDenormalizer
             ? CampaignRankMetals[rank / CampaignRanksPerMetal] + ((rank % CampaignRanksPerMetal) + 1).ToString(CultureInfo.InvariantCulture)
             : throw CampaignError(key, $"battle '{battleId}' has an enemy at unknown rank {rank.ToString(CultureInfo.InvariantCulture)}");
 
-    // campaignEvent.json milestone loot by campaign id (eventStandard{n} / eventExtremis{n}), then campaign battle id.
-    private static Dictionary<string, Dictionary<string, DatamineCampaignEventLoot>> CampaignMilestones(
+    // campaignEvent.json battles (milestone loot, rarity cap) by campaign id (eventStandard{n} / eventExtremis{n}), then
+    // campaign battle id.
+    private static Dictionary<string, Dictionary<string, DatamineCampaignEventBattle>> CampaignMilestones(
         IReadOnlyList<DatamineCampaignEvent> campaignEvents)
     {
-        var byCampaign = new Dictionary<string, Dictionary<string, DatamineCampaignEventLoot>>(StringComparer.Ordinal);
+        var byCampaign = new Dictionary<string, Dictionary<string, DatamineCampaignEventBattle>>(StringComparer.Ordinal);
         foreach (var campaign in campaignEvents.SelectMany(campaignEvent => campaignEvent.Campaigns))
         {
             byCampaign[campaign.StandardCampaignId] = campaign.StandardBattles
-                .ToDictionary(battle => battle.CampaignBattleId, battle => battle.Loot, StringComparer.Ordinal);
+                .ToDictionary(battle => battle.CampaignBattleId, StringComparer.Ordinal);
             byCampaign[campaign.ExtremisCampaignId] = campaign.ExtremisBattles
-                .ToDictionary(battle => battle.CampaignBattleId, battle => battle.Loot, StringComparer.Ordinal);
+                .ToDictionary(battle => battle.CampaignBattleId, StringComparer.Ordinal);
         }
 
         return byCampaign;
     }
 
-    // An event battle's milestone loot; every event battle must have one, any other battle has none.
-    private static DatamineCampaignEventLoot? CampaignBattleMilestones(
+    // An event battle's campaignEvent.json entry (milestone loot, rarity cap); every event battle must have one, any
+    // other battle has none.
+    private static DatamineCampaignEventBattle? CampaignEventBattle(
         string key,
         string kind,
         string campaignId,
         string battleId,
-        Dictionary<string, Dictionary<string, DatamineCampaignEventLoot>> milestonesByCampaign)
+        Dictionary<string, Dictionary<string, DatamineCampaignEventBattle>> milestonesByCampaign)
     {
         if (kind != CampaignEventKind)
         {
             return null;
         }
 
-        return milestonesByCampaign.TryGetValue(campaignId, out var battles) && battles.TryGetValue(battleId, out var loot)
-            ? loot
+        return milestonesByCampaign.TryGetValue(campaignId, out var battles) && battles.TryGetValue(battleId, out var eventBattle)
+            ? eventBattle
             : throw CampaignError(key, $"event campaign '{campaignId}' battle '{battleId}' has no milestone rewards in {DatamineCampaignEventsPath}");
     }
 
