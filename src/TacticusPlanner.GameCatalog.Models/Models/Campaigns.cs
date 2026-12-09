@@ -62,6 +62,10 @@ public sealed record GameCatalogCampaignBattle(
     // The unit the game shows on a boss battle's map node (the game's `boss`): a character id on storyline battles
     // (the hero whose shards the battle drops), an NPC id on campaign-event battles; null on other battles.
     public string? Boss { get; init; }
+
+    // The highest rarity a unit may have in this campaign-event battle (the game's `rarity` in campaignEvent.json:
+    // Common, Uncommon or Rare on the Standard track, Epic, Legendary or Mythic on Extremis); null outside events.
+    public string? RarityCap { get; init; }
 }
 
 public sealed record GameCatalogCampaignRewards(
@@ -175,7 +179,9 @@ public sealed record GameCatalogCampaignBattleView(
     // null marks an empty slot or a unit that is not an NPC (a power-up).
     IReadOnlyList<IReadOnlyList<GameCatalogBattleEnemy?>>? EnemyLineup = null,
     // The unit on a boss battle's map node, or null (see GameCatalogCampaignBattle.Boss).
-    string? Boss = null
+    string? Boss = null,
+    // The highest unit rarity a campaign-event battle allows, or null (see GameCatalogCampaignBattle.RarityCap).
+    string? RarityCap = null
 );
 
 // One campaign group's definition: its metadata plus the ids of the battles that belong to it (the
@@ -251,7 +257,8 @@ public sealed record DatamineCampaignLoot(
 
 // ---- datamine shape (bound from Data/datamine/raw/gameconfig/liveEvents/campaignEvent.json) -------------------------
 // A list of campaign-event configs; each names its campaigns' standard and extremis campaign ids and, per battle
-// (`campaignBattleId` matches campaigns.json `battleId`), the one-time milestone rewards. Extremis has gold only.
+// (`campaignBattleId` matches campaigns.json `battleId`), the one-time milestone rewards (Extremis has gold only) and
+// `rarity`, the highest unit rarity the battle allows.
 
 public sealed record DatamineCampaignEvent(IReadOnlyList<DatamineCampaignEventCampaign> Campaigns);
 
@@ -262,7 +269,7 @@ public sealed record DatamineCampaignEventCampaign(
     IReadOnlyList<DatamineCampaignEventBattle> ExtremisBattles
 );
 
-public sealed record DatamineCampaignEventBattle(string CampaignBattleId, DatamineCampaignEventLoot Loot);
+public sealed record DatamineCampaignEventBattle(string CampaignBattleId, DatamineCampaignEventLoot Loot, string? Rarity = null);
 
 public sealed record DatamineCampaignEventLoot(string? BronzeMedal, string? SilverMedal, string? GoldMedal);
 
