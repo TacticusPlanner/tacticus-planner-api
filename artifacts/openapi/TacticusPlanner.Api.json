@@ -16998,6 +16998,27 @@
           }
         }
       },
+      "GameCatalogQuestBundle": {
+        "required": [
+          "priceCents",
+          "rewards",
+          "shardsPerMedal"
+        ],
+        "type": "object",
+        "properties": {
+          "priceCents": {
+            "type": "integer",
+            "format": "int32"
+          },
+          "rewards": {
+            "$ref": "#/components/schemas/IReadOnlyListOfGameCatalogRewardRangeView"
+          },
+          "shardsPerMedal": {
+            "type": "integer",
+            "format": "int32"
+          }
+        }
+      },
       "GameCatalogQuestCrate": {
         "required": [
           "number",
@@ -17103,6 +17124,16 @@
           },
           "scorePoints": {
             "$ref": "#/components/schemas/GameCatalogQuestScorePoints"
+          },
+          "bundle": {
+            "oneOf": [
+              {
+                "type": "null"
+              },
+              {
+                "$ref": "#/components/schemas/GameCatalogQuestBundle"
+              }
+            ]
           }
         }
       },

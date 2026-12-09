@@ -14,7 +14,8 @@ public sealed record GameCatalogRawQuestEvent(
     IReadOnlyList<string> EnemyFactions,
     IReadOnlyList<GameCatalogRawQuestTier> Tiers,
     GameCatalogQuestTokens Tokens,
-    GameCatalogQuestScorePoints ScorePoints
+    GameCatalogQuestScorePoints ScorePoints,
+    GameCatalogQuestBundle? Bundle = null
 );
 
 public sealed record GameCatalogRawQuestTier(
@@ -26,6 +27,7 @@ public sealed record GameCatalogRawQuestBattle(
     string BattleNr,
     string BoardId,
     int SpawnPointsSet,
+    int DeploySlots,
     int LightningVictory,
     GameCatalogRawQuestLoot Loot,
     IReadOnlyList<GameCatalogRawQuestEnemy> Enemies,
@@ -54,7 +56,17 @@ public sealed record GameCatalogQuestEventView(
     IReadOnlyList<string> EnemyFactionIds,
     IReadOnlyList<GameCatalogQuestBattleView> Battles,
     GameCatalogQuestTokens Tokens,
-    GameCatalogQuestScorePoints ScorePoints
+    GameCatalogQuestScorePoints ScorePoints,
+    // The Quest Bundle offer, or null when the datamine has no product for the quest.
+    GameCatalogQuestBundle? Bundle = null
+);
+
+// The quest's real-money Quest Bundle: its US price in cents, the rewards paid on purchase (orbs, tokens, raid
+// tickets...), and the featured hero's extra shards per medal the bundle adds at the end of the quest.
+public sealed record GameCatalogQuestBundle(
+    int PriceCents,
+    IReadOnlyList<GameCatalogRewardRangeView> Rewards,
+    int ShardsPerMedal
 );
 
 // The quest's token bank (the game's stamina): at most Max, regaining RegenAmount every RegenSeconds while below

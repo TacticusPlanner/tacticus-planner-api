@@ -8,18 +8,6 @@ internal static partial class GameCatalogDenormalizer
 {
     internal static readonly string[] QuestTierRarities = ["Common", "Uncommon", "Rare", "Epic", "Legendary", "Mythic"];
 
-    // Units deployed per battle (featured hero included), by tier and 1-based position in the tier. Confirmed by
-    // Severyn and Nubari's in-game screens; spawnPointsSet is not a slot count.
-    private static readonly Dictionary<string, int[]> QuestDeploySlots = new Dictionary<string, int[]>(StringComparer.Ordinal)
-    {
-        ["Common"] = [3, 4, 5],
-        ["Uncommon"] = [3, 4, 5],
-        ["Rare"] = [3, 3, 3, 4, 5],
-        ["Epic"] = [3, 4, 5],
-        ["Legendary"] = [5, 5],
-        ["Mythic"] = [5],
-    };
-
     public static IReadOnlyList<GameCatalogQuestEventView> BuildQuestEvents(IReadOnlyList<GameCatalogRawQuestEvent> raw) =>
         raw
             .OrderBy(quest => quest.UnitId, StringComparer.Ordinal)
@@ -33,14 +21,13 @@ internal static partial class GameCatalogDenormalizer
                     .OrderBy(battle => battle.Number)
                     .ToArray(),
                 quest.Tokens,
-                quest.ScorePoints))
+                quest.ScorePoints,
+                quest.Bundle))
             .ToArray();
 
     public static IReadOnlyList<GameCatalogQuestCrate> BuildQuestCrates(IReadOnlyList<GameCatalogQuestCrate> raw) =>
         raw.OrderBy(crate => crate.Number).ToArray();
 
-    internal static int QuestDeploySlotsFor(string tier, int position) =>
-        QuestDeploySlots.TryGetValue(tier, out var slots) && position >= 1 && position <= slots.Length ? slots[position - 1] : 3;
 
     internal static string? QuestObjectiveTarget(JsonElement? target) => target switch
     {
@@ -67,7 +54,7 @@ internal static partial class GameCatalogDenormalizer
             number,
             tier,
             position,
-            QuestDeploySlotsFor(tier, position),
+            battle.DeploySlots,
             battle.BoardId,
             battle.SpawnPointsSet,
             battle.LightningVictory,

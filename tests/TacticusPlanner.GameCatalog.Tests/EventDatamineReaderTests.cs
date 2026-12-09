@@ -60,7 +60,7 @@ public sealed class EventDatamineReaderTests
     public void QuestEventsReadTheEnemyFactionDropsAndEnemies()
     {
         var battle = new DatamineLinearHeroBattle(
-            "1", "C3_70", 6, 3, new DatamineLinearHeroLoot("upgDmgC001%3/4"), ["necroNpc1Warrior:2", "PowerUp"], []);
+            "1", "C3_70", 6, 4, 3, new DatamineLinearHeroLoot("upgDmgC001%3/4"), ["necroNpc1Warrior:2", "PowerUp"], []);
         var quests = GameCatalogDenormalizer.ReadDatamineQuestEvents(
             [new DatamineLinearHeroEvent("astarCyrus", """{"enemyFaction":"Necrons"}""", ["Ultramarines"], [new DatamineLinearHeroTier(0, [battle])], 6, 7200, 1, 50, new GameCatalogQuestScorePoints(100, 100))]);
 
@@ -69,6 +69,20 @@ public sealed class EventDatamineReaderTests
         var served = Assert.Single(Assert.Single(quest.Tiers).Battles);
         Assert.Equal(("upgDmgC001", 3, 4), (served.Loot.Reward.UpgradeId, served.Loot.Reward.Num, served.Loot.Reward.Denom));
         Assert.Equal([("necroNpc1Warrior", (int?)2), ("PowerUp", null)], served.Enemies.Select(enemy => (enemy.Name, enemy.ProgressionIndex)));
+        Assert.Equal(4, served.DeploySlots);
+    }
+
+    [Fact]
+    public void AQuestBattleWithoutDeploySlotsFails()
+    {
+        var battle = new DatamineLinearHeroBattle(
+            "1", "C3_70", 6, 0, 3, new DatamineLinearHeroLoot("upgDmgC001%3/4"), ["necroNpc1Warrior:2"], []);
+        var quest = new DatamineLinearHeroEvent(
+            "astarCyrus", """{"enemyFaction":"Necrons"}""", ["Ultramarines"], [new DatamineLinearHeroTier(0, [battle])], 6, 7200, 1, 50, new GameCatalogQuestScorePoints(100, 100));
+
+        var error = Assert.Throws<InvalidOperationException>(() => GameCatalogDenormalizer.ReadDatamineQuestEvents([quest]));
+
+        Assert.Contains("spawnpoints", error.Message, StringComparison.Ordinal);
     }
 
     [Fact]
@@ -119,7 +133,7 @@ public sealed class EventDatamineReaderTests
     public void AQuestEventWithoutTokensOrScorePointsFails()
     {
         var battle = new DatamineLinearHeroBattle(
-            "1", "C3_70", 6, 3, new DatamineLinearHeroLoot("upgDmgC001%3/4"), ["necroNpc1Warrior:2"], []);
+            "1", "C3_70", 6, 4, 3, new DatamineLinearHeroLoot("upgDmgC001%3/4"), ["necroNpc1Warrior:2"], []);
         var quest = new DatamineLinearHeroEvent(
             "astarCyrus", """{"enemyFaction":"Necrons"}""", ["Ultramarines"], [new DatamineLinearHeroTier(0, [battle])], 6, 7200, 1, 50, new GameCatalogQuestScorePoints(100, 100));
 
