@@ -26,6 +26,7 @@ public sealed record GameCatalogRawQuestBattle(
     string BattleNr,
     string BoardId,
     int SpawnPointsSet,
+    int DeploySlots,
     int LightningVictory,
     GameCatalogRawQuestLoot Loot,
     IReadOnlyList<GameCatalogRawQuestEnemy> Enemies,

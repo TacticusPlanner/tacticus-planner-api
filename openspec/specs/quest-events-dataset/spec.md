@@ -64,28 +64,24 @@ Records SHALL be ordered by `featuredCharacterId` (ordinal). `tier` SHALL be the
 
 ### Requirement: Deploy slots follow the tier position rule
 
-`deploySlots` SHALL be derived from `tier` and `tierPosition` by this fixed rule, not read from the raw file:
+`deploySlots` SHALL be each raw battle's `spawnpoints`: the number of units the player deploys, featured hero included, which is the number of player hexes in the battle's spawn set. A battle without a positive `spawnpoints` SHALL fail the build.
 
-| Tier | Positions 1, 2, 3, 4, 5 |
-|---|---|
-| Common | 3, 4, 5 |
-| Uncommon | 3, 4, 5 |
-| Rare | 3, 3, 3, 4, 5 |
-| Epic | 3, 4, 5 |
-| Legendary | 5, 5 |
-| Mythic | 5 |
-
-`spawnPointsSet` SHALL still be served unchanged; it is not used to derive slots.
+`spawnPointsSet` SHALL still be served unchanged; it names the board's spawn set, not the slot count.
 
 Assumptions:
 
-- The rule is the same for every quest (confirmed by Severyn). Legendary position 1 is 5, as Nubari's in-game screen shows, not the 4 first given.
 - The featured hero takes one of the slots.
+- The counts differ by quest: Parasite of Mortrex battle 6 deploys 4 and every Weirdboy battle deploys 3, so no fixed tier-position rule fits all quests.
 
 #### Scenario: Rare tier
 
-- **WHEN** Cyrus's battles 7 to 11 are read
+- **WHEN** Eradicator's battles 7 to 11 are read
 - **THEN** their `tierPosition` values are 1 to 5 and their `deploySlots` are 3, 3, 3, 4, 5
+
+#### Scenario: Slots differ by quest
+
+- **WHEN** Parasite of Mortrex battle 6 is read
+- **THEN** its `deploySlots` is 4, the 4 player hexes of board `C3_35` spawn set 6
 
 ### Requirement: Enemies are grouped and indexed like lre-battles
 

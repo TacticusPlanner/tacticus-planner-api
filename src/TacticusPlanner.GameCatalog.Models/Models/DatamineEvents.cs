@@ -80,11 +80,13 @@ public sealed record DatamineLinearHeroEvent(
 public sealed record DatamineLinearHeroTier(int Index, IReadOnlyList<DatamineLinearHeroBattle> Battles);
 
 // `enemies` are "npcId:progressionIndex" strings (no index for a board power-up); `loot.chanceOf` is
-// "upgradeId%num/denom".
+// "upgradeId%num/denom". `spawnpoints` is the player's deploy slot count (featured hero included), the number of
+// player hexes in the board's spawn set `SpawnPointsSet`.
 public sealed record DatamineLinearHeroBattle(
     string BattleNr,
     string BoardId,
     int SpawnPointsSet,
+    int Spawnpoints,
     int LightningVictory,
     DatamineLinearHeroLoot Loot,
     IReadOnlyList<string> Enemies,

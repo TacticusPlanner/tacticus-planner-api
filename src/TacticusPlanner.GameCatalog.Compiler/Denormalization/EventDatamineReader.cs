@@ -467,10 +467,16 @@ internal static partial class GameCatalogDenormalizer
             throw QuestError(unitId, $"battle {battle.BattleNr} has no 'upgradeId%num/denom' drop");
         }
 
+        if (battle.Spawnpoints < 1)
+        {
+            throw QuestError(unitId, $"battle {battle.BattleNr} needs a positive spawnpoints (deploy slots)");
+        }
+
         return new GameCatalogRawQuestBattle(
             battle.BattleNr,
             battle.BoardId,
             battle.SpawnPointsSet,
+            battle.Spawnpoints,
             battle.LightningVictory,
             new GameCatalogRawQuestLoot(new GameCatalogRawQuestLootReward(
                 drop.Groups[1].Value,
