@@ -6500,7 +6500,7 @@
           "Guild"
         ],
         "summary": "Lists a stored raid season's hits in a filter, as far as the caller's raid access allows.",
-        "description": "Takes the summary's filter, with the same defaults. WholeGuild: every hit in the filter. Own and OwnAndAggregates: the caller's own. Completion order. Never calls the Tacticus API and returns no hash, full Tacticus user id or profile id.",
+        "description": "Takes the summary's filter, with the same defaults. WholeGuild: every hit in the filter. Own and OwnAndAggregates: the caller's own. A WholeGuild caller can exclude players. Completion order. Never calls the Tacticus API and returns no hash, full Tacticus user id or profile id.",
         "operationId": "TacticusPlannerApiFeaturesGuildsGetGuildRaidHitsEndpoint",
         "parameters": [
           {
@@ -6544,6 +6544,19 @@
             "schema": {
               "$ref": "#/components/schemas/GuildRaidKillsFilter"
             }
+          },
+          {
+            "name": "excludedPlayers",
+            "in": "query",
+            "schema": {
+              "type": [
+                "null",
+                "array"
+              ],
+              "items": {
+                "type": "string"
+              }
+            }
           }
         ],
         "responses": {
@@ -6558,7 +6571,7 @@
             }
           },
           "400": {
-            "description": "A filter value is unknown or a boss pick is malformed.",
+            "description": "A filter value is unknown, a boss pick or an excluded player is malformed, or a caller below WholeGuild excluded players.",
             "content": {
               "application/problem+json": {
                 "schema": {
@@ -6621,7 +6634,7 @@
           "Guild"
         ],
         "summary": "Summarizes a stored raid season over a filter, as far as the caller's raid access allows.",
-        "description": "Computed from stored hits at read time; nothing derived is stored. The guild figures and every PI use every hit in the filter; the caller's level only decides which sections and rows come back. Own gets the guild's average per enemy but no other guild figure. The guild's Raid settings decide whether names show on others' top hits below Whole guild, and how many players must have used a lineup before it is in comps or on others' top hits. Never calls the Tacticus API.",
+        "description": "Computed from stored hits at read time; nothing derived is stored. The guild figures and every PI use every hit in the filter; the caller's level only decides which sections and rows come back. Own gets the guild's average per enemy but no other guild figure. A WholeGuild caller can exclude players, whose hits then count in no filtered figure (totals and loops still count them). The guild's Raid settings decide whether names show on others' top hits below Whole guild, and how many players must have used a lineup before it is in comps or on others' top hits. Never calls the Tacticus API.",
         "operationId": "TacticusPlannerApiFeaturesGuildsGetGuildRaidSummaryEndpoint",
         "parameters": [
           {
@@ -6665,6 +6678,19 @@
             "schema": {
               "$ref": "#/components/schemas/GuildRaidKillsFilter"
             }
+          },
+          {
+            "name": "excludedPlayers",
+            "in": "query",
+            "schema": {
+              "type": [
+                "null",
+                "array"
+              ],
+              "items": {
+                "type": "string"
+              }
+            }
           }
         ],
         "responses": {
@@ -6679,7 +6705,7 @@
             }
           },
           "400": {
-            "description": "A filter value is unknown or a boss pick is malformed.",
+            "description": "A filter value is unknown, a boss pick or an excluded player is malformed, or a caller below WholeGuild excluded players.",
             "content": {
               "application/problem+json": {
                 "schema": {
@@ -20101,6 +20127,7 @@
         "required": [
           "player",
           "hits",
+          "bombs",
           "damage",
           "averageDamage",
           "maxDamage",
@@ -20113,6 +20140,10 @@
             "$ref": "#/components/schemas/GuildRaidPlayerRef"
           },
           "hits": {
+            "type": "integer",
+            "format": "int32"
+          },
+          "bombs": {
             "type": "integer",
             "format": "int32"
           },
@@ -20421,7 +20452,8 @@
           "automatic",
           "encounters",
           "damage",
-          "kills"
+          "kills",
+          "excludedPlayers"
         ],
         "type": "object",
         "properties": {
@@ -20439,6 +20471,9 @@
           },
           "kills": {
             "$ref": "#/components/schemas/GuildRaidKillsFilter"
+          },
+          "excludedPlayers": {
+            "$ref": "#/components/schemas/IReadOnlyListOfGuid"
           }
         }
       },

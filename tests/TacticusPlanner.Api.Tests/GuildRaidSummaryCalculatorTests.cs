@@ -35,8 +35,10 @@ public sealed class GuildRaidSummaryCalculatorTests
             .ToDictionary(player => player, player => new GuildRaidPlayerRef(Guid.NewGuid(), player, player == fixture.Caller, false));
         var playerOf = attacks.Zip(fixture.Hits).ToDictionary(pair => pair.First, pair => players[pair.Second.Player]);
 
+        // The fixtures predate the exclusion; JSON without it means none.
+        var filter = fixture.Filter with { ExcludedPlayers = fixture.Filter.ExcludedPlayers ?? [] };
         var sections = GuildRaidSummaryCalculator.Compute(
-            attacks, attack => playerOf[attack], fixture.Access, fixture.Filter, GuildRaidBosses.BossOf(attacks, null));
+            attacks, attack => playerOf[attack], fixture.Access, filter, GuildRaidBosses.BossOf(attacks, null));
 
         if (fixture.Expected.Enemies is { } enemies)
         {
@@ -194,7 +196,7 @@ public sealed class GuildRaidSummaryCalculatorTests
         var bossOf = GuildRaidBosses.BossOf(attacks, null);
         var filter = new GuildRaidSummaryFilter(
             [new GuildRaidBossPick("silentKing", GuildRaidDifficulty.Mythic)], false,
-            GuildRaidEncounterFilter.All, GuildRaidDamageFilter.All, GuildRaidKillsFilter.Include);
+            GuildRaidEncounterFilter.All, GuildRaidDamageFilter.All, GuildRaidKillsFilter.Include, []);
         var me = new GuildRaidPlayerRef(Guid.NewGuid(), "A", true, false);
 
         var sections = GuildRaidSummaryCalculator.Compute(attacks, _ => me, GuildRaidAccess.WholeGuild, filter, bossOf);
@@ -223,7 +225,7 @@ public sealed class GuildRaidSummaryCalculatorTests
         var prime = Attack(new Hit("A", "prime", GuildRaidDifficulty.Legendary, 1) { EncounterType = GuildRaidEncounterType.SideBoss }, 2);
         var everything = new GuildRaidSummaryFilter(
             [new GuildRaidBossPick("boss", GuildRaidDifficulty.Legendary)], false,
-            GuildRaidEncounterFilter.All, GuildRaidDamageFilter.All, GuildRaidKillsFilter.Include);
+            GuildRaidEncounterFilter.All, GuildRaidDamageFilter.All, GuildRaidKillsFilter.Include, []);
 
         Assert.True(GuildRaidSummaryCalculator.Matches(bomb, everything));
         Assert.False(GuildRaidSummaryCalculator.Matches(bomb, everything with { Damage = GuildRaidDamageFilter.Battle }));
@@ -231,9 +233,9 @@ public sealed class GuildRaidSummaryCalculatorTests
         Assert.False(GuildRaidSummaryCalculator.Matches(prime, everything with { Encounters = GuildRaidEncounterFilter.Boss }));
         Assert.True(GuildRaidSummaryCalculator.Matches(prime, everything with { Encounters = GuildRaidEncounterFilter.Primes }));
         var bossOf = GuildRaidBosses.BossOf([bomb, kill, prime], null);
-        Assert.True(GuildRaidSummaryCalculator.Matcher(everything, bossOf)(prime));
+        Assert.True(GuildRaidSummaryCalculator.Matcher(everything, bossOf, _ => Guid.Empty)(prime));
         Assert.False(GuildRaidSummaryCalculator.Matcher(
-            everything with { Bosses = [new GuildRaidBossPick("boss", GuildRaidDifficulty.Mythic)] }, bossOf)(prime));
+            everything with { Bosses = [new GuildRaidBossPick("boss", GuildRaidDifficulty.Mythic)] }, bossOf, _ => Guid.Empty)(prime));
     }
 
     [Fact]
@@ -371,7 +373,7 @@ public sealed class GuildRaidSummaryCalculatorTests
         var bossOf = GuildRaidBosses.BossOf(attacks, null);
         var filter = new GuildRaidSummaryFilter(
             GuildRaidBosses.Automatic(attacks, bossOf), true,
-            GuildRaidEncounterFilter.All, GuildRaidDamageFilter.All, GuildRaidKillsFilter.Include);
+            GuildRaidEncounterFilter.All, GuildRaidDamageFilter.All, GuildRaidKillsFilter.Include, []);
         var me = new GuildRaidPlayerRef(Guid.NewGuid(), "A", true, false);
 
         var enemies = GuildRaidSummaryCalculator.Compute(attacks, _ => me, GuildRaidAccess.WholeGuild, filter, bossOf).Enemies!;
@@ -397,7 +399,7 @@ public sealed class GuildRaidSummaryCalculatorTests
         var bossOf = GuildRaidBosses.BossOf(attacks, null);
         var filter = new GuildRaidSummaryFilter(
             GuildRaidBosses.Automatic(attacks, bossOf), true,
-            GuildRaidEncounterFilter.Boss, GuildRaidDamageFilter.Battle, GuildRaidKillsFilter.Exclude);
+            GuildRaidEncounterFilter.Boss, GuildRaidDamageFilter.Battle, GuildRaidKillsFilter.Exclude, []);
         var a = new GuildRaidPlayerRef(Guid.NewGuid(), "A", true, false);
         var b = new GuildRaidPlayerRef(Guid.NewGuid(), "B", false, false);
         GuildRaidPlayerRef PlayerOf(GuildRaidAttack attack) => attack == attacks[1] ? b : a;
@@ -480,7 +482,7 @@ public sealed class GuildRaidSummaryCalculatorTests
         var other = new GuildRaidPlayerRef(Guid.NewGuid(), "B", false, false);
         var filter = new GuildRaidSummaryFilter(
             [new GuildRaidBossPick("boss", GuildRaidDifficulty.Legendary)], false,
-            GuildRaidEncounterFilter.Boss, GuildRaidDamageFilter.Battle, GuildRaidKillsFilter.Exclude);
+            GuildRaidEncounterFilter.Boss, GuildRaidDamageFilter.Battle, GuildRaidKillsFilter.Exclude, []);
         var bossOf = GuildRaidBosses.BossOf(attacks, null);
 
         var sections = GuildRaidSummaryCalculator.Compute(
@@ -516,7 +518,7 @@ public sealed class GuildRaidSummaryCalculatorTests
             attack => attack, attack => new GuildRaidPlayerRef(Guid.NewGuid(), $"P{attack.DamageDealt}", false, false));
         var filter = new GuildRaidSummaryFilter(
             [new GuildRaidBossPick("boss", GuildRaidDifficulty.Legendary)], false,
-            GuildRaidEncounterFilter.Boss, GuildRaidDamageFilter.Battle, GuildRaidKillsFilter.Exclude);
+            GuildRaidEncounterFilter.Boss, GuildRaidDamageFilter.Battle, GuildRaidKillsFilter.Exclude, []);
         var bossOf = GuildRaidBosses.BossOf(attacks, null);
         // Nobody here is the caller, so every hit is another player's.
         (bool Team, bool Name)[] TopHits(GuildRaidPrivacy? privacy, GuildRaidAccess access = GuildRaidAccess.OwnAndAggregates) =>
@@ -538,6 +540,76 @@ public sealed class GuildRaidSummaryCalculatorTests
         // 1 shows every team.
         Assert.Equal([(true, false), (true, false), (true, false)], TopHits(new GuildRaidPrivacy(1, false)));
         Assert.Equal(2, Comps(new GuildRaidPrivacy(1, false)));
+    }
+
+    [Fact]
+    public void ExcludingAPlayerMovesTheGuildAverageAndPi()
+    {
+        var attacks = new[]
+        {
+            Attack(new Hit("A", "boss", GuildRaidDifficulty.Legendary, 120), 0),
+            Attack(new Hit("A", "boss", GuildRaidDifficulty.Legendary, 80), 1),
+            Attack(new Hit("B", "boss", GuildRaidDifficulty.Legendary, 100), 2),
+            Attack(new Hit("C", "boss", GuildRaidDifficulty.Legendary, 40), 3),
+        };
+        string[] names = ["A", "A", "B", "C"];
+        var refs = names.Distinct().ToDictionary(
+            name => name, name => new GuildRaidPlayerRef(Guid.NewGuid(), name, false, false));
+        GuildRaidPlayerRef PlayerOf(GuildRaidAttack attack) => refs[names[Array.IndexOf(attacks, attack)]];
+        var bossOf = GuildRaidBosses.BossOf(attacks, null);
+        var filter = new GuildRaidSummaryFilter(
+            [new GuildRaidBossPick("boss", GuildRaidDifficulty.Legendary)], false,
+            GuildRaidEncounterFilter.Boss, GuildRaidDamageFilter.Battle, GuildRaidKillsFilter.Exclude, []);
+        double Pi(GuildRaidSummarySections sections, string name) =>
+            sections.Players!.Single(row => row.Player.Label == name).Pi!.Value;
+
+        var everyone = GuildRaidSummaryCalculator.Compute(attacks, PlayerOf, GuildRaidAccess.WholeGuild, filter, bossOf);
+        Assert.Equal(85.0, everyone.Enemies!.Single().AverageDamage, Tolerance);
+        Assert.Equal((120.0 / 85 + 80.0 / 85) / 2, Pi(everyone, "A"), Tolerance);
+
+        var withoutC = GuildRaidSummaryCalculator.Compute(
+            attacks, PlayerOf, GuildRaidAccess.WholeGuild, filter with { ExcludedPlayers = [refs["C"].PlayerId] }, bossOf);
+        Assert.Equal(100.0, withoutC.Enemies!.Single().AverageDamage, Tolerance);
+        Assert.Equal(1.0, Pi(withoutC, "A"), Tolerance);
+        Assert.Equal(1.0, Pi(withoutC, "B"), Tolerance);
+        Assert.DoesNotContain(withoutC.Players!, row => row.Player.Label == "C");
+        Assert.Equal((3, 100.0), (withoutC.Overall!.Hits!.Value, withoutC.Overall.AverageDamage));
+        // Season-wide sections ignore the exclusion.
+        Assert.Equal((4, 340L), (withoutC.Totals!.BattleHits, withoutC.Totals.BattleDamage));
+    }
+
+    [Fact]
+    public void PlayerRowsCountBombsOnThePickedBossesAndEncounters()
+    {
+        Hit Bomb(string unitSetId, int set = 0, int encounterIndex = 0) =>
+            new("A", unitSetId, GuildRaidDifficulty.Legendary, 5)
+            {
+                Set = set,
+                DamageType = GuildRaidDamageType.Bomb,
+                EncounterIndex = encounterIndex,
+                EncounterType = encounterIndex == 0 ? GuildRaidEncounterType.Boss : GuildRaidEncounterType.SideBoss,
+            };
+        var attacks = new[]
+        {
+            Attack(new Hit("A", "boss", GuildRaidDifficulty.Legendary, 100), 0),
+            Attack(new Hit("A", "boss", GuildRaidDifficulty.Legendary, 90), 1),
+            Attack(Bomb("boss"), 2),
+            Attack(Bomb("boss") with { RemainingHp = 0 }, 3),
+            Attack(Bomb("prime", encounterIndex: 1), 4),
+            // A bomb on a boss outside the pick.
+            Attack(new Hit("A", "other", GuildRaidDifficulty.Legendary, 100) { Set = 1 }, 5),
+            Attack(Bomb("other", set: 1), 6),
+        };
+        var me = new GuildRaidPlayerRef(Guid.NewGuid(), "A", true, false);
+        var bossOf = GuildRaidBosses.BossOf(attacks, null);
+        var filter = new GuildRaidSummaryFilter(
+            [new GuildRaidBossPick("boss", GuildRaidDifficulty.Legendary)], false,
+            GuildRaidEncounterFilter.All, GuildRaidDamageFilter.Battle, GuildRaidKillsFilter.Exclude, []);
+        GuildRaidPlayerFigures Row(GuildRaidSummaryFilter applied) =>
+            GuildRaidSummaryCalculator.Compute(attacks, _ => me, GuildRaidAccess.OwnAndAggregates, applied, bossOf).Players!.Single();
+
+        Assert.Equal((2, 3), (Row(filter).Hits, Row(filter).Bombs));
+        Assert.Equal(2, Row(filter with { Encounters = GuildRaidEncounterFilter.Boss }).Bombs);
     }
 
     private static GuildRaidAttack Attack(Hit hit, int index)
