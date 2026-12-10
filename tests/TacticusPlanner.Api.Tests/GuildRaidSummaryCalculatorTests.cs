@@ -576,6 +576,17 @@ public sealed class GuildRaidSummaryCalculatorTests
         Assert.Equal((3, 100.0), (withoutC.Overall!.Hits!.Value, withoutC.Overall.AverageDamage));
         // Season-wide sections ignore the exclusion.
         Assert.Equal((4, 340L), (withoutC.Totals!.BattleHits, withoutC.Totals.BattleDamage));
+
+        // Excluding everyone leaves no filtered figures, without failing on the empty set.
+        var nobody = GuildRaidSummaryCalculator.Compute(
+            attacks, PlayerOf, GuildRaidAccess.WholeGuild,
+            filter with { ExcludedPlayers = [.. refs.Values.Select(player => player.PlayerId)] }, bossOf);
+        Assert.Null(nobody.Overall);
+        Assert.Empty(nobody.Players!);
+        Assert.Empty(nobody.Enemies!);
+        Assert.Empty(nobody.Comps!);
+        Assert.Equal((4, 340L), (nobody.Totals!.BattleHits, nobody.Totals.BattleDamage));
+        Assert.Equivalent(everyone.Loops, nobody.Loops, strict: true);
     }
 
     [Fact]
