@@ -157,6 +157,83 @@ public sealed partial class GuildSyncService(
     }
 
     /// <summary>
+    /// Confirms the caller's own pending claim with a working Guild API key of their registered guild, even when the
+    /// guild already has a verified leader. The key must answer for a guild that is registered, and the fresh roster must
+    /// show the caller as Leader or Co-Leader. Saves the fresh roster like a sync, but never stores the key or changes
+    /// who configured it. A rejected claim stays rejected: only a verified leader can confirm it.
+    /// </summary>
+    public async Task<GuildSyncResult> ConfirmWithKeyAsync(
+        ProfileId callerProfileId,
+        TacticusUserId callerTacticusUserId,
+        string guildApiToken,
+        CancellationToken ct = default
+    )
+    {
+        if (!Guid.TryParse(callerTacticusUserId.Value, out var callerTacticusGuid))
+        {
+            return new GuildSyncResult.InvalidRequest("The configured Tacticus User ID is not valid.");
+        }
+
+        var (upstream, fetchFailure) = await FetchGuildAsync(guildApiToken, ct);
+        if (upstream is null)
+        {
+            return fetchFailure!;
+        }
+
+        var callerUpstreamMember = upstream.Members.FirstOrDefault(member => member.UserId == callerTacticusGuid);
+        var callerIsLeader = callerUpstreamMember?.Role
+            is TacticusApi.Models.Guild.GuildRole.LEADER or TacticusApi.Models.Guild.GuildRole.CO_LEADER;
+        if (callerUpstreamMember is null || (!callerIsLeader && !developmentSwitches.SkipLeaderCheck))
+        {
+            return new GuildSyncResult.CallerNotAuthorized(
+                "Only the guild's current Leader or Co-Leader can confirm themselves with its key."
+            );
+        }
+
+        if (!callerIsLeader)
+        {
+            LogLeaderCheckSkipped(logger, callerUpstreamMember.Role);
+        }
+
+        var tacticusGuildIdHash = TacticusGuildIdHash.FromNullable(hashService.ComputeHash(upstream.GuildId.ToString()));
+        var guild = await db.Guilds
+            .Include(entity => entity.Members)
+            .FirstOrDefaultAsync(entity => entity.TacticusGuildIdHash == tacticusGuildIdHash, ct);
+        if (guild is null)
+        {
+            return new GuildSyncResult.InvalidRequest(
+                "This key's guild is not registered in Planner yet. Register the guild with this key instead."
+            );
+        }
+
+        var callerId = TacticusUserId.From(callerTacticusGuid.ToString());
+        GuildMember? callerMember = null;
+        var failure = await SaveRosterAsync(guild, upstream, ct, beforeSave: saved =>
+        {
+            callerMember = saved.Members.First(member => member.TacticusUserId == callerId);
+            if (callerMember.ProfileId != callerProfileId)
+            {
+                return new GuildSyncResult.CallerNotAuthorized("Your account is not linked to this guild's roster.");
+            }
+
+            switch (GuildClaimEvaluator.StateOf(callerMember))
+            {
+                case GuildClaimState.Rejected:
+                    return new GuildSyncResult.ClaimRejected(
+                        "A confirmed leader rejected your claim. Only a confirmed Leader or Co-Leader can confirm you now."
+                    );
+                case GuildClaimState.Pending:
+                    GuildClaimEvaluator.Verify(callerMember, GuildClaimVerificationMethod.Key, timeProvider.GetUtcNow());
+                    break;
+            }
+
+            return null;
+        });
+
+        return failure ?? new GuildSyncResult.Success(guild, callerMember!, WasCreated: false);
+    }
+
+    /// <summary>
     /// Refreshes a registered guild's roster with its stored key, without a caller: members, roles, links and claims as
     /// a sync saves them. Saves nothing when the key now answers for another guild. Never replaces the key.
     /// </summary>
@@ -238,9 +315,12 @@ public sealed partial class GuildSyncService(
     }
 
     /// <summary>Upserts the roster, re-evaluates claims, saves, and records the players it saw.</summary>
-    /// <returns>A conflict, or <see langword="null"/> once saved.</returns>
+    /// <param name="beforeSave">Runs on the updated roster just before the save; a failure it returns drops every
+    /// change and is returned instead.</param>
+    /// <returns>A conflict or <paramref name="beforeSave"/>'s failure, or <see langword="null"/> once saved.</returns>
     private async Task<GuildSyncResult?> SaveRosterAsync(
-        Guild guild, TacticusApi.Models.Guild.Guild upstream, CancellationToken ct)
+        Guild guild, TacticusApi.Models.Guild.Guild upstream, CancellationToken ct,
+        Func<Guild, GuildSyncResult?>? beforeSave = null)
     {
         guild.Tag = upstream.GuildTag;
         guild.Name = upstream.Name;
@@ -252,6 +332,12 @@ public sealed partial class GuildSyncService(
         var now = timeProvider.GetUtcNow();
         guild.LastSyncAttemptedAt = now;
         guild.LastSyncSucceededAt = now;
+
+        if (beforeSave?.Invoke(guild) is { } refusal)
+        {
+            db.ChangeTracker.Clear();
+            return refusal;
+        }
 
         try
         {
@@ -488,5 +574,12 @@ public abstract record GuildSyncResult
     public sealed record VerificationRequired(string Message) : GuildSyncResult
     {
         public const string IssueCode = "guildVerificationRequired";
+    }
+
+    /// <summary>A verified leader rejected the caller's claim, so a key cannot confirm it — 403
+    /// <c>guildClaimRejected</c>.</summary>
+    public sealed record ClaimRejected(string Message) : GuildSyncResult
+    {
+        public const string IssueCode = "guildClaimRejected";
     }
 }

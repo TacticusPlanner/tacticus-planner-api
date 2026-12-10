@@ -5682,6 +5682,113 @@
         ]
       }
     },
+    "/api/v1/guild/claim/confirm-with-key": {
+      "post": {
+        "tags": [
+          "Guild"
+        ],
+        "summary": "Confirms the caller's own Leader or Co-Leader claim with a working Guild API key.",
+        "description": "Fetches the guild with the supplied key, which must answer for a registered guild whose fresh roster shows the caller as Leader or Co-Leader. Saves that roster like a sync and verifies the caller's pending claim. The guild's stored key and who configured it never change. An already verified claim stays verified.",
+        "operationId": "TacticusPlannerApiFeaturesGuildsConfirmGuildClaimWithKeyEndpoint",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ConfirmGuildClaimWithKeyRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "The guild, with the caller's claim verified.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/RegisteredGuildResponse"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Blank/invalid key, malformed upstream guild response, no Tacticus User ID configured, or the key's guild is not registered.",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiProblem"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "The request is missing required identity claims.",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiProblem"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "The caller is absent from the guild, below Co-Leader, or not linked to its roster; or guildClaimRejected: a verified leader rejected the caller's claim.",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiProblem"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "The authenticated account/profile has not been provisioned.",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiProblem"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "A database uniqueness or concurrency conflict.",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiProblem"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "The per-profile upstream-call limit for this endpoint is exhausted; see Retry-After.",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiProblem"
+                }
+              }
+            }
+          },
+          "503": {
+            "description": "The Tacticus API is currently unavailable.",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiProblem"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "JWTBearerAuth": [ ]
+          }
+        ]
+      }
+    },
     "/api/v1/guild/development/role": {
       "put": {
         "tags": [
@@ -10834,6 +10941,17 @@
           },
           "skipped": {
             "$ref": "#/components/schemas/IReadOnlyListOfGuid"
+          }
+        }
+      },
+      "ConfirmGuildClaimWithKeyRequest": {
+        "required": [
+          "guildApiToken"
+        ],
+        "type": "object",
+        "properties": {
+          "guildApiToken": {
+            "type": "string"
           }
         }
       },

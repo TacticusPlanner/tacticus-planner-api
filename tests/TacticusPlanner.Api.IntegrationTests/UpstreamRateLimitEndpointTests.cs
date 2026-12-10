@@ -12,6 +12,7 @@ public sealed class UpstreamRateLimitEndpointTests(PlannerApiFactory factory) : 
     private const string Sync = "/api/v1/guild/sync";
     private const string PlayerSync = "/api/v1/player-data/sync";
     private const string Integration = "/api/v1/account/tacticus-integration";
+    private const string ConfirmWithKey = "/api/v1/guild/claim/confirm-with-key";
 
     private static Task<HttpResponseMessage> PostAsync(HttpClient client, string path) =>
         client.PostAsync(path, null, TestContext.Current.CancellationToken);
@@ -105,6 +106,20 @@ public sealed class UpstreamRateLimitEndpointTests(PlannerApiFactory factory) : 
 
         Assert.Equal(HttpStatusCode.NotFound, (await PostAsync(client, Sync)).StatusCode);
         Assert.Equal(HttpStatusCode.TooManyRequests, (await PostAsync(client, Sync)).StatusCode);
+    }
+
+    [Fact]
+    public async Task KeyConfirmationUsesTheSlowPolicyInItsOwnBucket()
+    {
+        var ct = TestContext.Current.CancellationToken;
+        using var limited = factory.WithWebHostBuilder(builder => builder.UseSetting("RateLimiting:UpstreamSlowPerHour", "1"));
+        var client = limited.CreateClient();
+        client.DefaultRequestHeaders.Add(PlannerTestAuthenticationHandler.SubjectHeader, $"confirm-key-{Guid.NewGuid()}");
+        var body = new Features.Guilds.ConfirmGuildClaimWithKeyRequest("guild-token");
+
+        Assert.NotEqual(HttpStatusCode.TooManyRequests, (await client.PostAsJsonAsync(ConfirmWithKey, body, ct)).StatusCode);
+        Assert.Equal(HttpStatusCode.TooManyRequests, (await client.PostAsJsonAsync(ConfirmWithKey, body, ct)).StatusCode);
+        Assert.NotEqual(HttpStatusCode.TooManyRequests, (await PostAsync(client, Sync)).StatusCode);
     }
 
     [Fact]
