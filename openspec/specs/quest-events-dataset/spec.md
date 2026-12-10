@@ -64,7 +64,7 @@ Records SHALL be ordered by `featuredCharacterId` (ordinal). `tier` SHALL be the
 
 ### Requirement: Deploy slots follow the tier position rule
 
-`deploySlots` SHALL be each raw battle's `spawnpoints`: the number of units the player deploys, featured hero included, which is the number of player hexes in the battle's spawn set. A battle without a positive `spawnpoints` SHALL fail the build.
+`deploySlots` SHALL be the smaller of each raw battle's `spawnpoints` and the player (team 0) hexes in its board's spawn set: the number of units the player deploys, featured hero included. A battle without a positive `spawnpoints`, or whose spawn set is missing from its board or has no player hexes, SHALL fail the build.
 
 `spawnPointsSet` SHALL still be served unchanged; it names the board's spawn set, not the slot count.
 
@@ -82,6 +82,11 @@ Assumptions:
 
 - **WHEN** Parasite of Mortrex battle 6 is read
 - **THEN** its `deploySlots` is 4, the 4 player hexes of board `C3_35` spawn set 6
+
+#### Scenario: More slots than hexes
+
+- **WHEN** Parasite of Mortrex battle 15 is read (`spawnpoints` 5, board `Infested_SyncPvp_Arctic_05` spawn set 1 with 4 player hexes)
+- **THEN** its `deploySlots` is 4
 
 ### Requirement: Enemies are grouped and indexed like lre-battles
 
