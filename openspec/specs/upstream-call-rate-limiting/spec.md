@@ -73,3 +73,13 @@ A request rejected with 429 SHALL NOT update any "last attempted" or "last succe
 - **GIVEN** a profile whose `player-sync` limit is exhausted and whose last sync attempt was at T
 - **WHEN** it issues another `POST tacticus-integration/player-sync`
 - **THEN** the response is 429 and the stored last-attempt time remains T
+
+### Requirement: Key confirmation is limited like registration
+
+`POST guild/claim/confirm-with-key` SHALL use the `upstream-slow` policy, in its own bucket.
+
+#### Scenario: Confirmation attempts exceeded
+
+- **GIVEN** a profile has used its `upstream-slow` quota for `POST guild/claim/confirm-with-key` in the current window
+- **WHEN** it sends another
+- **THEN** the response is 429 `rateLimited` and no upstream call is made
