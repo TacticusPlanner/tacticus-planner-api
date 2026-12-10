@@ -420,12 +420,16 @@ internal static partial class GameCatalogDenormalizer
     /// <summary>
     /// Reads the datamine <c>linearHeroEvent.json</c> into one Quest Event per featured hero, with the enemy faction
     /// from <c>trackingAdditionalData</c>, each battle's upgrade drop from <c>loot.chanceOf</c>, its enemies from
-    /// the <c>"npcId:progressionIndex"</c> strings, and the token bank and score points of the event.
+    /// the <c>"npcId:progressionIndex"</c> strings, and the token bank and score points of the event. With
+    /// <paramref name="loadBoard"/>, a battle's deploy slots are capped at its board's player deploy hexes: the
+    /// datamine's <c>spawnpoints</c> can name more slots than the board has hexes (Parasite of Mortrex battle 15: 5
+    /// slots, 4 hexes), and no more units can deploy than there are hexes.
     /// </summary>
     /// <exception cref="InvalidOperationException">A battle, the token bank or the score points cannot be read.</exception>
     public static IReadOnlyList<GameCatalogRawQuestEvent> ReadDatamineQuestEvents(
         IReadOnlyList<DatamineLinearHeroEvent> events,
-        IReadOnlyDictionary<string, JsonElement>? realMoneyProducts = null) =>
+        IReadOnlyDictionary<string, JsonElement>? realMoneyProducts = null,
+        Func<string, DatamineBoard>? loadBoard = null) =>
         events.Select(quest => new GameCatalogRawQuestEvent(
             quest.UnitId,
             quest.AllowedFactions,
@@ -433,7 +437,7 @@ internal static partial class GameCatalogDenormalizer
             quest.Tiers
                 .Select(tier => new GameCatalogRawQuestTier(
                     tier.Index,
-                    tier.Battles.Select(battle => ReadQuestBattle(quest.UnitId, battle)).ToArray()))
+                    tier.Battles.Select(battle => ReadQuestBattle(quest.UnitId, battle, loadBoard)).ToArray()))
                 .ToArray(),
             ReadQuestTokens(quest),
             quest.ScorePoints is { PointsPerStar: > 0, MaxPointsForLightningVictory: >= 0 } scorePoints
@@ -494,7 +498,7 @@ internal static partial class GameCatalogDenormalizer
     }
 
     private static GameCatalogRawQuestBattle ReadQuestBattle(
-        string unitId, DatamineLinearHeroBattle battle)
+        string unitId, DatamineLinearHeroBattle battle, Func<string, DatamineBoard>? loadBoard)
     {
         var drop = QuestChanceOfRegex().Match(battle.Loot.ChanceOf ?? string.Empty);
         if (!drop.Success)
@@ -511,7 +515,9 @@ internal static partial class GameCatalogDenormalizer
             battle.BattleNr,
             battle.BoardId,
             battle.SpawnPointsSet,
-            battle.Spawnpoints,
+            loadBoard is null
+                ? battle.Spawnpoints
+                : Math.Min(battle.Spawnpoints, QuestDeployHexes(unitId, battle, loadBoard(battle.BoardId))),
             battle.LightningVictory,
             new GameCatalogRawQuestLoot(new GameCatalogRawQuestLootReward(
                 drop.Groups[1].Value,
@@ -529,6 +535,23 @@ internal static partial class GameCatalogDenormalizer
                             : throw QuestError(unitId, $"battle {battle.BattleNr} enemy '{enemy}' has no whole progression index"));
             }).ToArray(),
             battle.Objectives);
+    }
+
+    // The player's (team 0) spawn points in the battle's spawn point set.
+    private static int QuestDeployHexes(string unitId, DatamineLinearHeroBattle battle, DatamineBoard board)
+    {
+        var sets = board.Board?.SpawnPointSets;
+        if (sets is null || battle.SpawnPointsSet < 0 || battle.SpawnPointsSet >= sets.Count)
+        {
+            throw QuestError(unitId, $"battle {battle.BattleNr} spawn point set {battle.SpawnPointsSet} is not on board '{battle.BoardId}'");
+        }
+
+        var hexes = sets[battle.SpawnPointsSet].SpawnPointGroups?
+            .Where(group => group.TeamWithPlayerIndex == 0)
+            .Sum(group => group.SpawnPoints?.Count ?? 0) ?? 0;
+        return hexes > 0
+            ? hexes
+            : throw QuestError(unitId, $"battle {battle.BattleNr} has no player deploy hexes on board '{battle.BoardId}'");
     }
 
     private static InvalidOperationException QuestError(string unitId, string detail) =>
