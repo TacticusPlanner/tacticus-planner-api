@@ -151,7 +151,7 @@
     },
     {
       key: quest-events,
-      hash: 79a4a6b73cd6490e2c178f5cbad56ee1634cabdeebab8ecef44fb154897d7b1a,
+      hash: 10b3106113bac446aff6dda9f74fdf2fae367b90eeb69ee7a150f080b624c0e0,
       url: /api/v1/game-catalog/quest-events/{envelopeHash}
     },
     {

@@ -65,8 +65,9 @@ public sealed class QuestEventsDenormalizerTests
 
         Assert.Equal([3, 4, 5, 3, 4, 5, 3, 3, 3, 4, 5, 3, 4, 5, 5, 5, 5], battles.Select(battle => battle.DeploySlots));
         Assert.Equal([1, 2, 3, 4, 5], battles.Where(battle => battle.Tier == "Rare").Select(battle => battle.TierPosition));
-        // Parasite of Mortrex differs from the tier-position pattern: battle 6 deploys 4 (its board has 4 player hexes).
-        Assert.Equal([3, 4, 4, 3, 4, 4, 3, 3, 3, 4, 4, 3, 4, 4, 5, 4, 4], Quest("tyranParasite").Battles.Select(battle => battle.DeploySlots));
+        // Parasite of Mortrex differs from the tier-position pattern: battle 6 deploys 4 (its board has 4 player hexes),
+        // and battle 15 too: its spawnpoints say 5, but slots are capped at its board's 4 player hexes.
+        Assert.Equal([3, 4, 4, 3, 4, 4, 3, 3, 3, 4, 4, 3, 4, 4, 4, 4, 4], Quest("tyranParasite").Battles.Select(battle => battle.DeploySlots));
         Assert.All(Quest("orksWeirdboy").Battles, battle => Assert.Equal(3, battle.DeploySlots));
     }
 
