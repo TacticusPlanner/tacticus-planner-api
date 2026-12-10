@@ -8287,6 +8287,110 @@
         ]
       }
     },
+    "/api/v1/link/sync": {
+      "get": {
+        "tags": [
+          "Link"
+        ],
+        "summary": "Gets the current profile's last Tacticus Planner Link sync.",
+        "operationId": "TacticusPlannerApiFeaturesLinkSyncGetLinkSyncEndpoint",
+        "responses": {
+          "204": {
+            "description": "The profile never synced."
+          },
+          "401": {
+            "description": "Unauthorized",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiProblem"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Forbidden",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiProblem"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "JWTBearerAuth": [ ]
+          }
+        ]
+      },
+      "post": {
+        "tags": [
+          "Link"
+        ],
+        "summary": "Writes the parsed sections of the player's game file into the manual overrides.",
+        "description": "For each section sent, replaces the override records it covers: Incursion stars of each MoW in the section, battle progress of the regular campaigns in the section, and the Onslaught position of each alliance in the section. A section whose hash matches the last sync, or that comes from an older file, writes nothing.",
+        "operationId": "TacticusPlannerApiFeaturesLinkSyncLinkSyncEndpoint",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/LinkSyncRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "Success",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/LinkSyncResponse"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Bad Request",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiProblem"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Unauthorized",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiProblem"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Forbidden",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiProblem"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "JWTBearerAuth": [ ]
+          }
+        ]
+      }
+    },
     "/api/v1/me/roster-snapshots": {
       "post": {
         "tags": [
@@ -22303,6 +22407,42 @@
           "$ref": "#/components/schemas/LegendaryEventTeamRunDepthResponse"
         }
       },
+      "IReadOnlyListOfLinkCampaignBattle": {
+        "type": "array",
+        "items": {
+          "$ref": "#/components/schemas/LinkCampaignBattle"
+        }
+      },
+      "IReadOnlyListOfLinkCampaignGroup": {
+        "type": "array",
+        "items": {
+          "$ref": "#/components/schemas/LinkCampaignGroup"
+        }
+      },
+      "IReadOnlyListOfLinkIncursionLevel": {
+        "type": "array",
+        "items": {
+          "$ref": "#/components/schemas/LinkIncursionLevel"
+        }
+      },
+      "IReadOnlyListOfLinkIncursionMow": {
+        "type": "array",
+        "items": {
+          "$ref": "#/components/schemas/LinkIncursionMow"
+        }
+      },
+      "IReadOnlyListOfLinkIncursionTier": {
+        "type": "array",
+        "items": {
+          "$ref": "#/components/schemas/LinkIncursionTier"
+        }
+      },
+      "IReadOnlyListOfLinkOnslaughtAlliance": {
+        "type": "array",
+        "items": {
+          "$ref": "#/components/schemas/LinkOnslaughtAlliance"
+        }
+      },
       "IReadOnlyListOfPersonalRosterSnapshotResponse": {
         "type": "array",
         "items": {
@@ -22873,6 +23013,307 @@
         "type": "array",
         "items": {
           "$ref": "#/components/schemas/LegendaryEventTilePart"
+        }
+      },
+      "LinkCampaignBattle": {
+        "required": [
+          "battleIndex",
+          "stars",
+          "lightningVictory"
+        ],
+        "type": "object",
+        "properties": {
+          "battleIndex": {
+            "type": "integer",
+            "format": "int32"
+          },
+          "stars": {
+            "type": "integer",
+            "format": "int32"
+          },
+          "lightningVictory": {
+            "type": "boolean"
+          }
+        }
+      },
+      "LinkCampaignGroup": {
+        "required": [
+          "groupId",
+          "battles"
+        ],
+        "type": "object",
+        "properties": {
+          "groupId": {
+            "type": "string"
+          },
+          "battles": {
+            "$ref": "#/components/schemas/IReadOnlyListOfLinkCampaignBattle"
+          }
+        }
+      },
+      "LinkCampaignsSection": {
+        "required": [
+          "hash",
+          "groups"
+        ],
+        "type": "object",
+        "properties": {
+          "hash": {
+            "type": "string"
+          },
+          "groups": {
+            "$ref": "#/components/schemas/IReadOnlyListOfLinkCampaignGroup"
+          }
+        }
+      },
+      "LinkIncursionLevel": {
+        "required": [
+          "nodeIndex",
+          "stars"
+        ],
+        "type": "object",
+        "properties": {
+          "nodeIndex": {
+            "type": "integer",
+            "format": "int32"
+          },
+          "stars": {
+            "type": "integer",
+            "format": "int32"
+          }
+        }
+      },
+      "LinkIncursionMow": {
+        "required": [
+          "mowId",
+          "tiers"
+        ],
+        "type": "object",
+        "properties": {
+          "mowId": {
+            "type": "string"
+          },
+          "tiers": {
+            "$ref": "#/components/schemas/IReadOnlyListOfLinkIncursionTier"
+          }
+        }
+      },
+      "LinkIncursionSection": {
+        "required": [
+          "hash",
+          "mows"
+        ],
+        "type": "object",
+        "properties": {
+          "hash": {
+            "type": "string"
+          },
+          "mows": {
+            "$ref": "#/components/schemas/IReadOnlyListOfLinkIncursionMow"
+          }
+        }
+      },
+      "LinkIncursionTier": {
+        "required": [
+          "tierIndex",
+          "levels"
+        ],
+        "type": "object",
+        "properties": {
+          "tierIndex": {
+            "type": "integer",
+            "format": "int32"
+          },
+          "levels": {
+            "$ref": "#/components/schemas/IReadOnlyListOfLinkIncursionLevel"
+          }
+        }
+      },
+      "LinkOnslaughtAlliance": {
+        "required": [
+          "alliance",
+          "highestUnlockedTier"
+        ],
+        "type": "object",
+        "properties": {
+          "alliance": {
+            "type": "string"
+          },
+          "highestUnlockedTier": {
+            "type": "integer",
+            "format": "int32"
+          }
+        }
+      },
+      "LinkOnslaughtSection": {
+        "required": [
+          "hash",
+          "alliances"
+        ],
+        "type": "object",
+        "properties": {
+          "hash": {
+            "type": "string"
+          },
+          "alliances": {
+            "$ref": "#/components/schemas/IReadOnlyListOfLinkOnslaughtAlliance"
+          }
+        }
+      },
+      "LinkSyncRequest": {
+        "required": [
+          "contractVersion",
+          "source",
+          "linkVersion",
+          "fileWrittenAt",
+          "sections"
+        ],
+        "type": "object",
+        "properties": {
+          "contractVersion": {
+            "type": "integer",
+            "format": "int32"
+          },
+          "source": {
+            "type": "string"
+          },
+          "linkVersion": {
+            "maxLength": 32,
+            "minLength": 0,
+            "type": [
+              "null",
+              "string"
+            ]
+          },
+          "fileWrittenAt": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "sections": {
+            "$ref": "#/components/schemas/LinkSyncSections"
+          }
+        }
+      },
+      "LinkSyncResponse": {
+        "required": [
+          "syncedAt",
+          "revision",
+          "sections"
+        ],
+        "type": "object",
+        "properties": {
+          "syncedAt": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "revision": {
+            "type": "integer",
+            "format": "int64"
+          },
+          "sections": {
+            "$ref": "#/components/schemas/LinkSyncSectionResults"
+          }
+        }
+      },
+      "LinkSyncSectionResult": {
+        "required": [
+          "status",
+          "written",
+          "skipped"
+        ],
+        "type": "object",
+        "properties": {
+          "status": {
+            "type": "string"
+          },
+          "written": {
+            "type": "integer",
+            "format": "int32"
+          },
+          "skipped": {
+            "type": "integer",
+            "format": "int32"
+          }
+        }
+      },
+      "LinkSyncSectionResults": {
+        "required": [
+          "incursion",
+          "campaigns",
+          "onslaught"
+        ],
+        "type": "object",
+        "properties": {
+          "incursion": {
+            "oneOf": [
+              {
+                "type": "null"
+              },
+              {
+                "$ref": "#/components/schemas/LinkSyncSectionResult"
+              }
+            ]
+          },
+          "campaigns": {
+            "oneOf": [
+              {
+                "type": "null"
+              },
+              {
+                "$ref": "#/components/schemas/LinkSyncSectionResult"
+              }
+            ]
+          },
+          "onslaught": {
+            "oneOf": [
+              {
+                "type": "null"
+              },
+              {
+                "$ref": "#/components/schemas/LinkSyncSectionResult"
+              }
+            ]
+          }
+        }
+      },
+      "LinkSyncSections": {
+        "required": [
+          "incursion",
+          "campaigns",
+          "onslaught"
+        ],
+        "type": "object",
+        "properties": {
+          "incursion": {
+            "oneOf": [
+              {
+                "type": "null"
+              },
+              {
+                "$ref": "#/components/schemas/LinkIncursionSection"
+              }
+            ]
+          },
+          "campaigns": {
+            "oneOf": [
+              {
+                "type": "null"
+              },
+              {
+                "$ref": "#/components/schemas/LinkCampaignsSection"
+              }
+            ]
+          },
+          "onslaught": {
+            "oneOf": [
+              {
+                "type": "null"
+              },
+              {
+                "$ref": "#/components/schemas/LinkOnslaughtSection"
+              }
+            ]
+          }
         }
       },
       "ListGoalsResponse": {

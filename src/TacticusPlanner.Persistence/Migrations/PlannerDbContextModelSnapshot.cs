@@ -824,6 +824,45 @@ namespace TacticusPlanner.Persistence.Migrations
                     b.ToTable("legendary_event_run_records", (string)null);
                 });
 
+            modelBuilder.Entity("TacticusPlanner.Domain.PlayerData.LinkSyncState", b =>
+                {
+                    b.Property<Guid>("Id")
+                        .HasColumnType("uuid")
+                        .HasColumnName("id");
+
+                    b.Property<DateTimeOffset>("CreatedAt")
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("created_at");
+
+                    b.Property<DateTimeOffset>("FileWrittenAt")
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("file_written_at");
+
+                    b.Property<string>("LinkVersion")
+                        .HasMaxLength(32)
+                        .HasColumnType("character varying(32)")
+                        .HasColumnName("link_version");
+
+                    b.Property<string>("Source")
+                        .IsRequired()
+                        .HasMaxLength(16)
+                        .HasColumnType("character varying(16)")
+                        .HasColumnName("source");
+
+                    b.Property<DateTimeOffset>("SyncedAt")
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("synced_at");
+
+                    b.Property<DateTimeOffset>("UpdatedAt")
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("updated_at");
+
+                    b.HasKey("Id")
+                        .HasName("pk_link_sync_states");
+
+                    b.ToTable("link_sync_states", (string)null);
+                });
+
             modelBuilder.Entity("TacticusPlanner.Domain.PlayerData.PlayerDataOverride", b =>
                 {
                     b.Property<Guid>("Id")
@@ -2548,6 +2587,49 @@ namespace TacticusPlanner.Persistence.Migrations
                         .IsRequired();
 
                     b.Navigation("Teams");
+                });
+
+            modelBuilder.Entity("TacticusPlanner.Domain.PlayerData.LinkSyncState", b =>
+                {
+                    b.HasOne("TacticusPlanner.Domain.Profiles.Profile", null)
+                        .WithOne()
+                        .HasForeignKey("TacticusPlanner.Domain.PlayerData.LinkSyncState", "Id")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired()
+                        .HasConstraintName("fk_link_sync_states_profiles_id");
+
+                    b.OwnsMany("TacticusPlanner.Domain.PlayerData.LinkSyncSectionRecord", "Sections", b1 =>
+                        {
+                            b1.Property<Guid>("LinkSyncStateId");
+
+                            b1.Property<int>("__synthesizedOrdinal")
+                                .ValueGeneratedOnAdd();
+
+                            b1.Property<DateTimeOffset>("FileWrittenAt");
+
+                            b1.Property<string>("Hash")
+                                .IsRequired();
+
+                            b1.Property<string>("Name")
+                                .IsRequired();
+
+                            b1.Property<DateTimeOffset>("SyncedAt");
+
+                            b1.HasKey("LinkSyncStateId", "__synthesizedOrdinal")
+                                .HasName("pk_link_sync_states");
+
+                            b1.ToTable("link_sync_states");
+
+                            b1
+                                .ToJson("sections")
+                                .HasColumnType("jsonb");
+
+                            b1.WithOwner()
+                                .HasForeignKey("LinkSyncStateId")
+                                .HasConstraintName("fk_link_sync_states_link_sync_states_link_sync_state_id");
+                        });
+
+                    b.Navigation("Sections");
                 });
 
             modelBuilder.Entity("TacticusPlanner.Domain.PlayerData.PlayerDataOverride", b =>
