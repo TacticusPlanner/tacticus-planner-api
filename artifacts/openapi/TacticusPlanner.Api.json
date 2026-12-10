@@ -8295,6 +8295,16 @@
         "summary": "Gets the current profile's last Tacticus Planner Link sync.",
         "operationId": "TacticusPlannerApiFeaturesLinkSyncGetLinkSyncEndpoint",
         "responses": {
+          "200": {
+            "description": "The last sync and the sections it wrote.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/LinkSyncStateResponse"
+                }
+              }
+            }
+          },
           "204": {
             "description": "The profile never synced."
           },
@@ -8344,7 +8354,7 @@
         },
         "responses": {
           "200": {
-            "description": "Success",
+            "description": "What each section did.",
             "content": {
               "application/json": {
                 "schema": {
@@ -8375,6 +8385,16 @@
           },
           "403": {
             "description": "Forbidden",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiProblem"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "The overrides kept changing during the sync; send it again.",
             "content": {
               "application/problem+json": {
                 "schema": {
@@ -22443,6 +22463,12 @@
           "$ref": "#/components/schemas/LinkOnslaughtAlliance"
         }
       },
+      "IReadOnlyListOfLinkSyncSectionStateResponse": {
+        "type": "array",
+        "items": {
+          "$ref": "#/components/schemas/LinkSyncSectionStateResponse"
+        }
+      },
       "IReadOnlyListOfPersonalRosterSnapshotResponse": {
         "type": "array",
         "items": {
@@ -23313,6 +23339,63 @@
                 "$ref": "#/components/schemas/LinkOnslaughtSection"
               }
             ]
+          }
+        }
+      },
+      "LinkSyncSectionStateResponse": {
+        "required": [
+          "name",
+          "hash",
+          "fileWrittenAt",
+          "syncedAt"
+        ],
+        "type": "object",
+        "properties": {
+          "name": {
+            "type": "string"
+          },
+          "hash": {
+            "type": "string"
+          },
+          "fileWrittenAt": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "syncedAt": {
+            "type": "string",
+            "format": "date-time"
+          }
+        }
+      },
+      "LinkSyncStateResponse": {
+        "required": [
+          "syncedAt",
+          "source",
+          "linkVersion",
+          "fileWrittenAt",
+          "sections"
+        ],
+        "type": "object",
+        "properties": {
+          "syncedAt": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "source": {
+            "type": "string"
+          },
+          "linkVersion": {
+            "type": [
+              "null",
+              "string"
+            ]
+          },
+          "fileWrittenAt": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "sections": {
+            "$ref": "#/components/schemas/IReadOnlyListOfLinkSyncSectionStateResponse"
           }
         }
       },

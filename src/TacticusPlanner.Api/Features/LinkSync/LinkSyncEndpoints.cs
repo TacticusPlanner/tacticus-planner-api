@@ -18,6 +18,7 @@ public sealed class GetLinkSyncEndpoint : EndpointWithoutRequest<LinkSyncStateRe
         Summary(summary =>
         {
             summary.Summary = "Gets the current profile's last Tacticus Planner Link sync.";
+            summary.Response<LinkSyncStateResponse>(StatusCodes.Status200OK, "The last sync and the sections it wrote.");
             summary.Response(StatusCodes.Status204NoContent, "The profile never synced.");
         });
     }
@@ -58,6 +59,8 @@ public sealed class LinkSyncEndpoint : Endpoint<LinkSyncRequest, LinkSyncRespons
                 + "of each MoW in the section, battle progress of the regular campaigns in the section, and the "
                 + "Onslaught position of each alliance in the section. A section whose hash matches the last sync, "
                 + "or that comes from an older file, writes nothing.";
+            summary.Response<LinkSyncResponse>(StatusCodes.Status200OK, "What each section did.");
+            summary.Response(StatusCodes.Status409Conflict, "The overrides kept changing during the sync; send it again.");
         });
     }
 
