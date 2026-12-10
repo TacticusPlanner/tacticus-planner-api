@@ -27,6 +27,10 @@ public sealed class GuildMemberVerificationTests(PlannerApiFactory factory) : IC
         Assert.Equal((GuildClaimStatus.Verified, true, 2), (leader.CallerClaimState, leader.CanManageMembers, leader.PendingClaimCount));
         var member = await GuildOfAsync(guild.Members[1].Client);
         Assert.Equal((GuildClaimStatus.Pending, false, 0), (member.CallerClaimState, member.CanManageMembers, member.PendingClaimCount));
+        // The pending Co-Leader isn't listed: only verified leaders can confirm the waiting member.
+        var leaderMemberId = member.Members.Single(summary => summary.Role == Domain.Guilds.GuildRole.Leader).GuildMemberId;
+        Assert.Equal([leaderMemberId], member.ConfirmedLeaderMemberIds);
+        Assert.Equal([leaderMemberId], leader.ConfirmedLeaderMemberIds);
 
         var refused = await guild.Members[0].Client.GetAsync(PlayersPath, Ct);
         await AssertProblemAsync(refused, HttpStatusCode.Forbidden, "guildVerificationRequired");
