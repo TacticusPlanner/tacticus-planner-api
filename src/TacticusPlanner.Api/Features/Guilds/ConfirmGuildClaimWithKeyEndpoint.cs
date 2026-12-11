@@ -1,6 +1,7 @@
 using FastEndpoints;
 using Microsoft.EntityFrameworkCore;
 using TacticusPlanner.Api.Features.Auth;
+using TacticusPlanner.Api.Features.TacticusIntegration;
 using TacticusPlanner.Api.Features.UpstreamRateLimiting;
 using TacticusPlanner.Api.Http;
 using TacticusPlanner.Persistence;
@@ -40,6 +41,7 @@ public sealed class ConfirmGuildClaimWithKeyEndpoint : Endpoint<ConfirmGuildClai
             );
             summary.Response(StatusCodes.Status404NotFound, "The authenticated account/profile has not been provisioned.");
             summary.Response(StatusCodes.Status409Conflict, "A database uniqueness or concurrency conflict.");
+            summary.Response(TacticusApiKeyRejection.StatusCode, TacticusApiKeyRejection.ResponseDescription);
             summary.Response(StatusCodes.Status503ServiceUnavailable, "The Tacticus API is currently unavailable.");
         });
     }

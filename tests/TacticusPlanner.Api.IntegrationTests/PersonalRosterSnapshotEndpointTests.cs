@@ -68,6 +68,19 @@ public sealed class PersonalRosterSnapshotEndpointTests(PlannerApiFactory factor
     }
 
     [Fact]
+    public async Task AKeyTacticusRefusesCreatesNothingAndSaysSo()
+    {
+        var (client, token, _) = await CreateSyncingClientAsync();
+        factory.TacticusApi.ConfigurePlayerRejection(token, HttpStatusCode.Forbidden);
+
+        var response = await PostAsync(client, Url, "Refused");
+
+        Assert.Equal(HttpStatusCode.UnprocessableEntity, response.StatusCode);
+        Assert.Equal(TacticusApiKeyRejection.IssueCode, (await response.ReadProblemAsync())["issueCode"]!.GetValue<string>());
+        Assert.Empty((await ListAsync(client)).Items);
+    }
+
+    [Fact]
     public async Task TheFallbackCopiesTheLastSyncWithoutCallingUpstream()
     {
         var (client, token, profileId) = await CreateSyncingClientAsync();

@@ -239,6 +239,14 @@ internal sealed class FakeTacticusApi : ITacticusApi
     /// handler's timeout surfaces through Refit.</summary>
     public void ConfigurePlayerTimeout(string personalApiToken) => timingOutPlayers[personalApiToken] = true;
 
+    private readonly ConcurrentDictionary<string, HttpStatusCode> PlayerRejectionsByToken = new();
+
+    /// <summary>Makes every later <see cref="GetPlayerAsync"/> call for the token throw a Refit
+    /// <see cref="ApiException"/> with <paramref name="statusCode"/>, as Tacticus does for a key it no longer
+    /// accepts (403) after the key was saved.</summary>
+    public void ConfigurePlayerRejection(string personalApiToken, HttpStatusCode statusCode) =>
+        PlayerRejectionsByToken[personalApiToken] = statusCode;
+
     // Refit wraps every failure before a response arrives (connection error, timeout) in ApiRequestException,
     // which is not an ApiException.
     private static ApiRequestException TransportFailure(Exception inner) =>
@@ -248,6 +256,8 @@ internal sealed class FakeTacticusApi : ITacticusApi
     {
         if (timingOutPlayers.ContainsKey(personalApiToken))
             throw TransportFailure(new TimeoutRejectedException("Simulated Tacticus API timeout."));
+        if (PlayerRejectionsByToken.TryGetValue(personalApiToken, out var rejection))
+            throw await CreateGuildApiExceptionAsync(rejection);
 
         var response = ResolvePlayerResponse(personalApiToken);
         if (playerHolds.TryRemove(personalApiToken, out var hold))

@@ -51,6 +51,41 @@ public sealed class PlayerDataSyncEndpointTests(PlannerApiFactory factory) : ICl
         Assert.Equal(HttpStatusCode.BadRequest, response.StatusCode);
     }
 
+    [Theory]
+    [InlineData(HttpStatusCode.Forbidden)]
+    [InlineData(HttpStatusCode.Unauthorized)]
+    public async Task AKeyTacticusRefusesIsUnprocessableWithItsIssueCode(HttpStatusCode upstream)
+    {
+        var ct = TestContext.Current.CancellationToken;
+        var client = await CreateProvisionedClientAsync();
+        var key = $"refused-key-{Guid.NewGuid()}";
+        factory.TacticusApi.ConfigurePlayerResponse(key, FakeTacticusApi.BuildPlayerResponse());
+        await ConfigureTacticusKeyAsync(client, key);
+        factory.TacticusApi.ConfigurePlayerRejection(key, upstream);
+
+        var response = await client.PostAsync("/api/v1/player-data/sync", content: null, ct);
+
+        Assert.Equal(HttpStatusCode.UnprocessableEntity, response.StatusCode);
+        var problem = await response.ReadProblemAsync();
+        Assert.Equal(TacticusApiKeyRejection.IssueCode, problem["issueCode"]!.GetValue<string>());
+        Assert.Contains("Player scope", problem["detail"]!.GetValue<string>(), StringComparison.Ordinal);
+    }
+
+    [Fact]
+    public async Task AnUpstreamBadRequestStaysABadRequest()
+    {
+        var ct = TestContext.Current.CancellationToken;
+        var client = await CreateProvisionedClientAsync();
+        var key = $"bad-request-key-{Guid.NewGuid()}";
+        factory.TacticusApi.ConfigurePlayerResponse(key, FakeTacticusApi.BuildPlayerResponse());
+        await ConfigureTacticusKeyAsync(client, key);
+        factory.TacticusApi.ConfigurePlayerRejection(key, HttpStatusCode.BadRequest);
+
+        var response = await client.PostAsync("/api/v1/player-data/sync", content: null, ct);
+
+        Assert.Equal(HttpStatusCode.BadRequest, response.StatusCode);
+    }
+
     [Fact]
     public async Task SuccessfulSyncReturnsAManifestWithEveryChunk()
     {

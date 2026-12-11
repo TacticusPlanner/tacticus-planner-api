@@ -1,6 +1,7 @@
 using FastEndpoints;
 using Microsoft.EntityFrameworkCore;
 using TacticusPlanner.Api.Features.Auth;
+using TacticusPlanner.Api.Features.TacticusIntegration;
 using TacticusPlanner.Api.Features.UpstreamRateLimiting;
 using TacticusPlanner.Api.Http;
 using TacticusPlanner.Domain.Guilds;
@@ -54,6 +55,7 @@ public sealed class PurgeGuildEndpoint : EndpointWithoutRequest
                 StatusCodes.Status409Conflict,
                 "A database uniqueness conflict while refreshing the roster."
             );
+            summary.Response(TacticusApiKeyRejection.StatusCode, TacticusApiKeyRejection.ResponseDescription);
             summary.Response(StatusCodes.Status503ServiceUnavailable, "The Tacticus API is currently unavailable.");
         });
     }

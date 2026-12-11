@@ -74,6 +74,7 @@ public sealed class TelemetryNoiseProcessorTests
     [InlineData(401)]
     [InlineData(404)]
     [InlineData(409)]
+    [InlineData(422)]
     [InlineData(429)]
     [InlineData(499)]
     public void ExpectedClientErrorsAreExportedAsSuccessfulRequests(int statusCode)

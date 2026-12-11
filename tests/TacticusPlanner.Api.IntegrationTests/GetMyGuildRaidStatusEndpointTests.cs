@@ -282,7 +282,7 @@ public sealed class GetMyGuildRaidStatusEndpointTests(PlannerApiFactory factory)
     }
 
     [Fact]
-    public async Task RejectedCredentialAfterCooldownReturnsBadGatewayAndDoesNotServeStale()
+    public async Task RejectedCredentialAfterCooldownIsUnprocessableAndDoesNotServeStale()
     {
         var ready = await RegisterAsync();
         factory.TacticusApi.ConfigureGuildRaidResponse(ready.Token, BuildActiveResponse());
@@ -290,7 +290,7 @@ public sealed class GetMyGuildRaidStatusEndpointTests(PlannerApiFactory factory)
         await ExpireCooldownAsync(ready.Tag);
         factory.TacticusApi.ConfigureGuildRaidRejection(ready.Token, HttpStatusCode.Unauthorized);
 
-        Assert.Equal(HttpStatusCode.BadGateway, (await ready.Client.PostAsync(
+        Assert.Equal(HttpStatusCode.UnprocessableEntity, (await ready.Client.PostAsync(
             RefreshPath, null, TestContext.Current.CancellationToken)).StatusCode);
     }
 
@@ -302,7 +302,7 @@ public sealed class GetMyGuildRaidStatusEndpointTests(PlannerApiFactory factory)
         factory.TacticusApi.ConfigureGuildRaidRejection(ready.Token, HttpStatusCode.Forbidden);
 
         var rejected = await ready.Client.PostAsync(RefreshPath, null, ct);
-        Assert.Equal(HttpStatusCode.BadGateway, rejected.StatusCode);
+        Assert.Equal(HttpStatusCode.UnprocessableEntity, rejected.StatusCode);
         var problem = await rejected.Content.ReadFromJsonAsync<JsonElement>(ct);
         Assert.Equal(GuildRaidRefreshResult.TokenRejectedIssueCode, problem.GetProperty("issueCode").GetString());
 

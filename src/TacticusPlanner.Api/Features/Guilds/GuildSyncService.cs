@@ -1,6 +1,7 @@
 using System.Data.Common;
 using Microsoft.EntityFrameworkCore;
 using Refit;
+using TacticusPlanner.Api.Features.TacticusIntegration;
 using TacticusPlanner.Domain.Guilds;
 using TacticusPlanner.Domain.Profiles;
 using TacticusPlanner.Persistence;
@@ -52,7 +53,8 @@ public sealed partial class GuildSyncService(
         catch (ApiException exception) when ((int)exception.StatusCode is 400 or 401 or 403)
         {
             return new GuildSyncResult.UpstreamRejected(
-                "This Guild API key cannot read Guild Raid data. Create a key with both the Guild and Guild Raid scopes."
+                "This Guild API key cannot read Guild Raid data. Create a key with both the Guild and Guild Raid scopes.",
+                KeyForbidden: TacticusApiKeyRejection.IsKeyRejected(exception)
             );
         }
         catch (Exception exception) when (exception is ApiExceptionBase or HttpRequestException or TaskCanceledException)
@@ -268,7 +270,15 @@ public sealed partial class GuildSyncService(
         {
             response = await tacticusApi.GetGuildAsync(guildApiToken, ct);
         }
-        catch (ApiException exception) when ((int)exception.StatusCode is 400 or 401 or 403 or 404)
+        catch (ApiException exception) when (TacticusApiKeyRejection.IsKeyRejected(exception))
+        {
+            return (null, new GuildSyncResult.UpstreamRejected(
+                "Tacticus didn't accept this Guild API key. It was revoked or replaced in the game, or it lacks the "
+                    + "Guild scope. Create a key with both the Guild and Guild Raid scopes.",
+                KeyForbidden: true
+            ));
+        }
+        catch (ApiException exception) when ((int)exception.StatusCode is 400 or 404)
         {
             return (null, new GuildSyncResult.UpstreamRejected(
                 "The Tacticus API could not fetch guild data for the supplied Guild API token."
@@ -554,8 +564,10 @@ public abstract record GuildSyncResult
     /// <summary>The caller's Tacticus User ID is missing/malformed — 400.</summary>
     public sealed record InvalidRequest(string Message) : GuildSyncResult;
 
-    /// <summary>The Tacticus API rejected the token outright (bad/expired/wrong scope) — 400.</summary>
-    public sealed record UpstreamRejected(string Message) : GuildSyncResult;
+    /// <summary>The Tacticus API rejected the token — 400, or 422 <c>tacticusApiKeyForbidden</c> when
+    /// <paramref name="KeyForbidden"/>: Tacticus refused the key itself (upstream 401/403: revoked, replaced or
+    /// missing a scope), so the request was fine and only a new key fixes it.</summary>
+    public sealed record UpstreamRejected(string Message, bool KeyForbidden = false) : GuildSyncResult;
 
     /// <summary>The Tacticus API could not be reached — 502/503.</summary>
     public sealed record UpstreamUnavailable(string Message) : GuildSyncResult;
