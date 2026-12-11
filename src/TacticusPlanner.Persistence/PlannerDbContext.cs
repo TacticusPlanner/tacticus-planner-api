@@ -42,6 +42,8 @@ public sealed class PlannerDbContext(
 
     public DbSet<PlayerDataOverride> PlayerDataOverrides => Set<PlayerDataOverride>();
 
+    public DbSet<LinkSyncState> LinkSyncStates => Set<LinkSyncState>();
+
     public DbSet<UserSettingsEntity> UserSettings => Set<UserSettingsEntity>();
 
     public DbSet<Guild> Guilds => Set<Guild>();
@@ -138,6 +140,7 @@ public sealed class PlannerDbContext(
         modelBuilder.Entity<TacticusIntegration>().HasQueryFilter(entity => entity.Id == CurrentProfileId);
         modelBuilder.Entity<PlayerDataSnapshot>().HasQueryFilter(entity => entity.Id == CurrentProfileId);
         modelBuilder.Entity<PlayerDataOverride>().HasQueryFilter(entity => entity.Id == CurrentProfileId);
+        modelBuilder.Entity<LinkSyncState>().HasQueryFilter(entity => entity.Id == CurrentProfileId);
         modelBuilder.Entity<UserSettingsEntity>().HasQueryFilter(entity => entity.Id == CurrentProfileId);
 
         // ProfileId is a separate foreign key alongside the entity's own primary key.
