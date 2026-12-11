@@ -1,3 +1,4 @@
+using System.Buffers.Binary;
 using System.Diagnostics;
 using Microsoft.AspNetCore.Http;
 using OpenTelemetry;
@@ -17,7 +18,18 @@ namespace TacticusPlanner.ServiceDefaults;
 /// <item>An outgoing span that failed by cancellation is dropped when its resilience attempt timed out and the attempt
 /// will be retried (see <see cref="ResilienceAttemptScope"/>): a retry that recovers left nothing to report, and one
 /// that doesn't ends in a total timeout whose last attempt is kept.</item>
+/// <item>Successful calls to the Tacticus API (<see cref="TacticusApiHost"/>) are kept for one trace in
+/// <see cref="KeepOneSuccessfulTacticusCallIn"/>. Failed ones (an error status, a non-2xx response, an exception) and
+/// slow ones (<see cref="SlowTacticusApiCall"/>) are always kept.</item>
 /// </list>
+/// <para>
+/// Dropping happens here, when a span ends, rather than in a sampler: a sampler decides when a span starts, before
+/// its outcome is known, so it can't keep failures. Clearing <see cref="ActivityTraceFlags.Recorded"/> on a leaf span
+/// keeps traces consistent: the outgoing HTTP and database spans dropped here have no children in this process, and
+/// their parent request was already admitted by the distro's rate-limited sampler (<c>TracesPerSecond</c>), which
+/// still decides per trace. Processors registered after this one see a dropped span too, so Application Insights'
+/// standard metrics (dependency calls and duration) still count the calls dropped here.
+/// </para>
 /// </summary>
 public sealed class TelemetryNoiseProcessor(IHttpContextAccessor? httpContextAccessor) : BaseProcessor<Activity>
 {
@@ -31,6 +43,16 @@ public sealed class TelemetryNoiseProcessor(IHttpContextAccessor? httpContextAcc
     /// validation (400), auth (401), missing data (404), conflicts (409), the rate limiter (429) and requests the
     /// client abandoned (499).</summary>
     public static readonly IReadOnlySet<int> ExpectedClientErrors = new HashSet<int> { 400, 401, 404, 409, 429, 499 };
+
+    /// <summary>The upstream game API: the largest source of dependency rows in prod (about 5,000 calls a day).</summary>
+    public const string TacticusApiHost = "api.tacticusgame.com";
+
+    /// <summary>Successful Tacticus API calls are kept for one trace in this many, chosen by trace id, so a kept trace
+    /// shows all its calls and the kept calls still give a latency baseline.</summary>
+    public const int KeepOneSuccessfulTacticusCallIn = 10;
+
+    /// <summary>Tacticus API calls at least this long are kept; prod's p95 is about 1.4 s and p99 about 3 s.</summary>
+    public static readonly TimeSpan SlowTacticusApiCall = TimeSpan.FromSeconds(3);
 
     public override void OnEnd(Activity data)
     {
@@ -61,7 +83,33 @@ public sealed class TelemetryNoiseProcessor(IHttpContextAccessor? httpContextAcc
         if (data.Source.Name == DatabaseSourceName && data.Duration < SlowDatabaseSpan)
         {
             Drop(data);
+            return;
         }
+
+        if (IsRoutineTacticusApiCall(data) && !KeepsSuccessfulTacticusCalls(data.TraceId))
+        {
+            Drop(data);
+        }
+    }
+
+    /// <summary>An outgoing call to <see cref="TacticusApiHost"/> that answered 2xx faster than
+    /// <see cref="SlowTacticusApiCall"/> with no error recorded. The caller has already ruled out an error status.</summary>
+    private static bool IsRoutineTacticusApiCall(Activity activity) =>
+        activity.Kind == ActivityKind.Client
+        && activity.GetTagItem("server.address") is string host
+        && string.Equals(host, TacticusApiHost, StringComparison.OrdinalIgnoreCase)
+        && StatusCode(activity) is >= 200 and < 300
+        && activity.GetTagItem("error.type") is null
+        && !activity.Events.Any(spanEvent => spanEvent.Name == "exception")
+        && activity.Duration < SlowTacticusApiCall;
+
+    /// <summary>Whether the trace is one whose successful Tacticus API calls are kept. Decided from the random low
+    /// bytes of the trace id, so every call in the trace gets the same answer.</summary>
+    public static bool KeepsSuccessfulTacticusCalls(ActivityTraceId traceId)
+    {
+        Span<byte> bytes = stackalloc byte[16];
+        traceId.CopyTo(bytes);
+        return BinaryPrimitives.ReadUInt64BigEndian(bytes[8..]) % KeepOneSuccessfulTacticusCallIn == 0;
     }
 
     /// <summary>Whether the span failed because it was cancelled, per its <c>error.type</c> tag or a recorded

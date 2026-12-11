@@ -106,12 +106,27 @@ public static class Extensions
             ValueTask.CompletedTask;
     }
 
-    /// <summary>Metric streams dropped before export (see <see cref="ConfigureOpenTelemetry"/>).</summary>
+    /// <summary>Metric streams dropped before export (see <see cref="ConfigureOpenTelemetry"/>). These were the
+    /// largest streams in prod's AppMetrics table, and no alert, workbook or audit query reads them.</summary>
     public static readonly IReadOnlyList<string> UnusedMetrics =
     [
+        // Outgoing call counts and routing outcomes are in the request and dependency telemetry.
         "http.client.open_connections",
         "http.client.active_requests",
         "aspnetcore.routing.match_attempts",
+        // Request rate and latency per route repeat AppRequests. Unsampled counts and latency come from the Container
+        // App's ingress (its Requests and ResponseTime platform metrics, and ContainerAppHTTPLogs), and Application
+        // Insights' standard metrics (Server requests, Server response time) are aggregated by the exporter on its own
+        // meter, which these views don't reach.
+        "http.server.request.duration",
+        // Concurrency shows in the ingress metrics; nothing reads the in-process gauge.
+        "http.server.active_requests",
+        // Outgoing call latency repeats AppDependencies and the standard Dependency duration metric.
+        "http.client.request.duration",
+        // One series per GC generation every export. Memory is covered by dotnet.process.memory.working_set,
+        // dotnet.gc.last_collection.memory.committed_size and the Container App's memory metrics.
+        "dotnet.gc.last_collection.heap.size",
+        "dotnet.gc.last_collection.heap.fragmentation.size",
     ];
 
     private static void ConfigureOpenTelemetry(this IHostApplicationBuilder builder)
@@ -142,8 +157,6 @@ public static class Extensions
                     .AddHttpClientInstrumentation()
                     .AddRuntimeInstrumentation();
 
-                // The largest metric streams in prod Log Analytics, and nothing reads them: request
-                // telemetry already carries outgoing call counts and routing outcomes.
                 foreach (var unused in UnusedMetrics)
                 {
                     metrics.AddView(unused, MetricStreamConfiguration.Drop);
@@ -166,7 +179,9 @@ public static class Extensions
                             && !HttpMethods.IsOptions(context.Request.Method);
                     })
                     .AddHttpClientInstrumentation()
-                    // Registered before UseAzureMonitor below, so it runs before that exporter's processor.
+                    // Registered before UseAzureMonitor below, so it runs before that exporter's processor. It drops
+                    // routine leaf spans (fast database calls, most successful Tacticus API calls) once their outcome
+                    // is known, on top of the per-trace TracesPerSecond sampling below; see its summary for why.
                     .AddProcessor(services => new TelemetryNoiseProcessor(services.GetService<IHttpContextAccessor>()));
 
                 if (useOtlpExporter)

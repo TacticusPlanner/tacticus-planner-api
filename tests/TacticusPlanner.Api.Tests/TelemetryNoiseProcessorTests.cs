@@ -124,6 +124,108 @@ public sealed class TelemetryNoiseProcessorTests
         Assert.Single(exported);
     }
 
+    /// <summary>A trace id whose successful Tacticus API calls are kept (<paramref name="kept"/>) or dropped.</summary>
+    private static ActivityTraceId TraceWhereSuccessfulTacticusCallsAre(bool kept)
+    {
+        var bytes = new byte[16];
+        bytes[0] = 0xAB;
+        bytes[15] = (byte)(kept ? TelemetryNoiseProcessor.KeepOneSuccessfulTacticusCallIn : TelemetryNoiseProcessor.KeepOneSuccessfulTacticusCallIn + 1);
+        var traceId = ActivityTraceId.CreateFromBytes(bytes);
+        Assert.Equal(kept, TelemetryNoiseProcessor.KeepsSuccessfulTacticusCalls(traceId));
+        return traceId;
+    }
+
+    /// <summary>An outgoing call to <paramref name="host"/> in trace <paramref name="traceId"/>, by default a fast 200
+    /// from the Tacticus API.</summary>
+    private static void EmitUpstreamCall(
+        ActivityTraceId traceId,
+        string name,
+        int? statusCode = 200,
+        TimeSpan? duration = null,
+        string host = TelemetryNoiseProcessor.TacticusApiHost,
+        Action<Activity>? configure = null)
+    {
+        var parent = new ActivityContext(traceId, ActivitySpanId.CreateRandom(), ActivityTraceFlags.Recorded);
+        using var activity = Client.StartActivity(name, ActivityKind.Client, parent)!;
+        var length = duration ?? TimeSpan.FromMilliseconds(300);
+        var start = DateTime.UtcNow - length;
+        activity.SetStartTime(start);
+        activity.SetEndTime(start + length);
+        activity.SetTag("server.address", host);
+        activity.SetTag("http.request.method", "GET");
+        if (statusCode is { } code)
+        {
+            activity.SetTag("http.response.status_code", code);
+        }
+
+        configure?.Invoke(activity);
+    }
+
+    [Fact]
+    public void SuccessfulTacticusApiCallsAreKeptOnlyForTheTracesChosenByTraceId()
+    {
+        var dropped = TraceWhereSuccessfulTacticusCallsAre(kept: false);
+        var kept = TraceWhereSuccessfulTacticusCallsAre(kept: true);
+
+        var exported = Run(() =>
+        {
+            EmitUpstreamCall(dropped, "dropped player");
+            EmitUpstreamCall(dropped, "dropped guild");
+            EmitUpstreamCall(kept, "kept player");
+            EmitUpstreamCall(kept, "kept guild");
+        });
+
+        // Every call of a kept trace is kept, so tracing one request shows all of them or none.
+        Assert.Equal(["kept player", "kept guild"], exported.Select(activity => activity.DisplayName));
+    }
+
+    [Fact]
+    public void FailedAndSlowTacticusApiCallsAreAlwaysKept()
+    {
+        var trace = TraceWhereSuccessfulTacticusCallsAre(kept: false);
+
+        var exported = Run(() =>
+        {
+            EmitUpstreamCall(trace, "500", statusCode: 500, configure: activity => activity.SetStatus(ActivityStatusCode.Error));
+            EmitUpstreamCall(trace, "403", statusCode: 403, configure: activity => activity.SetStatus(ActivityStatusCode.Error));
+            // Not marked as an error by the instrumentation, but still not a 2xx.
+            EmitUpstreamCall(trace, "302", statusCode: 302);
+            EmitUpstreamCall(trace, "no response", statusCode: null, configure: activity =>
+                activity.SetTag("error.type", typeof(HttpRequestException).FullName));
+            EmitUpstreamCall(trace, "200 with error.type", configure: activity =>
+                activity.SetTag("error.type", "System.IO.IOException"));
+            EmitUpstreamCall(trace, "200 with exception", configure: activity =>
+                activity.AddException(new InvalidOperationException("body")));
+            EmitUpstreamCall(trace, "slow", duration: TelemetryNoiseProcessor.SlowTacticusApiCall);
+            EmitUpstreamCall(trace, "fast", duration: TelemetryNoiseProcessor.SlowTacticusApiCall - TimeSpan.FromMilliseconds(1));
+        });
+
+        Assert.Equal(
+            ["500", "403", "302", "no response", "200 with error.type", "200 with exception", "slow"],
+            exported.Select(activity => activity.DisplayName));
+    }
+
+    [Fact]
+    public void SuccessfulCallsToOtherHostsAreKept()
+    {
+        var trace = TraceWhereSuccessfulTacticusCallsAre(kept: false);
+
+        var exported = Run(() => EmitUpstreamCall(trace, "other", host: "tacticus.azurewebsites.net"));
+
+        Assert.Equal("other", Assert.Single(exported).DisplayName);
+    }
+
+    [Fact]
+    public void AboutOneTraceInTenKeepsItsSuccessfulTacticusApiCalls()
+    {
+        const int traces = 20_000;
+        var kept = Enumerable.Range(0, traces)
+            .Count(_ => TelemetryNoiseProcessor.KeepsSuccessfulTacticusCalls(ActivityTraceId.CreateRandom()));
+
+        var expected = traces / TelemetryNoiseProcessor.KeepOneSuccessfulTacticusCallIn;
+        Assert.InRange(kept, expected * 0.85, expected * 1.15);
+    }
+
     [Fact]
     public void CancelledOutgoingSpansAreDroppedOnlyWhenTheCallerClosedTheRequest()
     {
