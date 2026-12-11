@@ -19,8 +19,14 @@ public static class GuildProjection
     public static RegisteredGuildResponse Build(
         Guild guild, GuildMember callerMember, IReadOnlyDictionary<string, string> assignedNames)
     {
-        var members = InRosterOrder(guild.Members, assignedNames)
+        var inRosterOrder = InRosterOrder(guild.Members, assignedNames).ToList();
+        var members = inRosterOrder
             .Select(member => BuildMemberSummary(member, AssignedNameOf(member, assignedNames)))
+            .ToList();
+        var confirmedLeaderMemberIds = inRosterOrder
+            .Where(member => GuildClaimEvaluator.IsLeader(member.Role)
+                && GuildClaimEvaluator.StateOf(member) == GuildClaimState.Verified)
+            .Select(member => member.Id.Value)
             .ToList();
 
         var callerState = GuildClaimEvaluator.StateOf(callerMember);
@@ -42,7 +48,8 @@ public static class GuildProjection
                 ? guild.Members.Count(member => GuildClaimEvaluator.StateOf(member) == GuildClaimState.Pending)
                 : 0,
             GuildRaidAccessSettings.Of(guild.RaidSettings ?? GuildRaidSettings.Default),
-            GuildRaidAccessPolicy.Effective(callerMember, guild)
+            GuildRaidAccessPolicy.Effective(callerMember, guild),
+            confirmedLeaderMemberIds
         );
     }
 
@@ -120,6 +127,10 @@ public static class GuildProjection
     }
 }
 
+/// <param name="ConfirmedLeaderMemberIds">
+/// The <see cref="GuildMemberSummary.GuildMemberId"/>s of the Leader and Co-Leaders whose claims are verified, in roster
+/// order: who can confirm a pending caller. Empty while the guild has no verified leader.
+/// </param>
 public sealed record RegisteredGuildResponse(
     Guid GuildId,
     Guid TacticusGuildId,
@@ -134,7 +145,8 @@ public sealed record RegisteredGuildResponse(
     bool CanManageMembers,
     int PendingClaimCount,
     GuildRaidAccessSettings RaidAccess,
-    GuildRaidAccess CallerRaidAccess
+    GuildRaidAccess CallerRaidAccess,
+    IReadOnlyList<Guid> ConfirmedLeaderMemberIds
 );
 
 /// <summary>Where a guild member's claim stands (<c>guild-member-verification</c>).</summary>

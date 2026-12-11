@@ -67,7 +67,8 @@ public static class GameCatalogCompiler
         var unitPower = LoadUnitPower();
         var questEvents = GameCatalogDenormalizer.ReadDatamineQuestEvents(
             LoadDatamine<List<DatamineLinearHeroEvent>>(GameCatalogDenormalizer.DatamineLinearHeroEventsPath),
-            LoadDatamine<Dictionary<string, JsonElement>>(GameCatalogDenormalizer.DatamineRealMoneyProductsPath));
+            LoadDatamine<Dictionary<string, JsonElement>>(GameCatalogDenormalizer.DatamineRealMoneyProductsPath),
+            boardId => LoadDatamine<DatamineBoard>(GameCatalogDenormalizer.DatamineBoardPath(boardId)));
         var questCrates = LoadDataset<IReadOnlyList<GameCatalogQuestCrate>>(GameCatalogDatasets.QuestCrates);
         var factionViews = GameCatalogDenormalizer.ReadDatamineFactions(
             LoadDatamine<Dictionary<string, DatamineFaction>>(GameCatalogDenormalizer.DatamineFactionsPath));

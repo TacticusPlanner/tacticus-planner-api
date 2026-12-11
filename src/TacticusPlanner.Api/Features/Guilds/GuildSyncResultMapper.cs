@@ -18,6 +18,7 @@ internal static class GuildSyncResultMapper
             GuildSyncResult.CallerNotAuthorized => StatusCodes.Status403Forbidden,
             GuildSyncResult.Conflict => StatusCodes.Status409Conflict,
             GuildSyncResult.VerificationRequired => StatusCodes.Status403Forbidden,
+            GuildSyncResult.ClaimRejected => StatusCodes.Status403Forbidden,
             GuildSyncResult.Success => StatusCodes.Status200OK,
             _ => StatusCodes.Status500InternalServerError,
         };
@@ -34,11 +35,16 @@ internal static class GuildSyncResultMapper
             GuildSyncResult.CallerNotAuthorized callerNotAuthorized => callerNotAuthorized.Message,
             GuildSyncResult.Conflict conflict => conflict.Message,
             GuildSyncResult.VerificationRequired verificationRequired => verificationRequired.Message,
+            GuildSyncResult.ClaimRejected claimRejected => claimRejected.Message,
             _ => "The request failed.",
         };
     }
 
     /// <summary>The issue code a failure carries, when it has one.</summary>
-    public static string? GetIssueCode(GuildSyncResult result) =>
-        result is GuildSyncResult.VerificationRequired ? GuildSyncResult.VerificationRequired.IssueCode : null;
+    public static string? GetIssueCode(GuildSyncResult result) => result switch
+    {
+        GuildSyncResult.VerificationRequired => GuildSyncResult.VerificationRequired.IssueCode,
+        GuildSyncResult.ClaimRejected => GuildSyncResult.ClaimRejected.IssueCode,
+        _ => null,
+    };
 }

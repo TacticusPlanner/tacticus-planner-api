@@ -73,6 +73,27 @@ public sealed class EventDatamineReaderTests
     }
 
     [Fact]
+    public void QuestDeploySlotsAreCappedAtTheBoardsPlayerHexes()
+    {
+        // Parasite of Mortrex battle 15: spawnpoints 5, but set 1 of its board has 4 player hexes.
+        var battle = new DatamineLinearHeroBattle(
+            "15", "Infested_SyncPvp_Arctic_05", 1, 5, 3, new DatamineLinearHeroLoot("upgDmgC001%3/4"), ["necroNpc1Warrior:2"], []);
+        var otherSet = new DatamineBoardSpawnPointSet([new DatamineBoardSpawnPointGroup(0, [.. Enumerable.Range(0, 5).Select(column => new DatamineBoardSpawnPoint(column, 0))])]);
+        var battleSet = new DatamineBoardSpawnPointSet(
+        [
+            new DatamineBoardSpawnPointGroup(0, [.. Enumerable.Range(0, 4).Select(column => new DatamineBoardSpawnPoint(column, 9))]),
+            new DatamineBoardSpawnPointGroup(1, [.. Enumerable.Range(0, 11).Select(column => new DatamineBoardSpawnPoint(column % 7, 4))]),
+        ]);
+        var board = new DatamineBoard(new DatamineBoardConfiguration("Infested_SyncPvp_Arctic_05", 7, 10, [], [otherSet, battleSet]), null);
+        var quest = new DatamineLinearHeroEvent(
+            "tyranParasite", """{"enemyFaction":"Necrons"}""", ["Tyranids"], [new DatamineLinearHeroTier(4, [battle, battle with { BattleNr = "16", Spawnpoints = 3 }])], 6, 7200, 1, 50, new GameCatalogQuestScorePoints(100, 100));
+
+        var battles = Assert.Single(GameCatalogDenormalizer.ReadDatamineQuestEvents([quest], loadBoard: _ => board)).Tiers.Single().Battles;
+
+        Assert.Equal([4, 3], battles.Select(served => served.DeploySlots));
+    }
+
+    [Fact]
     public void AQuestBattleWithoutDeploySlotsFails()
     {
         var battle = new DatamineLinearHeroBattle(

@@ -27,6 +27,10 @@ public sealed class GuildMemberVerificationTests(PlannerApiFactory factory) : IC
         Assert.Equal((GuildClaimStatus.Verified, true, 2), (leader.CallerClaimState, leader.CanManageMembers, leader.PendingClaimCount));
         var member = await GuildOfAsync(guild.Members[1].Client);
         Assert.Equal((GuildClaimStatus.Pending, false, 0), (member.CallerClaimState, member.CanManageMembers, member.PendingClaimCount));
+        // The pending Co-Leader isn't listed: only verified leaders can confirm the waiting member.
+        var leaderMemberId = member.Members.Single(summary => summary.Role == Domain.Guilds.GuildRole.Leader).GuildMemberId;
+        Assert.Equal([leaderMemberId], member.ConfirmedLeaderMemberIds);
+        Assert.Equal([leaderMemberId], leader.ConfirmedLeaderMemberIds);
 
         var refused = await guild.Members[0].Client.GetAsync(PlayersPath, Ct);
         await AssertProblemAsync(refused, HttpStatusCode.Forbidden, "guildVerificationRequired");
@@ -276,6 +280,61 @@ public sealed class GuildMemberVerificationTests(PlannerApiFactory factory) : IC
         (await guild.Members[0].Client.PostAsJsonAsync("/api/v1/guild/register", new RegisterGuildRequest(newToken), Ct))
             .EnsureSuccessStatusCode();
         Assert.Equal(newToken, await StoredTokenAsync(guild));
+    }
+
+    [Fact]
+    public async Task APendingCoLeaderConfirmsThemselvesWithAWorkingKeyThatIsNotStored()
+    {
+        var guild = await GuildAsync(UpstreamRole.CO_LEADER);
+        var coLeader = guild.Members[0];
+        var ownKey = $"guild-token-{Guid.NewGuid()}";
+        factory.TacticusApi.ConfigureGuildResponse(ownKey, guild.Response);
+
+        var confirmed = await ConfirmWithKeyAsync(coLeader, ownKey);
+
+        confirmed.EnsureSuccessStatusCode();
+        var state = (await confirmed.Content.ReadFromJsonAsync<RegisteredGuildResponse>(Ct))!;
+        Assert.Equal((GuildClaimStatus.Verified, true), (state.CallerClaimState, state.CanManageMembers));
+        Assert.Equal(2, state.ConfirmedLeaderMemberIds.Count);
+        Assert.Equal(guild.Token, await StoredTokenAsync(guild));
+        Assert.Equal(guild.Leader.ProfileId, await ConfiguredByAsync(guild));
+
+        // Asking again changes nothing.
+        (await ConfirmWithKeyAsync(coLeader, ownKey)).EnsureSuccessStatusCode();
+        Assert.Equal(GuildClaimStatus.Verified, (await GuildOfAsync(coLeader.Client)).CallerClaimState);
+    }
+
+    [Fact]
+    public async Task KeyConfirmationNeedsALeaderOfARegisteredGuildWhoseClaimWasNotRejected()
+    {
+        var guild = await GuildAsync(UpstreamRole.MEMBER, UpstreamRole.CO_LEADER);
+        var (member, coLeader) = (guild.Members[0], guild.Members[1]);
+
+        var asMember = await ConfirmWithKeyAsync(member, guild.Token);
+        Assert.Equal(HttpStatusCode.Forbidden, asMember.StatusCode);
+        Assert.Equal(GuildClaimStatus.Pending, (await GuildOfAsync(member.Client)).CallerClaimState);
+
+        // A key of a guild Planner doesn't know yet.
+        var unregistered = $"guild-token-{Guid.NewGuid()}";
+        factory.TacticusApi.ConfigureGuildResponse(unregistered, Roster(Guid.NewGuid(), "NEWGUILD", [(coLeader.TacticusUserId, UpstreamRole.LEADER)]));
+        Assert.Equal(HttpStatusCode.BadRequest, (await ConfirmWithKeyAsync(coLeader, unregistered)).StatusCode);
+
+        // A key of another registered guild, whose roster the caller isn't on.
+        var other = await GuildAsync();
+        Assert.Equal(HttpStatusCode.Forbidden, (await ConfirmWithKeyAsync(coLeader, other.Token)).StatusCode);
+
+        // A rejected claim waits for a confirmed leader.
+        var claim = await ClaimAsync(guild, coLeader);
+        (await DecideAsync(guild.Leader.Client, (await MemberAsync(guild, coLeader)).GuildMemberId, "reject", claim.ProfileClaimId))
+            .EnsureSuccessStatusCode();
+        (await coLeader.Client.PutAsJsonAsync("/api/v1/account/tacticus-integration",
+            new UpdateTacticusIntegrationRequest(null, coLeader.TacticusUserId.ToString()), Ct)).EnsureSuccessStatusCode();
+        await SyncGuildAsync(guild);
+
+        var rejected = await ConfirmWithKeyAsync(coLeader, guild.Token);
+
+        await AssertProblemAsync(rejected, HttpStatusCode.Forbidden, "guildClaimRejected");
+        Assert.Equal(GuildClaimStatus.Rejected, (await GuildOfAsync(coLeader.Client)).CallerClaimState);
     }
 
     [Fact]
@@ -678,6 +737,17 @@ public sealed class GuildMemberVerificationTests(PlannerApiFactory factory) : IC
     {
         await using var db = Db();
         return await db.Guilds.Where(entity => entity.Tag == guild.Tag).Select(entity => entity.GuildApiToken).SingleAsync(Ct);
+    }
+
+    private static Task<HttpResponseMessage> ConfirmWithKeyAsync(Account account, string key) =>
+        account.Client.PostAsJsonAsync("/api/v1/guild/claim/confirm-with-key", new ConfirmGuildClaimWithKeyRequest(key), Ct);
+
+    private async Task<Guid?> ConfiguredByAsync(TestGuild guild)
+    {
+        await using var db = Db();
+        return await db.Guilds.Where(entity => entity.Tag == guild.Tag)
+            .Select(entity => entity.ConfiguredByProfileId)
+            .SingleAsync(Ct) is { } profileId ? profileId.Value : null;
     }
 
     private PlannerDbContext Db() => factory.Services.CreateScope().ServiceProvider.GetRequiredService<PlannerDbContext>();
