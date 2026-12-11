@@ -1,5 +1,6 @@
 using System.Net;
 using TacticusPlanner.Api.Features.Guilds;
+using TacticusPlanner.Domain.GuildRaids;
 using TacticusPlanner.Domain.GuildRaids.Enums;
 using UpstreamRole = TacticusPlanner.TacticusApi.Models.Guild.GuildRole;
 
@@ -32,6 +33,7 @@ public sealed class GuildRaidSettingsTests(PlannerApiFactory factory) : IClassFi
             Assert.Equal(
                 new GuildRaidDefaultFilter(null, GuildRaidEncounterFilter.All, GuildRaidDamageFilter.Battle, GuildRaidKillsFilter.Exclude),
                 settings.DefaultFilter);
+            Assert.Equal(new GuildRaidTokens(GuildRaidTokensMode.Fixed, 28, 2, 26, 23, true), settings.Tokens);
             // The access save above is a save of the settings, so the revision moved; every other value is a default.
             Assert.Equal(1L, settings.Revision);
         }
@@ -119,6 +121,68 @@ public sealed class GuildRaidSettingsTests(PlannerApiFactory factory) : IClassFi
     }
 
     [Fact]
+    public async Task ALeaderSavesTheTokensAndAnOlderClientKeepsThem()
+    {
+        var guild = await GuildRaidScenario.CreateAsync(factory, UpstreamRole.MEMBER);
+        var tokens = new
+        {
+            mode = "PerDay",
+            perSeason = 28,
+            perDay = 2,
+            fullSpendAt = 24,
+            warnBelow = 20,
+            allowPersonalBands = false,
+        };
+
+        var saved = await SaveAsync(guild.Leader.Client, Body(0, tokens: tokens));
+
+        Assert.Equal(HttpStatusCode.OK, saved.StatusCode);
+        var expected = new GuildRaidTokens(GuildRaidTokensMode.PerDay, 28, 2, 24, 20, false);
+        Assert.Equal(expected, (await saved.Content.ReadFromJsonAsync<GuildRaidSettingsResponse>(Ct))!.Tokens);
+        Assert.Equal(expected, (await ReadAsync(guild.Members[0].Client)).Tokens);
+        Assert.Contains("\"mode\":\"PerDay\"", await (await guild.Leader.Client.GetAsync(Url, Ct)).Content.ReadAsStringAsync(Ct));
+
+        // A client that predates tokens saves the rest without them: the revision moves and the tokens stay.
+        var older = await SaveAsync(guild.Leader.Client, Body(1, members: "loops"));
+        Assert.Equal(HttpStatusCode.OK, older.StatusCode);
+        var read = await ReadAsync(guild.Leader.Client);
+        Assert.Equal((2L, GuildRaidPage.Loops, expected), (read.Revision, read.FirstPage.Members, read.Tokens));
+    }
+
+    [Fact]
+    public async Task TokensBandsFitTheSeasonsTokens()
+    {
+        var guild = await GuildRaidScenario.CreateAsync(factory, UpstreamRole.MEMBER);
+        var client = guild.Leader.Client;
+        object Tokens(string mode = "Fixed", int perSeason = 28, int perDay = 2, int fullSpendAt = 26, int warnBelow = 23) =>
+            new { mode, perSeason, perDay, fullSpendAt, warnBelow, allowPersonalBands = true };
+        object[] invalid =
+        [
+            // Out of order.
+            Body(0, tokens: Tokens(fullSpendAt: 20, warnBelow: 23)),
+            // Over the season's tokens: 2 a day over the 14-day cycle is 28.
+            Body(0, tokens: Tokens(mode: "PerDay", fullSpendAt: 29)),
+            Body(0, tokens: Tokens(perSeason: 25)),
+            Body(0, tokens: Tokens(warnBelow: -1)),
+            Body(0, tokens: Tokens(perSeason: 0, fullSpendAt: 0, warnBelow: 0)),
+            Body(0, tokens: Tokens(perSeason: 101)),
+            Body(0, tokens: Tokens(perDay: 0)),
+            Body(0, tokens: Tokens(perDay: 11)),
+            Body(0, tokens: Tokens(mode: "Sometimes")),
+            Body(0, tokens: new { mode = "Fixed", perSeason = 28, perDay = 2, fullSpendAt = 26, warnBelow = 23 }),
+        ];
+
+        foreach (var body in invalid)
+        {
+            Assert.Equal(HttpStatusCode.BadRequest, (await SaveAsync(client, body)).StatusCode);
+        }
+
+        Assert.Equal(0L, (await ReadAsync(client)).Revision);
+        // 3 a day allows bands up to 42; equal bands are allowed.
+        Assert.Equal(HttpStatusCode.OK, (await SaveAsync(client, Body(0, tokens: Tokens(mode: "PerDay", perDay: 3, fullSpendAt: 42, warnBelow: 42)))).StatusCode);
+    }
+
+    [Fact]
     public async Task InvalidSettingsStoreNothing()
     {
         var guild = await GuildRaidScenario.CreateAsync(factory, UpstreamRole.MEMBER);
@@ -186,7 +250,7 @@ public sealed class GuildRaidSettingsTests(PlannerApiFactory factory) : IClassFi
 
     private static object Body(
         long revision, string members = "yourOverview", string encounters = "Boss", object[]? bosses = null, object? hidden = null,
-        object? privacy = null) =>
+        object? privacy = null, object? tokens = null) =>
         new
         {
             revision,
@@ -194,6 +258,7 @@ public sealed class GuildRaidSettingsTests(PlannerApiFactory factory) : IClassFi
             hiddenPages = hidden ?? Hidden("", ""),
             privacy = privacy ?? new { teamMinimumPlayers = 3, showNames = false },
             defaultFilter = Filter(encounters, bosses),
+            tokens,
         };
 
     private static async Task<GuildRaidSettingsResponse> ReadAsync(HttpClient client)
