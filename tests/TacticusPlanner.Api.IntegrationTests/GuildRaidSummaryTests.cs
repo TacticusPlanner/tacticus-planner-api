@@ -168,10 +168,20 @@ public sealed class GuildRaidSummaryTests(PlannerApiFactory factory) : IClassFix
         var member = guild.Members[1].Client;
 
         Assert.Empty((await SummaryAsync(member)).Filter.ExcludedPlayers);
-        foreach (var path in new[] { Path(Season), $"/api/v1/guild/raid/seasons/{Season}/hits" })
+        var hits = $"/api/v1/guild/raid/seasons/{Season}/hits";
+        foreach (var path in new[] { Path(Season), hits })
         {
             Assert.Equal(HttpStatusCode.BadRequest, (await member.GetAsync($"{path}?excludedPlayers={Guid.NewGuid()}", Ct)).StatusCode);
+            // A malformed id answers 400 on both reads, from any caller.
+            Assert.Equal(HttpStatusCode.BadRequest, (await member.GetAsync($"{path}?excludedPlayers=kraken", Ct)).StatusCode);
         }
+
+        // A caller the read does not allow gets its 403 with or without exclusions; a malformed id is still a 400.
+        var unconfirmed = guild.Members[2].Client;
+        var refused = await unconfirmed.GetAsync($"{hits}?excludedPlayers={Guid.NewGuid()}", Ct);
+        Assert.Equal(HttpStatusCode.Forbidden, refused.StatusCode);
+        Assert.Contains("\"guildRaidAccessDenied\"", await refused.Content.ReadAsStringAsync(Ct));
+        Assert.Equal(HttpStatusCode.BadRequest, (await unconfirmed.GetAsync($"{hits}?excludedPlayers=kraken", Ct)).StatusCode);
     }
 
     [Fact]

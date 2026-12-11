@@ -92,7 +92,12 @@ internal static class GuildRaidFilterQuery
         return true;
     }
 
-    /// <summary>The ids sent, distinct and sorted (empty when none was); false when any value is not a UUID.</summary>
+    /// <summary>The most distinct players one read can exclude: a guild has at most 30 members, so this only bounds
+    /// what a crafted request can make the read parse, echo and hash.</summary>
+    public const int MaxExcludedPlayers = 100;
+
+    /// <summary>The ids sent, distinct and sorted (empty when none was); false when any value is not a UUID, or when
+    /// there are more than <see cref="MaxExcludedPlayers"/> distinct ids.</summary>
     public static bool TryParseExcludedPlayers(List<string>? values, out List<Guid> players)
     {
         players = [];
@@ -109,10 +114,16 @@ internal static class GuildRaidFilterQuery
         }
 
         players = [.. players.Distinct().Order()];
+        if (players.Count > MaxExcludedPlayers)
+        {
+            players = [];
+            return false;
+        }
+
         return true;
     }
 
-    public const string MalformedExcludedPlayersMessage = "Each excluded player must be a guild player id (a UUID).";
+    public const string MalformedExcludedPlayersMessage = "Each excluded player must be a guild player id (a UUID), at most 100 of them.";
 
     public const string ExcludedPlayersNotAllowedMessage = "Only a Whole guild caller can exclude players.";
 

@@ -258,7 +258,7 @@ Assumptions: a prime is optional, so a boss can be hit while a prime has none; b
 
 ### Requirement: A Whole guild caller can exclude players from the filter
 
-The hits and summary reads SHALL accept `excludedPlayers`: guild player ids (the `playerId` a response names), one per value or comma-separated. Hits by an excluded player SHALL be dropped before the filter's figures are computed, so `enemies`, `overall`, `comps`, `players` and every `pi` and guild average SHALL be computed as if those hits did not exist, and the hits read SHALL leave them out. `totals`, `loops`, `availableBosses` and the automatic boss pick SHALL ignore the exclusion. An id that is a well-formed UUID but names no player with a hit in the season SHALL exclude nothing. A malformed id SHALL answer 400. A non-empty `excludedPlayers` from a caller the read allows but whose effective level is not `WholeGuild` SHALL answer 400, whatever the ids, so a caller below `WholeGuild` cannot read another player's damage from the change in an average. Malformed filter values, a malformed id included, SHALL answer 400 before access is checked; otherwise a caller the read does not allow SHALL get the read's 403, with or without `excludedPlayers`. The applied `filter` SHALL echo `excludedPlayers` as the distinct ids sent, sorted; an empty list when none was sent.
+The hits and summary reads SHALL accept `excludedPlayers`: guild player ids (the `playerId` a response names), one per value or comma-separated. Hits by an excluded player SHALL be dropped before the filter's figures are computed, so `enemies`, `overall`, `comps`, `players` and every `pi` and guild average SHALL be computed as if those hits did not exist, and the hits read SHALL leave them out. `totals`, `loops`, `availableBosses` and the automatic boss pick SHALL ignore the exclusion. An id that is a well-formed UUID but names no player with a hit in the season SHALL exclude nothing. A malformed id, or more than 100 distinct ids, SHALL answer 400. A non-empty `excludedPlayers` from a caller the read allows but whose effective level is not `WholeGuild` SHALL answer 400, whatever the ids, so a caller below `WholeGuild` cannot read another player's damage from the change in an average. Malformed filter values, a malformed id included, SHALL answer 400 before access is checked; otherwise a caller the read does not allow SHALL get the read's 403, with or without `excludedPlayers`. The applied `filter` SHALL echo `excludedPlayers` as the distinct ids sent, sorted; an empty list when none was sent.
 
 #### Scenario: Excluding a player moves the guild average and PI
 
@@ -296,7 +296,7 @@ The hits and summary reads SHALL accept `excludedPlayers`: guild player ids (the
 
 ### Requirement: Player rows count their bombs
 
-Each `players` row SHALL carry `bombs`: the number of the player's bomb hits that match the filter's boss pick and encounters, whatever its `damage` and `kills`, and that are not excluded. It SHALL follow the row's visibility: present on every row the level returns.
+Each `players` row SHALL carry `bombs`: the number of the player's bomb hits that match the filter's boss pick and encounters, whatever its `damage` and `kills`, and that are not excluded. It SHALL follow the row's visibility: present on every row the level returns. A player whose only hits in the pick are bombs (or killing blows the filter leaves out) SHALL have no row: rows come from the filtered hits, and bombs are counted onto them.
 
 #### Scenario: Battle filter still counts bombs
 
