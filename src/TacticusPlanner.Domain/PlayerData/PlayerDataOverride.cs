@@ -5,8 +5,9 @@ namespace TacticusPlanner.Domain.PlayerData;
 
 /// <summary>
 /// Manual/override player data: information the Tacticus API does not return, or returns only
-/// partially, entered or corrected by the user. Never written by the sync flow — see
-/// <see cref="PlayerDataSnapshot"/> for API-synced data. One row per profile. Effective player state
+/// partially, entered or corrected by the user. The Tacticus API sync never writes it — see
+/// <see cref="PlayerDataSnapshot"/> for API-synced data. A Tacticus Planner Link sync does: it replaces the
+/// records its game-file sections cover (see <see cref="LinkSyncState"/>). One row per profile. Effective player state
 /// for a feature is resolved by combining a snapshot with its override at read time; the two are
 /// never merged into one stored row (ADR 0007).
 /// </summary>

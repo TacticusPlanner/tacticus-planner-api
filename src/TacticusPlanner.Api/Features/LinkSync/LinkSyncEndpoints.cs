@@ -1,6 +1,7 @@
 using FastEndpoints;
 using FluentValidation;
 using Microsoft.EntityFrameworkCore;
+using Npgsql;
 using TacticusPlanner.Api.Features.Auth;
 using TacticusPlanner.Api.Http;
 using TacticusPlanner.Domain.PlayerData;
@@ -86,21 +87,26 @@ public sealed class LinkSyncEndpoint : Endpoint<LinkSyncRequest, LinkSyncRespons
 
         var db = Resolve<PlannerDbContext>();
         var now = Resolve<TimeProvider>().GetUtcNow();
+        // A file stamped in the future (a wrong PC clock, a copied file) would make every real file look older
+        // and block its sections for good: count it as written now.
+        var fileWrittenAt = req.FileWrittenAt > now ? now : req.FileWrittenAt;
+        var write = new SyncWrite(
+            req, LinkSyncSources.Parse(req.Source), fileWrittenAt, catalog.Version, now, incursion, campaigns, onslaught);
         for (var attempt = 1; ; attempt++)
         {
             try
             {
-                var response = await ApplyAsync(db, profileId.Value, req, incursion, campaigns, onslaught, now, ct);
+                var response = await ApplyAsync(db, profileId.Value, write, ct);
                 await Send.OkAsync(response, ct);
                 return;
             }
-            catch (DbUpdateException) when (attempt < Attempts)
+            catch (DbUpdateException exception) when (IsConcurrentWrite(exception) && attempt < Attempts)
             {
                 // Another save (a manual edit on another device, or a second sync) landed first: re-read and
-                // apply the sections onto the fresh row once.
+                // apply the sections onto the fresh rows once.
                 db.ChangeTracker.Clear();
             }
-            catch (DbUpdateException)
+            catch (DbUpdateException exception) when (IsConcurrentWrite(exception))
             {
                 await this.SendConflictAsync(
                     ApiProblems.Concurrency, "Player data overrides changed during the sync. Try again.", null, ct);
@@ -109,16 +115,36 @@ public sealed class LinkSyncEndpoint : Endpoint<LinkSyncRequest, LinkSyncRespons
         }
     }
 
+    /// <summary>
+    /// A stale revision on the overrides or sync-state row, or another request creating one of them first. Any
+    /// other database error is not a race and surfaces as is.
+    /// </summary>
+    private static bool IsConcurrentWrite(DbUpdateException exception) =>
+        exception is DbUpdateConcurrencyException
+        || exception.InnerException is PostgresException
+        {
+            SqlState: PostgresErrorCodes.UniqueViolation,
+            TableName: "player_data_overrides" or "link_sync_states",
+        };
+
+    /// <summary>Everything one sync writes, mapped once before the attempts.</summary>
+    private sealed record SyncWrite(
+        LinkSyncRequest Request,
+        LinkSyncSource Source,
+        DateTimeOffset FileWrittenAt,
+        string CatalogVersion,
+        DateTimeOffset Now,
+        LinkSyncMapper.IncursionMapping? Incursion,
+        LinkSyncMapper.CampaignMapping? Campaigns,
+        IReadOnlyList<OnslaughtProgressOverrideRecord>? Onslaught);
+
     private static async Task<LinkSyncResponse> ApplyAsync(
         PlannerDbContext db,
         ProfileId profileId,
-        LinkSyncRequest req,
-        LinkSyncMapper.IncursionMapping? incursion,
-        LinkSyncMapper.CampaignMapping? campaigns,
-        IReadOnlyList<OnslaughtProgressOverrideRecord>? onslaught,
-        DateTimeOffset now,
+        SyncWrite write,
         CancellationToken ct)
     {
+        var req = write.Request;
         var overrides = await db.PlayerDataOverrides.FirstOrDefaultAsync(entity => entity.Id == profileId, ct);
         if (overrides is null)
         {
@@ -134,143 +160,164 @@ public sealed class LinkSyncEndpoint : Endpoint<LinkSyncRequest, LinkSyncRespons
         }
 
         LinkSyncSectionResult? incursionResult = null;
-        if (req.Sections.Incursion is { } incursionSection && incursion is not null)
+        if (req.Sections.Incursion is { } incursionSection && write.Incursion is { } incursion)
         {
-            incursionResult = Decide(state, "incursion", incursionSection.Hash, req.FileWrittenAt)
-                ?? Write(state, "incursion", incursionSection.Hash, req.FileWrittenAt, now, incursion.Records.Count, incursion.Skipped, () =>
-                {
-                    overrides.IncursionBattleProgressOverrides =
-                    [
-                        .. (overrides.IncursionBattleProgressOverrides ?? [])
-                            .Where(record => !incursion.CoveredMowIds.Contains(record.MowId)),
-                        .. incursion.Records,
-                    ];
-                });
+            incursionResult = Sync(state, write, LinkSyncSection.Incursion, incursionSection.Hash, incursion.Records.Count, incursion.Skipped, () =>
+            {
+                overrides.IncursionBattleProgressOverrides =
+                [
+                    .. (overrides.IncursionBattleProgressOverrides ?? [])
+                        .Where(record => !incursion.CoveredMowIds.Contains(record.MowId)),
+                    .. incursion.Records,
+                ];
+            });
         }
 
         LinkSyncSectionResult? campaignsResult = null;
-        if (req.Sections.Campaigns is { } campaignsSection && campaigns is not null)
+        if (req.Sections.Campaigns is { } campaignsSection && write.Campaigns is { } campaigns)
         {
-            campaignsResult = Decide(state, "campaigns", campaignsSection.Hash, req.FileWrittenAt)
-                ?? Write(state, "campaigns", campaignsSection.Hash, req.FileWrittenAt, now, campaigns.Records.Count, campaigns.Skipped, () =>
-                {
-                    overrides.BattleProgressOverrides =
-                    [
-                        .. overrides.BattleProgressOverrides
-                            .Where(record => !campaigns.CoveredBattleIds.Contains(record.BattleId)),
-                        .. campaigns.Records,
-                    ];
-                });
+            campaignsResult = Sync(state, write, LinkSyncSection.Campaigns, campaignsSection.Hash, campaigns.Records.Count, campaigns.Skipped, () =>
+            {
+                // Rows saved before the column existed hold NULL.
+                overrides.BattleProgressOverrides =
+                [
+                    .. (overrides.BattleProgressOverrides ?? [])
+                        .Where(record => !campaigns.CoveredBattleIds.Contains(record.BattleId)),
+                    .. campaigns.Records,
+                ];
+            });
         }
 
         LinkSyncSectionResult? onslaughtResult = null;
-        if (req.Sections.Onslaught is { } onslaughtSection && onslaught is not null)
+        if (req.Sections.Onslaught is { } onslaughtSection && write.Onslaught is { } onslaught)
         {
-            onslaughtResult = Decide(state, "onslaught", onslaughtSection.Hash, req.FileWrittenAt)
-                ?? Write(state, "onslaught", onslaughtSection.Hash, req.FileWrittenAt, now, onslaught.Count, 0, () =>
-                {
-                    var alliances = onslaught.Select(record => record.Alliance).ToHashSet(StringComparer.OrdinalIgnoreCase);
-                    overrides.OnslaughtProgressOverrides =
-                    [
-                        .. overrides.OnslaughtProgressOverrides.Where(record => !alliances.Contains(record.Alliance)),
-                        .. onslaught,
-                    ];
-                });
+            onslaughtResult = Sync(state, write, LinkSyncSection.Onslaught, onslaughtSection.Hash, onslaught.Count, 0, () =>
+            {
+                var alliances = onslaught.Select(record => record.Alliance).ToHashSet(StringComparer.OrdinalIgnoreCase);
+                overrides.OnslaughtProgressOverrides =
+                [
+                    .. (overrides.OnslaughtProgressOverrides ?? []).Where(record => !alliances.Contains(record.Alliance)),
+                    .. onslaught,
+                ];
+            });
         }
 
-        var wroteOverrides = new[] { incursionResult, campaignsResult, onslaughtResult }
+        var wrote = new[] { incursionResult, campaignsResult, onslaughtResult }
             .Any(result => result?.Status == LinkSyncSectionResult.Updated);
-        if (wroteOverrides && db.Entry(overrides).State != EntityState.Added)
+        if (wrote)
         {
             // Replacing only JSON-owned collections does not always mark the owner Modified; the revision
-            // interceptor works on the owner, so make the write explicit.
-            db.Entry(overrides).State = EntityState.Modified;
+            // interceptor works on the owner, so make both writes explicit.
+            if (db.Entry(overrides).State != EntityState.Added)
+            {
+                db.Entry(overrides).State = EntityState.Modified;
+            }
+
+            state.SyncedAt = write.Now;
+            state.Source = write.Source;
+            state.LinkVersion = req.LinkVersion;
+            if (write.FileWrittenAt > state.FileWrittenAt)
+            {
+                state.FileWrittenAt = write.FileWrittenAt;
+            }
+
+            if (db.Entry(state).State != EntityState.Added)
+            {
+                db.Entry(state).State = EntityState.Modified;
+            }
+
+            await db.SaveChangesAsync(ct);
         }
-        else if (!wroteOverrides && db.Entry(overrides).State == EntityState.Added)
+        else
         {
-            // Nothing to write: do not create an empty overrides row.
-            db.Entry(overrides).State = EntityState.Detached;
+            // Nothing new: keep both rows as they are (GET keeps describing the last sync that wrote something).
+            db.ChangeTracker.Clear();
         }
 
-        state.SyncedAt = now;
-        state.Source = req.Source;
-        state.LinkVersion = req.LinkVersion;
-        if (req.FileWrittenAt > state.FileWrittenAt)
-        {
-            state.FileWrittenAt = req.FileWrittenAt;
-        }
-
-        if (db.Entry(state).State != EntityState.Added)
-        {
-            db.Entry(state).State = EntityState.Modified;
-        }
-
-        await db.SaveChangesAsync(ct);
         return new LinkSyncResponse(
-            now,
+            write.Now,
             overrides.Revision,
             new LinkSyncSectionResults(incursionResult, campaignsResult, onslaughtResult));
     }
 
-    /// <summary>The section's result when it must not be written, or null when it should be.</summary>
-    private static LinkSyncSectionResult? Decide(LinkSyncState state, string name, string hash, DateTimeOffset fileWrittenAt)
-    {
-        var last = state.Sections.FirstOrDefault(section => section.Name == name);
-        if (last is null)
-        {
-            return null;
-        }
-
-        if (string.Equals(last.Hash, hash, StringComparison.Ordinal))
-        {
-            return new(LinkSyncSectionResult.Unchanged, 0, 0);
-        }
-
-        return fileWrittenAt < last.FileWrittenAt ? new(LinkSyncSectionResult.OlderThanLastSync, 0, 0) : null;
-    }
-
-    private static LinkSyncSectionResult Write(
+    /// <summary>
+    /// Writes one section unless its hash matches the last write under the same catalog version, or the file is
+    /// older than the one that last wrote it.
+    /// </summary>
+    private static LinkSyncSectionResult Sync(
         LinkSyncState state,
-        string name,
+        SyncWrite write,
+        LinkSyncSection name,
         string hash,
-        DateTimeOffset fileWrittenAt,
-        DateTimeOffset now,
         int written,
         int skipped,
         Action apply)
     {
+        var last = state.Sections.FirstOrDefault(section => section.Name == name);
+        if (last is not null
+            && string.Equals(last.Hash, hash, StringComparison.Ordinal)
+            && string.Equals(last.CatalogVersion, write.CatalogVersion, StringComparison.Ordinal))
+        {
+            return new(LinkSyncSectionResult.Unchanged, 0, 0);
+        }
+
+        if (last is not null && write.FileWrittenAt < last.FileWrittenAt)
+        {
+            return new(LinkSyncSectionResult.OlderThanLastSync, 0, 0);
+        }
+
         apply();
         state.Sections =
         [
             .. state.Sections.Where(section => section.Name != name),
-            new LinkSyncSectionRecord { Name = name, Hash = hash, FileWrittenAt = fileWrittenAt, SyncedAt = now },
+            new LinkSyncSectionRecord
+            {
+                Name = name,
+                Hash = hash,
+                CatalogVersion = write.CatalogVersion,
+                FileWrittenAt = write.FileWrittenAt,
+                SyncedAt = write.Now,
+            },
         ];
         return new(LinkSyncSectionResult.Updated, written, skipped);
     }
+}
+
+/// <summary>The wire names of <see cref="LinkSyncSource"/> and <see cref="LinkSyncSection"/>: lowercase.</summary>
+internal static class LinkSyncSources
+{
+    public static readonly string[] WireNames = [.. Enum.GetValues<LinkSyncSource>().Select(ToWire)];
+
+    public static string ToWire(LinkSyncSource source) => source.ToString().ToLowerInvariant();
+
+    public static string ToWire(LinkSyncSection section) => section.ToString().ToLowerInvariant();
+
+    public static LinkSyncSource Parse(string wire) =>
+        Enum.GetValues<LinkSyncSource>().First(source => string.Equals(ToWire(source), wire, StringComparison.Ordinal));
 }
 
 internal static class LinkSyncEndpointMapping
 {
     public static LinkSyncStateResponse ToResponse(LinkSyncState state) => new(
         state.SyncedAt,
-        state.Source,
+        LinkSyncSources.ToWire(state.Source),
         state.LinkVersion,
         state.FileWrittenAt,
         state.Sections
-            .OrderBy(section => section.Name, StringComparer.Ordinal)
             .Select(section => new LinkSyncSectionStateResponse(
-                section.Name, section.Hash, section.FileWrittenAt, section.SyncedAt))
+                LinkSyncSources.ToWire(section.Name), section.Hash, section.FileWrittenAt, section.SyncedAt))
+            .OrderBy(section => section.Name, StringComparer.Ordinal)
             .ToArray());
 }
 
 public sealed class LinkSyncValidator : Validator<LinkSyncRequest>
 {
-    private static readonly string[] Sources = ["link", "upload"];
-
     public LinkSyncValidator()
     {
         RuleFor(request => request.ContractVersion).Equal(1).WithMessage("Only contract version 1 is supported.");
-        RuleFor(request => request.Source).Must(source => Sources.Contains(source))
+        RuleFor(request => request.FileWrittenAt).NotEqual(default(DateTimeOffset))
+            .WithMessage("FileWrittenAt is required.");
+        RuleFor(request => request.Source).Must(source => LinkSyncSources.WireNames.Contains(source))
             .WithMessage("Source must be 'link' or 'upload'.");
         RuleFor(request => request.LinkVersion).MaximumLength(32);
         RuleFor(request => request.Sections).NotNull();

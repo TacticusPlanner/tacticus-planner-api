@@ -57,7 +57,7 @@ Ids the catalog does not know (a MoW without a served Incursion, a tier or node 
 
 ### Requirement: Repeated and older files write nothing
 
-Per section, the API SHALL store the hash, file write time and sync time of its last write. A section whose `hash` equals the stored one SHALL report `unchanged`; a section whose request `fileWrittenAt` is older than the stored section's file write time SHALL report `olderThanLastSync`; neither SHALL write overrides.
+Per section, the API SHALL store the hash, the game catalog version, file write time and sync time of its last write. A section whose `hash` and catalog version equal the stored ones SHALL report `unchanged`; a section whose request `fileWrittenAt` is older than the stored section's file write time SHALL report `olderThanLastSync`; neither SHALL write overrides. A `fileWrittenAt` later than the server's clock SHALL count as written now, so a wrong PC clock cannot block later files.
 
 #### Scenario: Same file twice
 
@@ -69,9 +69,14 @@ Per section, the API SHALL store the hash, file write time and sync time of its 
 - **WHEN** a profile syncs a file written at 10:00 and then one written at 09:00
 - **THEN** the second sync reports `olderThanLastSync` for every section it shares with the first, and writes nothing for them
 
+#### Scenario: A newer catalog maps more
+
+- **WHEN** a profile syncs the same section again after a catalog release
+- **THEN** the section is written again, so records the old catalog skipped land
+
 ### Requirement: The sync response reports each section
 
-The response SHALL carry, per section sent, `status` (`updated`, `unchanged` or `olderThanLastSync`), `written` and `skipped` counts, plus the override `revision` and `syncedAt`.
+The response SHALL carry, per section sent, `status` (`updated`, `unchanged` or `olderThanLastSync`), `written` and `skipped` counts, plus the override `revision` and `syncedAt`. When the overrides or the sync state change between read and save, the API SHALL apply the sync onto the fresh rows once more and answer 409 `concurrency` if they change again.
 
 #### Scenario: Counts
 
@@ -80,7 +85,7 @@ The response SHALL carry, per section sent, `status` (`updated`, `unchanged` or 
 
 ### Requirement: The last sync can be read and is purged with the account
 
-The API SHALL keep one `link_sync_states` row per profile. `GET link/sync` SHALL return the profile's last sync (`syncedAt`, `source`, `linkVersion`, `fileWrittenAt` and per section `hash`, `fileWrittenAt`, `syncedAt`), or 204 when the profile never synced. The `link_sync_states` row SHALL be deleted with its profile, so the account purge removes it.
+The API SHALL keep one `link_sync_states` row per profile. `GET link/sync` SHALL return the profile's last sync that wrote something (`syncedAt`, `source`, `linkVersion`, `fileWrittenAt` and per section `hash`, `fileWrittenAt`, `syncedAt`), or 204 when the profile never synced. The `link_sync_states` row SHALL be deleted with its profile, so the account purge removes it.
 
 #### Scenario: Never synced
 

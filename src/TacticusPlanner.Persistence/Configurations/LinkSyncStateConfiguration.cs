@@ -16,12 +16,17 @@ public sealed class LinkSyncStateConfiguration : IEntityTypeConfiguration<LinkSy
             .HasVogenConversion()
             .ValueGeneratedNever();
 
-        builder.Property(entity => entity.Source).HasMaxLength(16).IsRequired();
+        builder.Property(entity => entity.Revision).IsConcurrencyToken();
+        builder.Property(entity => entity.Source).HasConversion<string>().HasMaxLength(16).IsRequired();
         builder.Property(entity => entity.LinkVersion).HasMaxLength(32);
         builder.Property(entity => entity.CreatedAt).IsRequired();
         builder.Property(entity => entity.UpdatedAt).IsRequired();
 
-        builder.OwnsMany(entity => entity.Sections, section => section.ToJson("sections"));
+        builder.OwnsMany(entity => entity.Sections, section =>
+        {
+            section.ToJson("sections");
+            section.Property(record => record.Name).HasConversion<string>();
+        });
 
         // Deleted with its profile, so the account purge removes it.
         builder

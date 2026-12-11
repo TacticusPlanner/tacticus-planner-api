@@ -843,6 +843,11 @@ namespace TacticusPlanner.Persistence.Migrations
                         .HasColumnType("character varying(32)")
                         .HasColumnName("link_version");
 
+                    b.Property<long>("Revision")
+                        .IsConcurrencyToken()
+                        .HasColumnType("bigint")
+                        .HasColumnName("revision");
+
                     b.Property<string>("Source")
                         .IsRequired()
                         .HasMaxLength(16)
@@ -2604,6 +2609,9 @@ namespace TacticusPlanner.Persistence.Migrations
 
                             b1.Property<int>("__synthesizedOrdinal")
                                 .ValueGeneratedOnAdd();
+
+                            b1.Property<string>("CatalogVersion")
+                                .IsRequired();
 
                             b1.Property<DateTimeOffset>("FileWrittenAt");
 

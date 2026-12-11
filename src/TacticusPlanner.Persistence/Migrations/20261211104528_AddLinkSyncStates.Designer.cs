@@ -13,7 +13,7 @@ using TacticusPlanner.Persistence;
 namespace TacticusPlanner.Persistence.Migrations
 {
     [DbContext(typeof(PlannerDbContext))]
-    [Migration("20261210232224_AddLinkSyncStates")]
+    [Migration("20261211104528_AddLinkSyncStates")]
     partial class AddLinkSyncStates
     {
         /// <inheritdoc />
@@ -845,6 +845,11 @@ namespace TacticusPlanner.Persistence.Migrations
                         .HasMaxLength(32)
                         .HasColumnType("character varying(32)")
                         .HasColumnName("link_version");
+
+                    b.Property<long>("Revision")
+                        .IsConcurrencyToken()
+                        .HasColumnType("bigint")
+                        .HasColumnName("revision");
 
                     b.Property<string>("Source")
                         .IsRequired()
@@ -2607,6 +2612,9 @@ namespace TacticusPlanner.Persistence.Migrations
 
                             b1.Property<int>("__synthesizedOrdinal")
                                 .ValueGeneratedOnAdd();
+
+                            b1.Property<string>("CatalogVersion")
+                                .IsRequired();
 
                             b1.Property<DateTimeOffset>("FileWrittenAt");
 

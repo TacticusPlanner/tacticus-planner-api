@@ -1,8 +1,12 @@
 using System.Net;
+using Microsoft.AspNetCore.TestHost;
 using Microsoft.EntityFrameworkCore;
+using Microsoft.EntityFrameworkCore.Diagnostics;
 using Microsoft.Extensions.DependencyInjection;
+using Npgsql;
 using TacticusPlanner.Api.Features.LinkSync;
 using TacticusPlanner.Api.Features.PlayerDataOverrides;
+using TacticusPlanner.Domain.PlayerData;
 using TacticusPlanner.GameCatalog;
 using TacticusPlanner.Persistence;
 
@@ -34,8 +38,20 @@ public sealed class LinkSyncEndpointTests(PlannerApiFactory factory) : IClassFix
         return (battle.Id, battle.BattleIndex);
     }
 
-    private static LinkSyncRequest Request(LinkSyncSections sections, DateTimeOffset? fileWrittenAt = null) =>
-        new(1, "link", "0.1.0", fileWrittenAt ?? FileTime, sections);
+    private static LinkSyncRequest Request(
+        LinkSyncSections sections, DateTimeOffset? fileWrittenAt = null, string source = "link") =>
+        new(1, source, source == "link" ? "0.1.0" : null, fileWrittenAt ?? FileTime, sections);
+
+    private static LinkSyncSections Onslaught(string hash, string alliance, int tier) =>
+        new(null, null, new LinkOnslaughtSection(hash, [new(alliance, tier)]));
+
+    private async Task ExecuteSqlAsync(string sql)
+    {
+        await using var connection = new NpgsqlConnection(factory.ConnectionString);
+        await connection.OpenAsync(Ct);
+        await using var command = new NpgsqlCommand(sql, connection);
+        await command.ExecuteNonQueryAsync(Ct);
+    }
 
     [Fact]
     public async Task GetIsNoContentBeforeTheFirstSync()
@@ -184,5 +200,111 @@ public sealed class LinkSyncEndpointTests(PlannerApiFactory factory) : IClassFix
         Assert.All(
             await afterDb.LinkSyncStates.IgnoreQueryFilters().ToListAsync(Ct),
             state => Assert.Contains(state.Id, profileIds));
+    }
+
+    [Fact]
+    public async Task NoOpSyncsKeepDescribingTheLastWrite()
+    {
+        var client = await GoalsTestHelpers.CreateProvisionedClientAsync(factory);
+        (await client.PostAsJsonAsync(Path, Request(Onslaught("o1", "Xenos", 4)), Ct)).EnsureSuccessStatusCode();
+        var before = await client.GetFromJsonAsync<LinkSyncStateResponse>(Path, Ct);
+
+        var older = await client.PostAsJsonAsync(
+            Path, Request(Onslaught("o0", "Xenos", 1), FileTime.AddHours(-1), source: "upload"), Ct);
+
+        Assert.Equal("olderThanLastSync", (await older.Content.ReadFromJsonAsync<LinkSyncResponse>(Ct))!.Sections.Onslaught!.Status);
+        var after = await client.GetFromJsonAsync<LinkSyncStateResponse>(Path, Ct);
+        Assert.Equal(
+            (before!.SyncedAt, "link", "0.1.0", FileTime),
+            (after!.SyncedAt, after.Source, after.LinkVersion, after.FileWrittenAt));
+    }
+
+    [Fact]
+    public async Task AFileFromTheFutureCountsAsWrittenNow()
+    {
+        var client = await GoalsTestHelpers.CreateProvisionedClientAsync(factory);
+        (await client.PostAsJsonAsync(
+            Path, Request(Onslaught("o1", "Xenos", 4), new DateTimeOffset(2099, 1, 1, 0, 0, 0, TimeSpan.Zero)), Ct))
+            .EnsureSuccessStatusCode();
+
+        var real = await client.PostAsJsonAsync(
+            Path, Request(Onslaught("o2", "Xenos", 7), DateTimeOffset.UtcNow.AddMinutes(1)), Ct);
+
+        Assert.Equal("updated", (await real.Content.ReadFromJsonAsync<LinkSyncResponse>(Ct))!.Sections.Onslaught!.Status);
+    }
+
+    [Fact]
+    public async Task ARowSavedBeforeTheBattleAndOnslaughtColumnsSyncs()
+    {
+        var client = await GoalsTestHelpers.CreateProvisionedClientAsync(factory);
+        var battle = IncursionBattle();
+        var initial = await client.GetFromJsonAsync<IncursionProgressOverridesResponse>(IncursionPath, Ct);
+        (await client.PutAsJsonAsync(IncursionPath, new UpdateIncursionProgressRequest(
+            [new(battle.MowId, battle.Tier, battle.BattleId, 1)], initial!.Revision), Ct)).EnsureSuccessStatusCode();
+        await ExecuteSqlAsync("""
+            UPDATE player_data_overrides SET battle_progress_overrides = NULL, onslaught_progress_overrides = NULL
+            WHERE id = (SELECT id FROM player_data_overrides ORDER BY updated_at DESC LIMIT 1)
+            """);
+        var twoMedals = CampaignBattleWithLightning();
+
+        var response = await client.PostAsJsonAsync(Path, Request(new(
+            null,
+            new LinkCampaignsSection("c1", [new("campaign1", [new(twoMedals.Index, 2, true)])]),
+            new LinkOnslaughtSection("o1", [new("Chaos", 5)]))), Ct);
+
+        Assert.True(response.IsSuccessStatusCode, await response.Content.ReadAsStringAsync(Ct));
+        var battles = (await client.GetFromJsonAsync<BattleProgressOverridesResponse>(BattlePath, Ct))!.Battles;
+        Assert.Contains(battles, record => record.BattleId == twoMedals.Id && record.Medals == 2);
+    }
+
+    [Theory]
+    [InlineData(1, HttpStatusCode.OK)]
+    [InlineData(2, HttpStatusCode.Conflict)]
+    public async Task AConcurrentOverridesWriteIsRetriedOnce(int conflicts, HttpStatusCode expected)
+    {
+        var injector = new ConflictInjector(factory.ConnectionString) { Remaining = conflicts };
+        using var racing = factory.WithWebHostBuilder(builder => builder.ConfigureTestServices(services =>
+            services.ConfigureDbContext<PlannerDbContext>((_, options) => options.AddInterceptors(injector))));
+        var client = racing.CreateClient();
+        client.DefaultRequestHeaders.Add(PlannerTestAuthenticationHandler.SubjectHeader, $"link-{Guid.NewGuid()}");
+        await client.GetAsync("/api/v1/account", Ct);
+        // An existing overrides row, so the sync updates it under its revision.
+        var initial = await client.GetFromJsonAsync<OnslaughtProgressResponse>(OnslaughtPath, Ct);
+        (await client.PutAsJsonAsync(OnslaughtPath, new UpdateOnslaughtProgressRequest(
+            null, new(OnslaughtSector.Stone, 1), null, initial!.Revision), Ct)).EnsureSuccessStatusCode();
+        injector.Armed = true;
+
+        var response = await client.PostAsJsonAsync(Path, Request(Onslaught("o1", "Chaos", 5)), Ct);
+
+        Assert.Equal(expected, response.StatusCode);
+        Assert.Equal(0, injector.Remaining);
+    }
+
+    /// <summary>Bumps the overrides row's revision behind EF's back just before a sync saves, like another device.</summary>
+    private sealed class ConflictInjector(string connectionString) : SaveChangesInterceptor
+    {
+        public int Remaining { get; set; }
+
+        public bool Armed { get; set; }
+
+        public override async ValueTask<InterceptionResult<int>> SavingChangesAsync(
+            DbContextEventData eventData, InterceptionResult<int> result, CancellationToken cancellationToken = default)
+        {
+            var overrides = eventData.Context?.ChangeTracker.Entries<PlayerDataOverride>()
+                .FirstOrDefault(entry => entry.State == EntityState.Modified);
+            var syncing = eventData.Context?.ChangeTracker.Entries<LinkSyncState>().Any() == true;
+            if (Armed && Remaining > 0 && syncing && overrides is not null)
+            {
+                Remaining--;
+                await using var connection = new NpgsqlConnection(connectionString);
+                await connection.OpenAsync(cancellationToken);
+                await using var command = new NpgsqlCommand(
+                    "UPDATE player_data_overrides SET revision = revision + 1 WHERE id = @id", connection);
+                command.Parameters.AddWithValue("id", overrides.Entity.Id.Value);
+                await command.ExecuteNonQueryAsync(cancellationToken);
+            }
+
+            return result;
+        }
     }
 }

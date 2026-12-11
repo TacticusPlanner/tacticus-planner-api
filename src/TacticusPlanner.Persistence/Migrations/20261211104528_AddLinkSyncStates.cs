@@ -16,6 +16,7 @@ namespace TacticusPlanner.Persistence.Migrations
                 columns: table => new
                 {
                     id = table.Column<Guid>(type: "uuid", nullable: false),
+                    revision = table.Column<long>(type: "bigint", nullable: false),
                     synced_at = table.Column<DateTimeOffset>(type: "timestamp with time zone", nullable: false),
                     source = table.Column<string>(type: "character varying(16)", maxLength: 16, nullable: false),
                     link_version = table.Column<string>(type: "character varying(32)", maxLength: 32, nullable: true),
