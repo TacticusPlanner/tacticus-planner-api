@@ -141,10 +141,10 @@ public sealed class GetGuildRaidHitsEndpoint : Endpoint<GuildRaidHitsRequest, Gu
         {
             summary.Summary = "Lists a stored raid season's hits in a filter, as far as the caller's raid access allows.";
             summary.Description = "Takes the summary's filter, with the same defaults. WholeGuild: every hit in the "
-                + "filter. Own and OwnAndAggregates: the caller's own. Completion order. Never calls the Tacticus API and "
+                + "filter. Own and OwnAndAggregates: the caller's own. A WholeGuild caller can exclude players. Completion order. Never calls the Tacticus API and "
                 + "returns no hash, full Tacticus user id or profile id.";
             summary.Response<GuildRaidHitsResponse>(StatusCodes.Status200OK, "The season's hits in the filter.");
-            summary.Response(StatusCodes.Status400BadRequest, "A filter value is unknown or a boss pick is malformed.");
+            summary.Response(StatusCodes.Status400BadRequest, "A filter value is unknown, a boss pick or an excluded player is malformed, or a caller below WholeGuild excluded players.");
             summary.Response(StatusCodes.Status401Unauthorized, "The request is missing required identity claims.");
             summary.Response(StatusCodes.Status403Forbidden, "guildRaidAccessDenied: GuildAggregates or None.");
             summary.Response(StatusCodes.Status404NotFound,
@@ -176,11 +176,25 @@ public sealed class GetGuildRaidHitsEndpoint : Endpoint<GuildRaidHitsRequest, Gu
             return;
         }
 
+        if (!GuildRaidFilterQuery.TryParseExcludedPlayers(req.ExcludedPlayers, out var excludedPlayers))
+        {
+            AddError(request => request.ExcludedPlayers!, GuildRaidFilterQuery.MalformedExcludedPlayersMessage);
+            await Send.ErrorsAsync(StatusCodes.Status400BadRequest, ct);
+            return;
+        }
+
         var db = Resolve<PlannerDbContext>();
         if (await GuildRaidReadAccess.ResolveAsync(
                 this, db, ProcessorState<CurrentUserState>().ProfileId, seasonNumber,
                 GuildRaidAccessPolicy.ReadsOwn, ct) is not { } context)
         {
+            return;
+        }
+
+        if (!GuildRaidFilterQuery.AllowsExclusion(context.Access, excludedPlayers))
+        {
+            AddError(request => request.ExcludedPlayers!, GuildRaidFilterQuery.ExcludedPlayersNotAllowedMessage);
+            await Send.ErrorsAsync(StatusCodes.Status400BadRequest, ct);
             return;
         }
 
@@ -191,16 +205,18 @@ public sealed class GetGuildRaidHitsEndpoint : Endpoint<GuildRaidHitsRequest, Gu
             .ToListAsync(ct);
         var catalogSeason = GuildRaidFilterQuery.CatalogSeason(Resolve<IGameCatalogProvider>(), context.Season);
         var bossOf = GuildRaidBosses.BossOf(season, catalogSeason);
-        var filter = GuildRaidFilterQuery.Resolve(req, picks, season, bossOf);
+        var filter = GuildRaidFilterQuery.Resolve(req, picks, excludedPlayers, season, bossOf);
         var callerKey = context.Caller.TacticusUserIdHash is { } callerHash ? GuildClaimEvaluator.Key(callerHash) : null;
-        var attacks = season.Where(GuildRaidSummaryCalculator.Matcher(filter, bossOf))
-            .Where(attack => context.Access == GuildRaidAccess.WholeGuild
+        var visible = season.Where(attack => context.Access == GuildRaidAccess.WholeGuild
                 || (callerKey is not null && GuildClaimEvaluator.Key(attack.TacticusUserIdHash) == callerKey))
             .ToList();
-
+        // Every visible hit's player, so the exclusion can match on the guild player id.
         var players = await GuildRaidReadAccess.PlayersAsync(
             db, Resolve<GuildPlayerRegistry>(), context,
-            [.. attacks.Select(attack => (attack.TacticusUserIdHash, attack.TacticusUserIdSuffix)).Distinct()], ct);
+            [.. visible.Select(attack => (attack.TacticusUserIdHash, attack.TacticusUserIdSuffix)).Distinct()], ct);
+        var attacks = visible.Where(GuildRaidSummaryCalculator.Matcher(
+                filter, bossOf, attack => players[GuildClaimEvaluator.Key(attack.TacticusUserIdHash)].PlayerId))
+            .ToList();
         var hits = attacks.Select(attack => new GuildRaidHit(
                 players[GuildClaimEvaluator.Key(attack.TacticusUserIdHash)],
                 attack.Tier,

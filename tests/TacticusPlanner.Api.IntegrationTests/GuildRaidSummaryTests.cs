@@ -129,6 +129,74 @@ public sealed class GuildRaidSummaryTests(PlannerApiFactory factory) : IClassFix
     }
 
     [Fact]
+    public async Task WholeGuildExcludesPlayersFromBothReads()
+    {
+        var (guild, _) = await SeededAsync();
+        var client = guild.Members[0].Client;
+        var former = (await SummaryAsync(client)).Players!.Single(row => row.Player.IsFormer).Player.PlayerId;
+
+        var summary = (await client.GetFromJsonAsync<GuildRaidSummaryResponse>($"{Path(Season)}?excludedPlayers={former}", Ct))!;
+        Assert.Equal([former], summary.Filter.ExcludedPlayers);
+        Assert.Equal(600.0 / 3, Legendary(summary).AverageDamage, 5);
+        Assert.Equal(3, summary.Players!.Count);
+        Assert.DoesNotContain(summary.Players, row => row.Player.PlayerId == former);
+        // Season-wide sections still count the excluded player.
+        Assert.Equal(6, summary.Totals!.BattleHits);
+
+        var hits = (await client.GetFromJsonAsync<GuildRaidHitsResponse>(
+            $"/api/v1/guild/raid/seasons/{Season}/hits?excludedPlayers={former}", Ct))!;
+        Assert.Equal([former], hits.Filter.ExcludedPlayers);
+        Assert.NotEmpty(hits.Hits);
+        Assert.DoesNotContain(hits.Hits, hit => hit.Player.PlayerId == former);
+
+        var unknown = (await client.GetFromJsonAsync<GuildRaidSummaryResponse>(
+            $"{Path(Season)}?excludedPlayers={Guid.NewGuid()}", Ct))!;
+        Assert.Equal(4, unknown.Players!.Count);
+        Assert.Equal(650.0 / 4, Legendary(unknown).AverageDamage, 5);
+
+        var repeated = (await client.GetFromJsonAsync<GuildRaidSummaryResponse>(
+            $"{Path(Season)}?excludedPlayers={former},{former}&excludedPlayers={former}", Ct))!;
+        Assert.Equal([former], repeated.Filter.ExcludedPlayers);
+
+        Assert.Equal(HttpStatusCode.BadRequest, (await client.GetAsync($"{Path(Season)}?excludedPlayers=kraken", Ct)).StatusCode);
+    }
+
+    [Fact]
+    public async Task OnlyWholeGuildMayExcludePlayers()
+    {
+        var (guild, _) = await SeededAsync();
+        var member = guild.Members[1].Client;
+
+        Assert.Empty((await SummaryAsync(member)).Filter.ExcludedPlayers);
+        var hits = $"/api/v1/guild/raid/seasons/{Season}/hits";
+        foreach (var path in new[] { Path(Season), hits })
+        {
+            Assert.Equal(HttpStatusCode.BadRequest, (await member.GetAsync($"{path}?excludedPlayers={Guid.NewGuid()}", Ct)).StatusCode);
+            // A malformed id answers 400 on both reads, from any caller.
+            Assert.Equal(HttpStatusCode.BadRequest, (await member.GetAsync($"{path}?excludedPlayers=kraken", Ct)).StatusCode);
+        }
+
+        // A caller the read does not allow gets its 403 with or without exclusions; a malformed id is still a 400.
+        var unconfirmed = guild.Members[2].Client;
+        var refused = await unconfirmed.GetAsync($"{hits}?excludedPlayers={Guid.NewGuid()}", Ct);
+        Assert.Equal(HttpStatusCode.Forbidden, refused.StatusCode);
+        Assert.Contains("\"guildRaidAccessDenied\"", await refused.Content.ReadAsStringAsync(Ct));
+        Assert.Equal(HttpStatusCode.BadRequest, (await unconfirmed.GetAsync($"{hits}?excludedPlayers=kraken", Ct)).StatusCode);
+    }
+
+    [Fact]
+    public async Task OwnRowsCountTheirBombs()
+    {
+        var (guild, _) = await SeededAsync();
+        (await GuildRaidScenario.SetAccessAsync(guild.Leader.Client, "OwnAndAggregates", "OwnAndAggregates")).EnsureSuccessStatusCode();
+
+        // The Officer's bomb is outside the default Battle filter but counts in their row.
+        var officer = Assert.Single((await SummaryAsync(guild.Members[0].Client)).Players!);
+        Assert.Equal((1, 1), (officer.Hits, officer.Bombs));
+        Assert.Equal(0, Assert.Single((await SummaryAsync(guild.Members[1].Client)).Players!).Bombs);
+    }
+
+    [Fact]
     public async Task APickCountsTheBossAndItsPrimesAndNothingElse()
     {
         var guild = await GuildRaidScenario.CreateAsync(factory, UpstreamRole.OFFICER);
