@@ -1,3 +1,5 @@
+using TacticusPlanner.Api.Features.TacticusIntegration;
+
 namespace TacticusPlanner.Api.Features.Guilds;
 
 /// <summary>
@@ -12,6 +14,7 @@ internal static class GuildSyncResultMapper
         return result switch
         {
             GuildSyncResult.InvalidRequest => StatusCodes.Status400BadRequest,
+            GuildSyncResult.UpstreamRejected { KeyForbidden: true } => TacticusApiKeyRejection.StatusCode,
             GuildSyncResult.UpstreamRejected => StatusCodes.Status400BadRequest,
             GuildSyncResult.InvalidUpstreamData => StatusCodes.Status400BadRequest,
             GuildSyncResult.UpstreamUnavailable => StatusCodes.Status503ServiceUnavailable,
@@ -45,6 +48,7 @@ internal static class GuildSyncResultMapper
     {
         GuildSyncResult.VerificationRequired => GuildSyncResult.VerificationRequired.IssueCode,
         GuildSyncResult.ClaimRejected => GuildSyncResult.ClaimRejected.IssueCode,
+        GuildSyncResult.UpstreamRejected { KeyForbidden: true } => TacticusApiKeyRejection.IssueCode,
         _ => null,
     };
 }

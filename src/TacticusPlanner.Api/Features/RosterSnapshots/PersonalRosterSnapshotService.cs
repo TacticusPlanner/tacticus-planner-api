@@ -37,7 +37,7 @@ public abstract record CreatePersonalRosterSnapshotResult
     /// <summary><c>fromLastSync</c> was asked for but the profile has never synced.</summary>
     public sealed record NotSynced : CreatePersonalRosterSnapshotResult;
 
-    public sealed record UpstreamRejected : CreatePersonalRosterSnapshotResult;
+    public sealed record UpstreamRejected(bool KeyForbidden) : CreatePersonalRosterSnapshotResult;
 
     public sealed record UpstreamUnavailable : CreatePersonalRosterSnapshotResult;
 }
@@ -100,7 +100,7 @@ public sealed class PersonalRosterSnapshotService(
         return result switch
         {
             PlayerDataSyncResult.UpstreamUnavailable => new CreatePersonalRosterSnapshotResult.UpstreamUnavailable(),
-            PlayerDataSyncResult.UpstreamRejected => new CreatePersonalRosterSnapshotResult.UpstreamRejected(),
+            PlayerDataSyncResult.UpstreamRejected rejected => new CreatePersonalRosterSnapshotResult.UpstreamRejected(rejected.KeyForbidden),
             _ => capture.Outcome ?? throw new InvalidOperationException("The sync committed without running the capture."),
         };
     }

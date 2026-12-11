@@ -2,6 +2,7 @@ using FastEndpoints;
 using Microsoft.EntityFrameworkCore;
 using TacticusPlanner.Api.Features.Analytics;
 using TacticusPlanner.Api.Features.Auth;
+using TacticusPlanner.Api.Features.TacticusIntegration;
 using TacticusPlanner.Api.Features.UpstreamRateLimiting;
 using TacticusPlanner.Api.Http;
 using TacticusPlanner.Persistence;
@@ -46,6 +47,7 @@ public sealed class RegisterGuildEndpoint : Endpoint<RegisterGuildRequest, Regis
                 StatusCodes.Status409Conflict,
                 "A database uniqueness conflict with an existing guild or membership."
             );
+            summary.Response(TacticusApiKeyRejection.StatusCode, TacticusApiKeyRejection.ResponseDescription);
             summary.Response(StatusCodes.Status503ServiceUnavailable, "The Tacticus API is currently unavailable.");
         });
     }

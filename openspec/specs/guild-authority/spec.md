@@ -52,7 +52,8 @@ After the pre-gate, `DELETE guild` SHALL synchronize the guild with its stored t
 
 When the purge's synchronization does not succeed, nothing SHALL be deleted. The response SHALL be:
 
-- 400 when Tacticus rejected the token or returned malformed data;
+- 400 when Tacticus rejected the request or returned malformed data;
+- 422 `tacticusApiKeyForbidden` when Tacticus refused the stored key (upstream 401 or 403);
 - 403 when the caller is not Leader or Co-Leader upstream, or the token now answers for a different guild;
 - 409 on a uniqueness conflict while refreshing the roster;
 - 503 when Tacticus is unavailable.

@@ -98,7 +98,8 @@ public sealed partial class GuildRaidStatusService(
         {
             LogTokenRejected(logger, guild.Id, (int)exception.StatusCode);
             return new GuildRaidRefreshResult.Rejected(
-                "The Tacticus API rejected the stored Guild API token.",
+                "Tacticus didn't accept the stored Guild API key. It was revoked or replaced in the game, or it lacks "
+                    + "the Guild Raid scope. A Leader or Co-Leader needs to save a new key with the Guild and Guild Raid scopes.",
                 GuildRaidRefreshResult.TokenRejectedIssueCode);
         }
         catch (Exception exception) when (exception is ApiExceptionBase or HttpRequestException or TaskCanceledException)
@@ -443,7 +444,8 @@ public sealed partial class GuildRaidStatusService(
 
 public abstract record GuildRaidRefreshResult
 {
-    /// <summary>Tells the client the stored key needs replacing, which a bad observation (also a 502) does not.</summary>
+    /// <summary>Tells the client the stored key needs replacing (upstream 400/401/403). Answered as 422, not 502: the
+    /// upstream worked and refused the key. Kept instead of <c>tacticusApiKeyForbidden</c> because clients key on it.</summary>
     public const string TokenRejectedIssueCode = "guildRaidTokenRejected";
 
     /// <summary>Tells the client the stored key's owner left the guild (upstream 404), so a key from a current member

@@ -1,6 +1,7 @@
 using FastEndpoints;
 using Microsoft.EntityFrameworkCore;
 using TacticusPlanner.Api.Features.Auth;
+using TacticusPlanner.Api.Features.TacticusIntegration;
 using TacticusPlanner.Api.Features.UpstreamRateLimiting;
 using TacticusPlanner.Api.Http;
 using TacticusPlanner.Persistence;
@@ -29,7 +30,8 @@ public sealed class PlayerSyncEndpoint : EndpointWithoutRequest<PlayerDataManife
                 + "normalized chunks, and persists chunks whose canonical content hash changed. The game "
                 + "configuration hash is retained as metadata and does not suppress player-content updates.";
             summary.Response<PlayerDataManifest>(StatusCodes.Status200OK, "The current player-data manifest.");
-            summary.Response(StatusCodes.Status400BadRequest, "No Tacticus API key is configured, or the Tacticus API rejected it.");
+            summary.Response(StatusCodes.Status400BadRequest, "No Tacticus API key is configured, or the Tacticus API could not fetch the player for it.");
+            summary.Response(TacticusApiKeyRejection.StatusCode, TacticusApiKeyRejection.ResponseDescription);
             summary.Response(StatusCodes.Status401Unauthorized, "The request is missing required identity claims.");
             summary.Response(StatusCodes.Status429TooManyRequests, UpstreamRateLimit.ResponseDescription);
             summary.Response(StatusCodes.Status503ServiceUnavailable, "The Tacticus API failed or timed out (upstreamUnavailable).");
@@ -69,6 +71,13 @@ public sealed class PlayerSyncEndpoint : EndpointWithoutRequest<PlayerDataManife
             return;
         }
 
+        if (result is PlayerDataSyncResult.UpstreamRejected { KeyForbidden: true })
+        {
+            await this.SendProblemAsync(
+                TacticusApiKeyRejection.StatusCode, ct, PlayerDataSyncProblems.KeyForbiddenDetail, TacticusApiKeyRejection.IssueCode);
+            return;
+        }
+
         if (result is not PlayerDataSyncResult.Success success)
         {
             AddError("The Tacticus API could not fetch player data for the configured key.");
@@ -78,4 +87,12 @@ public sealed class PlayerSyncEndpoint : EndpointWithoutRequest<PlayerDataManife
 
         await Send.OkAsync(PlayerDataManifestBuilder.Build(success.Snapshot), ct);
     }
+}
+
+/// <summary>Problem texts shared by the endpoints that sync player data from the Tacticus API.</summary>
+public static class PlayerDataSyncProblems
+{
+    public const string KeyForbiddenDetail =
+        "Tacticus didn't accept your API key. It was revoked or replaced in the game, or it lacks the Player scope. "
+        + "Create a new key in the game and save it in your account settings.";
 }

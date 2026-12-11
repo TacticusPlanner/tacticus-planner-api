@@ -2,6 +2,8 @@ using FastEndpoints;
 using Microsoft.EntityFrameworkCore;
 using TacticusPlanner.Api.Features.Auth;
 using TacticusPlanner.Api.Features.LegendaryEventPlans;
+using TacticusPlanner.Api.Features.PlayerData;
+using TacticusPlanner.Api.Features.TacticusIntegration;
 using TacticusPlanner.Api.Features.UpstreamRateLimiting;
 using TacticusPlanner.Api.Http;
 using TacticusPlanner.Domain.RosterSnapshots;
@@ -51,12 +53,13 @@ public sealed class CreatePersonalRosterSnapshotEndpoint
                 + "is rejected before any sync with 409 rosterSnapshotLimitReached, carrying limit and count.";
             summary.Response<PersonalRosterSnapshotResponse>(StatusCodes.Status200OK, "The created snapshot.");
             summary.Response(StatusCodes.Status400BadRequest,
-                "The name is too long, no Tacticus API key is configured, or the Tacticus API rejected it.");
+                "The name is too long, no Tacticus API key is configured, or the Tacticus API could not fetch the player for it.");
             summary.Response(StatusCodes.Status401Unauthorized, "The request is missing required identity claims.");
             summary.Response(StatusCodes.Status404NotFound, "The authenticated user has not signed up yet.");
             summary.Response(StatusCodes.Status409Conflict,
                 "rosterSnapshotLimitReached (with limit and count), or playerDataNotSynced for fromLastSync=true.");
             summary.Response(StatusCodes.Status429TooManyRequests, UpstreamRateLimit.ResponseDescription);
+            summary.Response(TacticusApiKeyRejection.StatusCode, TacticusApiKeyRejection.ResponseDescription);
             summary.Response(StatusCodes.Status503ServiceUnavailable, "The Tacticus API failed or timed out (upstreamUnavailable).");
         });
     }
@@ -89,6 +92,10 @@ public sealed class CreatePersonalRosterSnapshotEndpoint
             case CreatePersonalRosterSnapshotResult.UpstreamUnavailable:
                 await this.SendProblemAsync(
                     StatusCodes.Status503ServiceUnavailable, ct, "The Tacticus API is currently unavailable. Try again shortly.");
+                return;
+            case CreatePersonalRosterSnapshotResult.UpstreamRejected { KeyForbidden: true }:
+                await this.SendProblemAsync(
+                    TacticusApiKeyRejection.StatusCode, ct, PlayerDataSyncProblems.KeyForbiddenDetail, TacticusApiKeyRejection.IssueCode);
                 return;
             case CreatePersonalRosterSnapshotResult.NoApiKey:
                 AddError("No Tacticus API key is configured for this profile.");

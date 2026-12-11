@@ -1,6 +1,7 @@
 using System.Net;
 using TacticusPlanner.Api.Features.CurrentUser;
 using TacticusPlanner.Api.Features.Guilds;
+using TacticusPlanner.Api.Features.TacticusIntegration;
 using TacticusPlanner.TacticusApi.Models.Guild;
 using DomainGuildRole = TacticusPlanner.Domain.Guilds.GuildRole;
 
@@ -45,8 +46,9 @@ public sealed class RegisterGuildEndpointTests : IAsyncLifetime
     }
 
     [Theory]
-    [InlineData(HttpStatusCode.Forbidden, HttpStatusCode.BadRequest)]
-    [InlineData(HttpStatusCode.Unauthorized, HttpStatusCode.BadRequest)]
+    [InlineData(HttpStatusCode.Forbidden, HttpStatusCode.UnprocessableEntity)]
+    [InlineData(HttpStatusCode.Unauthorized, HttpStatusCode.UnprocessableEntity)]
+    [InlineData(HttpStatusCode.BadRequest, HttpStatusCode.BadRequest)]
     [InlineData(HttpStatusCode.NotFound, HttpStatusCode.OK)]
     public async Task GuildRaidAccessDecidesWhetherTheKeyRegisters(HttpStatusCode raidStatus, HttpStatusCode expected)
     {
@@ -261,12 +263,35 @@ public sealed class RegisterGuildEndpointTests : IAsyncLifetime
         Assert.Equal(HttpStatusCode.BadRequest, response.StatusCode);
     }
 
-    [Fact]
-    public async Task UpstreamRejectedTokenIsBadRequest()
+    [Theory]
+    [InlineData(HttpStatusCode.Forbidden)]
+    [InlineData(HttpStatusCode.Unauthorized)]
+    public async Task AKeyTacticusRefusesIsUnprocessableWithItsIssueCode(HttpStatusCode upstream)
     {
         var (client, _) = await GuildTestHelpers.CreateGuildReadyClientAsync(factory);
         var token = $"guild-token-{Guid.NewGuid()}";
-        factory.TacticusApi.ConfigureGuildRejection(token, HttpStatusCode.Unauthorized);
+        factory.TacticusApi.ConfigureGuildRejection(token, upstream);
+
+        var response = await client.PostAsJsonAsync(
+            "/api/v1/guild/register",
+            new RegisterGuildRequest(token),
+            TestContext.Current.CancellationToken
+        );
+
+        Assert.Equal(HttpStatusCode.UnprocessableEntity, response.StatusCode);
+        var problem = await response.ReadProblemAsync();
+        Assert.Equal(TacticusApiKeyRejection.IssueCode, problem["issueCode"]!.GetValue<string>());
+        Assert.Contains("Guild scope", problem["detail"]!.GetValue<string>(), StringComparison.Ordinal);
+    }
+
+    [Theory]
+    [InlineData(HttpStatusCode.BadRequest)]
+    [InlineData(HttpStatusCode.NotFound)]
+    public async Task OtherUpstreamRejectionsAreBadRequests(HttpStatusCode upstream)
+    {
+        var (client, _) = await GuildTestHelpers.CreateGuildReadyClientAsync(factory);
+        var token = $"guild-token-{Guid.NewGuid()}";
+        factory.TacticusApi.ConfigureGuildRejection(token, upstream);
 
         var response = await client.PostAsJsonAsync(
             "/api/v1/guild/register",

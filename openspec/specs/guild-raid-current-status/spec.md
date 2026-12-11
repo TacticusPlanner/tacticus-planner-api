@@ -192,7 +192,7 @@ After persisting a successful observation, that operation MAY also read the seas
 
 When `POST /refresh` fails because of transient unavailability or timeout and a retained successful observation exists, the endpoint SHALL return that observation with `freshness: stale` and its original `observedAt`, including after a process restart. Without retained data, transient unavailability or timeout SHALL produce a service-unavailable response.
 
-When the upstream source rejects the guild credential or response data, `POST /refresh` SHALL produce a bad-gateway response even when retained status exists. A failed refresh or a successful no-active observation SHALL NOT delete previously retained active-season facts.
+When Tacticus refuses the stored guild credential (upstream 400, 401 or 403), `POST /refresh` SHALL answer 422 `guildRaidTokenRejected`; when it returns response data that cannot be used, a bad-gateway response. Both apply even when retained status exists. A failed refresh or a successful no-active observation SHALL NOT delete previously retained active-season facts.
 
 #### Scenario: Refresh fails with persisted retained data
 
@@ -207,7 +207,7 @@ When the upstream source rejects the guild credential or response data, `POST /r
 #### Scenario: Upstream credential is rejected while retained data exists
 
 - **WHEN** `POST /refresh` is rejected because the guild credential is invalid and a successful observation was retained earlier
-- **THEN** the endpoint returns bad gateway and does not serve the retained observation as stale
+- **THEN** the endpoint returns 422 `guildRaidTokenRejected` and does not serve the retained observation as stale
 
 ### Requirement: A retained observation that cannot be projected is a bad-gateway response
 

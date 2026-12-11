@@ -6,6 +6,7 @@ using Npgsql;
 using NpgsqlTypes;
 using Refit;
 using TacticusPlanner.Api.Features.LegendaryEventPlans;
+using TacticusPlanner.Api.Features.TacticusIntegration;
 using TacticusPlanner.Domain.PlayerData.Chunks;
 using TacticusPlanner.Domain.Profiles;
 using TacticusPlanner.Persistence;
@@ -121,7 +122,7 @@ public sealed partial class PlayerDataSyncService(
         catch (ApiException exception) when ((int)exception.StatusCode is 400 or 401 or 403 or 404)
         {
             await db.SaveChangesAsync(ct);
-            return new PlayerDataSyncResult.UpstreamRejected();
+            return new PlayerDataSyncResult.UpstreamRejected(TacticusApiKeyRejection.IsKeyRejected(exception));
         }
         catch (Exception exception) when (exception is ApiExceptionBase or HttpRequestException
             || (exception is TaskCanceledException && !ct.IsCancellationRequested))
@@ -401,7 +402,9 @@ public abstract record PlayerDataSyncResult
 {
     public sealed record Success(PlayerDataSnapshotEntity Snapshot) : PlayerDataSyncResult;
 
-    public sealed record UpstreamRejected : PlayerDataSyncResult;
+    /// <summary>The Tacticus API rejected the request; <paramref name="KeyForbidden"/> when it refused the key itself
+    /// (upstream 401/403: revoked, replaced or missing the Player scope).</summary>
+    public sealed record UpstreamRejected(bool KeyForbidden) : PlayerDataSyncResult;
 
     /// <summary>The Tacticus API failed or timed out; nothing was synced.</summary>
     public sealed record UpstreamUnavailable : PlayerDataSyncResult;

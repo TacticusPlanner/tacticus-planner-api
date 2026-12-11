@@ -28,9 +28,9 @@ public sealed class TelemetryNoiseProcessor(IHttpContextAccessor? httpContextAcc
     public static readonly TimeSpan SlowDatabaseSpan = TimeSpan.FromMilliseconds(100);
 
     /// <summary>Responses that are the designed outcome for a bad or stale client request, not a server failure:
-    /// validation (400), auth (401), missing data (404), conflicts (409), the rate limiter (429) and requests the
-    /// client abandoned (499).</summary>
-    public static readonly IReadOnlySet<int> ExpectedClientErrors = new HashSet<int> { 400, 401, 404, 409, 429, 499 };
+    /// validation (400), auth (401), missing data (404), conflicts (409), a Tacticus API key the game refused (422),
+    /// the rate limiter (429) and requests the client abandoned (499).</summary>
+    public static readonly IReadOnlySet<int> ExpectedClientErrors = new HashSet<int> { 400, 401, 404, 409, 422, 429, 499 };
 
     public override void OnEnd(Activity data)
     {
