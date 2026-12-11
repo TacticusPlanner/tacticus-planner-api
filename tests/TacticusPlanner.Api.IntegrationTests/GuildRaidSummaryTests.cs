@@ -20,6 +20,8 @@ public sealed class GuildRaidSummaryTests(PlannerApiFactory factory) : IClassFix
 
     private static CancellationToken Ct => TestContext.Current.CancellationToken;
 
+    private static DateTimeOffset Utc(int year, int month, int day) => new(year, month, day, 10, 0, 0, TimeSpan.Zero);
+
     [Fact]
     public async Task WholeGuildGetsEveryRowAndTheSeasons()
     {
@@ -27,7 +29,13 @@ public sealed class GuildRaidSummaryTests(PlannerApiFactory factory) : IClassFix
 
         var summary = await SummaryAsync(guild.Members[0].Client);
 
-        Assert.Equal([new GuildRaidSeasonRef(114, false), new GuildRaidSeasonRef(113, true)], summary.Seasons);
+        // Dates come from the catalog's season calendar: season 112 starts 2026-10-21T10:00Z, every 14 days, 13 play days.
+        Assert.Equal(
+            [
+                new GuildRaidSeasonRef(114, false, Utc(2026, 11, 18), Utc(2026, 12, 1)),
+                new GuildRaidSeasonRef(113, true, Utc(2026, 11, 4), Utc(2026, 11, 17)),
+            ],
+            summary.Seasons);
         GuildRaidBossPick[] automatic =
         [
             new("guildBossAvatarMortarion", GuildRaidDifficulty.Legendary),

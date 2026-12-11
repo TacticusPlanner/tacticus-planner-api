@@ -57,6 +57,9 @@ public sealed record GuildRaidSettings
 
     public GuildRaidKillsFilter FilterKills { get; init; } = GuildRaidKillsFilter.Exclude;
 
+    /// <summary>The guild's tokens expectations; a document stored before they existed reads the defaults.</summary>
+    public GuildRaidTokensSettings Tokens { get; init; } = GuildRaidTokensSettings.Default;
+
     /// <summary>What a role may read: the stored level, else Whole guild for Officers and Own and aggregates for
     /// Members. Leaders and Co-Leaders always read the whole guild.</summary>
     public GuildRaidAccessLevel AccessOf(GuildRole role) =>

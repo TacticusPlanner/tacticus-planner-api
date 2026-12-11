@@ -6874,7 +6874,7 @@
         "tags": [
           "Guild"
         ],
-        "summary": "Reads the guild's Guild Raid settings: the first page and the hidden pages per role group, what the summary hides below Whole guild, and the default filters.",
+        "summary": "Reads the guild's Guild Raid settings: the first page and the hidden pages per role group, what the summary hides below Whole guild, the default filters, and the tokens expectations.",
         "description": "For any linked member, whatever their role, claim or raid access: the defaults while none are stored. Never calls the Tacticus API.",
         "operationId": "TacticusPlannerApiFeaturesGuildsGetGuildRaidSettingsEndpoint",
         "responses": {
@@ -6940,7 +6940,7 @@
           "Guild"
         ],
         "summary": "Replaces the guild's Guild Raid settings.",
-        "description": "For a confirmed Leader or Co-Leader. Send the revision you read; another change since answers 409 concurrency. Records the time and the caller's guild player. A boss pair is not checked against the stored seasons. Applies to the next read and never calls the Tacticus API.",
+        "description": "For a confirmed Leader or Co-Leader. Send the revision you read; another change since answers 409 concurrency. Records the time and the caller's guild player. A boss pair is not checked against the stored seasons. Leaving tokens out keeps the stored tokens expectations. Applies to the next read and never calls the Tacticus API.",
         "operationId": "TacticusPlannerApiFeaturesGuildsSetGuildRaidSettingsEndpoint",
         "requestBody": {
           "content": {
@@ -6964,7 +6964,7 @@
             }
           },
           "400": {
-            "description": "A field is missing or unknown, a hidden page is listed twice for a role group or is Your overview, the team minimum is outside 1 to 10, or the boss pairs are empty, over 40, duplicated or have a blank boss id.",
+            "description": "A field is missing or unknown, a hidden page is listed twice for a role group or is Your overview, the team minimum is outside 1 to 10, or the boss pairs are empty, over 40, duplicated or have a blank boss id, or tokens are incomplete, out of range or have Warn below over Full spend at or Full spend at over the season's tokens.",
             "content": {
               "application/problem+json": {
                 "schema": {
@@ -7005,6 +7005,73 @@
           },
           "409": {
             "description": "guildNotLinked, or concurrency.",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiProblem"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "JWTBearerAuth": [ ]
+          }
+        ]
+      }
+    },
+    "/api/v1/guild/raid/tokens": {
+      "get": {
+        "tags": [
+          "Guild"
+        ],
+        "summary": "Counts each player's raid tokens (battle hits) and bombs in the guild's newest 12 stored seasons, as far as the caller's raid access allows.",
+        "description": "Seasons go oldest first. A null cell means no hit is recorded; a current member reads 0 in the live season. Averages cover final seasons only. The guild row is computed over every player. Reads only stored data and never calls the Tacticus API.",
+        "operationId": "TacticusPlannerApiFeaturesGuildsGetGuildRaidTokensEndpoint",
+        "responses": {
+          "200": {
+            "description": "The Tokens table.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/GuildRaidTokensResponse"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "The request is missing required identity claims.",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiProblem"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "guildRaidAccessDenied: None; or guildRaidPageHidden: the guild hides Tokens from the caller's role.",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiProblem"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "The authenticated account/profile has not been provisioned.",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiProblem"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "guildNotLinked: no registered guild is linked to the caller.",
             "content": {
               "application/problem+json": {
                 "schema": {
@@ -20522,7 +20589,9 @@
       "GuildRaidSeasonRef": {
         "required": [
           "season",
-          "final"
+          "final",
+          "startsAt",
+          "endsAt"
         ],
         "type": "object",
         "properties": {
@@ -20532,6 +20601,20 @@
           },
           "final": {
             "type": "boolean"
+          },
+          "startsAt": {
+            "type": [
+              "null",
+              "string"
+            ],
+            "format": "date-time"
+          },
+          "endsAt": {
+            "type": [
+              "null",
+              "string"
+            ],
+            "format": "date-time"
           }
         }
       },
@@ -20611,6 +20694,7 @@
           "hiddenPages",
           "privacy",
           "defaultFilter",
+          "tokens",
           "revision",
           "updatedAt",
           "updatedBy"
@@ -20628,6 +20712,9 @@
           },
           "defaultFilter": {
             "$ref": "#/components/schemas/GuildRaidDefaultFilter"
+          },
+          "tokens": {
+            "$ref": "#/components/schemas/GuildRaidTokens"
           },
           "revision": {
             "type": "integer",
@@ -20802,6 +20889,307 @@
             "items": {
               "$ref": "#/components/schemas/GuildRaidPlayerFigures"
             }
+          }
+        }
+      },
+      "GuildRaidTokens": {
+        "required": [
+          "mode",
+          "perSeason",
+          "perDay",
+          "fullSpendAt",
+          "warnBelow",
+          "allowPersonalBands"
+        ],
+        "type": "object",
+        "properties": {
+          "mode": {
+            "$ref": "#/components/schemas/GuildRaidTokensMode"
+          },
+          "perSeason": {
+            "type": "integer",
+            "format": "int32"
+          },
+          "perDay": {
+            "type": "integer",
+            "format": "int32"
+          },
+          "fullSpendAt": {
+            "type": "integer",
+            "format": "int32"
+          },
+          "warnBelow": {
+            "type": "integer",
+            "format": "int32"
+          },
+          "allowPersonalBands": {
+            "type": "boolean"
+          }
+        }
+      },
+      "GuildRaidTokensAverage": {
+        "required": [
+          "tokens",
+          "bombs"
+        ],
+        "type": "object",
+        "properties": {
+          "tokens": {
+            "type": [
+              "null",
+              "number"
+            ],
+            "format": "double"
+          },
+          "bombs": {
+            "type": [
+              "null",
+              "number"
+            ],
+            "format": "double"
+          }
+        }
+      },
+      "GuildRaidTokensCell": {
+        "required": [
+          "tokens",
+          "bombs"
+        ],
+        "type": "object",
+        "properties": {
+          "tokens": {
+            "type": [
+              "null",
+              "integer"
+            ],
+            "format": "int32"
+          },
+          "bombs": {
+            "type": [
+              "null",
+              "integer"
+            ],
+            "format": "int32"
+          }
+        }
+      },
+      "GuildRaidTokensColourBy": {
+        "enum": [
+          "Thresholds",
+          "Gradient"
+        ],
+        "type": "string"
+      },
+      "GuildRaidTokensGuild": {
+        "required": [
+          "cells",
+          "averageTokens",
+          "averageBombs"
+        ],
+        "type": "object",
+        "properties": {
+          "cells": {
+            "$ref": "#/components/schemas/IReadOnlyListOfGuildRaidTokensAverage"
+          },
+          "averageTokens": {
+            "type": [
+              "null",
+              "number"
+            ],
+            "format": "double"
+          },
+          "averageBombs": {
+            "type": [
+              "null",
+              "number"
+            ],
+            "format": "double"
+          }
+        }
+      },
+      "GuildRaidTokensMode": {
+        "enum": [
+          "Fixed",
+          "PerDay"
+        ],
+        "type": "string"
+      },
+      "GuildRaidTokensRequest": {
+        "required": [
+          "mode",
+          "perSeason",
+          "perDay",
+          "fullSpendAt",
+          "warnBelow",
+          "allowPersonalBands"
+        ],
+        "type": "object",
+        "properties": {
+          "mode": {
+            "oneOf": [
+              {
+                "type": "null"
+              },
+              {
+                "$ref": "#/components/schemas/GuildRaidTokensMode"
+              }
+            ]
+          },
+          "perSeason": {
+            "type": [
+              "null",
+              "integer"
+            ],
+            "format": "int32"
+          },
+          "perDay": {
+            "type": [
+              "null",
+              "integer"
+            ],
+            "format": "int32"
+          },
+          "fullSpendAt": {
+            "type": [
+              "null",
+              "integer"
+            ],
+            "format": "int32"
+          },
+          "warnBelow": {
+            "type": [
+              "null",
+              "integer"
+            ],
+            "format": "int32"
+          },
+          "allowPersonalBands": {
+            "type": [
+              "null",
+              "boolean"
+            ]
+          }
+        }
+      },
+      "GuildRaidTokensResponse": {
+        "required": [
+          "seasons",
+          "players",
+          "guild"
+        ],
+        "type": "object",
+        "properties": {
+          "seasons": {
+            "$ref": "#/components/schemas/IReadOnlyListOfGuildRaidTokensSeason"
+          },
+          "players": {
+            "$ref": "#/components/schemas/IReadOnlyListOfGuildRaidTokensRow"
+          },
+          "guild": {
+            "$ref": "#/components/schemas/GuildRaidTokensGuild"
+          }
+        }
+      },
+      "GuildRaidTokensRow": {
+        "required": [
+          "player",
+          "cells",
+          "averageTokens",
+          "averageBombs"
+        ],
+        "type": "object",
+        "properties": {
+          "player": {
+            "$ref": "#/components/schemas/GuildRaidPlayerRef"
+          },
+          "cells": {
+            "$ref": "#/components/schemas/IReadOnlyListOfGuildRaidTokensCell"
+          },
+          "averageTokens": {
+            "type": [
+              "null",
+              "number"
+            ],
+            "format": "double"
+          },
+          "averageBombs": {
+            "type": [
+              "null",
+              "number"
+            ],
+            "format": "double"
+          }
+        }
+      },
+      "GuildRaidTokensSeason": {
+        "required": [
+          "season",
+          "final",
+          "startsAt",
+          "endsAt",
+          "tokenDays",
+          "tokensPerSeason"
+        ],
+        "type": "object",
+        "properties": {
+          "season": {
+            "type": "integer",
+            "format": "int32"
+          },
+          "final": {
+            "type": "boolean"
+          },
+          "startsAt": {
+            "type": [
+              "null",
+              "string"
+            ],
+            "format": "date-time"
+          },
+          "endsAt": {
+            "type": [
+              "null",
+              "string"
+            ],
+            "format": "date-time"
+          },
+          "tokenDays": {
+            "type": [
+              "null",
+              "integer"
+            ],
+            "format": "int32"
+          },
+          "tokensPerSeason": {
+            "type": "integer",
+            "format": "int32"
+          }
+        }
+      },
+      "GuildRaidTokensView": {
+        "required": [
+          "colourBy",
+          "fullSpendAt",
+          "warnBelow"
+        ],
+        "type": "object",
+        "properties": {
+          "colourBy": {
+            "$ref": "#/components/schemas/GuildRaidTokensColourBy"
+          },
+          "fullSpendAt": {
+            "type": [
+              "null",
+              "integer"
+            ],
+            "format": "int32"
+          },
+          "warnBelow": {
+            "type": [
+              "null",
+              "integer"
+            ],
+            "format": "int32"
           }
         }
       },
@@ -22344,6 +22732,30 @@
         "type": "array",
         "items": {
           "$ref": "#/components/schemas/GuildRaidSeasonRef"
+        }
+      },
+      "IReadOnlyListOfGuildRaidTokensAverage": {
+        "type": "array",
+        "items": {
+          "$ref": "#/components/schemas/GuildRaidTokensAverage"
+        }
+      },
+      "IReadOnlyListOfGuildRaidTokensCell": {
+        "type": "array",
+        "items": {
+          "$ref": "#/components/schemas/GuildRaidTokensCell"
+        }
+      },
+      "IReadOnlyListOfGuildRaidTokensRow": {
+        "type": "array",
+        "items": {
+          "$ref": "#/components/schemas/GuildRaidTokensRow"
+        }
+      },
+      "IReadOnlyListOfGuildRaidTokensSeason": {
+        "type": "array",
+        "items": {
+          "$ref": "#/components/schemas/GuildRaidTokensSeason"
         }
       },
       "IReadOnlyListOfGuildWarAttackResponse": {
@@ -24561,6 +24973,16 @@
                 "$ref": "#/components/schemas/GuildRaidDefaultFilterRequest"
               }
             ]
+          },
+          "tokens": {
+            "oneOf": [
+              {
+                "type": "null"
+              },
+              {
+                "$ref": "#/components/schemas/GuildRaidTokensRequest"
+              }
+            ]
           }
         }
       },
@@ -25636,6 +26058,16 @@
             "items": {
               "$ref": "#/components/schemas/LegendaryEventTilePart"
             }
+          },
+          "guildRaidTokens": {
+            "oneOf": [
+              {
+                "type": "null"
+              },
+              {
+                "$ref": "#/components/schemas/GuildRaidTokensView"
+              }
+            ]
           }
         }
       },
@@ -25827,7 +26259,8 @@
           "xpBookRarity",
           "preferences",
           "revision",
-          "legendaryEventTileHidden"
+          "legendaryEventTileHidden",
+          "guildRaidTokens"
         ],
         "type": "object",
         "properties": {
@@ -25847,6 +26280,9 @@
           },
           "legendaryEventTileHidden": {
             "$ref": "#/components/schemas/LegendaryEventTilePartArray"
+          },
+          "guildRaidTokens": {
+            "$ref": "#/components/schemas/GuildRaidTokensView"
           }
         }
       },
