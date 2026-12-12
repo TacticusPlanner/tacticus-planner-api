@@ -8,6 +8,7 @@ using TacticusPlanner.Domain.PlayerData;
 using TacticusPlanner.Domain.Profiles;
 using TacticusPlanner.Domain.Projects;
 using TacticusPlanner.Domain.RosterSnapshots;
+using TacticusPlanner.Domain.ShareLinks;
 using TacticusPlanner.Domain.Teams;
 using Vogen;
 
@@ -34,6 +35,7 @@ namespace TacticusPlanner.Persistence;
 [EfCoreConverter<LegendaryEventTeamId>]
 [EfCoreConverter<LegendaryEventRunRecordId>]
 [EfCoreConverter<PersonalRosterSnapshotId>]
+[EfCoreConverter<ShareLinkId>]
 [EfCoreConverter<EventShopPlanId>]
 [EfCoreConverter<TeamId>]
 [EfCoreConverter<GuildWarId>]

@@ -10,6 +10,7 @@ using TacticusPlanner.Domain.PlayerData;
 using TacticusPlanner.Domain.Profiles;
 using TacticusPlanner.Domain.Projects;
 using TacticusPlanner.Domain.RosterSnapshots;
+using TacticusPlanner.Domain.ShareLinks;
 using TacticusPlanner.Domain.Teams;
 using TacticusPlanner.Persistence.Encryption;
 using UserSettingsEntity = TacticusPlanner.Domain.UserSettings.UserSettings;
@@ -74,6 +75,8 @@ public sealed class PlannerDbContext(
 
     public DbSet<EventShopPlan> EventShopPlans => Set<EventShopPlan>();
 
+    public DbSet<ShareLink> ShareLinks => Set<ShareLink>();
+
     public DbSet<Team> Teams => Set<Team>();
 
     public DbSet<GuildWar> GuildWars => Set<GuildWar>();
@@ -120,6 +123,9 @@ public sealed class PlannerDbContext(
         modelBuilder.Entity<Guild>().Property(entity => entity.GuildApiToken).HasConversion(NullableString("guilds.guild_api_token"));
         modelBuilder.Entity<GuildMember>().Property(entity => entity.TacticusUserId)
             .HasConversion(RequiredUserId("guild_members.tacticus_user_id"));
+        modelBuilder.Entity<ShareLink>().Property(entity => entity.Token).HasConversion(new ValueConverter<string, string>(
+            value => columnEncryption.Encrypt(value, "share_links.token")!,
+            value => columnEncryption.Decrypt(value, "share_links.token")!));
     }
 
     /// <summary>
@@ -149,6 +155,7 @@ public sealed class PlannerDbContext(
         modelBuilder.Entity<LegendaryEventPlan>().HasQueryFilter(entity => entity.ProfileId == CurrentProfileId);
         modelBuilder.Entity<LegendaryEventRunRecord>().HasQueryFilter(entity => entity.ProfileId == CurrentProfileId);
         modelBuilder.Entity<PersonalRosterSnapshot>().HasQueryFilter(entity => entity.ProfileId == CurrentProfileId);
+        modelBuilder.Entity<ShareLink>().HasQueryFilter(entity => entity.ProfileId == CurrentProfileId);
         modelBuilder.Entity<EventShopPlan>().HasQueryFilter(entity => entity.ProfileId == CurrentProfileId);
         modelBuilder.Entity<Team>().HasQueryFilter(entity => entity.ProfileId == CurrentProfileId);
         modelBuilder.Entity<GuildWar>().HasQueryFilter(entity => entity.ProfileId == CurrentProfileId);
