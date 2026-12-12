@@ -107,7 +107,9 @@ public static class Extensions
     }
 
     /// <summary>Metric streams dropped before export (see <see cref="ConfigureOpenTelemetry"/>). These were the
-    /// largest streams in prod's AppMetrics table, and no alert, workbook or audit query reads them.</summary>
+    /// largest streams in prod's AppMetrics table, and no alert, workbook or audit query reads them. They are kept
+    /// when an OTLP endpoint is configured, so the local Aspire dashboard still charts request and dependency
+    /// duration.</summary>
     public static readonly IReadOnlyList<string> UnusedMetrics =
     [
         // Outgoing call counts and routing outcomes are in the request and dependency telemetry.
@@ -157,14 +159,18 @@ public static class Extensions
                     .AddHttpClientInstrumentation()
                     .AddRuntimeInstrumentation();
 
-                foreach (var unused in UnusedMetrics)
-                {
-                    metrics.AddView(unused, MetricStreamConfiguration.Drop);
-                }
-
                 if (useOtlpExporter)
                 {
+                    // Views apply to every reader of the provider, so with the dashboard attached nothing is dropped,
+                    // for Azure Monitor too if both are configured. Deployed environments set no OTLP endpoint.
                     metrics.AddOtlpExporter();
+                }
+                else
+                {
+                    foreach (var unused in UnusedMetrics)
+                    {
+                        metrics.AddView(unused, MetricStreamConfiguration.Drop);
+                    }
                 }
             })
             .WithTracing(tracing =>

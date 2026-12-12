@@ -49,27 +49,50 @@ public sealed class TelemetryMetricViewsTests
     public void UnusedMetricsAreNotExportedAndOthersAre()
     {
         string[] kept = ["dotnet.gc.collections", "dotnet.process.memory.working_set", "db.client.operation.duration"];
-        var exported = new HashSet<string>();
 
+        var exported = Export(otlpEndpoint: null, ServiceDefaultsExtensions.UnusedMetrics.Concat(kept));
+
+        Assert.Empty(exported.Intersect(ServiceDefaultsExtensions.UnusedMetrics));
+        Assert.Superset(kept.ToHashSet(), exported);
+    }
+
+    [Fact]
+    public void NothingIsDroppedWhenTheLocalDashboardIsAttached()
+    {
+        // A closed loopback port: the OTLP exporter's own exports fail, which doesn't affect the collecting reader.
+        var exported = Export(otlpEndpoint: "http://127.0.0.1:9", ServiceDefaultsExtensions.UnusedMetrics);
+
+        Assert.Superset(ServiceDefaultsExtensions.UnusedMetrics.ToHashSet(), exported);
+    }
+
+    /// <summary>Records one value for each of <paramref name="names"/> through the ServiceDefaults meter provider, with
+    /// <c>OTEL_EXPORTER_OTLP_ENDPOINT</c> set to <paramref name="otlpEndpoint"/>, and returns the names exported.</summary>
+    private static HashSet<string> Export(string? otlpEndpoint, IEnumerable<string> names)
+    {
+        var exported = new HashSet<string>();
         var builder = Host.CreateApplicationBuilder();
+        builder.Configuration["OTEL_EXPORTER_OTLP_ENDPOINT"] = otlpEndpoint;
         builder.AddServiceDefaults();
-        // The meter provider owns (and disposes) the reader and its exporter.
+        // The meter provider disposes the reader too; disposing it again is a no-op.
+        using var reader = new BaseExportingMetricReader(new CollectingExporter(exported));
         builder.Services.ConfigureOpenTelemetryMeterProvider(metrics => metrics
             .AddMeter(MeterName)
-            .AddReader(new BaseExportingMetricReader(new CollectingExporter(exported))));
+            .AddReader(reader));
         using (var host = builder.Build())
         {
-            var provider = host.Services.GetRequiredService<MeterProvider>();
+            // Resolving the provider builds it and attaches the reader.
+            host.Services.GetRequiredService<MeterProvider>();
             using var meter = new Meter(MeterName);
-            foreach (var name in ServiceDefaultsExtensions.UnusedMetrics.Concat(kept))
+            foreach (var name in names)
             {
                 meter.CreateCounter<long>(name).Add(1);
             }
 
-            Assert.True(provider.ForceFlush());
+            // With an OTLP endpoint the flush reports that exporter's failure, so only the collecting reader is
+            // flushed for the check.
+            Assert.True(reader.Collect());
         }
 
-        Assert.Empty(exported.Intersect(ServiceDefaultsExtensions.UnusedMetrics));
-        Assert.Superset(kept.ToHashSet(), exported);
+        return exported;
     }
 }

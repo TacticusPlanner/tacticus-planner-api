@@ -19,8 +19,9 @@ namespace TacticusPlanner.ServiceDefaults;
 /// will be retried (see <see cref="ResilienceAttemptScope"/>): a retry that recovers left nothing to report, and one
 /// that doesn't ends in a total timeout whose last attempt is kept.</item>
 /// <item>Successful calls to the Tacticus API (<see cref="TacticusApiHost"/>) are kept for one trace in
-/// <see cref="KeepOneSuccessfulTacticusCallIn"/>. Failed ones (an error status, a non-2xx response, an exception) and
-/// slow ones (<see cref="SlowTacticusApiCall"/>) are always kept.</item>
+/// <see cref="KeepOneSuccessfulTacticusCallIn"/>. Failed ones (an error status, a non-2xx response, an exception),
+/// slow ones (<see cref="SlowTacticusApiCall"/>) and retries (<see cref="ResilienceAttemptScope.IsRetry"/>) are always
+/// kept, so a failed attempt that a retry recovered shows next to that retry instead of looking unrecovered.</item>
 /// </list>
 /// <para>
 /// Dropping happens here, when a span ends, rather than in a sampler: a sampler decides when a span starts, before
@@ -86,7 +87,7 @@ public sealed class TelemetryNoiseProcessor(IHttpContextAccessor? httpContextAcc
             return;
         }
 
-        if (IsRoutineTacticusApiCall(data) && !KeepsSuccessfulTacticusCalls(data.TraceId))
+        if (IsRoutineTacticusApiCall(data) && !ResilienceAttemptScope.IsRetry && !KeepsSuccessfulTacticusCalls(data.TraceId))
         {
             Drop(data);
         }
