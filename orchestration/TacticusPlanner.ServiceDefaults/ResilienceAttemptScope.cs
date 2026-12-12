@@ -12,7 +12,7 @@ namespace TacticusPlanner.ServiceDefaults;
 /// during the delay before the next attempt. The total timeout's generator records the request's deadline as its timer
 /// starts. The attempt timeout's generator runs at the start of each attempt and still sees the request's token there,
 /// so it is captured with the attempt number and that deadline and read back while the attempt's span ends, in the
-/// same async flow.
+/// same async flow. The attempt number also tells it whether a call is a retry.
 /// </summary>
 internal static class ResilienceAttemptScope
 {
@@ -38,6 +38,12 @@ internal static class ResilienceAttemptScope
         && attempt.NextDelayBound is { } nextDelay
         && attempt.Deadline is { } deadline
         && Stopwatch.GetElapsedTime(Stopwatch.GetTimestamp(), deadline) > nextDelay;
+
+    /// <summary>
+    /// Whether the outgoing call that just ended is a retry: an earlier attempt of the same request failed or timed
+    /// out. False outside a resilience attempt.
+    /// </summary>
+    internal static bool IsRetry => Current.Value is { Number: > 1 };
 
     /// <summary>
     /// Installs the capture on a standard handler's timeouts, keeping their configured values: the total timeout
@@ -73,6 +79,7 @@ internal static class ResilienceAttemptScope
             // and gone once the strategy returns.
             var hasRetriesLeft = number <= options.Retry.MaxRetryAttempts;
             Current.Value = new Attempt(
+                number,
                 hasRetriesLeft,
                 context.Properties.TryGetValue(DeadlineKey, out var deadline) ? deadline : null,
                 // Polly awaits these callbacks between a timed-out attempt and the next one; a client's own can take
@@ -107,5 +114,5 @@ internal static class ResilienceAttemptScope
         return retry.MaxDelay is { } max && max < bound ? max : bound;
     }
 
-    private sealed record Attempt(bool HasRetriesLeft, long? Deadline, TimeSpan? NextDelayBound, CancellationToken RequestToken);
+    private sealed record Attempt(int Number, bool HasRetriesLeft, long? Deadline, TimeSpan? NextDelayBound, CancellationToken RequestToken);
 }

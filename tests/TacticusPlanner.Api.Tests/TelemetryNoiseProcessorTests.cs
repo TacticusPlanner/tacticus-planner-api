@@ -125,6 +125,108 @@ public sealed class TelemetryNoiseProcessorTests
         Assert.Single(exported);
     }
 
+    /// <summary>A trace id whose successful Tacticus API calls are kept (<paramref name="kept"/>) or dropped.</summary>
+    private static ActivityTraceId TraceWhereSuccessfulTacticusCallsAre(bool kept)
+    {
+        var bytes = new byte[16];
+        bytes[0] = 0xAB;
+        bytes[15] = (byte)(kept ? TelemetryNoiseProcessor.KeepOneSuccessfulTacticusCallIn : TelemetryNoiseProcessor.KeepOneSuccessfulTacticusCallIn + 1);
+        var traceId = ActivityTraceId.CreateFromBytes(bytes);
+        Assert.Equal(kept, TelemetryNoiseProcessor.KeepsSuccessfulTacticusCalls(traceId));
+        return traceId;
+    }
+
+    /// <summary>An outgoing call to <paramref name="host"/> in trace <paramref name="traceId"/>, by default a fast 200
+    /// from the Tacticus API.</summary>
+    private static void EmitUpstreamCall(
+        ActivityTraceId traceId,
+        string name,
+        int? statusCode = 200,
+        TimeSpan? duration = null,
+        string host = TelemetryNoiseProcessor.TacticusApiHost,
+        Action<Activity>? configure = null)
+    {
+        var parent = new ActivityContext(traceId, ActivitySpanId.CreateRandom(), ActivityTraceFlags.Recorded);
+        using var activity = Client.StartActivity(name, ActivityKind.Client, parent)!;
+        var length = duration ?? TimeSpan.FromMilliseconds(300);
+        var start = DateTime.UtcNow - length;
+        activity.SetStartTime(start);
+        activity.SetEndTime(start + length);
+        activity.SetTag("server.address", host);
+        activity.SetTag("http.request.method", "GET");
+        if (statusCode is { } code)
+        {
+            activity.SetTag("http.response.status_code", code);
+        }
+
+        configure?.Invoke(activity);
+    }
+
+    [Fact]
+    public void SuccessfulTacticusApiCallsAreKeptOnlyForTheTracesChosenByTraceId()
+    {
+        var dropped = TraceWhereSuccessfulTacticusCallsAre(kept: false);
+        var kept = TraceWhereSuccessfulTacticusCallsAre(kept: true);
+
+        var exported = Run(() =>
+        {
+            EmitUpstreamCall(dropped, "dropped player");
+            EmitUpstreamCall(dropped, "dropped guild");
+            EmitUpstreamCall(kept, "kept player");
+            EmitUpstreamCall(kept, "kept guild");
+        });
+
+        // Every call of a kept trace is kept, so tracing one request shows all of them or none.
+        Assert.Equal(["kept player", "kept guild"], exported.Select(activity => activity.DisplayName));
+    }
+
+    [Fact]
+    public void FailedAndSlowTacticusApiCallsAreAlwaysKept()
+    {
+        var trace = TraceWhereSuccessfulTacticusCallsAre(kept: false);
+
+        var exported = Run(() =>
+        {
+            EmitUpstreamCall(trace, "500", statusCode: 500, configure: activity => activity.SetStatus(ActivityStatusCode.Error));
+            EmitUpstreamCall(trace, "403", statusCode: 403, configure: activity => activity.SetStatus(ActivityStatusCode.Error));
+            // Not marked as an error by the instrumentation, but still not a 2xx.
+            EmitUpstreamCall(trace, "302", statusCode: 302);
+            EmitUpstreamCall(trace, "no response", statusCode: null, configure: activity =>
+                activity.SetTag("error.type", typeof(HttpRequestException).FullName));
+            EmitUpstreamCall(trace, "200 with error.type", configure: activity =>
+                activity.SetTag("error.type", "System.IO.IOException"));
+            EmitUpstreamCall(trace, "200 with exception", configure: activity =>
+                activity.AddException(new InvalidOperationException("body")));
+            EmitUpstreamCall(trace, "slow", duration: TelemetryNoiseProcessor.SlowTacticusApiCall);
+            EmitUpstreamCall(trace, "fast", duration: TelemetryNoiseProcessor.SlowTacticusApiCall - TimeSpan.FromMilliseconds(1));
+        });
+
+        Assert.Equal(
+            ["500", "403", "302", "no response", "200 with error.type", "200 with exception", "slow"],
+            exported.Select(activity => activity.DisplayName));
+    }
+
+    [Fact]
+    public void SuccessfulCallsToOtherHostsAreKept()
+    {
+        var trace = TraceWhereSuccessfulTacticusCallsAre(kept: false);
+
+        var exported = Run(() => EmitUpstreamCall(trace, "other", host: "tacticus.azurewebsites.net"));
+
+        Assert.Equal("other", Assert.Single(exported).DisplayName);
+    }
+
+    [Fact]
+    public void AboutOneTraceInTenKeepsItsSuccessfulTacticusApiCalls()
+    {
+        const int traces = 20_000;
+        var kept = Enumerable.Range(0, traces)
+            .Count(_ => TelemetryNoiseProcessor.KeepsSuccessfulTacticusCalls(ActivityTraceId.CreateRandom()));
+
+        var expected = traces / TelemetryNoiseProcessor.KeepOneSuccessfulTacticusCallIn;
+        Assert.InRange(kept, expected * 0.85, expected * 1.15);
+    }
+
     [Fact]
     public void CancelledOutgoingSpansAreDroppedOnlyWhenTheCallerClosedTheRequest()
     {
@@ -202,6 +304,50 @@ public sealed class TelemetryNoiseProcessorTests
 
         var span = Assert.Single(exported, activity => activity.Kind == ActivityKind.Client);
         Assert.NotEqual(ActivityStatusCode.Error, span.Status);
+    }
+
+    [Fact]
+    public async Task ASuccessfulTacticusRetryIsKeptNextToTheAttemptItRecovered()
+    {
+        using var upstream = new Upstream(respondFrom: 2, earlierStatus: 503);
+
+        var exported = await CallTacticusThroughThePipelineAsync(upstream);
+
+        // The 503 alone would read as an unrecovered upstream failure.
+        Assert.Equal([503, 200], exported);
+    }
+
+    [Fact]
+    public async Task ASuccessfulTacticusCallOnTheFirstAttemptIsDropped()
+    {
+        using var upstream = new Upstream(respondFrom: 1);
+
+        Assert.Empty(await CallTacticusThroughThePipelineAsync(upstream));
+    }
+
+    /// <summary>GETs the Tacticus API through the real pipeline, connected to <paramref name="upstream"/>, inside a
+    /// trace whose routine Tacticus calls are dropped, and returns the status codes of the exported client spans.</summary>
+    private static async Task<int?[]> CallTacticusThroughThePipelineAsync(Upstream upstream)
+    {
+        // Attempts here end by a response, never by their timeout; a long one keeps a slow first connection on a busy
+        // runner from timing out and being retried.
+        var (exported, host) = BuildHost(connectTo: upstream, attemptTimeout: TotalTimeout - TimeSpan.FromMilliseconds(500));
+        using (host)
+        {
+            var client = host.Services.GetRequiredService<IHttpClientFactory>().CreateClient("upstream");
+            using var request = new Activity("request")
+                .SetParentId(TraceWhereSuccessfulTacticusCallsAre(kept: false), ActivitySpanId.CreateRandom(), ActivityTraceFlags.Recorded)
+                .Start();
+
+            using var response = await client.GetAsync(
+                new Uri($"http://{TelemetryNoiseProcessor.TacticusApiHost}/resource"), TestContext.Current.CancellationToken);
+            Assert.Equal(HttpStatusCode.OK, response.StatusCode);
+        }
+
+        return exported
+            .Where(activity => activity.Kind == ActivityKind.Client)
+            .Select(activity => activity.GetTagItem("http.response.status_code") as int?)
+            .ToArray();
     }
 
     [Fact]
@@ -302,9 +448,15 @@ public sealed class TelemetryNoiseProcessorTests
 
     /// <summary>The real ServiceDefaults pipeline (resilience handler, HttpClient tracing, this processor) with short
     /// timeouts: <see cref="AttemptTimeout"/> per attempt, <see cref="TotalTimeout"/> in total, and a constant <paramref name="retryDelay"/> (none by default)
-    /// between attempts; <paramref name="configure"/> adjusts the retry options further.</summary>
+    /// between attempts; <paramref name="configure"/> adjusts the retry options further. With <paramref name="connectTo"/>,
+    /// the client connects to that server whatever host the request names; <paramref name="attemptTimeout"/> replaces
+    /// <see cref="AttemptTimeout"/>.</summary>
     private static (List<Activity> Exported, IHost Host) BuildHost(
-        TimeSpan retryDelay = default, Action<HttpRetryStrategyOptions>? configure = null, TimeSpan? totalTimeoutGenerator = null)
+        TimeSpan retryDelay = default,
+        Action<HttpRetryStrategyOptions>? configure = null,
+        TimeSpan? totalTimeoutGenerator = null,
+        Upstream? connectTo = null,
+        TimeSpan? attemptTimeout = null)
     {
         var exported = new List<Activity>();
         var builder = Host.CreateApplicationBuilder();
@@ -312,7 +464,27 @@ public sealed class TelemetryNoiseProcessorTests
         // The tracer provider owns (and disposes) the processor it creates.
         builder.Services.ConfigureOpenTelemetryTracerProvider(tracing => tracing
             .AddProcessor(_ => new SimpleActivityExportProcessor(new CollectingExporter(exported))));
-        builder.Services.AddHttpClient("upstream");
+        var upstreamClient = builder.Services.AddHttpClient("upstream");
+        if (connectTo is not null)
+        {
+            upstreamClient.ConfigurePrimaryHttpMessageHandler(() => new SocketsHttpHandler
+            {
+                ConnectCallback = async (_, cancellationToken) =>
+                {
+                    var socket = new Socket(SocketType.Stream, ProtocolType.Tcp) { NoDelay = true };
+                    try
+                    {
+                        await socket.ConnectAsync(connectTo.EndPoint, cancellationToken);
+                        return new NetworkStream(socket, ownsSocket: true);
+                    }
+                    catch
+                    {
+                        socket.Dispose();
+                        throw;
+                    }
+                },
+            });
+        }
         if (totalTimeoutGenerator is { } generated)
         {
             // Configured before ServiceDefaults' post-configuration, the way a client's own handler options are.
@@ -322,7 +494,7 @@ public sealed class TelemetryNoiseProcessorTests
 
         builder.Services.PostConfigureAll<HttpStandardResilienceOptions>(options =>
         {
-            options.AttemptTimeout.Timeout = AttemptTimeout;
+            options.AttemptTimeout.Timeout = attemptTimeout ?? AttemptTimeout;
             options.TotalRequestTimeout.Timeout = totalTimeoutGenerator is null ? TotalTimeout : TimeSpan.FromSeconds(30);
             options.Retry.Delay = retryDelay;
             options.Retry.BackoffType = DelayBackoffType.Constant;
@@ -334,8 +506,8 @@ public sealed class TelemetryNoiseProcessorTests
         return (exported, host);
     }
 
-    /// <summary>A loopback HTTP server that never answers its first connections and answers 200 from connection
-    /// number <c>respondFrom</c> on.</summary>
+    /// <summary>A loopback HTTP server that answers 200 from connection number <c>respondFrom</c> on. Earlier
+    /// connections get <c>earlierStatus</c> and are closed, or no answer at all when it is null.</summary>
     private sealed class Upstream : IDisposable
     {
         private readonly TcpListener listener = new(IPAddress.Loopback, 0);
@@ -343,12 +515,15 @@ public sealed class TelemetryNoiseProcessorTests
         private readonly List<TcpClient> clients = [];
         private int connections;
 
-        public Upstream(int respondFrom)
+        public Upstream(int respondFrom, int? earlierStatus = null)
         {
             listener.Start();
-            Uri = new Uri($"http://127.0.0.1:{((IPEndPoint)listener.LocalEndpoint).Port}/resource");
-            _ = AcceptAsync(respondFrom);
+            EndPoint = (IPEndPoint)listener.LocalEndpoint;
+            Uri = new Uri($"http://127.0.0.1:{EndPoint.Port}/resource");
+            _ = AcceptAsync(respondFrom, earlierStatus);
         }
+
+        public IPEndPoint EndPoint { get; }
 
         public Uri Uri { get; }
 
@@ -378,7 +553,7 @@ public sealed class TelemetryNoiseProcessorTests
             stop.Dispose();
         }
 
-        private async Task AcceptAsync(int respondFrom)
+        private async Task AcceptAsync(int respondFrom, int? earlierStatus)
         {
             try
             {
@@ -392,7 +567,11 @@ public sealed class TelemetryNoiseProcessorTests
 
                     if (Interlocked.Increment(ref connections) >= respondFrom)
                     {
-                        _ = RespondAsync(client);
+                        _ = RespondAsync(client, "200 OK");
+                    }
+                    else if (earlierStatus is { } status)
+                    {
+                        _ = RespondAsync(client, $"{status} Failed", close: true);
                     }
                 }
             }
@@ -402,7 +581,7 @@ public sealed class TelemetryNoiseProcessorTests
             }
         }
 
-        private async Task RespondAsync(TcpClient client)
+        private async Task RespondAsync(TcpClient client, string status, bool close = false)
         {
             var stream = client.GetStream();
             // The request headers end with a blank line; the body (if any) is not read.
@@ -412,7 +591,13 @@ public sealed class TelemetryNoiseProcessorTests
                 // Skip each header line.
             }
 
-            await stream.WriteAsync("HTTP/1.1 200 OK\r\nContent-Length: 0\r\n\r\n"u8.ToArray(), stop.Token);
+            // A closed connection makes the retry open a new one, which the server counts.
+            var connection = close ? "Connection: close\r\n" : "";
+            await stream.WriteAsync(Encoding.ASCII.GetBytes($"HTTP/1.1 {status}\r\nContent-Length: 0\r\n{connection}\r\n"), stop.Token);
+            if (close)
+            {
+                client.Client.Shutdown(SocketShutdown.Both);
+            }
         }
     }
 }
