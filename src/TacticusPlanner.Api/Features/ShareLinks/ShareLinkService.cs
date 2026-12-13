@@ -43,14 +43,8 @@ public sealed class ShareLinkService(PlannerDbContext db, TimeProvider time)
                 link = new ShareLink { Id = ShareLinkId.From(Guid.CreateVersion7()), ProfileId = profileId, Kind = kind };
                 db.ShareLinks.Add(link);
             }
-            else
-            {
-                // A new token is a new link to whoever holds the old one, so it is dated now.
-                link.CreatedAt = time.GetUtcNow();
-            }
 
-            link.Token = token;
-            link.TokenHash = ShareLinkTokens.Hash(token);
+            link.Issue(token, time.GetUtcNow());
             await db.SaveChangesAsync(ct);
             await transaction.CommitAsync(ct);
             return new ReplaceShareLinkResult.Replaced(link);
@@ -68,7 +62,7 @@ public sealed class ShareLinkService(PlannerDbContext db, TimeProvider time)
         if (!ShareLinkTokens.IsWellFormed(token))
             return null;
 
-        var hash = ShareLinkTokens.Hash(token!);
+        var hash = ShareLinkTokenHash.Of(token!);
         // IgnoreQueryFilters: the reader is anonymous, or another profile than the owner.
         var profileId = await db.ShareLinks.IgnoreQueryFilters().AsNoTracking()
             .Where(entity => entity.TokenHash == hash && entity.Kind == kind)

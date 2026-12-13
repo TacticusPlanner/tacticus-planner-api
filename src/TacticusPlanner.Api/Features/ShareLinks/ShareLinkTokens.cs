@@ -1,11 +1,10 @@
 using System.Buffers.Text;
 using System.Security.Cryptography;
-using System.Text;
 
 namespace TacticusPlanner.Api.Features.ShareLinks;
 
 /// <summary>Share-link tokens (<c>share-links</c>): 16 random bytes as base64url without padding (22 characters),
-/// found by the lowercase hex SHA-256 of the token.</summary>
+/// found by <see cref="Domain.ShareLinks.ShareLinkTokenHash"/>.</summary>
 public static class ShareLinkTokens
 {
     public const int ByteLength = 16;
@@ -21,7 +20,4 @@ public static class ShareLinkTokens
         token is { Length: Length }
         && token.All(character => char.IsAsciiLetterOrDigit(character) || character is '-' or '_')
         && Base64Url.IsValid(token);
-
-    public static string Hash(string token) =>
-        Convert.ToHexStringLower(SHA256.HashData(Encoding.UTF8.GetBytes(token)));
 }

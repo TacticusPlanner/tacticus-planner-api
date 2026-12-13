@@ -74,12 +74,22 @@ public sealed class ShareLinkEndpointTests(PlannerApiFactory factory) : IClassFi
     [Fact]
     public async Task ANewLinkReplacesTheOldOneAtOnce()
     {
-        var (owner, _, _) = await CreateSyncedClientAsync();
+        var (owner, _, profileId) = await CreateSyncedClientAsync();
         var old = await ReplaceAsync(owner);
 
         var renewed = await ReplaceAsync(owner);
 
         Assert.NotEqual(old.Token, renewed.Token);
+        Assert.True(renewed.CreatedAt > old.CreatedAt);
+        // The response's date is the token's issue time; the row keeps its own creation time.
+        using (var scope = factory.Services.CreateScope())
+        {
+            var row = await scope.ServiceProvider.GetRequiredService<PlannerDbContext>().ShareLinks
+                .IgnoreQueryFilters().AsNoTracking().SingleAsync(entity => entity.ProfileId == profileId, Ct);
+            Assert.Equal(renewed.CreatedAt, row.IssuedAt);
+            Assert.True(row.CreatedAt < row.IssuedAt);
+        }
+
         var reader = CreateAnonymousClient();
         Assert.Equal(HttpStatusCode.NotFound, (await reader.GetAsync(SharedUrl + old.Token, Ct)).StatusCode);
         Assert.Equal(HttpStatusCode.OK, (await reader.GetAsync(SharedUrl + renewed.Token, Ct)).StatusCode);
@@ -215,7 +225,7 @@ public sealed class ShareLinkEndpointTests(PlannerApiFactory factory) : IClassFi
             .Where(entity => entity.ProfileId == profileId)
             .Select(entity => entity.TokenHash)
             .SingleAsync(Ct);
-        Assert.Equal(ShareLinkTokens.Hash(link.Token), hash);
+        Assert.Equal(ShareLinkTokenHash.Of(link.Token), hash);
     }
 
     [Fact]

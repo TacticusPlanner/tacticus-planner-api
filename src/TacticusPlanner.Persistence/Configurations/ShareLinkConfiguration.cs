@@ -24,7 +24,11 @@ public sealed class ShareLinkConfiguration : IEntityTypeConfiguration<ShareLink>
             .IsRequired();
         builder.Property(entity => entity.Kind).HasConversion<string>().HasMaxLength(32).IsRequired();
         builder.Property(entity => entity.Token).IsRequired();
-        builder.Property(entity => entity.TokenHash).HasMaxLength(64).IsRequired();
+        builder.Property(entity => entity.TokenHash)
+            .HasConversion(hash => hash.Value, value => ShareLinkTokenHash.From(value))
+            .HasMaxLength(ShareLinkTokenHash.Length)
+            .IsRequired();
+        builder.Property(entity => entity.IssuedAt).IsRequired();
         builder.Property(entity => entity.CreatedAt).IsRequired();
         builder.Property(entity => entity.UpdatedAt).IsRequired();
 

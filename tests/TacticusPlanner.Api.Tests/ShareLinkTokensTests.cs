@@ -33,10 +33,31 @@ public sealed class ShareLinkTokensTests
     public void AMalformedTokenIsRejected(string? token) => Assert.False(ShareLinkTokens.IsWellFormed(token));
 
     [Fact]
-    public void TheHashIsLowercaseHexSha256()
+    public void TheHashIsTheTokensSha256()
     {
         // SHA-256("abc").
-        Assert.Equal("ba7816bf8f01cfea414140de5dae2223b00361a396177a9cb410ff61f20015ad", ShareLinkTokens.Hash("abc"));
+        Assert.Equal(
+            Convert.FromHexString("ba7816bf8f01cfea414140de5dae2223b00361a396177a9cb410ff61f20015ad"),
+            ShareLinkTokenHash.Of("abc").Value);
+        Assert.Equal(ShareLinkTokenHash.Of("abc"), ShareLinkTokenHash.Of("abc"));
+        Assert.NotEqual(ShareLinkTokenHash.Of("abc"), ShareLinkTokenHash.Of("abd"));
+    }
+
+    [Fact]
+    public void AHashMustBe32Bytes() =>
+        Assert.Throws<ArgumentException>(() => ShareLinkTokenHash.From(new byte[31]));
+
+    [Fact]
+    public void IssuingSetsTheTokenItsHashAndTheIssueTimeTogether()
+    {
+        var link = new ShareLink();
+        var now = new DateTimeOffset(2026, 12, 13, 10, 0, 0, TimeSpan.Zero);
+
+        link.Issue("abc", now);
+
+        Assert.Equal("abc", link.Token);
+        Assert.Equal(ShareLinkTokenHash.Of("abc"), link.TokenHash);
+        Assert.Equal(now, link.IssuedAt);
     }
 
     [Theory]

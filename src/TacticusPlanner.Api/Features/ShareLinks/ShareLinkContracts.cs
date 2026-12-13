@@ -9,7 +9,7 @@ namespace TacticusPlanner.Api.Features.ShareLinks;
 /// <param name="CreatedAt">When this token was minted (UTC).</param>
 public sealed record ShareLinkResponse(ShareLinkKind Kind, string Token, DateTimeOffset CreatedAt)
 {
-    public static ShareLinkResponse From(ShareLink link) => new(link.Kind, link.Token, link.CreatedAt);
+    public static ShareLinkResponse From(ShareLink link) => new(link.Kind, link.Token, link.IssuedAt);
 }
 
 /// <summary>A roster shared by link: the owner's live synced roster and nothing else.</summary>

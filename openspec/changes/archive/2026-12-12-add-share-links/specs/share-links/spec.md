@@ -17,7 +17,7 @@ A share link SHALL belong to one profile and one kind. The only kind is `roster`
 
 ### Requirement: The owner reads, replaces and turns off a share link
 
-`GET me/share-links/{kind}` SHALL answer 200 with `kind`, `token` and `createdAt` when the caller has a link of that kind, and 404 when not. `POST me/share-links/{kind}` SHALL mint a new token, replacing the token of an existing link of that kind, and answer 200 with the new link; the old token SHALL stop resolving at once. `DELETE me/share-links/{kind}` SHALL remove the link and answer 204, also when there was none.
+`GET me/share-links/{kind}` SHALL answer 200 with `kind`, `token` and `createdAt` (when the current token was issued) when the caller has a link of that kind, and 404 when not. `POST me/share-links/{kind}` SHALL mint a new token, replacing the token of an existing link of that kind, and answer 200 with the new link; the old token SHALL stop resolving at once. `DELETE me/share-links/{kind}` SHALL remove the link and answer 204, also when there was none.
 
 #### Scenario: First link
 
