@@ -43,13 +43,17 @@ public sealed record GameCatalogMowUpgradeCost(
 // The served projection of a mow upgrade-cost rung, keyed by the ability level it raises a MoW to. The
 // raw ladder is a flat array (cost[0] = level 2 … cost[n] = level n+2), so Level correlates the rung with
 // the in-game ability level rather than an opaque array index.
+// Predicted is true on a rung past the game's own ladder that the catalog predicts (see
+// Denormalization/PredictedMowLevels.cs), and null, omitted from the served JSON, on every rung the game defines.
 public sealed record GameCatalogMowUpgradeCostView(
     int Level,
     int Gold,
     int Salvage,
     GameCatalogAmountByRarity Badges,
     GameCatalogAmountByRarity? ForgeBadges,
-    int Components
+    int Components,
+    [property: JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
+    bool? Predicted = null
 );
 
 // Character ability cost rung, read from the datamine units/abilityUpgradeCosts.json: Lvl N (the row's

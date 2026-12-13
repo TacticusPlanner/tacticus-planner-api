@@ -88,7 +88,9 @@ restrictions); these are silently ignored on deserialize.
   `attackRangeType`. Every unit's every active and passive ability must be curated, so a bump that adds a unit or
   changes its abilities fails until they are (`Denormalization/UnitAbilitiesDenormalizer.cs`).
 - **mows** is a plain array; the shared upgrade-cost ladder is its own dataset `mow-upgrade-costs`, keyed by the ability **level** it
-  raises a MoW to (`level = rawIndex + 2`; level 1 is free).
+  raises a MoW to (`level = rawIndex + 2`; level 1 is free). Levels past the game's ladder up to 65 are
+  predicted (`predicted: true`, continuing the last step), and served MoW recipes are extended to level 65 by repeating
+  their last row (`Denormalization/PredictedMowLevels.cs`); a Mythic MoW's Ability goal cap follows the ladder's top.
 - **ascension-costs** is the shared `(rarity, stars)` orb/shard ladder — one shared progression, served as
   its own dataset, built from the datamine `gameconfig/units/heroProgressionSteps.json`. `stars` 0-14 map to
   `None` … `MythicWings` (progression `{rarity}:{label}`); `costs.shards`/`mythicShards`/

@@ -1,6 +1,6 @@
 ﻿{
   version: 1.44.648.3152+961efdbbeab3,
-  schemaHash: 19ef9f2ba0f7cfad9e0a6ed9ac3f000711f77a32e55c6810a71c76c753d93782,
+  schemaHash: 758a2c2e5a0459c0f760af9e30c92979fd4b71798ef2d5d72869c053357bec31,
   gameVersion: 1.44.648.3152,
   sourceHash: {time-dependent},
   datasets: [
@@ -106,12 +106,12 @@
     },
     {
       key: mow-upgrade-costs,
-      hash: 5898bc72fd3555d361903509c96b3a37f16c41af66c4b4e18cd8c1b008cf2b89,
+      hash: 21682c7c88cc21a3ec7673546401bfb844c62a8caeea150ab1329e28ec98f352,
       url: /api/v1/game-catalog/mow-upgrade-costs/{envelopeHash}
     },
     {
       key: mows,
-      hash: 47da1193b794712cfaebe5d66c68b9ed87bcbe7eec976a91fef321f01112245a,
+      hash: c9ece47770e85368b8ed3f2cb403d9e492369af63544b4c238f8f237ef2d2cac,
       url: /api/v1/game-catalog/mows/{envelopeHash}
     },
     {
