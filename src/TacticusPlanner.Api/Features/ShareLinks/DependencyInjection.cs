@@ -9,6 +9,7 @@ public static class DependencyInjection
             .ValidateDataAnnotations()
             .ValidateOnStart();
         services.AddScoped<ShareLinkService>();
+        services.AddSingleton<PublicShareReadLimiter>();
 
         return services;
     }

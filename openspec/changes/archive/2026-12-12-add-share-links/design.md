@@ -24,7 +24,7 @@ The resolver is shared: `ShareLinkService.ResolveAsync(token, kind)` returns the
 
 ### Abuse and caching
 
-The public endpoint calls `UpstreamRateLimiter.TryAcquire` keyed by `ip:{client ip}` (60 per minute, configurable as `ShareLinks:PublicReadsPerMinute`) and answers 429 with `Retry-After`. The client IP is the rightmost `X-Forwarded-For` entry (the one Azure Container Apps' ingress appends) or the connection's remote address. State is per replica, as for the upstream limiter. Every answer, 404 included, carries `Cache-Control: no-store` so turning a link off is immediate, and `X-Robots-Tag: noindex`.
+The public endpoint takes a permit from its own `PublicShareReadLimiter` (a `PartitionedRateLimiter` with a fixed window per client, 60 per minute, configurable as `ShareLinks:PublicReadsPerMinute`), kept apart from `UpstreamRateLimiter` so anonymous traffic never contends with the per-profile upstream limits, and answers 429 with `Retry-After`. The client address is the rightmost `X-Forwarded-For` entry (the one Azure Container Apps' ingress appends) or the connection's remote address; IPv4 (and IPv4-mapped IPv6) counts per address, IPv6 per /64 prefix, since one IPv6 host usually owns a whole /64. State is per replica. Every answer, 404 included, carries `Cache-Control: no-store` so turning a link off is immediate, and `X-Robots-Tag: noindex`.
 
 ## Migration
 

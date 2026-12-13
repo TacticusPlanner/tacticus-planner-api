@@ -99,7 +99,9 @@ ids, and V1 credentials are never returned to the client in full (see
 `SecretMasker`) and V1 username/password are used once in-request, never
 persisted. Authentication is the default authorization policy; `/health/*`
 and OpenAPI/`/docs` endpoints are intentionally anonymous; routes under
-`/api/v1` require the delegated `access_as_user` scope.
+`/api/v1` require the delegated `access_as_user` scope. The one deliberate
+exception is public share reads (`/api/v1/shared/**`, spec `share-links`):
+anonymous but token-gated, rate-limited per client, and `no-store`.
 
 ## Database Migrations
 

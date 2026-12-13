@@ -204,6 +204,9 @@ public sealed class ShareLinkEndpointTests(PlannerApiFactory factory) : IClassFi
         Assert.Equal(HttpStatusCode.TooManyRequests, limitedResponse.StatusCode);
         Assert.NotNull(limitedResponse.Headers.RetryAfter);
         AssertPublicHeaders(limitedResponse);
+        // Another address in the same IPv6 /64 is the same client.
+        var sibling = ip[..^1] + "beef";
+        Assert.Equal(HttpStatusCode.TooManyRequests, (await Reader(sibling).GetAsync(url, Ct)).StatusCode);
         // Another client is not affected.
         Assert.Equal(HttpStatusCode.NotFound, (await Reader(NewClientIp()).GetAsync(url, Ct)).StatusCode);
     }
@@ -249,8 +252,9 @@ public sealed class ShareLinkEndpointTests(PlannerApiFactory factory) : IClassFi
     }
 
     /// <summary>A documentation-range IPv6 address unique enough that tests never share a limit bucket.</summary>
+    /// <summary>A client of its own: a fresh IPv6 /64, since the limit counts an IPv6 client by its /64.</summary>
     private static string NewClientIp() =>
-        $"2001:db8::{Random.Shared.Next(1, 0xffff):x}:{Random.Shared.Next(1, 0xffff):x}:{Random.Shared.Next(1, 0xffff):x}";
+        $"2001:db8:{Random.Shared.Next(1, 0xffff):x}:{Random.Shared.Next(1, 0xffff):x}::1";
 
     /// <summary>A client with no identity, from its own client IP so the public read limit of other tests does not
     /// reach it.</summary>

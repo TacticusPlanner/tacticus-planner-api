@@ -1,3 +1,5 @@
+using System.Net;
+using Microsoft.Extensions.Options;
 using Microsoft.Extensions.Primitives;
 using TacticusPlanner.Api.Features.ShareLinks;
 using TacticusPlanner.Domain.ShareLinks;
@@ -82,4 +84,25 @@ public sealed class ShareLinkTokensTests
     [Fact]
     public void TheLastForwardedForHeaderWins() =>
         Assert.Equal("203.0.113.7", PublicShareReads.RightmostForwardedFor(new StringValues(["198.51.100.1", "203.0.113.7"])));
+
+    [Theory]
+    [InlineData("203.0.113.7", "203.0.113.7")]
+    [InlineData("::ffff:203.0.113.7", "203.0.113.7")]
+    [InlineData("2001:db8:1:2:aaaa:bbbb:cccc:dddd", "2001:db8:1:2::/64")]
+    [InlineData("2001:db8:1:2::1", "2001:db8:1:2::/64")]
+    public void AClientIsAnIpv4AddressOrAnIpv6Slash64(string address, string expected) =>
+        Assert.Equal(expected, PublicShareReadLimiter.ClientKey(IPAddress.Parse(address)));
+
+    [Fact]
+    public void TheLimitIsPerClientAndSaysWhenToRetry()
+    {
+        using var limiter = new PublicShareReadLimiter(Options.Create(new ShareLinkOptions { PublicReadsPerMinute = 2 }));
+        var host = PublicShareReadLimiter.ClientKey(IPAddress.Parse("2001:db8:1:2::1"));
+        var sameHost = PublicShareReadLimiter.ClientKey(IPAddress.Parse("2001:db8:1:2::ffff"));
+
+        Assert.Null(limiter.TryAcquire(host));
+        Assert.Null(limiter.TryAcquire(sameHost));
+        Assert.InRange(limiter.TryAcquire(host) ?? 0, 1, 60);
+        Assert.Null(limiter.TryAcquire("198.51.100.9"));
+    }
 }

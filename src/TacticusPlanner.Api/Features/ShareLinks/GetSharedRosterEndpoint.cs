@@ -31,7 +31,7 @@ public sealed class GetSharedRosterEndpoint : EndpointWithoutRequest<SharedRoste
 
     public override async Task HandleAsync(CancellationToken ct)
     {
-        if (!await PublicShareReads.BeginAsync(HttpContext, Route))
+        if (!await PublicShareReads.BeginAsync(HttpContext))
             return;
 
         var token = HttpContext.GetRouteValue("token")?.ToString();

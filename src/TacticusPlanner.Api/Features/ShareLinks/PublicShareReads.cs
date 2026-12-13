@@ -1,15 +1,13 @@
 using System.Globalization;
 using System.Net;
-using Microsoft.Extensions.Options;
 using Microsoft.Extensions.Primitives;
-using TacticusPlanner.Api.Features.UpstreamRateLimiting;
 using TacticusPlanner.Api.Http;
 
 namespace TacticusPlanner.Api.Features.ShareLinks;
 
 /// <summary>
 /// What every public share read does before its own lookup (<c>share-links</c>): marks the answer not cacheable and
-/// not indexable, then counts the request against the per-client-IP limit.
+/// not indexable, then counts the request against the per-client limit (<see cref="PublicShareReadLimiter"/>).
 /// </summary>
 public static class PublicShareReads
 {
@@ -17,15 +15,13 @@ public static class PublicShareReads
 
     /// <summary>Sets the headers and checks the limit. False when the 429 has been written and the endpoint must
     /// stop.</summary>
-    public static async Task<bool> BeginAsync(HttpContext http, string endpoint)
+    public static async Task<bool> BeginAsync(HttpContext http)
     {
         // no-store so turning a link off takes effect at once; noindex so a link posted publicly is not indexed.
         http.Response.Headers.CacheControl = "no-store";
         http.Response.Headers["X-Robots-Tag"] = "noindex";
 
-        var permits = http.RequestServices.GetRequiredService<IOptions<ShareLinkOptions>>().Value.PublicReadsPerMinute;
-        var retryAfter = http.RequestServices.GetRequiredService<UpstreamRateLimiter>().TryAcquire(
-            $"ip:{ClientIp(http)}", http.Request.Method, endpoint, permits, TimeSpan.FromMinutes(1));
+        var retryAfter = http.RequestServices.GetRequiredService<PublicShareReadLimiter>().TryAcquire(ClientKey(http));
         if (retryAfter is not { } seconds)
             return true;
 
@@ -35,12 +31,17 @@ public static class PublicShareReads
         return false;
     }
 
-    /// <summary>The rightmost <c>X-Forwarded-For</c> entry (the one the Container Apps ingress appends, which a client
-    /// cannot forge), or the connection's remote address without one.</summary>
-    public static string ClientIp(HttpContext http) =>
-        RightmostForwardedFor(http.Request.Headers["X-Forwarded-For"])
-        ?? http.Connection.RemoteIpAddress?.ToString()
-        ?? "unknown";
+    /// <summary>What the limit counts this request by (<see cref="PublicShareReadLimiter.ClientKey"/>): the client is
+    /// the rightmost <c>X-Forwarded-For</c> entry (the one the Container Apps ingress appends, which a client cannot
+    /// forge), or the connection's remote address without one.</summary>
+    public static string ClientKey(HttpContext http)
+    {
+        var forwarded = RightmostForwardedFor(http.Request.Headers["X-Forwarded-For"]);
+        var address = forwarded is null ? http.Connection.RemoteIpAddress
+            : IPAddress.TryParse(forwarded, out var parsed) ? parsed
+            : null;
+        return address is null ? forwarded ?? "unknown" : PublicShareReadLimiter.ClientKey(address);
+    }
 
     internal static string? RightmostForwardedFor(StringValues values)
     {

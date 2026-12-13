@@ -179,6 +179,7 @@ do not commit secrets.
 | `V1Api__FunctionsKey` | Azure Functions `x-functions-key` for the V1 backend's `LoginUser`/`GetUserData` HTTP triggers (`AuthorizationLevel.Function`); sent as a header on every V1 request when set |
 | `RateLimiting__UpstreamFastPerMinute` | Optional, default `10`. Per-profile, per-endpoint requests/minute for `POST tacticus-api-key/validate` and `PUT me/tacticus-integration`; excess requests get `429` with `Retry-After` |
 | `RateLimiting__UpstreamSlowPerHour` | Optional, default `10`. Per-profile, per-endpoint requests/hour for `POST guilds/register`, `POST guilds/me/sync`, `POST me/v1-import` and `POST me/roster-snapshots` (not with `fromLastSync=true`) |
+| `ShareLinks__PublicReadsPerMinute` | Optional, default `60`. Anonymous `GET shared/roster/{token}` requests/minute per client (an IPv4 address or an IPv6 /64), per replica; excess requests get `429` with `Retry-After` |
 | `RateLimiting__PlayerDataSyncPerHour` | Optional, default `30`. Per-profile requests/hour for `POST player-data/sync` (auto-sync runs hourly; this bounds manual syncs) |
 | `RosterSnapshots__PersonalLimit` | Optional, default `20`. How many manual and V1-imported roster snapshots a profile may hold; automatic snapshots do not count |
 | `RosterSnapshots__AutoLimit` | Optional, default `12`. How many automatic roster snapshots a profile keeps; the oldest is replaced at the limit |
@@ -248,7 +249,9 @@ GUID. Do not use the delegated scope, such as
 `Authentication:Audience`.
 
 Authentication is the default authorization policy. Health and OpenAPI
-endpoints are intentionally anonymous. The frontend must request the deployed
+endpoints are intentionally anonymous, and so are public share reads
+(`/api/v1/shared/**`), which need a share-link token instead, are rate-limited
+per client and are never cached. The frontend must request the deployed
 API's `access_as_user` scope before calling protected endpoints. Routes under
 `/api/v1` enforce that delegated scope in addition to validating the token's
 issuer and audience.

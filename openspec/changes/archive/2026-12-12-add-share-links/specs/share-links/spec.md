@@ -78,7 +78,7 @@ A public roster read SHALL NOT read or return inventory, goals, teams, campaign 
 
 ### Requirement: Public share reads are not cached, not indexed and limited per client
 
-Every answer of a public share read, 404 and 429 included, SHALL carry `Cache-Control: no-store` and `X-Robots-Tag: noindex`. Public share reads SHALL be limited to 60 per minute per client IP (configurable as `ShareLinks:PublicReadsPerMinute`), counted per API replica; the client IP SHALL be the rightmost `X-Forwarded-For` entry, or the connection's remote address without one. Over the limit the answer SHALL be 429 with `Retry-After`.
+Every answer of a public share read, 404 and 429 included, SHALL carry `Cache-Control: no-store` and `X-Robots-Tag: noindex`. Public share reads SHALL be limited to 60 per minute per client (configurable as `ShareLinks:PublicReadsPerMinute`), counted per API replica, by a limiter separate from the upstream limits. The client's address SHALL be the rightmost `X-Forwarded-For` entry, or the connection's remote address without one; an IPv4 address (IPv4-mapped IPv6 included) SHALL count as itself, and an IPv6 address SHALL count by its /64 prefix. Over the limit the answer SHALL be 429 with `Retry-After`.
 
 #### Scenario: Over the limit
 
