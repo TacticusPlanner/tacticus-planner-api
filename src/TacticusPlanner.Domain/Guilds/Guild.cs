@@ -44,6 +44,10 @@ public class Guild : BaseEntity<GuildId>, IRevisionedEntity
     /// reads as <see cref="GuildRaidSettings.Default"/>. Written only by the settings and raid-access endpoints.</summary>
     public GuildRaidSettings? RaidSettings { get; set; }
 
+    /// <summary>The Guild Raid seasons Tacticus last said it serves for this guild (<c>guildRaidSeasons</c>), written by
+    /// every roster save; <see langword="null"/> before the first one.</summary>
+    public int[]? RaidSeasonsServed { get; set; }
+
     public virtual Profile? ConfiguredByProfile { get; set; }
 
     public virtual ICollection<GuildMember> Members { get; set; } = new List<GuildMember>();

@@ -1,4 +1,5 @@
 using TacticusPlanner.Domain.Common;
+using TacticusPlanner.Domain.GuildRaids.Enums;
 using TacticusPlanner.Domain.Guilds;
 
 namespace TacticusPlanner.Domain.GuildRaids;
@@ -34,6 +35,12 @@ public class GuildRaidSeason : BaseEntity<GuildRaidSeasonId>
     /// </summary>
     public DateTimeOffset? FinalizedAt { get; set; }
 
+    /// <summary>Whether the season's hits or only its summary rows are stored.</summary>
+    public GuildRaidSeasonDetail Detail { get; set; } = GuildRaidSeasonDetail.Full;
+
+    /// <summary>Whether refreshes stored the season or it was loaded afterwards as a summary.</summary>
+    public GuildRaidSeasonSource Source { get; set; } = GuildRaidSeasonSource.Observed;
+
     /// <summary>
     /// Registered guild navigation for <see cref="GuildId"/>.
     /// </summary>
@@ -43,4 +50,12 @@ public class GuildRaidSeason : BaseEntity<GuildRaidSeasonId>
     /// All idempotently persisted upstream attacks observed for this guild and season.
     /// </summary>
     public virtual ICollection<GuildRaidAttack> Attacks { get; set; } = new List<GuildRaidAttack>();
+
+    /// <summary>The loops of a <see cref="GuildRaidSeasonDetail.Summary"/> season, computed from its hits when it was
+    /// summarised or loaded; <see langword="null"/> for a <see cref="GuildRaidSeasonDetail.Full"/> season, whose loops
+    /// come from its hits.</summary>
+    public IReadOnlyList<GuildRaidSeasonLoop>? SummaryLoops { get; set; }
+
+    /// <summary>The summary rows of a <see cref="GuildRaidSeasonDetail.Summary"/> season.</summary>
+    public virtual ICollection<GuildRaidSeasonSummaryRow> SummaryRows { get; set; } = new List<GuildRaidSeasonSummaryRow>();
 }

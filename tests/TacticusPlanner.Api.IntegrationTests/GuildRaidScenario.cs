@@ -58,7 +58,12 @@ internal sealed class GuildRaidScenario
 
     /// <summary>Registers a guild led by a new account, with one new account per role in <paramref name="roles"/>.
     /// Only the Leader is verified (by the key).</summary>
-    public static async Task<GuildRaidScenario> CreateAsync(PlannerApiFactory factory, params UpstreamRole[] roles)
+    public static Task<GuildRaidScenario> CreateAsync(PlannerApiFactory factory, params UpstreamRole[] roles) =>
+        CreateAsync(factory, [], roles);
+
+    /// <param name="servedSeasons">The <c>guildRaidSeasons</c> the guild response lists.</param>
+    public static async Task<GuildRaidScenario> CreateAsync(
+        PlannerApiFactory factory, int[] servedSeasons, params UpstreamRole[] roles)
     {
         var leader = await AccountAsync(factory);
         var members = new List<Account>();
@@ -74,6 +79,7 @@ internal sealed class GuildRaidScenario
             .ToArray();
         factory.TacticusApi.ConfigureGuildResponse(
             token, FakeTacticusApi.BuildGuildResponse(Guid.NewGuid(), tag, "Guild", 1, entries));
+        factory.TacticusApi.ConfigureGuildRaidSeasons(token, servedSeasons);
         (await leader.Client.PostAsJsonAsync("/api/v1/guild/register", new RegisterGuildRequest(token), Ct))
             .EnsureSuccessStatusCode();
         return new GuildRaidScenario(factory, leader, members, tag, token);

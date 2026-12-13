@@ -253,6 +253,14 @@ namespace TacticusPlanner.Persistence.Migrations
                         .HasColumnType("timestamp with time zone")
                         .HasColumnName("created_at");
 
+                    b.Property<string>("Detail")
+                        .IsRequired()
+                        .ValueGeneratedOnAdd()
+                        .HasMaxLength(32)
+                        .HasColumnType("character varying(32)")
+                        .HasDefaultValue("Full")
+                        .HasColumnName("detail");
+
                     b.Property<DateTimeOffset?>("FinalizedAt")
                         .HasColumnType("timestamp with time zone")
                         .HasColumnName("finalized_at");
@@ -275,6 +283,18 @@ namespace TacticusPlanner.Persistence.Migrations
                         .HasColumnType("integer")
                         .HasColumnName("season_number");
 
+                    b.Property<string>("Source")
+                        .IsRequired()
+                        .ValueGeneratedOnAdd()
+                        .HasMaxLength(32)
+                        .HasColumnType("character varying(32)")
+                        .HasDefaultValue("Observed")
+                        .HasColumnName("source");
+
+                    b.Property<string>("SummaryLoops")
+                        .HasColumnType("jsonb")
+                        .HasColumnName("summary_loops");
+
                     b.Property<DateTimeOffset>("UpdatedAt")
                         .HasColumnType("timestamp with time zone")
                         .HasColumnName("updated_at");
@@ -287,6 +307,95 @@ namespace TacticusPlanner.Persistence.Migrations
                         .HasDatabaseName("ix_guild_raid_seasons_guild_id_season_number");
 
                     b.ToTable("guild_raid_seasons", (string)null);
+                });
+
+            modelBuilder.Entity("TacticusPlanner.Domain.GuildRaids.GuildRaidSeasonSummaryRow", b =>
+                {
+                    b.Property<Guid>("Id")
+                        .HasColumnType("uuid")
+                        .HasColumnName("id");
+
+                    b.Property<string>("BestTeam")
+                        .IsRequired()
+                        .HasMaxLength(1024)
+                        .HasColumnType("character varying(1024)")
+                        .HasColumnName("best_team");
+
+                    b.Property<string>("BossId")
+                        .HasMaxLength(128)
+                        .HasColumnType("character varying(128)")
+                        .HasColumnName("boss_id");
+
+                    b.Property<long>("Damage")
+                        .HasColumnType("bigint")
+                        .HasColumnName("damage");
+
+                    b.Property<string>("DamageType")
+                        .IsRequired()
+                        .HasMaxLength(32)
+                        .HasColumnType("character varying(32)")
+                        .HasColumnName("damage_type");
+
+                    b.Property<string>("Difficulty")
+                        .IsRequired()
+                        .HasMaxLength(32)
+                        .HasColumnType("character varying(32)")
+                        .HasColumnName("difficulty");
+
+                    b.Property<int>("EncounterIndex")
+                        .HasColumnType("integer")
+                        .HasColumnName("encounter_index");
+
+                    b.Property<string>("EncounterType")
+                        .IsRequired()
+                        .HasMaxLength(32)
+                        .HasColumnType("character varying(32)")
+                        .HasColumnName("encounter_type");
+
+                    b.Property<Guid>("GuildRaidSeasonId")
+                        .HasColumnType("uuid")
+                        .HasColumnName("guild_raid_season_id");
+
+                    b.Property<int>("Hits")
+                        .HasColumnType("integer")
+                        .HasColumnName("hits");
+
+                    b.Property<bool>("IsKill")
+                        .HasColumnType("boolean")
+                        .HasColumnName("is_kill");
+
+                    b.Property<int>("MaxDamage")
+                        .HasColumnType("integer")
+                        .HasColumnName("max_damage");
+
+                    b.Property<int>("Set")
+                        .HasColumnType("integer")
+                        .HasColumnName("set");
+
+                    b.Property<byte[]>("TacticusUserIdHash")
+                        .IsRequired()
+                        .HasMaxLength(32)
+                        .HasColumnType("bytea")
+                        .HasColumnName("tacticus_user_id_hash");
+
+                    b.Property<string>("TacticusUserIdSuffix")
+                        .HasMaxLength(4)
+                        .HasColumnType("character varying(4)")
+                        .HasColumnName("tacticus_user_id_suffix");
+
+                    b.Property<string>("UnitSetId")
+                        .IsRequired()
+                        .HasMaxLength(128)
+                        .HasColumnType("character varying(128)")
+                        .HasColumnName("unit_set_id");
+
+                    b.HasKey("Id")
+                        .HasName("pk_guild_raid_season_summaries");
+
+                    b.HasIndex("GuildRaidSeasonId")
+                        .HasDatabaseName("ix_guild_raid_season_summaries_guild_raid_season_id");
+
+                    b.ToTable("guild_raid_season_summaries", (string)null);
                 });
 
             modelBuilder.Entity("TacticusPlanner.Domain.GuildRaids.GuildRaidSyncState", b =>
@@ -314,6 +423,18 @@ namespace TacticusPlanner.Persistence.Migrations
                     b.Property<int?>("EndedSeasonNumber")
                         .HasColumnType("integer")
                         .HasColumnName("ended_season_number");
+
+                    b.Property<int?>("HistoryFloor")
+                        .HasColumnType("integer")
+                        .HasColumnName("history_floor");
+
+                    b.Property<int>("HistoryMissCount")
+                        .HasColumnType("integer")
+                        .HasColumnName("history_miss_count");
+
+                    b.Property<int?>("HistoryMissSeason")
+                        .HasColumnType("integer")
+                        .HasColumnName("history_miss_season");
 
                     b.Property<DateTimeOffset>("LastAttemptedAt")
                         .HasColumnType("timestamp with time zone")
@@ -520,6 +641,10 @@ namespace TacticusPlanner.Persistence.Migrations
                         .IsRequired()
                         .HasColumnType("text")
                         .HasColumnName("name");
+
+                    b.PrimitiveCollection<int[]>("RaidSeasonsServed")
+                        .HasColumnType("integer[]")
+                        .HasColumnName("raid_seasons_served");
 
                     b.Property<string>("RaidSettings")
                         .HasColumnType("jsonb")
@@ -1805,6 +1930,18 @@ namespace TacticusPlanner.Persistence.Migrations
                         .HasConstraintName("fk_guild_raid_seasons_guilds_guild_id");
 
                     b.Navigation("Guild");
+                });
+
+            modelBuilder.Entity("TacticusPlanner.Domain.GuildRaids.GuildRaidSeasonSummaryRow", b =>
+                {
+                    b.HasOne("TacticusPlanner.Domain.GuildRaids.GuildRaidSeason", "Season")
+                        .WithMany("SummaryRows")
+                        .HasForeignKey("GuildRaidSeasonId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired()
+                        .HasConstraintName("fk_guild_raid_season_summaries_guild_raid_seasons_guild_raid_s");
+
+                    b.Navigation("Season");
                 });
 
             modelBuilder.Entity("TacticusPlanner.Domain.GuildRaids.GuildRaidSyncState", b =>
@@ -4225,6 +4362,8 @@ namespace TacticusPlanner.Persistence.Migrations
             modelBuilder.Entity("TacticusPlanner.Domain.GuildRaids.GuildRaidSeason", b =>
                 {
                     b.Navigation("Attacks");
+
+                    b.Navigation("SummaryRows");
                 });
 
             modelBuilder.Entity("TacticusPlanner.Domain.GuildWars.GuildWar", b =>

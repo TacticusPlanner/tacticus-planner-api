@@ -80,8 +80,15 @@ public static class GuildRaidBosses
     /// boss id.</summary>
     public static IReadOnlyList<GuildRaidAvailableBoss> Available(
         IEnumerable<GuildRaidAttack> attacks, Func<GuildRaidAttack, string?> bossOf) =>
-        [.. attacks
-            .Select(attack => (Boss: bossOf(attack), attack.Difficulty, attack.Set))
+        Available(attacks.Select(attack => (attack.Difficulty, attack.Set, bossOf(attack))));
+
+    /// <summary>Every pair a summarised season's rows hold, as <see cref="Available(IEnumerable{GuildRaidAttack}, Func{GuildRaidAttack, string?})"/>.</summary>
+    public static IReadOnlyList<GuildRaidAvailableBoss> Available(IEnumerable<GuildRaidSeasonSummaryRow> rows) =>
+        Available(rows.Select(row => (row.Difficulty, row.Set, row.BossId)));
+
+    private static IReadOnlyList<GuildRaidAvailableBoss> Available(
+        IEnumerable<(GuildRaidDifficulty Difficulty, int Set, string? Boss)> positions) =>
+        [.. positions
             .Where(entry => entry.Boss is not null)
             .GroupBy(entry => (entry.Boss!, entry.Difficulty))
             .Select(group => new GuildRaidAvailableBoss(group.Key.Item1, group.Key.Difficulty, group.Min(entry => entry.Set)))
@@ -99,8 +106,15 @@ public static class GuildRaidBosses
     /// <param name="bossOf">From <see cref="BossOf"/>, which reads the season's catalog configuration.</param>
     public static IReadOnlyList<GuildRaidBossPick> Automatic(
         IReadOnlyList<GuildRaidAttack> attacks, Func<GuildRaidAttack, string?> bossOf) =>
-        Sorted(attacks
-            .Select(attack => (attack.Difficulty, attack.Set, Boss: bossOf(attack)))
+        Automatic(attacks.Select(attack => (attack.Difficulty, attack.Set, bossOf(attack))));
+
+    /// <summary>The automatic pick of a summarised season, from its rows' bosses.</summary>
+    public static IReadOnlyList<GuildRaidBossPick> Automatic(IEnumerable<GuildRaidSeasonSummaryRow> rows) =>
+        Automatic(rows.Select(row => (row.Difficulty, row.Set, row.BossId)));
+
+    private static IReadOnlyList<GuildRaidBossPick> Automatic(
+        IEnumerable<(GuildRaidDifficulty Difficulty, int Set, string? Boss)> positions) =>
+        Sorted(positions
             .Where(set => set.Boss is not null)
             .DistinctBy(set => (set.Difficulty, set.Set))
             .OrderByDescending(set => set.Difficulty)

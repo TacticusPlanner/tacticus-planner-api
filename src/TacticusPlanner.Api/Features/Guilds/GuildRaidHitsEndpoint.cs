@@ -17,6 +17,7 @@ internal static class GuildRaidReadAccess
 {
     public const string AccessDeniedIssueCode = "guildRaidAccessDenied";
     public const string SeasonNotFoundIssueCode = "guildRaidSeasonNotFound";
+    public const string SeasonSummarizedIssueCode = "guildRaidSeasonSummarized";
 
     public sealed record Context(Guild Guild, GuildMember Caller, GuildRaidAccess Access, GuildRaidSeason Season);
 
@@ -48,7 +49,7 @@ internal static class GuildRaidReadAccess
         var season = seasonNumber is { } number
             ? await seasons.SingleOrDefaultAsync(entity => entity.SeasonNumber == number, ct)
             : await seasons
-                .OrderByDescending(entity => entity.Attacks.Any())
+                .OrderByDescending(entity => entity.Attacks.Any() || entity.SummaryRows.Any())
                 .ThenByDescending(entity => entity.SeasonNumber)
                 .FirstOrDefaultAsync(ct);
         if (season is null)
@@ -155,7 +156,9 @@ public sealed class GetGuildRaidHitsEndpoint : Endpoint<GuildRaidHitsRequest, Gu
             summary.Response(StatusCodes.Status403Forbidden, "guildRaidAccessDenied: GuildAggregates or None.");
             summary.Response(StatusCodes.Status404NotFound,
                 "The profile is not provisioned, or guildRaidSeasonNotFound: the guild stored no such season.");
-            summary.Response(StatusCodes.Status409Conflict, "guildNotLinked: no registered guild is linked to the caller.");
+            summary.Response(StatusCodes.Status409Conflict,
+                "guildNotLinked: no registered guild is linked to the caller; or guildRaidSeasonSummarized: only the "
+                + "season's summary is stored, not its hits.");
         });
     }
 
@@ -204,6 +207,14 @@ public sealed class GetGuildRaidHitsEndpoint : Endpoint<GuildRaidHitsRequest, Gu
             return;
         }
 
+        if (context.Season.Detail == GuildRaidSeasonDetail.Summary)
+        {
+            await this.SendProblemAsync(
+                StatusCodes.Status409Conflict, ct, "Only this season's summary is kept, not its hits.",
+                GuildRaidReadAccess.SeasonSummarizedIssueCode);
+            return;
+        }
+
         // The whole season decides each hit's boss and the automatic default; the level then narrows the rows.
         var season = await db.GuildRaidAttacks.AsNoTracking()
             .Where(attack => attack.GuildRaidSeasonId == context.Season.Id)
@@ -211,7 +222,7 @@ public sealed class GetGuildRaidHitsEndpoint : Endpoint<GuildRaidHitsRequest, Gu
             .ToListAsync(ct);
         var catalogSeason = GuildRaidFilterQuery.CatalogSeason(Resolve<IGameCatalogProvider>(), context.Season);
         var bossOf = GuildRaidBosses.BossOf(season, catalogSeason);
-        var filter = GuildRaidFilterQuery.Resolve(req, picks, excludedPlayers, season, bossOf);
+        var filter = GuildRaidFilterQuery.Resolve(req, picks, excludedPlayers, GuildRaidBosses.Automatic(season, bossOf));
         var callerKey = context.Caller.TacticusUserIdHash is { } callerHash ? GuildClaimEvaluator.Key(callerHash) : null;
         var visible = season.Where(attack => context.Access == GuildRaidAccess.WholeGuild
                 || (callerKey is not null && GuildClaimEvaluator.Key(attack.TacticusUserIdHash) == callerKey))

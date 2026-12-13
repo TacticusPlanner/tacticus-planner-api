@@ -5,6 +5,7 @@ using TacticusPlanner.Api.Http;
 using TacticusPlanner.Domain.GuildRaids;
 using TacticusPlanner.Domain.GuildRaids.Enums;
 using TacticusPlanner.Domain.Guilds;
+using TacticusPlanner.Domain.Profiles;
 using TacticusPlanner.GameCatalog;
 using TacticusPlanner.Persistence;
 
@@ -78,19 +79,29 @@ public sealed class GetGuildRaidTokensEndpoint : EndpointWithoutRequest<GuildRai
         var seasonIds = seasons.Select(season => season.Id).ToList();
         var numberOf = seasons.ToDictionary(season => season.Id, season => season.SeasonNumber);
 
-        // Counts per season, player and damage type, grouped in the database: no hit row is loaded.
-        var groups = await db.GuildRaidAttacks.AsNoTracking()
+        // Counts per season, player and damage type, grouped in the database: no hit row is loaded. A full season counts
+        // its hits, a summarised one its summary rows (spec: guild-raid-tokens); a season is only ever one of the two.
+        var fromHits = await db.GuildRaidAttacks.AsNoTracking()
             .Where(attack => seasonIds.Contains(attack.GuildRaidSeasonId))
             .GroupBy(attack => new { attack.GuildRaidSeasonId, attack.TacticusUserIdHash, attack.DamageType })
-            .Select(group => new
-            {
+            .Select(group => new TokensGroup(
                 group.Key.GuildRaidSeasonId,
                 group.Key.TacticusUserIdHash,
                 group.Key.DamageType,
-                Suffix = group.Max(attack => attack.TacticusUserIdSuffix),
-                Count = group.Count(),
-            })
+                group.Max(attack => attack.TacticusUserIdSuffix),
+                group.Count()))
             .ToListAsync(ct);
+        var fromSummaries = await db.GuildRaidSeasonSummaryRows.AsNoTracking()
+            .Where(row => seasonIds.Contains(row.GuildRaidSeasonId))
+            .GroupBy(row => new { row.GuildRaidSeasonId, row.TacticusUserIdHash, row.DamageType })
+            .Select(group => new TokensGroup(
+                group.Key.GuildRaidSeasonId,
+                group.Key.TacticusUserIdHash,
+                group.Key.DamageType,
+                group.Max(row => row.TacticusUserIdSuffix),
+                group.Sum(row => row.Hits)))
+            .ToListAsync(ct);
+        var groups = fromHits.Concat(fromSummaries).ToList();
 
         // The roster members too: a member without a hit still gets a row and the live season's 0, even when the
         // roster save that should have recorded them as a player failed.
@@ -122,4 +133,11 @@ public sealed class GetGuildRaidTokensEndpoint : EndpointWithoutRequest<GuildRai
             players);
         await Send.OkAsync(GuildRaidTokensCalculator.Shape(full, access), ct);
     }
+
+    private sealed record TokensGroup(
+        GuildRaidSeasonId GuildRaidSeasonId,
+        TacticusUserIdHash TacticusUserIdHash,
+        GuildRaidDamageType DamageType,
+        string? Suffix,
+        int Count);
 }

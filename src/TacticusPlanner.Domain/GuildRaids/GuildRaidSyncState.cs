@@ -50,6 +50,16 @@ public class GuildRaidSyncState : BaseEntity
     /// <summary>How often upstream answered 404 for <see cref="EndedSeasonNumber"/>.</summary>
     public int EndedSeasonNotFoundCount { get; set; }
 
+    /// <summary>No past season at or below it is listed or loaded again; <see langword="null"/> until a load finds the
+    /// bottom of what Tacticus serves.</summary>
+    public int? HistoryFloor { get; set; }
+
+    /// <summary>The past season whose loads last answered 404; <see langword="null"/> when none is counted.</summary>
+    public int? HistoryMissSeason { get; set; }
+
+    /// <summary>How many loads of <see cref="HistoryMissSeason"/> answered 404 in a row.</summary>
+    public int HistoryMissCount { get; set; }
+
     /// <summary>
     /// Registered guild navigation for <see cref="GuildId"/>.
     /// </summary>

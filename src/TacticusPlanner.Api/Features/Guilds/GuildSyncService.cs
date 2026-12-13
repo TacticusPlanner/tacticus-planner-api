@@ -335,6 +335,8 @@ public sealed partial class GuildSyncService(
         guild.Tag = upstream.GuildTag;
         guild.Name = upstream.Name;
         guild.Level = upstream.Level;
+        // The Guild Raid seasons Tacticus serves decide which past seasons can be loaded (guild-raid-season-history).
+        guild.RaidSeasonsServed = [.. upstream.GuildRaidSeasons.Distinct().Order()];
 
         await LinkAndUpsertMembersAsync(guild, upstream.Members, ct);
         await claimEvaluator.ApplyAsync(guild, ct);
