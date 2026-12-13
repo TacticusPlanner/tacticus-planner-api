@@ -12940,6 +12940,12 @@
           },
           "upgradeIds": {
             "$ref": "#/components/schemas/IReadOnlyListOfString"
+          },
+          "predicted": {
+            "type": [
+              "null",
+              "boolean"
+            ]
           }
         }
       },
@@ -17066,6 +17072,12 @@
           "components": {
             "type": "integer",
             "format": "int32"
+          },
+          "predicted": {
+            "type": [
+              "null",
+              "boolean"
+            ]
           }
         }
       },

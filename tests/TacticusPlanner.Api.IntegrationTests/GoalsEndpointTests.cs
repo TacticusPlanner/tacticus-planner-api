@@ -713,6 +713,25 @@ public sealed class GoalsEndpointTests(PlannerApiFactory factory) : IClassFixtur
         Assert.Equal(GoalType.Ability, created.GoalType);
     }
 
+    [Theory]
+    [InlineData(65, true)]
+    [InlineData(66, false)]
+    public async Task AMythicMowAbilityGoalReachesThePredictedLevels(int end, bool accepted)
+    {
+        // The catalog predicts MoW ability levels 61-65 past the game's Mythic cap of 60.
+        var client = await GoalsTestHelpers.CreateProvisionedClientAsync(factory);
+
+        var response = await client.PostGoalAsync(new CreateGoalRequest(
+                GoalEntityType.Mow,
+                "astraOrdnanceBattery",
+                GoalType.Ability,
+                new CreateGoalConfigRequest(Ability: new AbilityTargetRequest(1, end, 1, 1)),
+                null
+            ));
+
+        Assert.Equal(accepted, response.IsSuccessStatusCode);
+    }
+
     [Fact]
     public async Task UpdateGoalChangesNotesAndFarmingLocationOverride()
     {

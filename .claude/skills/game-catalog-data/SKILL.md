@@ -78,7 +78,9 @@ restrictions); these are silently ignored on deserialize.
   (`Range`); absent ⇒ `""`/0 melee, null ranged. Traits drop the game's `Hero`. Damage lists = distinct
   `damageProfile`/`damageProfile_N` constants of the abilities, sorted; ability ids keep game order. Character
   `rankUpUpgrades` = `upgrades` rows ranked Stone1…; MoW primary/secondary = its two actives with the
-  abilities' `upgrades` recipes, `mythicAbility` = `mythicAbilities[0]`. NPC stats map `FixedArmor`→`armour`,
+  abilities' `upgrades` recipes, `mythicAbility` = `mythicAbilities[0]`. A rank-up row with the game's "Coming soon" placeholder upgrades (today every character's
+  `Adamantine2` row, A2 → A3) is served as a prediction: each placeholder slot repeats the previous row's upgrade and the
+  row carries `predicted: true`; the raw characters keep the placeholders (`Denormalization/PredictedRankUps.cs`). NPC stats map `FixedArmor`→`armour`,
   `StarLevel`→`stars` (absent ⇒ 0). No faction display names (the record's `Name` holds the faction id).
   An NPC serves `characterId`: the character with its game name in its faction (MoWs are not characters), with
   the exceptions curated in `Data/curated/npc-characters.json` by NPC id (a character id for a name that differs,
@@ -94,7 +96,9 @@ restrictions); these are silently ignored on deserialize.
   `attackRangeType`. Every unit's every active and passive ability must be curated, so a bump that adds a unit or
   changes its abilities fails until they are (`Denormalization/UnitAbilitiesDenormalizer.cs`).
 - **mows** is a plain array; the shared upgrade-cost ladder is its own dataset `mow-upgrade-costs`, keyed by the ability **level** it
-  raises a MoW to (`level = rawIndex + 2`; level 1 is free).
+  raises a MoW to (`level = rawIndex + 2`; level 1 is free). Levels past the game's ladder up to 65 are
+  predicted (`predicted: true`, continuing the last step), and served MoW recipes are extended to level 65 by repeating
+  their last row (`Denormalization/PredictedMowLevels.cs`); a Mythic MoW's Ability goal cap follows the ladder's top.
 - **ascension-costs** is the shared `(rarity, stars)` orb/shard ladder — one shared progression, served as
   its own dataset, built from the datamine `gameconfig/units/heroProgressionSteps.json`. `stars` 0-14 map to
   `None` … `MythicWings` (progression `{rarity}:{label}`); `costs.shards`/`mythicShards`/
