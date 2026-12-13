@@ -1,5 +1,8 @@
 using System.Net;
+using Microsoft.EntityFrameworkCore;
+using Microsoft.Extensions.DependencyInjection;
 using TacticusPlanner.Api.Features.Guilds;
+using TacticusPlanner.Persistence;
 using TacticusPlanner.TacticusApi.Models.GuildRaid;
 using Hit = TacticusPlanner.Api.IntegrationTests.GuildRaidScenario.Hit;
 using UpstreamRole = TacticusPlanner.TacticusApi.Models.Guild.GuildRole;
@@ -48,6 +51,31 @@ public sealed class GuildRaidTokensTests(PlannerApiFactory factory) : IClassFixt
         // 113: the Leader's 3 and the former member's 2. 114: the Leader's 2, the Member's 1 and two current members' 0.
         Assert.Equal([new(2.5, 0.5), new GuildRaidTokensAverage(0.75, 0)], tokens.Guild.Cells);
         Assert.Equal((2.5, 0.5), (tokens.Guild.AverageTokens!.Value, tokens.Guild.AverageBombs!.Value));
+    }
+
+    [Fact]
+    public async Task ARosterMemberWithoutAPlayerRecordStillHasARow()
+    {
+        var (guild, _) = await SeededAsync();
+        var expected = await ReadAsync(guild.Members[0].Client);
+        // As when the roster save succeeded but recording its players failed: the pending Member, who never hit, has
+        // no guild player.
+        await using (var db = factory.Services.CreateScope().ServiceProvider.GetRequiredService<PlannerDbContext>())
+        {
+            var stored = await db.Guilds.Include(entity => entity.Members).SingleAsync(entity => entity.Tag == guild.Tag, Ct);
+            var hash = stored.Members.Single(member => Guid.Parse(member.TacticusUserId.Value) == guild.Members[2].TacticusUserId)
+                .TacticusUserIdHash!.Value;
+            var deleted = await db.GuildPlayers
+                .Where(player => player.GuildId == stored.Id && player.TacticusUserIdHash == hash)
+                .ExecuteDeleteAsync(Ct);
+            Assert.Equal(1, deleted);
+        }
+
+        var tokens = await ReadAsync(guild.Members[0].Client);
+
+        // The read records them again: the same five rows, and the live season still counts their 0.
+        Assert.Equal(5, tokens.Players.Count);
+        AssertSameGuildRow(expected, tokens);
     }
 
     [Fact]
@@ -126,8 +154,8 @@ public sealed class GuildRaidTokensTests(PlannerApiFactory factory) : IClassFixt
 
         Assert.Empty(tokens.Seasons);
         Assert.Empty(tokens.Guild.Cells);
-        // Without a live season a current member has no cell to show, but still has a row.
-        Assert.All(tokens.Players, row => Assert.Empty(row.Cells));
+        // Without a stored season there is no column, so not even a current member has a row.
+        Assert.Empty(tokens.Players);
     }
 
     [Fact]

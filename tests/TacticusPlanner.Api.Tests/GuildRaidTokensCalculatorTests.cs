@@ -107,11 +107,23 @@ public sealed class GuildRaidTokensCalculatorTests
     [Fact]
     public void NoSeasonGivesAnEmptyTable()
     {
-        var result = GuildRaidTokensCalculator.Compute([], Calendar, GuildRaidTokensSettings.Default, [], Roster(), Players);
+        var result = GuildRaidTokensCalculator.Compute([], Calendar, GuildRaidTokensSettings.Default, [], Roster("a", "b"), Players);
 
         Assert.Empty(result.Seasons);
         Assert.Empty(result.Guild.Cells);
+        // Current members have no column to show, so they have no row either.
         Assert.Empty(result.Players);
+    }
+
+    [Fact]
+    public void CurrentMembersKeepTheirRowsWhenEveryStoredSeasonIsFinal()
+    {
+        var result = GuildRaidTokensCalculator.Compute(
+            [new(114, true)], Calendar, GuildRaidTokensSettings.Default, [], Roster("a"), Players);
+
+        var row = Assert.Single(result.Players);
+        Assert.Equal(Players["a"], row.Player);
+        Assert.Equal([GuildRaidTokensCell.None], row.Cells);
     }
 
     private static GuildRaidTokensRow Row(GuildRaidTokensResponse result, GuildRaidPlayerRef player) =>

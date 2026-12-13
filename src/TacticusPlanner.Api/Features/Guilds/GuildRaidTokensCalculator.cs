@@ -95,7 +95,8 @@ public static class GuildRaidTokensCalculator
         }
 
         // A current member is in the guild now, so the live season shows their 0 rather than "no hits recorded".
-        foreach (var key in rosterKeys.Where(players.ContainsKey))
+        // Without a stored season there is no column to show, so there is no row either.
+        foreach (var key in rosterKeys.Where(key => columns.Count > 0 && players.ContainsKey(key)))
         {
             var cells = CellsOf(key);
             if (live >= 0)

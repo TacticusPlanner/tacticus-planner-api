@@ -92,10 +92,15 @@ public sealed class GetGuildRaidTokensEndpoint : EndpointWithoutRequest<GuildRai
             })
             .ToListAsync(ct);
 
-        var players = await GuildRaidReadAccess.PlayersAsync(
-            db, Resolve<GuildPlayerRegistry>(), guild, caller,
-            [.. groups.Select(group => (group.TacticusUserIdHash, group.Suffix)).DistinctBy(entry => GuildClaimEvaluator.Key(entry.TacticusUserIdHash))],
-            ct);
+        // The roster members too: a member without a hit still gets a row and the live season's 0, even when the
+        // roster save that should have recorded them as a player failed.
+        var seen = groups.Select(group => (Hash: group.TacticusUserIdHash, group.Suffix))
+            .Concat(guild.Members
+                .Where(member => member.TacticusUserIdHash is not null)
+                .Select(member => (Hash: member.TacticusUserIdHash!.Value, Suffix: (string?)GuildRaidEntryNormalizer.UserIdSuffixOf(member.TacticusUserId.Value))))
+            .DistinctBy(entry => GuildClaimEvaluator.Key(entry.Hash))
+            .ToList();
+        var players = await GuildRaidReadAccess.PlayersAsync(db, Resolve<GuildPlayerRegistry>(), guild, caller, seen, ct);
         var counts = groups
             .Select(group => new GuildRaidTokensCount(
                 numberOf[group.GuildRaidSeasonId],
