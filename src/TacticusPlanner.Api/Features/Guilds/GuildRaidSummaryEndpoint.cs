@@ -266,11 +266,13 @@ public sealed class GetGuildRaidSummaryEndpoint : Endpoint<GuildRaidSummaryReque
         var seasons = await db.GuildRaidSeasons.AsNoTracking()
             .Where(season => season.GuildId == context.Guild.Id)
             .OrderByDescending(season => season.SeasonNumber)
-            .Select(season => new GuildRaidSeasonRef(season.SeasonNumber, season.FinalizedAt != null))
+            .Select(season => new { season.SeasonNumber, Final = season.FinalizedAt != null })
             .ToListAsync(ct);
+        var calendar = GuildRaidSeasonCalendar.From(Resolve<IGameCatalogProvider>());
 
         await Send.OkAsync(new GuildRaidSummaryResponse(
-            context.Season.SeasonNumber, seasons, filter, GuildRaidBosses.Available(attacks, bossOf),
+            context.Season.SeasonNumber,
+            [.. seasons.Select(season => GuildRaidSeasonRef.Of(season.SeasonNumber, season.Final, calendar))], filter, GuildRaidBosses.Available(attacks, bossOf),
             sections.Totals, sections.Overall, sections.Enemies, sections.Loops, sections.Comps, sections.Players), ct);
     }
 }

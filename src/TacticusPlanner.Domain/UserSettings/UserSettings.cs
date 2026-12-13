@@ -44,6 +44,17 @@ public sealed class UserSettingsData
     /// reads as <see cref="LegendaryEventTileParts.None"/>: every part shown).</summary>
     public LegendaryEventTileParts LegendaryEventTileHidden { get; set; }
 
+    /// <summary>Whether the player colours the Guild Raid Tokens page on a gradient rather than by thresholds (a row
+    /// saved before this field existed reads as thresholds).</summary>
+    public bool GuildRaidTokensGradient { get; set; }
+
+    /// <summary>The player's own Tokens "full spend" band; null, with <see cref="GuildRaidTokensWarnBelow"/>, while they
+    /// use their guild's bands.</summary>
+    public int? GuildRaidTokensFullSpendAt { get; set; }
+
+    /// <summary>The player's own Tokens "warn below" band; null with <see cref="GuildRaidTokensFullSpendAt"/>.</summary>
+    public int? GuildRaidTokensWarnBelow { get; set; }
+
     /// <summary>The preferences with the legacy <see cref="WatchAds"/> folded in.</summary>
     public UserPreferences EffectivePreferences =>
         WatchAds == false ? Preferences | UserPreferences.LegendaryEventSkipDailyAds : Preferences;

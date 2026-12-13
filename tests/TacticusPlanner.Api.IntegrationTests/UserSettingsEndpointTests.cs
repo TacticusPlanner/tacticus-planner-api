@@ -122,6 +122,76 @@ public sealed class UserSettingsEndpointTests(PlannerApiFactory factory) : IClas
     }
 
     [Fact]
+    public async Task TheTokensViewIsSavedClearedAndKeptByOlderClients()
+    {
+        var client = await GoalsTestHelpers.CreateProvisionedClientAsync(factory);
+        var ct = TestContext.Current.CancellationToken;
+        var initial = (await client.GetFromJsonAsync<UserSettingsResponse>("/api/v1/settings", ct))!;
+        Assert.Equal(new GuildRaidTokensView(GuildRaidTokensColourBy.Thresholds, null, null), initial.GuildRaidTokens);
+
+        var own = await PutAsync(new UpdateUserSettingsRequest(
+            288, XpBookRarity.Legendary, initial.Revision,
+            GuildRaidTokens: new GuildRaidTokensView(GuildRaidTokensColourBy.Gradient, 25, 20)));
+        Assert.Equal(new GuildRaidTokensView(GuildRaidTokensColourBy.Gradient, 25, 20), own.GuildRaidTokens);
+        Assert.Equal(initial.Revision + 1, own.Revision);
+
+        // An older client that sends no tokens view keeps it.
+        var kept = await PutAsync(new UpdateUserSettingsRequest(538, XpBookRarity.Legendary, own.Revision));
+        Assert.Equal(own.GuildRaidTokens, kept.GuildRaidTokens);
+        var read = (await client.GetFromJsonAsync<UserSettingsResponse>("/api/v1/settings", ct))!;
+        Assert.Equal(own.GuildRaidTokens, read.GuildRaidTokens);
+
+        // Null bands go back to the guild's.
+        var cleared = await PutAsync(new UpdateUserSettingsRequest(
+            538, XpBookRarity.Legendary, kept.Revision,
+            GuildRaidTokens: new GuildRaidTokensView(GuildRaidTokensColourBy.Thresholds, null, null)));
+        Assert.Equal(new GuildRaidTokensView(GuildRaidTokensColourBy.Thresholds, null, null), cleared.GuildRaidTokens);
+
+        async Task<UserSettingsResponse> PutAsync(UpdateUserSettingsRequest request)
+        {
+            var response = await client.PutAsJsonAsync("/api/v1/settings", request, ct);
+            response.EnsureSuccessStatusCode();
+            return (await response.Content.ReadFromJsonAsync<UserSettingsResponse>(ct))!;
+        }
+    }
+
+    [Fact]
+    public async Task PutRejectsAnInvalidTokensView()
+    {
+        var client = await GoalsTestHelpers.CreateProvisionedClientAsync(factory);
+        var ct = TestContext.Current.CancellationToken;
+        var initial = (await client.GetFromJsonAsync<UserSettingsResponse>("/api/v1/settings", ct))!;
+        object[] invalid =
+        [
+            new { colourBy = "Thresholds", fullSpendAt = 25, warnBelow = (int?)null },
+            new { colourBy = "Thresholds", fullSpendAt = (int?)null, warnBelow = 20 },
+            new { colourBy = "Thresholds", fullSpendAt = 20, warnBelow = 23 },
+            new { colourBy = "Thresholds", fullSpendAt = 201, warnBelow = 20 },
+            new { colourBy = "Thresholds", fullSpendAt = 20, warnBelow = -1 },
+            new { colourBy = "Sometimes", fullSpendAt = 20, warnBelow = 10 },
+            new { fullSpendAt = 20, warnBelow = 10 },
+        ];
+
+        foreach (var tokens in invalid)
+        {
+            var response = await client.PutAsync(
+                "/api/v1/settings",
+                JsonContent.Create(new
+                {
+                    dailyEnergy = 288,
+                    xpBookRarity = "Legendary",
+                    revision = initial.Revision,
+                    guildRaidTokens = tokens,
+                }),
+                ct);
+            Assert.Equal(HttpStatusCode.BadRequest, response.StatusCode);
+        }
+
+        var read = (await client.GetFromJsonAsync<UserSettingsResponse>("/api/v1/settings", ct))!;
+        Assert.Equal(initial.Revision, read.Revision);
+    }
+
+    [Fact]
     public async Task PutRejectsAnUnknownPreference()
     {
         var client = await GoalsTestHelpers.CreateProvisionedClientAsync(factory);
