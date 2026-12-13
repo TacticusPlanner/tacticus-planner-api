@@ -1,3 +1,5 @@
+using System.Text.Json.Serialization;
+
 namespace TacticusPlanner.GameCatalog.Models;
 
 // One faction's characters and MoWs as read from the datamine lineup.json (source key units-{faction}; see
@@ -32,9 +34,17 @@ public sealed record GameCatalogCharacter(
     IReadOnlyList<GameCatalogCharacterRankUp> RankUpUpgrades
 );
 
+/// <summary>
+/// One rank-up row: the six upgrades applied at <see cref="Rank"/> to reach the next rank. <see cref="Predicted"/> is
+/// true on a served row whose upgrades the game has not revealed yet (its slots are the game's "Coming soon"
+/// placeholders), where the catalog serves a prediction instead (see <c>Denormalization/PredictedRankUps.cs</c>);
+/// null, and omitted from the served JSON, on every row the game defines.
+/// </summary>
 public sealed record GameCatalogCharacterRankUp(
     string Rank,
-    IReadOnlyList<string> UpgradeIds
+    IReadOnlyList<string> UpgradeIds,
+    [property: JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
+    bool? Predicted = null
 );
 
 // A campaign-battle location that drops a reward (a character shard or an upgrade material), with the

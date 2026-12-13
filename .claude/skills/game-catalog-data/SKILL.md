@@ -78,7 +78,9 @@ restrictions); these are silently ignored on deserialize.
   (`Range`); absent ⇒ `""`/0 melee, null ranged. Traits drop the game's `Hero`. Damage lists = distinct
   `damageProfile`/`damageProfile_N` constants of the abilities, sorted; ability ids keep game order. Character
   `rankUpUpgrades` = `upgrades` rows ranked Stone1…; MoW primary/secondary = its two actives with the
-  abilities' `upgrades` recipes, `mythicAbility` = `mythicAbilities[0]`. NPC stats map `FixedArmor`→`armour`,
+  abilities' `upgrades` recipes, `mythicAbility` = `mythicAbilities[0]`. A rank-up row with the game's "Coming soon" placeholder upgrades (today every character's
+  `Adamantine2` row, A2 → A3) is served as a prediction: each placeholder slot repeats the previous row's upgrade and the
+  row carries `predicted: true`; the raw characters keep the placeholders (`Denormalization/PredictedRankUps.cs`). NPC stats map `FixedArmor`→`armour`,
   `StarLevel`→`stars` (absent ⇒ 0). No faction display names (the record's `Name` holds the faction id).
   An NPC serves `characterId`: the character with its game name in its faction (MoWs are not characters), with
   the exceptions curated in `Data/curated/npc-characters.json` by NPC id (a character id for a name that differs,

@@ -169,7 +169,9 @@ public static class GameCatalogCompiler
         var guildRaidMetaRawData = LoadGuildRaidMetaRawData();
 
         // ---- build denormalized served datasets ------------------------------------------------
-        var characterViews = GameCatalogDenormalizer.BuildCharacters(unitsByFaction, equipmentByType, campaignGroups, dropChances, summonsByUnit, abilitiesByUnit);
+        var characterViews = GameCatalogDenormalizer.BuildCharacters(
+            unitsByFaction, equipmentByType, campaignGroups, dropChances, summonsByUnit, abilitiesByUnit,
+            GameCatalogDenormalizer.PlaceholderUpgradeIds(upgradesByRarity));
         var characterByNpc = GameCatalogDenormalizer.ReadNpcCharacters(
             LoadDataset<Dictionary<string, string?>>(GameCatalogDatasets.NpcCharacters), npcsByFaction, unitsByFaction);
         var npcList = GameCatalogDenormalizer.BuildNpcs(npcsByFaction, characterByNpc);

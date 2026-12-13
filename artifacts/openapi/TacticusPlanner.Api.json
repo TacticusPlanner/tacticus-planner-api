@@ -12940,6 +12940,12 @@
           },
           "upgradeIds": {
             "$ref": "#/components/schemas/IReadOnlyListOfString"
+          },
+          "predicted": {
+            "type": [
+              "null",
+              "boolean"
+            ]
           }
         }
       },
