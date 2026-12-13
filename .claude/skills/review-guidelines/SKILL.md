@@ -104,8 +104,9 @@ See AGENTS.md "Configuration & Security".
   client in full. They go through `SecretMasker`. V1 usernames and passwords
   are used once in the request and never stored or logged.
 - A new endpoint is covered by the default authorization policy. Under
-  `/api/v1` it needs the `access_as_user` scope. Only `/health/*` and the
-  OpenAPI and `/docs` endpoints are anonymous.
+  `/api/v1` it needs the `access_as_user` scope. Only `/health/*`, the
+  OpenAPI and `/docs` endpoints, and public share reads (`/api/v1/shared/**`:
+  token-gated, rate-limited per client, `no-store`) are anonymous.
 - A query that reads or writes player data is scoped to the signed-in user.
 
 ## 4. Game catalog

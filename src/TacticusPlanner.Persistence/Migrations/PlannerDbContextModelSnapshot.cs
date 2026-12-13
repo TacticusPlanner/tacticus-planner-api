@@ -1205,6 +1205,59 @@ namespace TacticusPlanner.Persistence.Migrations
                     b.ToTable("personal_roster_snapshots", (string)null);
                 });
 
+            modelBuilder.Entity("TacticusPlanner.Domain.ShareLinks.ShareLink", b =>
+                {
+                    b.Property<Guid>("Id")
+                        .HasColumnType("uuid")
+                        .HasColumnName("id");
+
+                    b.Property<DateTimeOffset>("CreatedAt")
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("created_at");
+
+                    b.Property<DateTimeOffset>("IssuedAt")
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("issued_at");
+
+                    b.Property<string>("Kind")
+                        .IsRequired()
+                        .HasMaxLength(32)
+                        .HasColumnType("character varying(32)")
+                        .HasColumnName("kind");
+
+                    b.Property<Guid>("ProfileId")
+                        .HasColumnType("uuid")
+                        .HasColumnName("profile_id");
+
+                    b.Property<string>("Token")
+                        .IsRequired()
+                        .HasColumnType("text")
+                        .HasColumnName("token");
+
+                    b.Property<byte[]>("TokenHash")
+                        .IsRequired()
+                        .HasMaxLength(32)
+                        .HasColumnType("bytea")
+                        .HasColumnName("token_hash");
+
+                    b.Property<DateTimeOffset>("UpdatedAt")
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("updated_at");
+
+                    b.HasKey("Id")
+                        .HasName("pk_share_links");
+
+                    b.HasIndex("TokenHash")
+                        .IsUnique()
+                        .HasDatabaseName("ux_share_links_token_hash");
+
+                    b.HasIndex("ProfileId", "Kind")
+                        .IsUnique()
+                        .HasDatabaseName("ux_share_links_profile_id_kind");
+
+                    b.ToTable("share_links", (string)null);
+                });
+
             modelBuilder.Entity("TacticusPlanner.Domain.Teams.Team", b =>
                 {
                     b.Property<Guid>("Id")
@@ -4094,6 +4147,18 @@ namespace TacticusPlanner.Persistence.Migrations
 
                     b.Navigation("Roster")
                         .IsRequired();
+                });
+
+            modelBuilder.Entity("TacticusPlanner.Domain.ShareLinks.ShareLink", b =>
+                {
+                    b.HasOne("TacticusPlanner.Domain.Profiles.Profile", "Profile")
+                        .WithMany()
+                        .HasForeignKey("ProfileId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired()
+                        .HasConstraintName("fk_share_links_profiles_profile_id");
+
+                    b.Navigation("Profile");
                 });
 
             modelBuilder.Entity("TacticusPlanner.Domain.Teams.Team", b =>
