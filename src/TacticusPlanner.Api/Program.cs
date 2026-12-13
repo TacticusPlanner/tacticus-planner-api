@@ -197,6 +197,7 @@ if (app.Environment.IsDevelopment())
 }
 
 app.MapDefaultEndpoints();
+app.MapRobotsTxt();
 
 // Read the game catalog compiled into TacticusPlanner.GameCatalog at startup (rather than on the first catalog
 // request). Bad catalog data already failed the build.
