@@ -270,6 +270,17 @@ public sealed class GetGuildRaidSummaryEndpoint : Endpoint<GuildRaidSummaryReque
         var attacks = await db.GuildRaidAttacks.AsNoTracking()
             .Where(attack => attack.GuildRaidSeasonId == context.Season.Id)
             .ToListAsync(ct);
+        if (attacks.Count == 0)
+        {
+            // A refresh may have summarised the season since its detail was read: its hits are gone, its rows are
+            // stored. Summarising never goes back, so reading the detail again settles it.
+            var current = await db.GuildRaidSeasons.AsNoTracking().SingleAsync(season => season.Id == context.Season.Id, ct);
+            if (current.Detail == GuildRaidSeasonDetail.Summary)
+            {
+                return await FromSummaryAsync(req, picks, excludedPlayers, db, context with { Season = current }, privacy, ct);
+            }
+        }
+
         var players = await GuildRaidReadAccess.PlayersAsync(
             db, Resolve<GuildPlayerRegistry>(), context,
             [.. attacks.Select(attack => (attack.TacticusUserIdHash, attack.TacticusUserIdSuffix)).Distinct()], ct);

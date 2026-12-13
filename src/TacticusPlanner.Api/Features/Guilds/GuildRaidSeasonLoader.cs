@@ -49,8 +49,10 @@ public sealed partial class GuildRaidSeasonLoader(
     /// <summary>How many 404s for the same season set the floor.</summary>
     public const int MaxMisses = 3;
 
+    /// <param name="countMiss">Whether a 404 counts toward the floor. A history load counts only its first 404, the
+    /// newest, so repeated history loads all count the same season, as single loads of it would.</param>
     public async Task<GuildRaidSeasonLoadResult> LoadAsync(
-        GuildId guildId, string guildApiToken, int seasonNumber, CancellationToken ct)
+        GuildId guildId, string guildApiToken, int seasonNumber, CancellationToken ct, bool countMiss = true)
     {
         GuildRaidPastSeasonRead read;
         try
@@ -71,7 +73,11 @@ public sealed partial class GuildRaidSeasonLoader(
         switch (read.Outcome)
         {
             case GuildRaidPastSeasonOutcome.NotFound:
-                await RecordMissAsync(guildId, seasonNumber, ct);
+                if (countMiss)
+                {
+                    await RecordMissAsync(guildId, seasonNumber, ct);
+                }
+
                 return new GuildRaidSeasonLoadResult.NotFound();
             case GuildRaidPastSeasonOutcome.Unreadable:
                 return new GuildRaidSeasonLoadResult.Unreadable();
@@ -213,25 +219,26 @@ public sealed class GuildRaidSeasonLoadCoordinator(IServiceScopeFactory scopeFac
 {
     private readonly ConcurrentDictionary<(Guid Guild, int Season), Lazy<Task<GuildRaidSeasonLoadResult>>> flights = new();
 
-    public Task<GuildRaidSeasonLoadResult> LoadAsync(GuildId guildId, string guildApiToken, int seasonNumber, CancellationToken ct)
+    public Task<GuildRaidSeasonLoadResult> LoadAsync(
+        GuildId guildId, string guildApiToken, int seasonNumber, CancellationToken ct, bool countMiss = true)
     {
         var key = (guildId.Value, seasonNumber);
         var flight = flights.GetOrAdd(
             key,
             _ => new Lazy<Task<GuildRaidSeasonLoadResult>>(
-                () => RunAndRemoveAsync(key, guildId, guildApiToken, seasonNumber),
+                () => RunAndRemoveAsync(key, guildId, guildApiToken, seasonNumber, countMiss),
                 LazyThreadSafetyMode.ExecutionAndPublication));
         return flight.Value.WaitAsync(ct);
     }
 
     private async Task<GuildRaidSeasonLoadResult> RunAndRemoveAsync(
-        (Guid, int) key, GuildId guildId, string guildApiToken, int seasonNumber)
+        (Guid, int) key, GuildId guildId, string guildApiToken, int seasonNumber, bool countMiss)
     {
         try
         {
             await using var scope = scopeFactory.CreateAsyncScope();
             return await scope.ServiceProvider.GetRequiredService<GuildRaidSeasonLoader>()
-                .LoadAsync(guildId, guildApiToken, seasonNumber, CancellationToken.None);
+                .LoadAsync(guildId, guildApiToken, seasonNumber, CancellationToken.None, countMiss);
         }
         finally
         {

@@ -39,7 +39,7 @@ The new entity `GuildRaidSeasonSummaryRow` maps to the table `guild_raid_season_
 Each row has:
 - **Player:** `TacticusUserIdHash` and `TacticusUserIdSuffix`.
 - **Key:** `Difficulty`, `Set`, `EncounterIndex`, `EncounterType`, `UnitSetId`, `BossId`, `DamageType`, `IsKill`, and the team (the sorted hero ids and the Machine of War id, as comps key a team). The team isn't a column: every hit of a row used it, so it is read from `BestTeam`.
-- **Values:** `Hits int`, `Damage long`, `MaxDamage int`, and `BestTeam` (text: the highest hit's units as `GuildRaidTeamCode`, for example `h0:120000:ultraTitus,h1:125000:ultraCalgar,m0:5000:ultraLandRaider`).
+- **Values:** `Hits int`, `Damage long`, `MaxDamage int`, and `BestTeam` (text: the highest hit's units as `GuildRaidTeamCode`, for example `h0:120000:ultraTitus,h1:125000:ultraCalgar,m0:5000:ultraLandRaider`; a unit id's `,` and `%` are written `%2C` and `%25`).
 
 The season also gets `SummaryLoops` (jsonb, null on a `Full` season): its loops as computed from the hits.
 

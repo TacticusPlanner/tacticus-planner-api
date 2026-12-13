@@ -89,7 +89,10 @@ public sealed class LoadGuildRaidHistoryEndpoint : EndpointWithoutRequest<GuildR
             }
 
             tried.Add(season);
-            var failure = await coordinator.LoadAsync(guild.Id, guild.GuildApiToken, season, ct) switch
+            // Only the first 404 counts toward the floor: newest first, the same season counts on every history load,
+            // so seasons Tacticus stopped serving set the floor after three loads instead of resetting each other.
+            var failure = await coordinator.LoadAsync(
+                    guild.Id, guild.GuildApiToken, season, ct, countMiss: notFound.Count == 0) switch
             {
                 GuildRaidSeasonLoadResult.Stored => Track(loaded, season),
                 GuildRaidSeasonLoadResult.NotFound => Track(notFound, season),

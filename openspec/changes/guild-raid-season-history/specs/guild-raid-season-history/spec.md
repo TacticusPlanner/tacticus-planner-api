@@ -123,7 +123,7 @@ Entries are mapped and skipped as an ended season's are (see `guild-raid-current
 `POST guild/raid/seasons/load-history` SHALL load the guild's loadable seasons from Tacticus, newest first, one Tacticus request each and each as "A past season can be loaded as a summary" loads it, until the guild stores 12 seasons or none is left to load. It SHALL answer 200 with `{ loaded, notFound, failedAt, failureIssueCode }`:
 
 - `loaded`: the seasons stored, newest first
-- `notFound`: the seasons Tacticus no longer serves; they are skipped and count toward the floor
+- `notFound`: the seasons Tacticus no longer serves; they are skipped, and the first of them, the newest, counts toward the floor
 - `failedAt` and `failureIssueCode`: the season whose read failed, and `guildRaidTokenRejected`, `tacticusUnavailable` (an unreadable answer) or `tacticusUnreachable`; the loading SHALL stop there and keep what it stored. Both are null when the loading finished.
 
 It SHALL apply the access answers of the single-season load (404 unprovisioned, 409 `guildNotLinked`, 403 `guildRaidAccessDenied`), and answer 409 `guildRaidNotReady` only when there is a season to load and the guild has no stored key. With nothing to load it SHALL answer at once without calling Tacticus. A request SHALL count once toward the rate limit, however many seasons it loads.
@@ -155,7 +155,11 @@ A guild's loadable past seasons SHALL be every season number not stored for the 
 
 The recorded list SHALL NOT narrow the 11: Tacticus serves seasons its list leaves out.
 
-A season that answered 404 to three loads, or answered with no entries, SHALL set the guild's history floor to that number, and no season at or below the floor SHALL be listed or loaded again. A guild with no stored season SHALL have no loadable seasons.
+A season that answered 404 to three loads, or answered with no entries, SHALL set the guild's history floor to that number, and no season at or below the floor SHALL be listed or loaded again. A guild with no stored season SHALL have no loadable seasons. A history load SHALL count only its first 404 toward the floor, so seasons Tacticus no longer serves in a row set the floor after three history loads.
+
+#### Scenario: Several seasons in a row are gone
+- **WHEN** Tacticus answers 404 for 106, 105 and 104, and a Member loads the history three times
+- **THEN** each load counts 106, the third sets the floor at 106, and 106, 105 and 104 are no longer listed or loaded
 
 #### Scenario: A short recorded list
 

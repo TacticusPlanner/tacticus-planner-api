@@ -714,7 +714,7 @@ public sealed class GuildRaidSummaryCalculatorTests
                                 var full = GuildRaidSummaryCalculator.Compute(attacks, attack => OfHash(attack.TacticusUserIdHash), access, filter, bossOf);
                                 var summary = GuildRaidSummaryCalculator.Compute(
                                     rows, row => OfHash(row.TacticusUserIdHash), access, filter, GuildRaidSeasonSummaryBuilder.Loops(attacks));
-                                AssertSameFigures(full, summary);
+                                AssertSameFigures(full, summary, access == GuildRaidAccess.WholeGuild);
                             }
     }
 
@@ -743,15 +743,18 @@ public sealed class GuildRaidSummaryCalculatorTests
         }
     }
 
-    private static void AssertSameFigures(GuildRaidSummarySections full, GuildRaidSummarySections summary)
+    /// <param name="everyPlayer">Whether <paramref name="full"/>'s players are every player, so their highest hits
+    /// give the summary's top hits exactly.</param>
+    private static void AssertSameFigures(GuildRaidSummarySections full, GuildRaidSummarySections summary, bool everyPlayer)
     {
+        var players = everyPlayer ? full.Players : null;
         Assert.Equal(full.Totals, summary.Totals);
         Assert.Equal(full.Loops, summary.Loops);
         Assert.Equal(full.Comps is null, summary.Comps is null);
         static object Comp(GuildRaidCompSummary comp) => (comp.UnitSetId, comp.Difficulty, comp.Set, comp.EncounterIndex,
             string.Join('|', comp.Heroes), comp.MachineOfWar, comp.Hits, comp.Players, Math.Round(comp.AverageDamage, 6));
         Assert.Equal((full.Comps ?? []).Select(Comp), (summary.Comps ?? []).Select(Comp));
-        AssertSameOverall(full.Overall, summary.Overall);
+        AssertSameOverall(full.Overall, summary.Overall, players?.Select(player => (long)player.MaxDamage));
         Assert.Equal(full.Enemies!.Count, summary.Enemies!.Count);
         foreach (var (expected, actual) in full.Enemies.Zip(summary.Enemies))
         {
@@ -759,10 +762,16 @@ public sealed class GuildRaidSummaryCalculatorTests
                 (expected.UnitSetId, expected.Difficulty, expected.EncounterType, expected.BossId, expected.Set, expected.EncounterIndex, expected.Hits, expected.Players, expected.MaxDamage),
                 (actual.UnitSetId, actual.Difficulty, actual.EncounterType, actual.BossId, actual.Set, actual.EncounterIndex, actual.Hits, actual.Players, actual.MaxDamage));
             Assert.Equal(expected.AverageDamage, actual.AverageDamage, 1e-9);
-            AssertSameTopHits(expected.TopHits, actual.TopHits);
+            AssertSameTopHits(expected.TopHits, actual.TopHits, players?
+                .SelectMany(player => player.Enemies.Where(enemy =>
+                    (enemy.UnitSetId, enemy.Difficulty, enemy.Set, enemy.EncounterIndex)
+                    == (expected.UnitSetId, expected.Difficulty, expected.Set, expected.EncounterIndex)))
+                .Select(enemy => (long)enemy.MaxDamage));
         }
 
         Assert.Equal(full.Players is null, summary.Players is null);
+        // Zip stops at the shorter list: a missing or extra row must fail.
+        Assert.Equal(full.Players?.Count, summary.Players?.Count);
         foreach (var (expected, actual) in (full.Players ?? []).Zip(summary.Players ?? []))
         {
             Assert.Equal(
@@ -782,7 +791,7 @@ public sealed class GuildRaidSummaryCalculatorTests
         }
     }
 
-    private static void AssertSameOverall(GuildRaidOverall? expected, GuildRaidOverall? actual)
+    private static void AssertSameOverall(GuildRaidOverall? expected, GuildRaidOverall? actual, IEnumerable<long>? bests)
     {
         Assert.Equal(expected is null, actual is null);
         if (expected is null || actual is null)
@@ -792,11 +801,14 @@ public sealed class GuildRaidSummaryCalculatorTests
 
         Assert.Equal((expected.Hits, expected.Players, expected.MaxDamage), (actual.Hits, actual.Players, actual.MaxDamage));
         Assert.Equal(expected.AverageDamage, actual.AverageDamage, 1e-9);
-        AssertSameTopHits(expected.TopHits, actual.TopHits);
+        AssertSameTopHits(expected.TopHits, actual.TopHits, bests);
     }
 
-    /// <summary>From rows, each player's highest hit with its team: the hits' top hits, one per player.</summary>
-    private static void AssertSameTopHits(IReadOnlyList<GuildRaidTopHit>? expected, IReadOnlyList<GuildRaidTopHit>? actual)
+    /// <summary>From rows, each player's highest hit with its team: the hits' top hits, one per player. With
+    /// <paramref name="bests"/>, every player's highest hit, the summary's top hits are exactly the highest of them,
+    /// built before the limit rather than from the hits' already cut list.</summary>
+    private static void AssertSameTopHits(
+        IReadOnlyList<GuildRaidTopHit>? expected, IReadOnlyList<GuildRaidTopHit>? actual, IEnumerable<long>? bests)
     {
         Assert.Equal(expected is null, actual is null);
         if (expected is null || actual is null)
@@ -811,6 +823,12 @@ public sealed class GuildRaidSummaryCalculatorTests
             actual[0].Units?.Select(unit => unit.UnitId));
         var bestPerPlayer = expected.GroupBy(hit => hit.Player?.PlayerId).Select(group => group.First().Damage).ToList();
         Assert.Equal(bestPerPlayer, actual.Take(bestPerPlayer.Count).Select(hit => hit.Damage));
+        if (bests is not null)
+        {
+            Assert.Equal(
+                bests.Where(best => best > 0).OrderDescending().Take(GuildRaidSummaryCalculator.TopHitCount),
+                actual.Select(hit => (long)hit.Damage));
+        }
     }
 
     /// <summary>A seeded season: three players on two rarities, bosses and primes, battle and bomb hits, and kills.</summary>

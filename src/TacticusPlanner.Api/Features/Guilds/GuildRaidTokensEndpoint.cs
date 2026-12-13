@@ -1,3 +1,4 @@
+using System.Data;
 using FastEndpoints;
 using Microsoft.EntityFrameworkCore;
 using TacticusPlanner.Api.Features.Auth;
@@ -80,28 +81,34 @@ public sealed class GetGuildRaidTokensEndpoint : EndpointWithoutRequest<GuildRai
         var numberOf = seasons.ToDictionary(season => season.Id, season => season.SeasonNumber);
 
         // Counts per season, player and damage type, grouped in the database: no hit row is loaded. A full season counts
-        // its hits, a summarised one its summary rows (spec: guild-raid-tokens); a season is only ever one of the two.
-        var fromHits = await db.GuildRaidAttacks.AsNoTracking()
-            .Where(attack => seasonIds.Contains(attack.GuildRaidSeasonId))
-            .GroupBy(attack => new { attack.GuildRaidSeasonId, attack.TacticusUserIdHash, attack.DamageType })
-            .Select(group => new TokensGroup(
-                group.Key.GuildRaidSeasonId,
-                group.Key.TacticusUserIdHash,
-                group.Key.DamageType,
-                group.Max(attack => attack.TacticusUserIdSuffix),
-                group.Count()))
-            .ToListAsync(ct);
-        var fromSummaries = await db.GuildRaidSeasonSummaryRows.AsNoTracking()
-            .Where(row => seasonIds.Contains(row.GuildRaidSeasonId))
-            .GroupBy(row => new { row.GuildRaidSeasonId, row.TacticusUserIdHash, row.DamageType })
-            .Select(group => new TokensGroup(
-                group.Key.GuildRaidSeasonId,
-                group.Key.TacticusUserIdHash,
-                group.Key.DamageType,
-                group.Max(row => row.TacticusUserIdSuffix),
-                group.Sum(row => row.Hits)))
-            .ToListAsync(ct);
-        var groups = fromHits.Concat(fromSummaries).ToList();
+        // its hits, a summarised one its summary rows (spec: guild-raid-tokens); a season is only ever one of the two,
+        // and both are read in one repeatable-read snapshot, so a season summarised meanwhile is counted once.
+        var groups = await db.Database.CreateExecutionStrategy().ExecuteAsync(async () =>
+        {
+            await using var transaction = await db.Database.BeginTransactionAsync(IsolationLevel.RepeatableRead, ct);
+            var fromHits = await db.GuildRaidAttacks.AsNoTracking()
+                .Where(attack => seasonIds.Contains(attack.GuildRaidSeasonId))
+                .GroupBy(attack => new { attack.GuildRaidSeasonId, attack.TacticusUserIdHash, attack.DamageType })
+                .Select(group => new TokensGroup(
+                    group.Key.GuildRaidSeasonId,
+                    group.Key.TacticusUserIdHash,
+                    group.Key.DamageType,
+                    group.Max(attack => attack.TacticusUserIdSuffix),
+                    group.Count()))
+                .ToListAsync(ct);
+            var fromSummaries = await db.GuildRaidSeasonSummaryRows.AsNoTracking()
+                .Where(row => seasonIds.Contains(row.GuildRaidSeasonId))
+                .GroupBy(row => new { row.GuildRaidSeasonId, row.TacticusUserIdHash, row.DamageType })
+                .Select(group => new TokensGroup(
+                    group.Key.GuildRaidSeasonId,
+                    group.Key.TacticusUserIdHash,
+                    group.Key.DamageType,
+                    group.Max(row => row.TacticusUserIdSuffix),
+                    group.Sum(row => row.Hits)))
+                .ToListAsync(ct);
+            await transaction.CommitAsync(ct);
+            return fromHits.Concat(fromSummaries).ToList();
+        });
 
         // The roster members too: a member without a hit still gets a row and the live season's 0, even when the
         // roster save that should have recorded them as a player failed.

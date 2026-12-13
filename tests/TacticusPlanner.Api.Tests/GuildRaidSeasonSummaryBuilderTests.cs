@@ -65,6 +65,25 @@ public sealed class GuildRaidSeasonSummaryBuilderTests
         Assert.Empty(GuildRaidTeamCode.Decode(GuildRaidTeamCode.Encode([])));
     }
 
+    [Theory]
+    [InlineData("hero,with,commas")]
+    [InlineData("50%off")]
+    [InlineData("a%2Cb")]
+    [InlineData("colon:id")]
+    [InlineData("")]
+    public void ATeamCodeReadsBackAnyUnitId(string unitId)
+    {
+        GuildRaidAttackUnit[] units =
+        [
+            new() { UnitId = unitId, Kind = GuildRaidAttackUnitKind.Hero, Position = 0, Power = 100 },
+            new() { UnitId = "ultraLandRaider", Kind = GuildRaidAttackUnitKind.MachineOfWar, Position = 0, Power = 50 },
+        ];
+
+        Assert.Equal(
+            [(unitId, GuildRaidAttackUnitKind.Hero), ("ultraLandRaider", GuildRaidAttackUnitKind.MachineOfWar)],
+            GuildRaidTeamCode.Decode(GuildRaidTeamCode.Encode(units)).Select(unit => (unit.UnitId, unit.Kind)));
+    }
+
     [Fact]
     public void TheKeptLoopsAreTheHitsLoops()
     {

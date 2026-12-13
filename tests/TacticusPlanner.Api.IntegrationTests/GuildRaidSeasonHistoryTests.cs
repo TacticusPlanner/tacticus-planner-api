@@ -81,15 +81,21 @@ public sealed class GuildRaidSeasonHistoryTests(PlannerApiFactory factory) : ICl
     public async Task ASeasonWaitingForItsEndedReadKeepsItsHits()
     {
         var guild = await GuildRaidScenario.CreateAsync(factory);
+        await guild.SeedSeasonAsync(108, Hits(guild), final: false);
         await guild.SeedSeasonAsync(109, Hits(guild), final: true);
         await guild.SeedSeasonAsync(110, Hits(guild), final: false);
 
         await RefreshAsync(guild, live: 115);
         await RefreshAsync(guild, live: 115);
+        await RefreshAsync(guild, live: 115);
 
-        // 115 and 110 are the two newest; 109 is older and final.
+        // 115 and 110 are the two newest. Of the older ones, 109 is final and summarised; 108 is not final, so it keeps
+        // its hits however many refreshes pass, though it is older than 109.
         Assert.Equal(
-            [(109, GuildRaidSeasonDetail.Summary, 0), (110, GuildRaidSeasonDetail.Full, 4), (115, GuildRaidSeasonDetail.Full, 1)],
+            [
+                (108, GuildRaidSeasonDetail.Full, 4), (109, GuildRaidSeasonDetail.Summary, 0),
+                (110, GuildRaidSeasonDetail.Full, 4), (115, GuildRaidSeasonDetail.Full, 1),
+            ],
             await SeasonsAsync(guild));
     }
 
@@ -413,6 +419,36 @@ public sealed class GuildRaidSeasonHistoryTests(PlannerApiFactory factory) : ICl
         Assert.Equal(System.Net.HttpStatusCode.NotFound, (await LoadAsync(guild.Leader.Client, 104)).StatusCode);
         Assert.Equal([104, 104, 104], factory.TacticusApi.GuildRaidSeasonCalls(guild.Token));
         Assert.Equal([115], (await SeasonsAsync(guild)).Select(season => season.Season));
+    }
+
+    [Fact]
+    public async Task HistoryLoadsSetTheFloorWhenSeveralSeasonsInARowAreGone()
+    {
+        var guild = await GuildRaidScenario.CreateAsync(factory);
+        await RefreshAsync(guild, live: 115);
+        foreach (var season in Enumerable.Range(107, 8))
+        {
+            factory.TacticusApi.ConfigureGuildRaidSeason(guild.Token, PastSeason(season, Entry(guild, 500)));
+        }
+
+        foreach (var season in Enumerable.Range(104, 3))
+        {
+            factory.TacticusApi.ConfigureGuildRaidSeasonRejection(guild.Token, season, System.Net.HttpStatusCode.NotFound);
+        }
+
+        Assert.Equal([106, 105, 104], (await LoadHistoryAsync(guild.Leader.Client)).NotFound);
+        Assert.Equal([106, 105, 104], await NotLoadedAsync(guild));
+        Assert.Equal([106, 105, 104], (await LoadHistoryAsync(guild.Leader.Client)).NotFound);
+        Assert.Equal([106, 105, 104], await NotLoadedAsync(guild));
+
+        // The third load's 404 for 106 sets the floor, so it stops there: 105 and 104 are not asked again.
+        Assert.Equal([106], (await LoadHistoryAsync(guild.Leader.Client)).NotFound);
+
+        // Each load counted 106, the newest missing season, so nothing at or below it is listed or asked for again.
+        Assert.Empty(await NotLoadedAsync(guild));
+        var calls = factory.TacticusApi.GuildRaidSeasonCalls(guild.Token).Count;
+        Assert.Empty((await LoadHistoryAsync(guild.Leader.Client)).NotFound);
+        Assert.Equal(calls, factory.TacticusApi.GuildRaidSeasonCalls(guild.Token).Count);
     }
 
     [Fact]
