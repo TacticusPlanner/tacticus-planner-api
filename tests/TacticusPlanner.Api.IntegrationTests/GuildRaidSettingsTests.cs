@@ -1,7 +1,10 @@
 using System.Net;
+using Microsoft.EntityFrameworkCore;
+using Microsoft.Extensions.DependencyInjection;
 using TacticusPlanner.Api.Features.Guilds;
 using TacticusPlanner.Domain.GuildRaids;
 using TacticusPlanner.Domain.GuildRaids.Enums;
+using TacticusPlanner.Persistence;
 using UpstreamRole = TacticusPlanner.TacticusApi.Models.Guild.GuildRole;
 
 namespace TacticusPlanner.Api.IntegrationTests;
@@ -103,6 +106,26 @@ public sealed class GuildRaidSettingsTests(PlannerApiFactory factory) : IClassFi
         await guild.SyncAsync();
 
         Assert.Equal(HttpStatusCode.OK, (await SaveAsync(guild.Leader.Client, Body(read.Revision, members: "damage"))).StatusCode);
+    }
+
+    // Settings stored before a field existed (here `tokens`, added by Slice 6b) read with that field's default; a save
+    // must still find them unchanged. Comparing them re-serialised never matched, and every save answered 409.
+    [Fact]
+    public async Task SettingsStoredBeforeAFieldExistedStillSave()
+    {
+        var guild = await GuildRaidScenario.CreateAsync(factory);
+        Assert.Equal(HttpStatusCode.OK, (await SaveAsync(guild.Leader.Client, Body(0, members: "damage"))).StatusCode);
+        await using (var db = factory.Services.CreateScope().ServiceProvider.GetRequiredService<PlannerDbContext>())
+        {
+            await db.Database.ExecuteSqlAsync(
+                $"UPDATE guilds SET raid_settings = raid_settings - 'tokens' WHERE tag = {guild.Tag}", Ct);
+        }
+
+        var read = await ReadAsync(guild.Leader.Client);
+        var saved = await SaveAsync(guild.Leader.Client, Body(read.Revision, members: "loops"));
+
+        Assert.Equal(HttpStatusCode.OK, saved.StatusCode);
+        Assert.Equal((2L, GuildRaidPage.Loops), ((await ReadAsync(guild.Leader.Client)).Revision, (await ReadAsync(guild.Leader.Client)).FirstPage.Members));
     }
 
     [Fact]

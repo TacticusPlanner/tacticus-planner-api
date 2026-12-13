@@ -1,7 +1,9 @@
+using System.Text.Json;
 using Microsoft.EntityFrameworkCore;
 using TacticusPlanner.Domain.GuildRaids;
 using TacticusPlanner.Domain.Guilds;
 using TacticusPlanner.Persistence;
+using TacticusPlanner.Persistence.Configurations;
 
 namespace TacticusPlanner.Api.Features.Guilds;
 
@@ -25,18 +27,25 @@ internal static class GuildRaidSettingsStore
     {
         for (var attempt = 0; attempt < Attempts; attempt++)
         {
-            var stored = await db.Guilds.AsNoTracking()
-                .Where(guild => guild.Id == guildId)
-                .Select(guild => guild.RaidSettings)
+            // The document as stored, compared as stored: one saved before a field existed reads with that field's
+            // default, so re-serialising what was read would never match it again.
+            var stored = await db.Database
+                .SqlQuery<string?>($"SELECT raid_settings::text AS \"Value\" FROM guilds WHERE id = {guildId.Value}")
                 .SingleAsync(ct);
-            if (change(stored ?? GuildRaidSettings.Default) is not { } next)
+            var read = stored is null
+                ? GuildRaidSettings.Default
+                : JsonSerializer.Deserialize<GuildRaidSettings>(stored, RaidSettingsJson.Options) ?? GuildRaidSettings.Default;
+            if (change(read) is not { } next)
             {
                 return null;
             }
 
-            var written = await db.Guilds
-                .Where(guild => guild.Id == guildId && guild.RaidSettings == stored)
-                .ExecuteUpdateAsync(setters => setters.SetProperty(guild => guild.RaidSettings, next), ct);
+            var written = await db.Database.ExecuteSqlAsync(
+                $"""
+                UPDATE guilds SET raid_settings = {RaidSettingsJson.Serialize(next)}::jsonb
+                WHERE id = {guildId.Value} AND raid_settings IS NOT DISTINCT FROM {stored}::jsonb
+                """,
+                ct);
             if (written == 1)
             {
                 return next;

@@ -31,3 +31,4 @@
 ## 6. Gates
 
 - [x] 6.1 Run `dotnet format TacticusPlanner.slnx --verify-no-changes --no-restore`, `dotnet build TacticusPlanner.slnx -c Release --no-restore` and `dotnet test TacticusPlanner.slnx -c Release --no-build`, and verify that all pass.
+- [x] 6.2 Found in manual testing: Guild Raid settings stored before this change added `tokens` could never be saved again (every save answered 409), because `GuildRaidSettingsStore` compared the stored document with a re-serialised copy that had gained the default `tokens`. Compare the document as stored (`raid_settings::text`, `IS NOT DISTINCT FROM`). Verify with `GuildRaidSettingsTests.SettingsStoredBeforeAFieldExistedStillSave`, which failed with 409 before the fix.
