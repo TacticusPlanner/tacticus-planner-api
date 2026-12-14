@@ -30,10 +30,9 @@ updates:
     open-pull-requests-limit: 5
     commit-message:
       prefix: build(deps)
-    # Few, wide groups so a normal week is one NuGet PR: every minor/patch bump together (Aspire,
-    # the .NET platform, OpenTelemetry, test packages and the rest), majors in a second PR.
-    # Comment "@dependabot ignore <name> major version" on the majors PR to drop one that needs
-    # a migration (then add it to ignore below with the reason).
+    # Few, wide groups so a normal week is one NuGet PR with every minor/patch bump (Aspire, the
+    # .NET platform, OpenTelemetry, test packages and the rest). Majors stay out of groups and come
+    # one PR each, so a breaking one can be held without blocking the rest.
     groups:
       nuget-minor-patch:
         patterns:
@@ -41,11 +40,6 @@ updates:
         update-types:
           - minor
           - patch
-      nuget-major:
-        patterns:
-          - "*"
-        update-types:
-          - major
       # Security updates (enabled in repo settings) as one PR instead of one per advisory.
       nuget-security:
         applies-to: security-updates
