@@ -1,5 +1,4 @@
 using System.Data.Common;
-using System.Diagnostics.CodeAnalysis;
 using System.Net;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.EntityFrameworkCore.Query;
@@ -8,9 +7,6 @@ using TacticusPlanner.Domain.GuildRaids;
 using TacticusPlanner.Domain.GuildRaids.Enums;
 using TacticusPlanner.Domain.Guilds;
 using TacticusPlanner.Persistence;
-using TacticusPlanner.Persistence.Encryption;
-using TacticusPlanner.TacticusApi;
-using TacticusPlanner.TacticusApi.Models.GuildRaid;
 
 namespace TacticusPlanner.Api.Features.Guilds;
 
@@ -20,8 +16,7 @@ namespace TacticusPlanner.Api.Features.Guilds;
 /// </summary>
 public sealed partial class GuildRaidEndedSeasonService(
     PlannerDbContext db,
-    ITacticusApi tacticusApi,
-    IColumnHashService hashService,
+    GuildRaidPastSeasonReader reader,
     GuildPlayerRegistry playerRegistry,
     TimeProvider timeProvider,
     ILogger<GuildRaidEndedSeasonService> logger)
@@ -81,50 +76,20 @@ public sealed partial class GuildRaidEndedSeasonService(
 
     private async Task ReadAsync(GuildId guildId, string guildApiToken, int seasonNumber, CancellationToken ct)
     {
-        GuildRaidResponse? response;
-        try
-        {
-            response = await tacticusApi.GetGuildRaidBySeasonAsync(guildApiToken, seasonNumber, ct);
-        }
-        catch (ApiException exception) when (exception.StatusCode == HttpStatusCode.NotFound)
+        var read = await reader.ReadAsync(guildId, guildApiToken, seasonNumber, ct);
+        if (read.Outcome == GuildRaidPastSeasonOutcome.NotFound)
         {
             await RecordNotFoundAsync(guildId, seasonNumber, ct);
             return;
         }
 
-        if (response?.Entries is null)
+        if (read.Outcome != GuildRaidPastSeasonOutcome.Read)
         {
-            LogSeasonUnreadable(logger, guildId, seasonNumber, null);
             return;
         }
 
-        if (response.Season != seasonNumber)
-        {
-            LogSeasonMismatch(logger, guildId, seasonNumber, response.Season);
-            return;
-        }
-
-        if (string.IsNullOrWhiteSpace(response.SeasonConfigId))
-        {
-            LogSeasonWithoutConfig(logger, guildId, seasonNumber);
-            return;
-        }
-
-        var attacks = new List<GuildRaidAttack>(response.Entries.Count);
-        var skipped = 0;
-        foreach (var entry in response.Entries)
-        {
-            // One unmappable entry is skipped, never the whole season: the season is read only once.
-            if (TryBuildPastAttack(entry, out var attack))
-            {
-                attacks.Add(attack);
-            }
-            else
-            {
-                skipped++;
-            }
-        }
-
+        var attacks = read.Attacks;
+        var skipped = read.Skipped;
         try
         {
             var final = false;
@@ -133,7 +98,7 @@ public sealed partial class GuildRaidEndedSeasonService(
                 // The refresh's tracked observation is already projected; drop it, and what a retry left tracked.
                 db.ChangeTracker.Clear();
                 await using var transaction = await db.Database.BeginTransactionAsync(ct);
-                final = await StoreAsync(guildId, response, attacks, skipped, ct);
+                final = await StoreAsync(guildId, seasonNumber, read.SeasonConfigId!, attacks, skipped, ct);
                 await transaction.CommitAsync(ct);
             });
             LogSeasonRead(logger, guildId, seasonNumber, attacks.Count, skipped, final);
@@ -159,13 +124,14 @@ public sealed partial class GuildRaidEndedSeasonService(
     /// <returns>Whether the season became final.</returns>
     private async Task<bool> StoreAsync(
         GuildId guildId,
-        GuildRaidResponse response,
-        List<GuildRaidAttack> attacks,
+        int seasonNumber,
+        string seasonConfigId,
+        IReadOnlyList<GuildRaidAttack> attacks,
         int skipped,
         CancellationToken ct)
     {
         var season = await db.GuildRaidSeasons
-            .SingleOrDefaultAsync(entity => entity.GuildId == guildId && entity.SeasonNumber == response.Season, ct);
+            .SingleOrDefaultAsync(entity => entity.GuildId == guildId && entity.SeasonNumber == seasonNumber, ct);
         var known = season is null ? [] : await LoadIdentitiesAsync(season.Id, ct);
 
         // An empty answer for a season with hits, or one whose every entry was malformed, is not believed.
@@ -181,13 +147,13 @@ public sealed partial class GuildRaidEndedSeasonService(
             {
                 Id = GuildRaidSeasonId.From(Guid.CreateVersion7()),
                 GuildId = guildId,
-                SeasonNumber = response.Season,
-                SeasonConfigId = response.SeasonConfigId,
+                SeasonNumber = seasonNumber,
+                SeasonConfigId = seasonConfigId,
             };
             db.GuildRaidSeasons.Add(season);
         }
 
-        season.SeasonConfigId = response.SeasonConfigId;
+        season.SeasonConfigId = seasonConfigId;
         season.ObservedAt = now;
         season.FinalizedAt = now;
         var matched = new Dictionary<string, GuildRaidAttack>(StringComparer.Ordinal);
@@ -223,7 +189,7 @@ public sealed partial class GuildRaidEndedSeasonService(
             }
         }
 
-        await ClearAsync(guildId, response.Season, ct);
+        await ClearAsync(guildId, seasonNumber, ct);
         return true;
     }
 
@@ -290,20 +256,6 @@ public sealed partial class GuildRaidEndedSeasonService(
         return new DateTimeOffset(now.Ticks - now.Ticks % TimeSpan.TicksPerMicrosecond, TimeSpan.Zero);
     }
 
-    /// <summary>Maps one past entry; false when it is malformed or holds a value the mapping does not know.</summary>
-    private bool TryBuildPastAttack(GuildRaidEntry entry, [NotNullWhen(true)] out GuildRaidAttack? attack)
-    {
-        try
-        {
-            return GuildRaidEntryNormalizer.TryBuildPastAttack(entry, hashService, out attack);
-        }
-        catch (Exception exception) when (exception is InvalidOperationException or ArgumentException)
-        {
-            attack = null;
-            return false;
-        }
-    }
-
     [LoggerMessage(
         EventId = 1,
         Level = LogLevel.Warning,
@@ -319,13 +271,6 @@ public sealed partial class GuildRaidEndedSeasonService(
     private static partial void LogSeasonGone(ILogger logger, GuildId guildId, int seasonNumber);
 
     [LoggerMessage(
-        EventId = 3,
-        Level = LogLevel.Warning,
-        Message = "Guild {GuildId} asked for Guild Raid season {SeasonNumber} and got {ReturnedSeasonNumber}."
-    )]
-    private static partial void LogSeasonMismatch(ILogger logger, GuildId guildId, int seasonNumber, int returnedSeasonNumber);
-
-    [LoggerMessage(
         EventId = 4,
         Level = LogLevel.Information,
         Message = "Ended Guild Raid season {SeasonNumber} of guild {GuildId}: {HitCount} hits, {SkippedCount} skipped, final {IsFinal}."
@@ -339,20 +284,6 @@ public sealed partial class GuildRaidEndedSeasonService(
         Message = "Ended Guild Raid season {SeasonNumber} of guild {GuildId} could not be stored."
     )]
     private static partial void LogSeasonNotStored(ILogger logger, Exception exception, GuildId guildId, int seasonNumber);
-
-    [LoggerMessage(
-        EventId = 6,
-        Level = LogLevel.Error,
-        Message = "Ended Guild Raid season {SeasonNumber} of guild {GuildId} could not be read ({ErrorType})."
-    )]
-    private static partial void LogSeasonUnreadable(ILogger logger, GuildId guildId, int seasonNumber, string? errorType);
-
-    [LoggerMessage(
-        EventId = 7,
-        Level = LogLevel.Warning,
-        Message = "Guild {GuildId} asked for Guild Raid season {SeasonNumber} and got it without a season config."
-    )]
-    private static partial void LogSeasonWithoutConfig(ILogger logger, GuildId guildId, int seasonNumber);
 
     [LoggerMessage(
         EventId = 8,

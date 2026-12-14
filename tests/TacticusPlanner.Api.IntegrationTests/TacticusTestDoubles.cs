@@ -53,6 +53,10 @@ internal sealed class FakeTacticusApi : ITacticusApi
 
     public int GuildCallCount(string guildApiToken) => GuildCallsByToken.GetValueOrDefault(guildApiToken);
 
+    /// <summary>Sets the <c>guildRaidSeasons</c> of the guild response configured for <paramref name="guildApiToken"/>.</summary>
+    public void ConfigureGuildRaidSeasons(string guildApiToken, params int[] seasons) =>
+        GuildResponsesByToken[guildApiToken].Guild!.GuildRaidSeasons = [.. seasons];
+
     /// <summary>Builds a <see cref="GuildResponse"/> for <see cref="ConfigureGuildResponse"/> from a
     /// simple member tuple list, so tests don't have to construct the nested Tacticus wire types by hand.</summary>
     public static GuildResponse BuildGuildResponse(

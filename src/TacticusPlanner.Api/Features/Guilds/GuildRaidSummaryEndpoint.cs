@@ -136,17 +136,16 @@ internal static class GuildRaidFilterQuery
     public static GameCatalogRaidBossSeasonView? CatalogSeason(IGameCatalogProvider catalog, GuildRaidSeason season) =>
         catalog.Current.RaidBossesView.Seasons.GetValueOrDefault(season.SeasonConfigId);
 
-    /// <param name="bossOf">From <see cref="GuildRaidBosses.BossOf"/> over the whole season; it decides the hits'
-    /// bosses and the automatic pick.</param>
+    /// <param name="automatic">The season's automatic pick (<see cref="GuildRaidBosses.Automatic(IReadOnlyList{GuildRaidAttack}, Func{GuildRaidAttack, string?})"/>),
+    /// used when no pair was sent.</param>
     /// <param name="excludedPlayers">From <see cref="TryParseExcludedPlayers"/>.</param>
     public static GuildRaidSummaryFilter Resolve(
         GuildRaidFilterRequest req,
         List<GuildRaidBossPick>? picks,
         IReadOnlyList<Guid> excludedPlayers,
-        IReadOnlyList<GuildRaidAttack> attacks,
-        Func<GuildRaidAttack, string?> bossOf) =>
+        IReadOnlyList<GuildRaidBossPick> automatic) =>
         new(
-            picks is null ? GuildRaidBosses.Automatic(attacks, bossOf) : GuildRaidBosses.Sorted(picks),
+            picks is null ? automatic : GuildRaidBosses.Sorted(picks),
             picks is null,
             req.Encounters ?? GuildRaidEncounterFilter.All,
             req.Damage ?? GuildRaidDamageFilter.Battle,
@@ -188,7 +187,9 @@ public sealed class GetGuildRaidSummaryEndpoint : Endpoint<GuildRaidSummaryReque
         Summary(summary =>
         {
             summary.Summary = "Summarizes a stored raid season over a filter, as far as the caller's raid access allows.";
-            summary.Description = "Computed from stored hits at read time; nothing derived is stored. The guild figures "
+            summary.Description = "Computed at read time from the stored hits, or for a summarised season (detail "
+                + "Summary) from its summary rows, which keep each player's team and best hit per enemy, and its loops "
+                + "as they were computed from the hits; the figures, comps, top hits and loops come out the same. The guild figures "
                 + "and every PI use every hit in the filter; the caller's level only decides which sections and rows "
                 + "come back. Own gets the guild's average per enemy but no other guild figure. A WholeGuild caller can exclude "
                 + "players, whose hits then count in no filtered figure (totals and loops still count them). The guild's Raid "
@@ -249,30 +250,65 @@ public sealed class GetGuildRaidSummaryEndpoint : Endpoint<GuildRaidSummaryReque
             return;
         }
 
+        var settings = context.Guild.RaidSettings ?? GuildRaidSettings.Default;
+        var privacy = new GuildRaidPrivacy(settings.TeamMinimumPlayers, settings.ShowNames);
+        var (filter, available, sections) = context.Season.Detail == GuildRaidSeasonDetail.Summary
+            ? await FromSummaryAsync(req, picks, excludedPlayers, db, context, privacy, ct)
+            : await FromHitsAsync(req, picks, excludedPlayers, db, context, privacy, ct);
+        var calendar = GuildRaidSeasonCalendar.From(Resolve<IGameCatalogProvider>());
+        var seasons = await GuildRaidSeasonHistory.ListAsync(db, context.Guild, calendar, ct);
+
+        await Send.OkAsync(new GuildRaidSummaryResponse(
+            context.Season.SeasonNumber, seasons, filter, available,
+            sections.Totals, sections.Overall, sections.Enemies, sections.Loops, sections.Comps, sections.Players), ct);
+    }
+
+    private async Task<(GuildRaidSummaryFilter, IReadOnlyList<GuildRaidAvailableBoss>, GuildRaidSummarySections)> FromHitsAsync(
+        GuildRaidSummaryRequest req, List<GuildRaidBossPick>? picks, List<Guid> excludedPlayers, PlannerDbContext db,
+        GuildRaidReadAccess.Context context, GuildRaidPrivacy privacy, CancellationToken ct)
+    {
         var attacks = await db.GuildRaidAttacks.AsNoTracking()
             .Where(attack => attack.GuildRaidSeasonId == context.Season.Id)
             .ToListAsync(ct);
+        if (attacks.Count == 0)
+        {
+            // A refresh may have summarised the season since its detail was read: its hits are gone, its rows are
+            // stored. Summarising never goes back, so reading the detail again settles it.
+            var current = await db.GuildRaidSeasons.AsNoTracking().SingleAsync(season => season.Id == context.Season.Id, ct);
+            if (current.Detail == GuildRaidSeasonDetail.Summary)
+            {
+                return await FromSummaryAsync(req, picks, excludedPlayers, db, context with { Season = current }, privacy, ct);
+            }
+        }
+
         var players = await GuildRaidReadAccess.PlayersAsync(
             db, Resolve<GuildPlayerRegistry>(), context,
             [.. attacks.Select(attack => (attack.TacticusUserIdHash, attack.TacticusUserIdSuffix)).Distinct()], ct);
         var catalogSeason = GuildRaidFilterQuery.CatalogSeason(Resolve<IGameCatalogProvider>(), context.Season);
         var bossOf = GuildRaidBosses.BossOf(attacks, catalogSeason);
-        var filter = GuildRaidFilterQuery.Resolve(req, picks, excludedPlayers, attacks, bossOf);
-        var settings = context.Guild.RaidSettings ?? GuildRaidSettings.Default;
-        var privacy = new GuildRaidPrivacy(settings.TeamMinimumPlayers, settings.ShowNames);
+        var filter = GuildRaidFilterQuery.Resolve(req, picks, excludedPlayers, GuildRaidBosses.Automatic(attacks, bossOf));
         var sections = GuildRaidSummaryCalculator.Compute(
             attacks, attack => players[GuildClaimEvaluator.Key(attack.TacticusUserIdHash)], context.Access, filter, bossOf,
             privacy);
-        var seasons = await db.GuildRaidSeasons.AsNoTracking()
-            .Where(season => season.GuildId == context.Guild.Id)
-            .OrderByDescending(season => season.SeasonNumber)
-            .Select(season => new { season.SeasonNumber, Final = season.FinalizedAt != null })
-            .ToListAsync(ct);
-        var calendar = GuildRaidSeasonCalendar.From(Resolve<IGameCatalogProvider>());
+        return (filter, GuildRaidBosses.Available(attacks, bossOf), sections);
+    }
 
-        await Send.OkAsync(new GuildRaidSummaryResponse(
-            context.Season.SeasonNumber,
-            [.. seasons.Select(season => GuildRaidSeasonRef.Of(season.SeasonNumber, season.Final, calendar))], filter, GuildRaidBosses.Available(attacks, bossOf),
-            sections.Totals, sections.Overall, sections.Enemies, sections.Loops, sections.Comps, sections.Players), ct);
+    /// <summary>A summarised season's figures from its rows (spec: guild-raid-performance, "A summarised season reads its
+    /// figures from the summary").</summary>
+    private async Task<(GuildRaidSummaryFilter, IReadOnlyList<GuildRaidAvailableBoss>, GuildRaidSummarySections)> FromSummaryAsync(
+        GuildRaidSummaryRequest req, List<GuildRaidBossPick>? picks, List<Guid> excludedPlayers, PlannerDbContext db,
+        GuildRaidReadAccess.Context context, GuildRaidPrivacy privacy, CancellationToken ct)
+    {
+        var rows = await db.GuildRaidSeasonSummaryRows.AsNoTracking()
+            .Where(row => row.GuildRaidSeasonId == context.Season.Id)
+            .ToListAsync(ct);
+        var players = await GuildRaidReadAccess.PlayersAsync(
+            db, Resolve<GuildPlayerRegistry>(), context,
+            [.. rows.Select(row => (row.TacticusUserIdHash, row.TacticusUserIdSuffix)).Distinct()], ct);
+        var filter = GuildRaidFilterQuery.Resolve(req, picks, excludedPlayers, GuildRaidBosses.Automatic(rows));
+        var sections = GuildRaidSummaryCalculator.Compute(
+            rows, row => players[GuildClaimEvaluator.Key(row.TacticusUserIdHash)], context.Access, filter,
+            context.Season.SummaryLoops, privacy);
+        return (filter, GuildRaidBosses.Available(rows), sections);
     }
 }

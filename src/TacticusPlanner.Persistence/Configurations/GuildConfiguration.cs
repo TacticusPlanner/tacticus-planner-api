@@ -48,6 +48,7 @@ public sealed class GuildConfiguration : IEntityTypeConfiguration<Guild>
                     (left, right) => RaidSettingsJson.Serialize(left) == RaidSettingsJson.Serialize(right),
                     settings => (RaidSettingsJson.Serialize(settings) ?? string.Empty).GetHashCode(StringComparison.Ordinal),
                     settings => settings));
+        builder.Property(entity => entity.RaidSeasonsServed);
         builder.Property(entity => entity.Revision).IsConcurrencyToken();
         builder.Property(entity => entity.CreatedAt).IsRequired();
         builder.Property(entity => entity.UpdatedAt).IsRequired();

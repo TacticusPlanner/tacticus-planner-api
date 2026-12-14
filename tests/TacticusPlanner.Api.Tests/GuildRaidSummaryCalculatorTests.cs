@@ -677,6 +677,190 @@ public sealed class GuildRaidSummaryCalculatorTests
         Assert.Equal(2, Row(filter with { Encounters = GuildRaidEncounterFilter.Boss }).Bombs);
     }
 
+    public static TheoryData<string> Seasons() => [.. Fixtures().Select(row => row.Data), "generated"];
+
+    /// <summary>A season summarised to rows reads the same figures as its hits (spec: guild-raid-season-history), under
+    /// every encounters, damage and kills value, with and without an excluded player, at Whole guild and Own.</summary>
+    [Theory]
+    [MemberData(nameof(Seasons))]
+    public void ASummarisedSeasonReadsTheSameFiguresAsItsHits(string name)
+    {
+        var hits = name == "generated"
+            ? GeneratedHits()
+            : JsonSerializer.Deserialize<Fixture>(
+                File.ReadAllText(Path.Combine(AppContext.BaseDirectory, "Fixtures", "GuildRaidSummary", name)), Json)!.Hits;
+        var attacks = hits.Select((hit, index) => Attack(hit, index)).ToList();
+        var refs = hits.Select(hit => hit.Player).Distinct().ToDictionary(
+            player => player, player => new GuildRaidPlayerRef(Guid.NewGuid(), player, player == hits[0].Player, false));
+        var byHash = refs.ToDictionary(pair => Convert.ToHexString(Enumerable.Repeat((byte)pair.Key[0], 32).ToArray()), pair => pair.Value);
+        GuildRaidPlayerRef OfHash(TacticusUserIdHash hash) => byHash[Convert.ToHexString(hash.Value)];
+        var bossOf = GuildRaidBosses.BossOf(attacks, null);
+        var rows = GuildRaidSeasonSummaryBuilder.Build(attacks, bossOf);
+
+        Assert.Equal(GuildRaidBosses.Available(attacks, bossOf), GuildRaidBosses.Available(rows));
+        var automatic = GuildRaidBosses.Automatic(attacks, bossOf);
+        Assert.Equal(automatic, GuildRaidBosses.Automatic(rows));
+
+        var everyBoss = GuildRaidBosses.Available(attacks, bossOf)
+            .Select(pair => new GuildRaidBossPick(pair.BossId, pair.Difficulty)).ToList();
+        foreach (var bosses in new[] { automatic, everyBoss })
+            foreach (var encounters in Enum.GetValues<GuildRaidEncounterFilter>())
+                foreach (var damage in Enum.GetValues<GuildRaidDamageFilter>())
+                    foreach (var kills in Enum.GetValues<GuildRaidKillsFilter>())
+                        foreach (var excluded in new[] { Array.Empty<Guid>(), [refs.Values.Last().PlayerId] })
+                            foreach (var access in new[] { GuildRaidAccess.WholeGuild, GuildRaidAccess.Own })
+                            {
+                                var filter = new GuildRaidSummaryFilter(bosses, false, encounters, damage, kills, excluded);
+                                var full = GuildRaidSummaryCalculator.Compute(attacks, attack => OfHash(attack.TacticusUserIdHash), access, filter, bossOf);
+                                var summary = GuildRaidSummaryCalculator.Compute(
+                                    rows, row => OfHash(row.TacticusUserIdHash), access, filter, GuildRaidSeasonSummaryBuilder.Loops(attacks));
+                                AssertSameFigures(full, summary, access == GuildRaidAccess.WholeGuild);
+                            }
+    }
+
+    [Fact]
+    public void PiIsTheMeanOfThePerHitRatios()
+    {
+        var hits = GeneratedHits().Where(hit => hit.DamageType == GuildRaidDamageType.Battle && hit.RemainingHp != 0).ToList();
+        var attacks = hits.Select((hit, index) => Attack(hit, index)).ToList();
+        var refs = hits.Select(hit => hit.Player).Distinct()
+            .ToDictionary(player => player, player => new GuildRaidPlayerRef(Guid.NewGuid(), player, false, false));
+        var playerOf = attacks.Zip(hits).ToDictionary(pair => pair.First, pair => refs[pair.Second.Player]);
+        var bossOf = GuildRaidBosses.BossOf(attacks, null);
+        var filter = new GuildRaidSummaryFilter(
+            [.. GuildRaidBosses.Available(attacks, bossOf).Select(pair => new GuildRaidBossPick(pair.BossId, pair.Difficulty))],
+            false, GuildRaidEncounterFilter.All, GuildRaidDamageFilter.Battle, GuildRaidKillsFilter.Exclude, []);
+
+        var sections = GuildRaidSummaryCalculator.Compute(attacks, attack => playerOf[attack], GuildRaidAccess.WholeGuild, filter, bossOf);
+
+        var averages = attacks.GroupBy(attack => (attack.Difficulty, attack.Set, attack.EncounterIndex))
+            .ToDictionary(group => group.Key, group => group.Average(attack => (double)attack.DamageDealt));
+        foreach (var row in sections.Players!)
+        {
+            var meanOfRatios = attacks.Where(attack => playerOf[attack] == row.Player)
+                .Average(attack => attack.DamageDealt / averages[(attack.Difficulty, attack.Set, attack.EncounterIndex)]);
+            Assert.Equal(meanOfRatios, row.Pi!.Value, 1e-9);
+        }
+    }
+
+    /// <param name="everyPlayer">Whether <paramref name="full"/>'s players are every player, so their highest hits
+    /// give the summary's top hits exactly.</param>
+    private static void AssertSameFigures(GuildRaidSummarySections full, GuildRaidSummarySections summary, bool everyPlayer)
+    {
+        var players = everyPlayer ? full.Players : null;
+        Assert.Equal(full.Totals, summary.Totals);
+        Assert.Equal(full.Loops, summary.Loops);
+        Assert.Equal(full.Comps is null, summary.Comps is null);
+        static object Comp(GuildRaidCompSummary comp) => (comp.UnitSetId, comp.Difficulty, comp.Set, comp.EncounterIndex,
+            string.Join('|', comp.Heroes), comp.MachineOfWar, comp.Hits, comp.Players, Math.Round(comp.AverageDamage, 6));
+        Assert.Equal((full.Comps ?? []).Select(Comp), (summary.Comps ?? []).Select(Comp));
+        AssertSameOverall(full.Overall, summary.Overall, players?.Select(player => (long)player.MaxDamage));
+        Assert.Equal(full.Enemies!.Count, summary.Enemies!.Count);
+        foreach (var (expected, actual) in full.Enemies.Zip(summary.Enemies))
+        {
+            Assert.Equal(
+                (expected.UnitSetId, expected.Difficulty, expected.EncounterType, expected.BossId, expected.Set, expected.EncounterIndex, expected.Hits, expected.Players, expected.MaxDamage),
+                (actual.UnitSetId, actual.Difficulty, actual.EncounterType, actual.BossId, actual.Set, actual.EncounterIndex, actual.Hits, actual.Players, actual.MaxDamage));
+            Assert.Equal(expected.AverageDamage, actual.AverageDamage, 1e-9);
+            AssertSameTopHits(expected.TopHits, actual.TopHits, players?
+                .SelectMany(player => player.Enemies.Where(enemy =>
+                    (enemy.UnitSetId, enemy.Difficulty, enemy.Set, enemy.EncounterIndex)
+                    == (expected.UnitSetId, expected.Difficulty, expected.Set, expected.EncounterIndex)))
+                .Select(enemy => (long)enemy.MaxDamage));
+        }
+
+        Assert.Equal(full.Players is null, summary.Players is null);
+        // Zip stops at the shorter list: a missing or extra row must fail.
+        Assert.Equal(full.Players?.Count, summary.Players?.Count);
+        foreach (var (expected, actual) in (full.Players ?? []).Zip(summary.Players ?? []))
+        {
+            Assert.Equal(
+                (expected.Player, expected.Hits, expected.Bombs, expected.Damage, expected.MaxDamage, expected.Enemies.Count),
+                (actual.Player, actual.Hits, actual.Bombs, actual.Damage, actual.MaxDamage, actual.Enemies.Count));
+            Assert.Equal(expected.AverageDamage, actual.AverageDamage, 1e-9);
+            Assert.Equal(expected.Pi.HasValue, actual.Pi.HasValue);
+            Assert.Equal(expected.Pi ?? 0, actual.Pi ?? 0, 1e-9);
+            foreach (var (expectedEnemy, actualEnemy) in expected.Enemies.Zip(actual.Enemies))
+            {
+                Assert.Equal(
+                    (expectedEnemy.UnitSetId, expectedEnemy.Difficulty, expectedEnemy.Set, expectedEnemy.EncounterIndex, expectedEnemy.Hits, expectedEnemy.MaxDamage),
+                    (actualEnemy.UnitSetId, actualEnemy.Difficulty, actualEnemy.Set, actualEnemy.EncounterIndex, actualEnemy.Hits, actualEnemy.MaxDamage));
+                Assert.Equal(expectedEnemy.AverageDamage, actualEnemy.AverageDamage, 1e-9);
+                Assert.Equal(expectedEnemy.Pi ?? 0, actualEnemy.Pi ?? 0, 1e-9);
+            }
+        }
+    }
+
+    private static void AssertSameOverall(GuildRaidOverall? expected, GuildRaidOverall? actual, IEnumerable<long>? bests)
+    {
+        Assert.Equal(expected is null, actual is null);
+        if (expected is null || actual is null)
+        {
+            return;
+        }
+
+        Assert.Equal((expected.Hits, expected.Players, expected.MaxDamage), (actual.Hits, actual.Players, actual.MaxDamage));
+        Assert.Equal(expected.AverageDamage, actual.AverageDamage, 1e-9);
+        AssertSameTopHits(expected.TopHits, actual.TopHits, bests);
+    }
+
+    /// <summary>From rows, each player's highest hit with its team: the hits' top hits, one per player. With
+    /// <paramref name="bests"/>, every player's highest hit, the summary's top hits are exactly the highest of them,
+    /// built before the limit rather than from the hits' already cut list.</summary>
+    private static void AssertSameTopHits(
+        IReadOnlyList<GuildRaidTopHit>? expected, IReadOnlyList<GuildRaidTopHit>? actual, IEnumerable<long>? bests)
+    {
+        Assert.Equal(expected is null, actual is null);
+        if (expected is null || actual is null)
+        {
+            return;
+        }
+
+        Assert.Equal(actual.Count, actual.Select(hit => hit.Player?.PlayerId).Distinct().Count());
+        Assert.Equal(expected[0].Damage, actual[0].Damage);
+        Assert.Equal(
+            expected[0].Units?.Select(unit => unit.UnitId),
+            actual[0].Units?.Select(unit => unit.UnitId));
+        var bestPerPlayer = expected.GroupBy(hit => hit.Player?.PlayerId).Select(group => group.First().Damage).ToList();
+        Assert.Equal(bestPerPlayer, actual.Take(bestPerPlayer.Count).Select(hit => hit.Damage));
+        if (bests is not null)
+        {
+            Assert.Equal(
+                bests.Where(best => best > 0).OrderDescending().Take(GuildRaidSummaryCalculator.TopHitCount),
+                actual.Select(hit => (long)hit.Damage));
+        }
+    }
+
+    /// <summary>A seeded season: three players on two rarities, bosses and primes, battle and bomb hits, and kills.</summary>
+    private static List<Hit> GeneratedHits()
+    {
+        var random = new Random(925);
+        string[][] lineups = [["h1", "h2", "h3", "h4", "h5"], ["h1", "h2", "h3", "h4", "h6"], ["h7", "h8", "h9", "h10", "h11"]];
+        var hits = new List<Hit>();
+        foreach (var difficulty in new[] { GuildRaidDifficulty.Legendary, GuildRaidDifficulty.Mythic })
+            foreach (var set in Enumerable.Range(0, 3))
+                foreach (var encounterIndex in Enumerable.Range(0, 3))
+                    foreach (var player in new[] { "A", "B", "C" })
+                        foreach (var _ in Enumerable.Range(0, random.Next(0, 4)))
+                        {
+                            hits.Add(new Hit(
+                                player,
+                                encounterIndex == 0 ? $"boss-{difficulty}-{set}" : $"prime-{encounterIndex}",
+                                difficulty,
+                                random.Next(1, 3_000_000))
+                            {
+                                Set = set,
+                                EncounterIndex = encounterIndex,
+                                EncounterType = encounterIndex == 0 ? GuildRaidEncounterType.Boss : GuildRaidEncounterType.SideBoss,
+                                DamageType = random.Next(5) == 0 ? GuildRaidDamageType.Bomb : GuildRaidDamageType.Battle,
+                                RemainingHp = random.Next(6) == 0 ? 0 : 1,
+                                Heroes = lineups[random.Next(lineups.Length)],
+                            });
+                        }
+
+        return hits;
+    }
+
     private static GuildRaidAttack Attack(Hit hit, int index)
     {
         var attack = new GuildRaidAttack

@@ -20,6 +20,7 @@ public sealed partial class GuildRaidStatusService(
     IGameCatalogProvider catalogProvider,
     GuildRaidRefreshCoordinator coordinator,
     GuildRaidEndedSeasonService endedSeasons,
+    GuildRaidSeasonSummarizer summarizer,
     GuildRosterRefreshService rosterRefresh,
     GuildPlayerRegistry playerRegistry,
     TimeProvider timeProvider,
@@ -143,6 +144,7 @@ public sealed partial class GuildRaidStatusService(
             await endedSeasons.ReadIfDueAsync(guild.Id, guild.GuildApiToken!, ct);
         }
 
+        await summarizer.RunIfDueAsync(guild.Id, ct);
         await rosterRefresh.RunIfDueAsync(guild.Id, ct);
     }
 
