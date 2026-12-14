@@ -168,7 +168,8 @@ public sealed record PlayerDataSynced(ConnectionSource Source, SyncOutcome Outco
     };
 }
 
-/// <summary>One goal was created. <see cref="IsFirst"/> for the account's first goal ever; <see cref="IsInSet"/>
+/// <summary>One goal was created. <see cref="IsFirst"/> when the account held no active, paused or completed goal
+/// before; <see cref="IsInSet"/>
 /// when it was created with linked goals for the same unit.</summary>
 public sealed record GoalCreated(GoalType GoalType, GoalEntityType EntityType, bool IsFirst, bool IsInSet, bool IsPaused)
     : ProductEvent

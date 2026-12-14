@@ -235,15 +235,16 @@ public sealed class CreateCombinedGoalsEndpoint
                 return;
             }
 
-            if (await planning.FindGoalLimitExceededAsync(goals, ct) is { } fullType)
+            var (fullType, existingGoalCount) = await planning.CheckGoalLimitAsync(goals, ct);
+            if (fullType is not null)
             {
-                AddError(GoalProblems.GoalLimitFailure("goals", fullType));
+                AddError(GoalProblems.GoalLimitFailure("goals", fullType.Value));
                 await Send.ErrorsAsync(StatusCodes.Status400BadRequest, ct);
                 return;
             }
 
-            // Read before the insert, under the lock: the account's first goal ever (deleted goals aside).
-            var isFirstGoal = !await db.Goals.AnyAsync(ct);
+            // The account's first goal: it held no active, paused or completed goal before this request.
+            var isFirstGoal = existingGoalCount == 0;
             db.Goals.AddRange(goals);
             // Once each, in request order, however many projects they are filed into.
             foreach (var goal in goals)

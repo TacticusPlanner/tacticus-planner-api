@@ -13,4 +13,4 @@ The API reports events through `IProductAnalytics`, one typed method per event t
 
 ## Risks / Trade-offs
 
-- `is_first` for goals is "no goal exists on the account", so a player who deleted every goal gets a second `is_first`. Rare, and cheaper than a stored flag.
+- `is_first` for goals is "the account held no active, paused or completed goal", read from the per-type goal count creation already makes (no extra round trip), so a player who archived or deleted every goal gets a second `is_first`. Rare, and cheaper than a stored flag.
