@@ -14,4 +14,8 @@ public interface IProductAnalytics
 
     /// <summary>A guild was registered for a profile for the first time (not a re-registration).</summary>
     void GuildRegistered(string analyticsId);
+
+    /// <summary>Any event with properties. <see cref="ProductEvent"/> is a closed set of records that take only enums
+    /// and booleans, so this keeps the same compile-time privacy floor as the methods above.</summary>
+    void Report(string analyticsId, ProductEvent productEvent);
 }

@@ -16,6 +16,14 @@ internal sealed class PostHogProductAnalytics(IPostHogClient client) : IProductA
 
     public void GuildRegistered(string analyticsId) => Capture(analyticsId, "guild_registered");
 
+    public void Report(string analyticsId, ProductEvent productEvent) =>
+        client.Capture(
+            analyticsId,
+            productEvent.EventName,
+            properties: new Dictionary<string, object>(productEvent.ToProperties()),
+            groups: null,
+            flags: null);
+
     private void Capture(string analyticsId, string eventName) =>
         client.Capture(analyticsId, eventName, properties: null, groups: null, flags: null);
 }

@@ -25,6 +25,7 @@ public static class DependencyInjection
         }
 
         services.AddSingleton<AnalyticsIdentityDeriver>();
+        services.AddSingleton<ProductEventReporter>();
 
         // Analytics:ProjectToken is deliberately not validated above - its absence is the supported way to
         // run with capture switched off (design.md's "identity key is required; the project token is

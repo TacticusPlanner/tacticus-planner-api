@@ -1,5 +1,6 @@
 using FastEndpoints;
 using Microsoft.EntityFrameworkCore;
+using TacticusPlanner.Api.Features.Analytics;
 using TacticusPlanner.Api.Features.Auth;
 using TacticusPlanner.Api.Features.TacticusIntegration;
 using TacticusPlanner.Api.Features.UpstreamRateLimiting;
@@ -64,6 +65,9 @@ public sealed class PlayerSyncEndpoint : EndpointWithoutRequest<PlayerDataManife
         }
 
         var result = await Resolve<PlayerDataSyncService>().SyncAsync(profileId, apiKey, ct);
+        if (PlayerDataSyncEvents.For(result, ConnectionSource.Sync) is { } syncEvent)
+            Resolve<ProductEventReporter>().Report(profileId, syncEvent);
+
         if (result is PlayerDataSyncResult.UpstreamUnavailable)
         {
             await this.SendProblemAsync(
@@ -95,4 +99,21 @@ public static class PlayerDataSyncProblems
     public const string KeyForbiddenDetail =
         "Tacticus didn't accept your API key. It was revoked or replaced in the game, or it lacks the Player scope. "
         + "Create a new key in the game and save it in your account settings.";
+}
+
+/// <summary>The <see cref="PlayerDataSynced"/> event a sync result reports: the account's first success, or any
+/// failure. A repeat success reports nothing (syncs run on every visit, so reporting them would cost most of the
+/// event budget for no answer).</summary>
+public static class PlayerDataSyncEvents
+{
+    public static PlayerDataSynced? For(PlayerDataSyncResult result, ConnectionSource source) => result switch
+    {
+        PlayerDataSyncResult.Success { IsFirst: true } => new PlayerDataSynced(source, SyncOutcome.Ok, IsFirst: true),
+        PlayerDataSyncResult.Success => null,
+        PlayerDataSyncResult.UpstreamRejected { KeyForbidden: true } =>
+            new PlayerDataSynced(source, SyncOutcome.KeyRefused, IsFirst: false),
+        PlayerDataSyncResult.UpstreamRejected => new PlayerDataSynced(source, SyncOutcome.UpstreamRejected, IsFirst: false),
+        PlayerDataSyncResult.UpstreamUnavailable => new PlayerDataSynced(source, SyncOutcome.UpstreamUnavailable, IsFirst: false),
+        _ => null,
+    };
 }

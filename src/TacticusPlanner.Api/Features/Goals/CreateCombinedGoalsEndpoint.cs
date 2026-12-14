@@ -1,6 +1,7 @@
 using System.Text.Json.Serialization;
 using FastEndpoints;
 using Microsoft.EntityFrameworkCore;
+using TacticusPlanner.Api.Features.Analytics;
 using TacticusPlanner.Api.Features.Auth;
 using TacticusPlanner.Api.Features.Projects;
 using TacticusPlanner.Api.Http;
@@ -241,6 +242,8 @@ public sealed class CreateCombinedGoalsEndpoint
                 return;
             }
 
+            // Read before the insert, under the lock: the account's first goal ever (deleted goals aside).
+            var isFirstGoal = !await db.Goals.AnyAsync(ct);
             db.Goals.AddRange(goals);
             // Once each, in request order, however many projects they are filed into.
             foreach (var goal in goals)
@@ -252,6 +255,10 @@ public sealed class CreateCombinedGoalsEndpoint
 
             await order.CompleteAsync(ct);
             await transaction.CommitAsync(ct);
+
+            Resolve<ProductEventReporter>().Report(profileId, goals.Select((goal, i) => new GoalCreated(
+                goal.GoalType, goal.EntityType, IsFirst: isFirstGoal && i == 0, IsInSet: goals.Count > 1,
+                IsPaused: goal.Status == GoalStatus.Paused)));
 
             var projectIds = targetProjects.Select(project => project.Id.Value).ToList();
             await Send.OkAsync(

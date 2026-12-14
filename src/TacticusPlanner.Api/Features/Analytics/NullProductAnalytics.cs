@@ -15,4 +15,8 @@ internal sealed class NullProductAnalytics : IProductAnalytics
     public void GuildRegistered(string analyticsId)
     {
     }
+
+    public void Report(string analyticsId, ProductEvent productEvent)
+    {
+    }
 }

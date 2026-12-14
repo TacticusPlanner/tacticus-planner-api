@@ -2,7 +2,9 @@ using System.Text.Json.Serialization;
 using FastEndpoints;
 using Microsoft.EntityFrameworkCore;
 using Refit;
+using TacticusPlanner.Api.Features.Analytics;
 using TacticusPlanner.Api.Features.Auth;
+using TacticusPlanner.Api.Features.CurrentUser;
 using TacticusPlanner.Api.Features.Guilds;
 using TacticusPlanner.Api.Features.PlayerData;
 using TacticusPlanner.Api.Features.TacticusIntegration;
@@ -191,7 +193,9 @@ public sealed class ImportV1ProfileEndpoint : Endpoint<ImportV1ProfileRequest, I
 
         try
         {
-            await Resolve<PlayerDataSyncService>().SyncAsync(profileId, apiKey, ct);
+            var result = await Resolve<PlayerDataSyncService>().SyncAsync(profileId, apiKey, ct);
+            if (PlayerDataSyncEvents.For(result, ConnectionSource.V1Import) is { } syncEvent)
+                Resolve<ProductEventReporter>().Report(profileId, syncEvent);
         }
         catch (Exception exception) when (exception is ApiExceptionBase or HttpRequestException)
         {
@@ -244,8 +248,14 @@ public sealed class ImportV1ProfileEndpoint : Endpoint<ImportV1ProfileRequest, I
         }
 
         var validation = await Resolve<TacticusApiKeyValidator>().ValidateAsync(value, ct);
+        var db = Resolve<PlannerDbContext>();
+        var integration = await db.TacticusIntegrations.FirstOrDefaultAsync(entity => entity.Id == profileId, ct);
+        var hadKey = integration?.TacticusApiKey is not null;
+        var reporter = Resolve<ProductEventReporter>();
         if (validation is null)
         {
+            reporter.Report(
+                profileId, new TacticusAccountConnected(ConnectionSource.V1Import, ConnectionOutcome.Rejected, !hadKey));
             return new PersonalKeyImportResult(
                 new ImportPartResult(ImportPartStatus.Failed, "personal_api_key_invalid", "The imported personal API key could not be validated."),
                 null,
@@ -253,8 +263,6 @@ public sealed class ImportV1ProfileEndpoint : Endpoint<ImportV1ProfileRequest, I
             );
         }
 
-        var db = Resolve<PlannerDbContext>();
-        var integration = await db.TacticusIntegrations.FirstOrDefaultAsync(entity => entity.Id == profileId, ct);
         if (integration is null)
         {
             integration = new TacticusIntegrationEntity { Id = profileId };
@@ -277,6 +285,17 @@ public sealed class ImportV1ProfileEndpoint : Endpoint<ImportV1ProfileRequest, I
                 0
             );
         }
+
+        var events = new List<ProductEvent>
+        {
+            new TacticusAccountConnected(ConnectionSource.V1Import, ConnectionOutcome.Ok, !hadKey),
+        };
+        if (!hadKey && await db.Profiles.AnyAsync(
+                entity => entity.Id == profileId && entity.DisplayName != GetCurrentUserEndpoint.NoDisplayName, ct))
+        {
+            events.Add(new AccountSetupCompleted(SetupStep.TacticusKey));
+        }
+        reporter.Report(profileId, events);
 
         return new PersonalKeyImportResult(
             new ImportPartResult(ImportPartStatus.Imported, null, null),

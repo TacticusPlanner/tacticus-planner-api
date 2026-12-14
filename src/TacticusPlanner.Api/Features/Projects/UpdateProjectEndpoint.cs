@@ -3,6 +3,7 @@ using FastEndpoints;
 using FluentValidation;
 using FluentValidation.Results;
 using Microsoft.EntityFrameworkCore;
+using TacticusPlanner.Api.Features.Analytics;
 using TacticusPlanner.Api.Features.Auth;
 using TacticusPlanner.Api.Http;
 using TacticusPlanner.Domain.Projects;
@@ -27,7 +28,7 @@ public sealed class UpdateProjectEndpoint : Endpoint<UpdateProjectRequest, Proje
 
     public override async Task HandleAsync(UpdateProjectRequest req, CancellationToken ct)
     {
-        if (ProcessorState<CurrentUserState>().ProfileId is null)
+        if (ProcessorState<CurrentUserState>().ProfileId is not { } profileId)
         {
             await this.SendNotFoundProblemAsync(ct);
             return;
@@ -66,6 +67,11 @@ public sealed class UpdateProjectEndpoint : Endpoint<UpdateProjectRequest, Proje
             return;
         }
 
+        // Read before the change: the project's goals as they stand when it is archived.
+        var archivedStats = status == ProjectStatus.Archived && project.Status != ProjectStatus.Archived
+            ? await ProjectEventStats.ReadAsync(db, project, Resolve<TimeProvider>().GetUtcNow(), ct)
+            : null;
+
         project.Name = req.Name.Trim();
         project.Description = string.IsNullOrWhiteSpace(req.Description) ? null : req.Description.Trim();
         project.Color = string.IsNullOrWhiteSpace(req.Color) ? null : req.Color.Trim();
@@ -86,6 +92,9 @@ public sealed class UpdateProjectEndpoint : Endpoint<UpdateProjectRequest, Proje
                 await SendStaleAsync(db, current, ct);
             return;
         }
+
+        if (archivedStats is not null)
+            Resolve<ProductEventReporter>().Report(profileId, archivedStats.Archived());
 
         await Send.OkAsync(Map.ToSummary(project, await db.GoalIdsAsync(project.Id, ct)), ct);
     }

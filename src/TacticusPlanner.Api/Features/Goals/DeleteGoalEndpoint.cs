@@ -1,5 +1,6 @@
 using FastEndpoints;
 using Microsoft.EntityFrameworkCore;
+using TacticusPlanner.Api.Features.Analytics;
 using TacticusPlanner.Api.Features.Auth;
 using TacticusPlanner.Api.Features.Projects;
 using TacticusPlanner.Api.Http;
@@ -29,7 +30,7 @@ public sealed class DeleteGoalEndpoint : EndpointWithoutRequest
     public override async Task HandleAsync(CancellationToken ct)
     {
         var state = ProcessorState<CurrentUserState>();
-        if (state.ProfileId is null)
+        if (state.ProfileId is not { } profileId)
         {
             await this.SendNotFoundProblemAsync(ct);
             return;
@@ -66,6 +67,10 @@ public sealed class DeleteGoalEndpoint : EndpointWithoutRequest
             }
             await order.CompleteAsync(ct);
             await transaction.CommitAsync(ct);
+
+            Resolve<ProductEventReporter>().Report(profileId, new GoalDeleted(
+                goal.GoalType, goal.EntityType, goal.Status,
+                ProductEventBuckets.Days(goal.CreatedAt, Resolve<TimeProvider>().GetUtcNow())));
 
             await Send.NoContentAsync(ct);
         }, ct);
