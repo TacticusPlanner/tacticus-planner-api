@@ -40,6 +40,6 @@
 ## 8. Contract, companion and checks
 
 - [x] 8.1 Regenerate `artifacts/openapi` under the en-US culture hook. Verify the diff adds only the two load endpoints, `GuildRaidHistoryLoadResponse`, `detail` and its enum, and the 409 response on hits.
-- [ ] 8.2 Propose the companion `tacticus-planner-apps` change `guild-raid-season-history` (design decision 8), and give it this branch's commit to pull.
-- [ ] 8.3 Run `dotnet test`, `dotnet format TacticusPlanner.slnx --verify-no-changes` and the migration order check. Verify that all pass.
-- [ ] 8.4 Against the local stack with a real guild key, check three things: seasons beyond the two newest are summarised over a few refreshes, Tokens loads past seasons newest first, and a summarised season's Performance figures match those read before it was summarised.
+- [x] 8.2 Propose the companion `tacticus-planner-apps` change `guild-raid-season-history` (design decision 8), and give it this branch's commit to pull.
+- [x] 8.3 Run `dotnet test`, `dotnet format TacticusPlanner.slnx --verify-no-changes` and the migration order check. Verify that all pass.
+- [x] 8.4 Against the local stack with a real guild key, check three things: seasons beyond the two newest are summarised over a few refreshes, Tokens loads past seasons newest first, and a summarised season's Performance figures match those read before it was summarised.
