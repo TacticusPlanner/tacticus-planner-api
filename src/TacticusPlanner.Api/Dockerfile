@@ -1,4 +1,4 @@
-FROM mcr.microsoft.com/dotnet/sdk:10.0.404@sha256:cf3f65c82e25016f002204a1940137934f5a368b4fa7084b6b744b08a4832eff AS build
+FROM mcr.microsoft.com/dotnet/sdk:10.0.405@sha256:aff8e56307cc2389d1b07d60a2d9512402361d445be6e24630e1edf89ae50bcd AS build
 WORKDIR /source
 
 COPY global.json Directory.Build.props Directory.Packages.props ./
@@ -27,7 +27,7 @@ RUN dotnet publish src/TacticusPlanner.Api/TacticusPlanner.Api.csproj \
     --no-restore \
     --output /app
 
-FROM mcr.microsoft.com/dotnet/aspnet:10.0.15-noble-chiseled@sha256:9ff147edbb811d8943cef69d05ede5b54f1420e90e3485e2a09150b7ebc0a832 AS runtime
+FROM mcr.microsoft.com/dotnet/aspnet:10.0.16-noble-chiseled@sha256:2721816bf06e13da5a162a9e3ee759ae475697f75730e25cca647976034896e0 AS runtime
 WORKDIR /app
 # Runtime sized for the 0.5 vCPU / 1 GiB Container App (containerCpu / containerMemory in tacticus-planner-infra):
 # - DOTNET_PROCESSOR_COUNT=1: the runtime otherwise sees the node's 4 CPUs and sizes the GC and thread pool for them.
