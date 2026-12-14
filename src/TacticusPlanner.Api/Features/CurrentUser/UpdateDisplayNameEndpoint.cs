@@ -1,6 +1,7 @@
 using FastEndpoints;
 using FluentValidation;
 using Microsoft.EntityFrameworkCore;
+using TacticusPlanner.Api.Features.Analytics;
 using TacticusPlanner.Api.Features.Auth;
 using TacticusPlanner.Api.Http;
 using TacticusPlanner.Persistence;
@@ -37,8 +38,16 @@ public sealed class UpdateDisplayNameEndpoint : Endpoint<UpdateDisplayNameReques
         var profileIdValue = profileId.Value;
         var db = Resolve<PlannerDbContext>();
         var profile = await db.Profiles.FirstAsync(entity => entity.Id == profileIdValue, ct);
+        var wasNamed = profile.DisplayName != GetCurrentUserEndpoint.NoDisplayName;
         profile.DisplayName = req.DisplayName.Trim();
         await db.SaveChangesAsync(ct);
+
+        // Setup is finished once the account has both a key and a chosen name; the name step is usually last.
+        if (!wasNamed && await db.TacticusIntegrations
+                .AnyAsync(entity => entity.Id == profileIdValue && entity.TacticusApiKey != null, ct))
+        {
+            Resolve<ProductEventReporter>().Report(profileIdValue, new AccountSetupCompleted(SetupStep.Name));
+        }
 
         await Send.OkAsync(new UpdateDisplayNameResponse(profile.DisplayName), ct);
     }

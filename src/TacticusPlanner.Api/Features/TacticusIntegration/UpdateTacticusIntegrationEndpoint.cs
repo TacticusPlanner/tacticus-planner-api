@@ -1,6 +1,8 @@
 using FastEndpoints;
 using Microsoft.EntityFrameworkCore;
+using TacticusPlanner.Api.Features.Analytics;
 using TacticusPlanner.Api.Features.Auth;
+using TacticusPlanner.Api.Features.CurrentUser;
 using TacticusPlanner.Api.Features.UpstreamRateLimiting;
 using TacticusPlanner.Api.Http;
 using TacticusPlanner.Persistence;
@@ -75,6 +77,7 @@ public sealed class UpdateTacticusIntegrationEndpoint
 
         var integration = profile.TacticusIntegration;
         var newApiKey = Normalize(req.TacticusApiKey);
+        var hadKey = integration?.TacticusApiKey is not null;
 
         string? playerName = null;
         int? powerLevel = null;
@@ -84,6 +87,8 @@ public sealed class UpdateTacticusIntegrationEndpoint
             var validation = await Resolve<TacticusApiKeyValidator>().ValidateAsync(newApiKey, ct);
             if (validation is null)
             {
+                Resolve<ProductEventReporter>().Report(
+                    profileId, new TacticusAccountConnected(ConnectionSource.Settings, ConnectionOutcome.Rejected, !hadKey));
                 AddError(request => request.TacticusApiKey, "The Tacticus API key could not be validated.");
                 await Send.ErrorsAsync(StatusCodes.Status400BadRequest, ct);
                 return;
@@ -128,6 +133,18 @@ public sealed class UpdateTacticusIntegrationEndpoint
                 TacticusUserIdAssignment.ConflictIssueCode
             );
             return;
+        }
+
+        if (newApiKey is not null)
+        {
+            var events = new List<ProductEvent>
+            {
+                new TacticusAccountConnected(ConnectionSource.Settings, ConnectionOutcome.Ok, !hadKey),
+            };
+            // Setup is finished once the account has both a key and a chosen name.
+            if (!hadKey && profile.DisplayName != GetCurrentUserEndpoint.NoDisplayName)
+                events.Add(new AccountSetupCompleted(SetupStep.TacticusKey));
+            Resolve<ProductEventReporter>().Report(profileId, events);
         }
 
         await Send.OkAsync(new UpdateTacticusIntegrationResponse(
