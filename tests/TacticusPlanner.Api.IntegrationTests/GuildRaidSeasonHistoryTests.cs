@@ -452,44 +452,54 @@ public sealed class GuildRaidSeasonHistoryTests(PlannerApiFactory factory) : ICl
     }
 
     [Fact]
-    public async Task SingleLoadsJoiningAHistoryLoadCountItsMissOnce()
+    public async Task CallersJoiningOneReadCountItsMissOnceAndWaitForIt()
     {
-        var guild = await GuildRaidScenario.CreateAsync(factory, TacticusApi.Models.Guild.GuildRole.MEMBER);
-        await guild.ConfirmAsync(guild.Members[0]);
+        var guild = await GuildRaidScenario.CreateAsync(factory);
         await RefreshAsync(guild, live: 115);
-        foreach (var season in Enumerable.Range(107, 8))
-        {
-            factory.TacticusApi.ConfigureGuildRaidSeason(guild.Token, PastSeason(season, Entry(guild, 500)));
-        }
-
-        factory.TacticusApi.ConfigureGuildRaidSeasonRejection(guild.Token, 106, System.Net.HttpStatusCode.NotFound);
-        factory.TacticusApi.ConfigureGuildRaidSeasonRejection(guild.Token, 104, System.Net.HttpStatusCode.NotFound);
         var release = new TaskCompletionSource(TaskCreationOptions.RunContinuationsAsynchronously);
         factory.TacticusApi.ConfigureGuildRaidSeason(guild.Token, 105, async () =>
         {
             await release.Task;
             throw await FakeTacticusApi.CreateGuildApiExceptionAsync(System.Net.HttpStatusCode.NotFound);
         });
-
-        // The history load counts 106, its first 404, and reads 105 without counting it. Two single loads of 105
-        // join that read: they count its 404, once between them.
-        var history = LoadHistoryAsync(guild.Leader.Client);
-        while (!factory.TacticusApi.GuildRaidSeasonCalls(guild.Token).Contains(105))
+        GuildId guildId;
+        string token;
+        await using (var db = Db())
         {
-            await Task.Delay(10, Ct);
+            var stored = await db.Guilds.AsNoTracking().SingleAsync(entity => entity.Tag == guild.Tag, Ct);
+            (guildId, token) = (stored.Id, stored.GuildApiToken!);
         }
 
-        var singles = new[] { LoadAsync(guild.Leader.Client, 105), LoadAsync(guild.Members[0].Client, 105) };
-        // Time for both to reach the held read; a single load arriving after it would start a read of its own.
-        await Task.Delay(1000, Ct);
+        // Holding the sync state's row lock keeps the count from being stored until the lock is let go.
+        await using var lockDb = Db();
+        await using var rowLock = await lockDb.Database.BeginTransactionAsync(Ct);
+        await lockDb.Database.ExecuteSqlInterpolatedAsync(
+            $"select 1 from guild_raid_sync_states where guild_id = {guildId.Value} for update", Ct);
+
+        // Each call joins the shared read before it first awaits, and the read is held, so all three share it: a
+        // history load's later read that doesn't count, and two that do.
+        var coordinator = factory.Services.GetRequiredService<GuildRaidSeasonLoadCoordinator>();
+        var uncounted = coordinator.LoadAsync(guildId, token, 105, Ct, countMiss: false);
+        var counted = new[] { coordinator.LoadAsync(guildId, token, 105, Ct), coordinator.LoadAsync(guildId, token, 105, Ct) };
         release.SetResult();
 
-        Assert.All(await Task.WhenAll(singles), response => Assert.Equal(System.Net.HttpStatusCode.NotFound, response.StatusCode));
-        Assert.Equal([106, 105, 104], (await history).NotFound);
+        // The read has answered once the uncounted caller returns; neither counting caller returns before its count
+        // is stored.
+        Assert.IsType<GuildRaidSeasonLoadResult.NotFound>(await uncounted);
+        await Task.Delay(500, Ct);
+        Assert.All(counted, task => Assert.False(task.IsCompleted));
+        await rowLock.RollbackAsync(Ct);
+
+        Assert.All(await Task.WhenAll([uncounted, .. counted]), result => Assert.IsType<GuildRaidSeasonLoadResult.NotFound>(result));
         Assert.Single(factory.TacticusApi.GuildRaidSeasonCalls(guild.Token), season => season == 105);
+        Assert.Equal((105, 1), await MissAsync(guild));
+    }
+
+    private async Task<(int?, int)> MissAsync(GuildRaidScenario guild)
+    {
         await using var db = Db();
         var state = await db.GuildRaidSyncStates.AsNoTracking().SingleAsync(entity => entity.Guild!.Tag == guild.Tag, Ct);
-        Assert.Equal((105, 1), (state.HistoryMissSeason, state.HistoryMissCount));
+        return (state.HistoryMissSeason, state.HistoryMissCount);
     }
 
     [Fact]

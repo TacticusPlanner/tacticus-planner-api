@@ -219,7 +219,8 @@ public sealed class GuildRaidSeasonLoadCoordinator(IServiceScopeFactory scopeFac
 
     /// <param name="countMiss">Whether a 404 counts toward the floor for this caller. A history load counts only its
     /// first 404, the newest, so repeated history loads all count the same season, as single loads of it would. A read
-    /// shared by several callers counts once, when any of them counts it.</param>
+    /// shared by several callers counts once, when any of them counts it, and every counting caller returns only once
+    /// that count is stored, so a history load reads the next season against the updated floor.</param>
     public async Task<GuildRaidSeasonLoadResult> LoadAsync(
         GuildId guildId, string guildApiToken, int seasonNumber, CancellationToken ct, bool countMiss = true)
     {
@@ -229,14 +230,19 @@ public sealed class GuildRaidSeasonLoadCoordinator(IServiceScopeFactory scopeFac
                 () => RunAndRemoveAsync(key, guildId, guildApiToken, seasonNumber),
                 LazyThreadSafetyMode.ExecutionAndPublication)));
         var result = await flight.Load.Value.WaitAsync(ct);
-        if (countMiss && result is GuildRaidSeasonLoadResult.NotFound { Countable: true } && flight.TakeCount())
+        if (countMiss && result is GuildRaidSeasonLoadResult.NotFound { Countable: true })
         {
-            await using var scope = scopeFactory.CreateAsyncScope();
-            await scope.ServiceProvider.GetRequiredService<GuildRaidSeasonLoader>()
-                .RecordMissAsync(guildId, seasonNumber, CancellationToken.None);
+            await flight.RecordMissOnce(() => RecordMissAsync(guildId, seasonNumber)).WaitAsync(ct);
         }
 
         return result;
+    }
+
+    private async Task RecordMissAsync(GuildId guildId, int seasonNumber)
+    {
+        await using var scope = scopeFactory.CreateAsyncScope();
+        await scope.ServiceProvider.GetRequiredService<GuildRaidSeasonLoader>()
+            .RecordMissAsync(guildId, seasonNumber, CancellationToken.None);
     }
 
     private async Task<GuildRaidSeasonLoadResult> RunAndRemoveAsync(
@@ -254,14 +260,21 @@ public sealed class GuildRaidSeasonLoadCoordinator(IServiceScopeFactory scopeFac
         }
     }
 
-    /// <summary>One shared upstream read, and whether its 404 was counted yet.</summary>
+    /// <summary>One shared upstream read, and the one write of its 404's count.</summary>
     private sealed class Flight(Lazy<Task<GuildRaidSeasonLoadResult>> load)
     {
-        private int counted;
+        private readonly Lock gate = new();
+        private Task? missRecorded;
 
         public Lazy<Task<GuildRaidSeasonLoadResult>> Load { get; } = load;
 
-        /// <summary>True for the first caller only.</summary>
-        public bool TakeCount() => Interlocked.Exchange(ref counted, 1) == 0;
+        /// <summary>Starts the write for the first counting caller; every counting caller gets the same task.</summary>
+        public Task RecordMissOnce(Func<Task> record)
+        {
+            lock (gate)
+            {
+                return missRecorded ??= record();
+            }
+        }
     }
 }
