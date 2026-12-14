@@ -522,12 +522,17 @@ public static class GuildRaidSummaryCalculator
     private static string? MachineOfWar(IEnumerable<GuildRaidAttackUnit> units) =>
         units.FirstOrDefault(unit => unit.Kind == GuildRaidAttackUnitKind.MachineOfWar)?.UnitId;
 
-    /// <summary>A hit's team: the sorted hero ids, then the Machine of War id, joined with <c>|</c>.</summary>
+    /// <summary>A hit's team: the sorted hero ids, then the Machine of War id, joined with <c>|</c>. An id's <c>|</c>
+    /// and <c>%</c> are written <c>%7C</c> and <c>%25</c>, so two different teams never share a key: summarising groups
+    /// by it and deletes the hits.</summary>
     public static string Lineup(GuildRaidAttack attack) => Lineup(attack.Units);
 
     /// <summary>A set of units' team, as <see cref="Lineup(GuildRaidAttack)"/>.</summary>
     public static string Lineup(IReadOnlyCollection<GuildRaidAttackUnit> units) =>
-        string.Join('|', Heroes(units).Append(MachineOfWar(units) ?? string.Empty));
+        string.Join('|', Heroes(units).Append(MachineOfWar(units) ?? string.Empty).Select(EscapeLineupId));
+
+    private static string EscapeLineupId(string unitId) =>
+        unitId.Replace("%", "%25", StringComparison.Ordinal).Replace("|", "%7C", StringComparison.Ordinal);
 
     private static List<GuildRaidHitUnit> Units(IEnumerable<GuildRaidAttackUnit> units) =>
         [.. units.OrderBy(unit => unit.Kind).ThenBy(unit => unit.Position)

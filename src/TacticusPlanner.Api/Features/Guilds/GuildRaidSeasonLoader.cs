@@ -21,7 +21,9 @@ public abstract record GuildRaidSeasonLoadResult
     public sealed record Stored(int Season, bool Final, GuildRaidSeasonDetail Detail) : GuildRaidSeasonLoadResult;
 
     /// <summary>Tacticus does not serve the season, or served it without entries.</summary>
-    public sealed record NotFound : GuildRaidSeasonLoadResult;
+    /// <param name="Countable">A 404, which counts toward the floor when the caller counts it; an answer without
+    /// entries has set the floor already.</param>
+    public sealed record NotFound(bool Countable = false) : GuildRaidSeasonLoadResult;
 
     /// <summary>Tacticus answered for another season, or with nothing readable.</summary>
     public sealed record Unreadable : GuildRaidSeasonLoadResult;
@@ -49,10 +51,11 @@ public sealed partial class GuildRaidSeasonLoader(
     /// <summary>How many 404s for the same season set the floor.</summary>
     public const int MaxMisses = 3;
 
-    /// <param name="countMiss">Whether a 404 counts toward the floor. A history load counts only its first 404, the
-    /// newest, so repeated history loads all count the same season, as single loads of it would.</param>
+    /// <summary>Loads the season. A 404 is answered <see cref="GuildRaidSeasonLoadResult.NotFound"/> with
+    /// <c>Countable</c> and is not counted here: <see cref="GuildRaidSeasonLoadCoordinator"/> counts it for the callers
+    /// that count it, once per upstream read.</summary>
     public async Task<GuildRaidSeasonLoadResult> LoadAsync(
-        GuildId guildId, string guildApiToken, int seasonNumber, CancellationToken ct, bool countMiss = true)
+        GuildId guildId, string guildApiToken, int seasonNumber, CancellationToken ct)
     {
         GuildRaidPastSeasonRead read;
         try
@@ -73,12 +76,7 @@ public sealed partial class GuildRaidSeasonLoader(
         switch (read.Outcome)
         {
             case GuildRaidPastSeasonOutcome.NotFound:
-                if (countMiss)
-                {
-                    await RecordMissAsync(guildId, seasonNumber, ct);
-                }
-
-                return new GuildRaidSeasonLoadResult.NotFound();
+                return new GuildRaidSeasonLoadResult.NotFound(Countable: true);
             case GuildRaidPastSeasonOutcome.Unreadable:
                 return new GuildRaidSeasonLoadResult.Unreadable();
         }
@@ -157,7 +155,7 @@ public sealed partial class GuildRaidSeasonLoader(
 
     /// <summary>Counts a 404; the <see cref="MaxMisses"/>th in a row for the same season sets the floor. Nothing is
     /// counted for a guild without a sync state, which no guild with a stored season lacks.</summary>
-    private async Task RecordMissAsync(GuildId guildId, int seasonNumber, CancellationToken ct)
+    public async Task RecordMissAsync(GuildId guildId, int seasonNumber, CancellationToken ct)
     {
         var state = db.GuildRaidSyncStates.Where(entity => entity.GuildId == guildId);
         await state.ExecuteUpdateAsync(setters => setters
@@ -217,32 +215,53 @@ public sealed partial class GuildRaidSeasonLoader(
 /// </summary>
 public sealed class GuildRaidSeasonLoadCoordinator(IServiceScopeFactory scopeFactory)
 {
-    private readonly ConcurrentDictionary<(Guid Guild, int Season), Lazy<Task<GuildRaidSeasonLoadResult>>> flights = new();
+    private readonly ConcurrentDictionary<(Guid Guild, int Season), Flight> flights = new();
 
-    public Task<GuildRaidSeasonLoadResult> LoadAsync(
+    /// <param name="countMiss">Whether a 404 counts toward the floor for this caller. A history load counts only its
+    /// first 404, the newest, so repeated history loads all count the same season, as single loads of it would. A read
+    /// shared by several callers counts once, when any of them counts it.</param>
+    public async Task<GuildRaidSeasonLoadResult> LoadAsync(
         GuildId guildId, string guildApiToken, int seasonNumber, CancellationToken ct, bool countMiss = true)
     {
         var key = (guildId.Value, seasonNumber);
-        var flight = flights.GetOrAdd(
-            key,
-            _ => new Lazy<Task<GuildRaidSeasonLoadResult>>(
-                () => RunAndRemoveAsync(key, guildId, guildApiToken, seasonNumber, countMiss),
-                LazyThreadSafetyMode.ExecutionAndPublication));
-        return flight.Value.WaitAsync(ct);
+        var flight = flights.GetOrAdd(key, _ => new Flight(
+            new Lazy<Task<GuildRaidSeasonLoadResult>>(
+                () => RunAndRemoveAsync(key, guildId, guildApiToken, seasonNumber),
+                LazyThreadSafetyMode.ExecutionAndPublication)));
+        var result = await flight.Load.Value.WaitAsync(ct);
+        if (countMiss && result is GuildRaidSeasonLoadResult.NotFound { Countable: true } && flight.TakeCount())
+        {
+            await using var scope = scopeFactory.CreateAsyncScope();
+            await scope.ServiceProvider.GetRequiredService<GuildRaidSeasonLoader>()
+                .RecordMissAsync(guildId, seasonNumber, CancellationToken.None);
+        }
+
+        return result;
     }
 
     private async Task<GuildRaidSeasonLoadResult> RunAndRemoveAsync(
-        (Guid, int) key, GuildId guildId, string guildApiToken, int seasonNumber, bool countMiss)
+        (Guid, int) key, GuildId guildId, string guildApiToken, int seasonNumber)
     {
         try
         {
             await using var scope = scopeFactory.CreateAsyncScope();
             return await scope.ServiceProvider.GetRequiredService<GuildRaidSeasonLoader>()
-                .LoadAsync(guildId, guildApiToken, seasonNumber, CancellationToken.None, countMiss);
+                .LoadAsync(guildId, guildApiToken, seasonNumber, CancellationToken.None);
         }
         finally
         {
             flights.TryRemove(key, out _);
         }
+    }
+
+    /// <summary>One shared upstream read, and whether its 404 was counted yet.</summary>
+    private sealed class Flight(Lazy<Task<GuildRaidSeasonLoadResult>> load)
+    {
+        private int counted;
+
+        public Lazy<Task<GuildRaidSeasonLoadResult>> Load { get; } = load;
+
+        /// <summary>True for the first caller only.</summary>
+        public bool TakeCount() => Interlocked.Exchange(ref counted, 1) == 0;
     }
 }

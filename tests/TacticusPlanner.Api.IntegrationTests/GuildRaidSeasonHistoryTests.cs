@@ -452,6 +452,47 @@ public sealed class GuildRaidSeasonHistoryTests(PlannerApiFactory factory) : ICl
     }
 
     [Fact]
+    public async Task SingleLoadsJoiningAHistoryLoadCountItsMissOnce()
+    {
+        var guild = await GuildRaidScenario.CreateAsync(factory, TacticusApi.Models.Guild.GuildRole.MEMBER);
+        await guild.ConfirmAsync(guild.Members[0]);
+        await RefreshAsync(guild, live: 115);
+        foreach (var season in Enumerable.Range(107, 8))
+        {
+            factory.TacticusApi.ConfigureGuildRaidSeason(guild.Token, PastSeason(season, Entry(guild, 500)));
+        }
+
+        factory.TacticusApi.ConfigureGuildRaidSeasonRejection(guild.Token, 106, System.Net.HttpStatusCode.NotFound);
+        factory.TacticusApi.ConfigureGuildRaidSeasonRejection(guild.Token, 104, System.Net.HttpStatusCode.NotFound);
+        var release = new TaskCompletionSource(TaskCreationOptions.RunContinuationsAsynchronously);
+        factory.TacticusApi.ConfigureGuildRaidSeason(guild.Token, 105, async () =>
+        {
+            await release.Task;
+            throw await FakeTacticusApi.CreateGuildApiExceptionAsync(System.Net.HttpStatusCode.NotFound);
+        });
+
+        // The history load counts 106, its first 404, and reads 105 without counting it. Two single loads of 105
+        // join that read: they count its 404, once between them.
+        var history = LoadHistoryAsync(guild.Leader.Client);
+        while (!factory.TacticusApi.GuildRaidSeasonCalls(guild.Token).Contains(105))
+        {
+            await Task.Delay(10, Ct);
+        }
+
+        var singles = new[] { LoadAsync(guild.Leader.Client, 105), LoadAsync(guild.Members[0].Client, 105) };
+        // Time for both to reach the held read; a single load arriving after it would start a read of its own.
+        await Task.Delay(1000, Ct);
+        release.SetResult();
+
+        Assert.All(await Task.WhenAll(singles), response => Assert.Equal(System.Net.HttpStatusCode.NotFound, response.StatusCode));
+        Assert.Equal([106, 105, 104], (await history).NotFound);
+        Assert.Single(factory.TacticusApi.GuildRaidSeasonCalls(guild.Token), season => season == 105);
+        await using var db = Db();
+        var state = await db.GuildRaidSyncStates.AsNoTracking().SingleAsync(entity => entity.Guild!.Tag == guild.Tag, Ct);
+        Assert.Equal((105, 1), (state.HistoryMissSeason, state.HistoryMissCount));
+    }
+
+    [Fact]
     public async Task AnEmptyAnswerSetsTheFloorAtOnce()
     {
         var guild = await GuildRaidScenario.CreateAsync(factory);

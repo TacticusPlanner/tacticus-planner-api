@@ -65,6 +65,21 @@ public sealed class GuildRaidSeasonSummaryBuilderTests
         Assert.Empty(GuildRaidTeamCode.Decode(GuildRaidTeamCode.Encode([])));
     }
 
+    [Fact]
+    public void TeamsWhoseIdsHoldTheSeparatorKeepTheirOwnRows()
+    {
+        // Unescaped, both teams read "a|b|c|" and would share one row.
+        GuildRaidAttackUnit Hero(string id, int position) =>
+            new() { UnitId = id, Kind = GuildRaidAttackUnitKind.Hero, Position = position, Power = 1 };
+        Assert.NotEqual(
+            GuildRaidSummaryCalculator.Lineup([Hero("a|b", 0), Hero("c", 1)]),
+            GuildRaidSummaryCalculator.Lineup([Hero("a", 0), Hero("b|c", 1)]));
+        // Slot order still does not matter.
+        Assert.Equal(
+            GuildRaidSummaryCalculator.Lineup([Hero("a|b", 0), Hero("c", 1)]),
+            GuildRaidSummaryCalculator.Lineup([Hero("c", 0), Hero("a|b", 1)]));
+    }
+
     [Theory]
     [InlineData("hero,with,commas")]
     [InlineData("50%off")]
