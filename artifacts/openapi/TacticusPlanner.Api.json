@@ -17656,7 +17656,8 @@
           "max",
           "bs",
           "basis",
-          "via"
+          "via",
+          "icon"
         ],
         "type": "object",
         "properties": {
@@ -17682,6 +17683,12 @@
             "type": "string"
           },
           "via": {
+            "type": [
+              "null",
+              "string"
+            ]
+          },
+          "icon": {
             "type": [
               "null",
               "string"

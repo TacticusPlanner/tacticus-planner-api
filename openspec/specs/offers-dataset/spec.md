@@ -18,7 +18,7 @@ Each record SHALL carry:
 - `eventKind` (string, nullable): `heroReleaseEvent` for `HRE Offers` whose id ends `_w<week>_<number>[_<suffix>]`, `questEvent` for an id `realMoneyProduct_lhe_adventure_bundle_<number>[_<suffix>]`, `battlePass` for `product_bp_<number>[_<suffix>]`; otherwise null
 - `eventNumber` (int, nullable): the `<number>` above (the event's `trackingEventNumber`); null when `eventKind` is null
 - `eventWeek` (int, nullable): the `<week>` of a Hero Release Event offer; otherwise null
-- `rewards` (list): `{ type (string), min (int), max (int), bs (number, nullable: Blackstone per unit, null when unpriced), basis (string), via (string, nullable) }` in the product's reward order, with expansions in place of the reward they replace
+- `rewards` (list): `{ type (string), min (int), max (int), bs (number, nullable: Blackstone per unit, null when unpriced), basis (string), via (string, nullable), icon (string, nullable: the `icon` of the `loot/dropTables.json` table the reward type names, a sprite under the datamine's `droptables/`; null for any other reward) }` in the product's reward order, with expansions in place of the reward they replace
 - `valueBs` (number): the sum over priced rewards of `bs` × (`min` + `max`) / 2, rounded to 2 decimals
 
 #### Scenario: A Blackstone pack
@@ -30,6 +30,11 @@ Each record SHALL carry:
 
 - **WHEN** the dataset is read
 - **THEN** `realMoneyProduct_hreBundle_w2_47_SHD` has `eventKind` `heroReleaseEvent`, `eventNumber` 47 and `eventWeek` 2
+
+#### Scenario: A random upgrade carries the game's icon for it
+
+- **WHEN** the dataset is read
+- **THEN** a reward `upgradesMythic` has `icon` `ui_icon_droptable_upgrade_mythic`, and a reward `gems` has `icon` null
 
 ### Requirement: Every reward names the basis of its price
 

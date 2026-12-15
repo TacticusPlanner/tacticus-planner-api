@@ -115,7 +115,7 @@ internal static partial class GameCatalogDenormalizer
     private static GameCatalogOfferReward PricedReward(OfferPricing pricing, string type, int min, int max, string? via)
     {
         var (bs, basis) = pricing.Price(type);
-        return new GameCatalogOfferReward(type, min, max, bs is null ? null : Math.Round(bs.Value, 4), basis, via);
+        return new GameCatalogOfferReward(type, min, max, bs is null ? null : Math.Round(bs.Value, 4), basis, via, pricing.DropTableIcon(type));
     }
 
     /// <summary>The event an offer belongs to, read from its id: a Hero Release Event offer ends
@@ -245,6 +245,17 @@ internal sealed class OfferPricing
         _rules = [.. sources.Prices.Rules.Select(rule => (new Regex($"^(?:{rule.Pattern})$", RegexOptions.CultureInvariant), rule))];
         _unlockShardsByRarity = sources.UnlockShardCosts.ToDictionary(cost => cost.Rarity, cost => cost.Shards, StringComparer.Ordinal);
     }
+
+    /// <summary>The game's icon for a reward that is a drop table (its <c>icon</c>, a sprite name under the datamine's
+    /// <c>droptables/</c>), else null.</summary>
+    public string? DropTableIcon(string type) =>
+        _sources.DropTables.TryGetValue(type, out var table)
+        && table.ValueKind == JsonValueKind.Object
+        && table.TryGetProperty("icon", out var icon)
+        && icon.ValueKind == JsonValueKind.String
+        && icon.GetString() is { Length: > 0 } name
+            ? name
+            : null;
 
     /// <summary>The types priced so far that no rule, chest or drop table prices (basis <c>unknown</c>).</summary>
     public IReadOnlyCollection<string> UnknownTypes => _unknownTypes;

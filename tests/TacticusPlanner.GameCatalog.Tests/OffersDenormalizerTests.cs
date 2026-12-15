@@ -310,6 +310,23 @@ public sealed class OffersDenormalizerTests
     }
 
     [Fact]
+    public void ADropTableRewardCarriesTheGamesIconForIt()
+    {
+        var offers = Build(
+            Products(("offer", "Bundles", ["upgradesMythic:2", "plainTable:1", "gems:10"])),
+            dropTables: """
+                {
+                  "upgradesMythic": { "type": "randomRoll", "icon": "ui_icon_droptable_upgrade_mythic", "rewards": [ { "reward": "gems", "amountMin": 5 } ] },
+                  "plainTable": { "type": "randomRoll", "rewards": [ { "reward": "gems", "amountMin": 5 } ] }
+                }
+                """);
+
+        Assert.Equal(
+            ["ui_icon_droptable_upgrade_mythic", null, null],
+            Assert.Single(offers).Rewards.Select(reward => reward.Icon));
+    }
+
+    [Fact]
     public void AChestOfOnlyUnpricedRewardsIsUnpricedNotFree()
     {
         var offers = Build(
