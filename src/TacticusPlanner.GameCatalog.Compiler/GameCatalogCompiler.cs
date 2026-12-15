@@ -65,9 +65,11 @@ public static class GameCatalogCompiler
                     ?? throw new InvalidOperationException($"GameCatalog dataset '{GameCatalogDatasets.MythicQuests}': the hero quest group is empty.")
                 : throw new InvalidOperationException($"GameCatalog dataset '{GameCatalogDatasets.MythicQuests}': groups.json has no hero quest group."));
         var unitPower = LoadUnitPower();
+        var linearHeroEvents = LoadDatamine<List<DatamineLinearHeroEvent>>(GameCatalogDenormalizer.DatamineLinearHeroEventsPath);
+        var realMoneyProducts = LoadDatamine<Dictionary<string, JsonElement>>(GameCatalogDenormalizer.DatamineRealMoneyProductsPath);
         var questEvents = GameCatalogDenormalizer.ReadDatamineQuestEvents(
-            LoadDatamine<List<DatamineLinearHeroEvent>>(GameCatalogDenormalizer.DatamineLinearHeroEventsPath),
-            LoadDatamine<Dictionary<string, JsonElement>>(GameCatalogDenormalizer.DatamineRealMoneyProductsPath),
+            linearHeroEvents,
+            realMoneyProducts,
             boardId => LoadDatamine<DatamineBoard>(GameCatalogDenormalizer.DatamineBoardPath(boardId)),
             GameCatalogSourceRelease.BoardsMayLag);
         var questCrates = LoadDataset<IReadOnlyList<GameCatalogQuestCrate>>(GameCatalogDatasets.QuestCrates);
@@ -160,7 +162,7 @@ public static class GameCatalogCompiler
                 chests,
                 questGroups,
                 LoadDatamine<List<JsonElement>>(GameCatalogDenormalizer.DatamineOffersPath),
-                LoadDatamine<Dictionary<string, JsonElement>>(GameCatalogDenormalizer.DatamineRealMoneyProductsPath),
+                realMoneyProducts,
                 [.. factionViews.Select(faction => faction.Id)],
                 eventDefinitions,
                 eventOccurrences),
@@ -225,6 +227,18 @@ public static class GameCatalogCompiler
             boardId => LoadDatamine<DatamineBoard>(GameCatalogDenormalizer.DatamineBoardPath(boardId)),
             GameCatalogSourceRelease.BoardsMayLag);
 
+        var offerViews = GameCatalogDenormalizer.BuildOffers(new DatamineOfferSources(
+            realMoneyProducts,
+            GameCatalogValidator.ValidBlackstonePrices(LoadDataset<IReadOnlyList<GameCatalogBlackstonePrices>>(GameCatalogDatasets.BlackstonePrices)),
+            chests,
+            LoadDatamine<Dictionary<string, JsonElement>>(GameCatalogDenormalizer.DatamineDropTablesPath),
+            lineup.ToDictionary(pair => pair.Key, pair => pair.Value.BaseRarity, StringComparer.Ordinal),
+            unlockShardCosts,
+            linearHeroEvents,
+            LoadDatamine<List<JsonElement>>(GameCatalogDenormalizer.DatamineBattlePassPath),
+            tieredProgressRewards),
+            out var offerUnknownRewardTypes);
+
         // Served dataset hashes are computed over the canonical JSON of each denormalized payload; the payload
         // types are recorded on the way for the schema hash.
         var payloadTypes = new Dictionary<string, Type>(StringComparer.Ordinal);
@@ -272,6 +286,7 @@ public static class GameCatalogCompiler
             [GameCatalogDatasets.GuildWar] = HashServed(GameCatalogDatasets.GuildWar, guildWarViews),
             [GameCatalogDatasets.SurvivalEvents] = HashServed(GameCatalogDatasets.SurvivalEvents, survivalEventViews),
             [GameCatalogDatasets.BattleBoards] = HashServed(GameCatalogDatasets.BattleBoards, battleBoardViews),
+            [GameCatalogDatasets.Offers] = HashServed(GameCatalogDatasets.Offers, offerViews),
         };
 
         var schemaHash = GameCatalogContractHashing.ComputeContractHash(payloadTypes, JsonOptions);
@@ -340,7 +355,11 @@ public static class GameCatalogCompiler
             npcEncounterViews,
             guildWarViews,
             survivalEventViews,
-            battleBoardViews);
+            battleBoardViews,
+            offerViews)
+        {
+            OfferUnknownRewardTypes = offerUnknownRewardTypes,
+        };
 
         var errors = GameCatalogValidator.Validate(snapshot);
         if (errors.Count > 0)

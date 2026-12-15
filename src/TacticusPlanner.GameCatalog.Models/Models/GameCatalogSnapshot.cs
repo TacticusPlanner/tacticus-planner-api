@@ -141,6 +141,7 @@ public sealed record GameCatalogSnapshot(
     public IReadOnlyList<GameCatalogSurvivalEvent> SurvivalEventViews => Views.SurvivalEventViews;
 
     public IReadOnlyList<GameCatalogBattleBoard> BattleBoardViews => Views.BattleBoardViews;
+    public IReadOnlyList<GameCatalogOffer> OfferViews => Views.OfferViews;
 
     private static IReadOnlyDictionary<string, IReadOnlyList<GameCatalogCampaignBattleView>> IndexCampaignBattles(GameCatalogServedViews views)
     {

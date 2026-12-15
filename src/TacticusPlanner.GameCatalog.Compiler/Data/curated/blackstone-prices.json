@@ -1,0 +1,541 @@
+[
+  {
+    "rules": [
+      {
+        "pattern": "gems",
+        "bs": 1,
+        "basis": "market",
+        "source": "Blackstone is the unit"
+      },
+      {
+        "pattern": "shards_.+",
+        "bs": 35,
+        "basis": "market",
+        "source": "Daily Deals slot 3: 10 shards for 350; every shard shop lands on 35"
+      },
+      {
+        "pattern": "mythicShards_.+",
+        "bs": 175,
+        "basis": "projected",
+        "source": "Rogue Trader: 3 Mythic shards for 60 currency next to 5 shards for 20, so 1 Mythic shard = 5 shards"
+      },
+      {
+        "pattern": "Shards[A-Za-z]+",
+        "bs": 10,
+        "basis": "projected",
+        "source": "Blackstone Week day 7: 300 random shards for 2,999"
+      },
+      {
+        "pattern": "hero_(?<unit>.+)",
+        "bs": 35,
+        "basis": "projected",
+        "per": "unlockShard",
+        "source": "Unlock shards of the unit at the shard price"
+      },
+      {
+        "pattern": "heroAscensionOrbUncommon_.+",
+        "bs": 29.8,
+        "basis": "market",
+        "source": "Daily Deals slot 6: 5 for 149"
+      },
+      {
+        "pattern": "heroAscensionOrbRare_.+",
+        "bs": 69.75,
+        "basis": "market",
+        "source": "Daily Deals slot 6: 4 for 279"
+      },
+      {
+        "pattern": "heroAscensionOrbEpic_.+",
+        "bs": 165,
+        "basis": "market",
+        "source": "Daily Deals slot 6: 3 for 495"
+      },
+      {
+        "pattern": "heroAscensionOrbLegendary_.+",
+        "bs": 399.5,
+        "basis": "market",
+        "source": "Daily Deals slot 6: 2 for 799"
+      },
+      {
+        "pattern": "heroAscensionOrbMythic_.+",
+        "bs": 899,
+        "basis": "market",
+        "source": "Daily Deals slot 6: 1 for 899"
+      },
+      {
+        "pattern": "abilityTokenCommon_.+",
+        "bs": 13,
+        "basis": "market",
+        "source": "Daily Deals slot 5: 5 for 65"
+      },
+      {
+        "pattern": "abilityTokenUncommon_.+",
+        "bs": 24.75,
+        "basis": "market",
+        "source": "Daily Deals slot 5: 4 for 99"
+      },
+      {
+        "pattern": "abilityTokenRare_.+",
+        "bs": 49.75,
+        "basis": "market",
+        "source": "Daily Deals slot 5: 4 for 199"
+      },
+      {
+        "pattern": "abilityTokenEpic_.+",
+        "bs": 99.67,
+        "basis": "market",
+        "source": "Daily Deals slot 5: 3 for 299"
+      },
+      {
+        "pattern": "abilityTokenLegendary_.+",
+        "bs": 199.5,
+        "basis": "market",
+        "source": "Daily Deals slot 5: 2 for 399"
+      },
+      {
+        "pattern": "abilityTokenMythic_.+",
+        "bs": 259.5,
+        "basis": "market",
+        "source": "Daily Deals slot 5: 2 for 519"
+      },
+      {
+        "pattern": "xpCommon",
+        "bs": 0.6,
+        "basis": "market",
+        "source": "Daily Deals slot 8: 15 for 9"
+      },
+      {
+        "pattern": "xpUncommon",
+        "bs": 1.9,
+        "basis": "market",
+        "source": "Daily Deals slot 8: 10 for 19"
+      },
+      {
+        "pattern": "xpRare",
+        "bs": 5.9,
+        "basis": "market",
+        "source": "Daily Deals slot 8: 10 for 59"
+      },
+      {
+        "pattern": "xpEpic",
+        "bs": 23,
+        "basis": "market",
+        "source": "Daily Deals slot 8: 3 for 69"
+      },
+      {
+        "pattern": "xpLegendary",
+        "bs": 99,
+        "basis": "market",
+        "source": "Daily Deals slot 8: 10 for 990"
+      },
+      {
+        "pattern": "xpMythic",
+        "bs": 499,
+        "basis": "projected",
+        "source": "Rogue Trader: 57 currency, the same as 5 Legendary books"
+      },
+      {
+        "pattern": "upg(?:Hp|Dmg|Arm)U\\d+C",
+        "bs": 30,
+        "basis": "market",
+        "source": "Daily Deals slot 9: crafted Uncommon upgrades"
+      },
+      {
+        "pattern": "upg(?:Hp|Dmg|Arm)R\\d+C",
+        "bs": 80,
+        "basis": "market",
+        "source": "Daily Deals slot 9: crafted Rare upgrades"
+      },
+      {
+        "pattern": "upg(?:Hp|Dmg|Arm)E\\d+C",
+        "bs": 225,
+        "basis": "market",
+        "source": "Daily Deals slot 9: crafted Epic upgrades"
+      },
+      {
+        "pattern": "upg(?:Hp|Dmg|Arm)L\\d+C",
+        "bs": 690,
+        "basis": "market",
+        "source": "Daily Deals slot 9: crafted Legendary upgrades"
+      },
+      {
+        "pattern": "upg(?:Hp|Dmg|Arm)M\\d+C",
+        "bs": 3675,
+        "basis": "market",
+        "source": "Daily Deals slot 9: crafted Mythic upgrades (23 of 31 slots at 3,675)"
+      },
+      {
+        "pattern": "upg(?:Hp|Dmg|Arm)C\\d+",
+        "bs": 5,
+        "basis": "market",
+        "source": "Daily Deals slot 3: random Common upgrade for 5"
+      },
+      {
+        "pattern": "upgradesCommon",
+        "bs": 5,
+        "basis": "market",
+        "source": "Daily Deals slot 3: random Common upgrade for 5"
+      },
+      {
+        "pattern": "upg(?:Hp|Dmg|Arm)U\\d+",
+        "bs": 10,
+        "basis": "market",
+        "source": "Daily Deals slot 3: random Uncommon upgrade for 10"
+      },
+      {
+        "pattern": "upgradesUncommon",
+        "bs": 10,
+        "basis": "market",
+        "source": "Daily Deals slot 3: random Uncommon upgrade for 10"
+      },
+      {
+        "pattern": "upg(?:Hp|Dmg|Arm)R\\d+",
+        "bs": 25,
+        "basis": "market",
+        "source": "Daily Deals slot 3: random Rare upgrade for 25"
+      },
+      {
+        "pattern": "upgradesRare",
+        "bs": 25,
+        "basis": "market",
+        "source": "Daily Deals slot 3: random Rare upgrade for 25"
+      },
+      {
+        "pattern": "upg(?:Hp|Dmg|Arm)E\\d+",
+        "bs": 60,
+        "basis": "market",
+        "source": "Daily Deals slot 3: random Epic upgrade for 60"
+      },
+      {
+        "pattern": "upgradesEpic",
+        "bs": 60,
+        "basis": "market",
+        "source": "Daily Deals slot 3: random Epic upgrade for 60"
+      },
+      {
+        "pattern": "upg(?:Hp|Dmg|Arm)L\\d+",
+        "bs": 150,
+        "basis": "market",
+        "source": "Daily Deals slot 3: random Legendary upgrade for 150"
+      },
+      {
+        "pattern": "upgradesLegendary",
+        "bs": 150,
+        "basis": "market",
+        "source": "Daily Deals slot 3: random Legendary upgrade for 150"
+      },
+      {
+        "pattern": "upg(?:Hp|Dmg|Arm)M\\d+",
+        "bs": 306,
+        "basis": "projected",
+        "source": "Rogue Trader: Mythic upgrade for 35 currency"
+      },
+      {
+        "pattern": "upgradesMythic",
+        "bs": 306,
+        "basis": "projected",
+        "source": "Rogue Trader: Mythic upgrade for 35 currency"
+      },
+      {
+        "pattern": "I_[A-Za-z_]+_C\\d+",
+        "bs": 7,
+        "basis": "projected",
+        "source": "Uncommon price / 2.6, the Uncommon-to-Rare step"
+      },
+      {
+        "pattern": "itemsCommon",
+        "bs": 7,
+        "basis": "projected",
+        "source": "Uncommon price / 2.6, the Uncommon-to-Rare step"
+      },
+      {
+        "pattern": "I_[A-Za-z_]+_U\\d+",
+        "bs": 19,
+        "basis": "market",
+        "source": "Daily Deals slots 4 and 7: 19"
+      },
+      {
+        "pattern": "itemsUncommon",
+        "bs": 19,
+        "basis": "market",
+        "source": "Daily Deals slots 4 and 7: 19"
+      },
+      {
+        "pattern": "I_[A-Za-z_]+_R\\d+",
+        "bs": 49,
+        "basis": "market",
+        "source": "Daily Deals slots 4 and 7: 49"
+      },
+      {
+        "pattern": "itemsRare",
+        "bs": 49,
+        "basis": "market",
+        "source": "Daily Deals slots 4 and 7: 49"
+      },
+      {
+        "pattern": "I_[A-Za-z_]+_E\\d+",
+        "bs": 149,
+        "basis": "market",
+        "source": "Daily Deals slots 4 and 7: 149"
+      },
+      {
+        "pattern": "itemsEpic",
+        "bs": 149,
+        "basis": "market",
+        "source": "Daily Deals slots 4 and 7: 149"
+      },
+      {
+        "pattern": "I_[A-Za-z_]+_L\\d+",
+        "bs": 499,
+        "basis": "market",
+        "source": "Daily Deals slots 4 and 7: 499"
+      },
+      {
+        "pattern": "itemsLegendary",
+        "bs": 499,
+        "basis": "market",
+        "source": "Daily Deals slots 4 and 7: 499"
+      },
+      {
+        "pattern": "I_[A-Za-z_]+_M\\d+",
+        "bs": 1269,
+        "basis": "projected",
+        "source": "Rogue Trader: Mythic equipment for 145 currency"
+      },
+      {
+        "pattern": "itemsMythic",
+        "bs": 1269,
+        "basis": "projected",
+        "source": "Rogue Trader: Mythic equipment for 145 currency"
+      },
+      {
+        "pattern": "R_.+",
+        "bs": 2494,
+        "basis": "projected",
+        "source": "Rogue Trader: relics for 285 or 430 currency; the lower price is used"
+      },
+      {
+        "pattern": "itemAscensionResource_Uncommon",
+        "bs": 9.8,
+        "basis": "market",
+        "source": "Daily Deals slot 4: 5 for 49"
+      },
+      {
+        "pattern": "itemAscensionResource_Rare",
+        "bs": 31.8,
+        "basis": "market",
+        "source": "Daily Deals slot 4: 5 for 159"
+      },
+      {
+        "pattern": "itemAscensionResource_Epic",
+        "bs": 58.33,
+        "basis": "market",
+        "source": "Daily Deals slot 4: 3 for 175"
+      },
+      {
+        "pattern": "itemAscensionResource_Legendary",
+        "bs": 117.5,
+        "basis": "market",
+        "source": "Daily Deals slot 4: 2 for 235"
+      },
+      {
+        "pattern": "itemAscensionResource_Mythic",
+        "bs": 236,
+        "basis": "projected",
+        "source": "Rogue Trader: 27 currency"
+      },
+      {
+        "pattern": "raidTicket",
+        "bs": 3,
+        "basis": "market",
+        "source": "Daily Deals slot 8: 10 for 30 up to 500 for 1,490"
+      },
+      {
+        "pattern": "machinesOfWarAmmo",
+        "bs": 15,
+        "basis": "market",
+        "source": "Daily Deals slot 3: 5 for 75"
+      },
+      {
+        "pattern": "machinesOfWarTokens",
+        "bs": 9.9,
+        "basis": "market",
+        "source": "Daily Deals slot 3: 10 for 99"
+      },
+      {
+        "pattern": "machinesOfWarToken_.+",
+        "bs": 9.9,
+        "basis": "projected",
+        "source": "Same as the Daily Deals MoW token"
+      },
+      {
+        "pattern": "summoningToken",
+        "bs": 150,
+        "basis": "market",
+        "source": "Blackstone Week: always 150 each (the Requisition screen charges 300 a pull without one)"
+      },
+      {
+        "pattern": "specialSummoningToken",
+        "bs": 300,
+        "basis": "market",
+        "source": "Blackstone Week: 2 for 599 (banners charge 400 a pull without one)"
+      },
+      {
+        "pattern": "eventSummoningToken_.+",
+        "bs": 500,
+        "basis": "projected",
+        "source": "The Astartes banner's price per pull without a token"
+      },
+      {
+        "pattern": "dust",
+        "bs": 0.4,
+        "basis": "market",
+        "source": "Blackstone Week dust packs, net of their gold"
+      },
+      {
+        "pattern": "mythicDust",
+        "bs": 8,
+        "basis": "projected",
+        "source": "Rogue Trader: 125 for 115 currency"
+      },
+      {
+        "pattern": "gold",
+        "bs": 0.01,
+        "basis": "market",
+        "source": "Shop › Coins ladder: 59 to 251 gold per BS"
+      },
+      {
+        "pattern": "stamina",
+        "bs": 0.5,
+        "basis": "market",
+        "source": "Energy refill: 100 for 50 BS"
+      },
+      {
+        "pattern": "crusadeNpc|crusadeBomb",
+        "bs": 2.9,
+        "basis": "projected",
+        "source": "Blackstone Week: 60 of each for 349"
+      },
+      {
+        "pattern": "intel",
+        "bs": 0.65,
+        "basis": "projected",
+        "source": "August event shop: 600 for 20 event currency"
+      },
+      {
+        "pattern": "elderShopCurrency",
+        "bs": 8.75,
+        "basis": "currency",
+        "source": "Rogue Trader shop median"
+      },
+      {
+        "pattern": "seasonalEventCurrency.+",
+        "bs": 19.5,
+        "basis": "currency",
+        "source": "Seasonal event shop median (19 to 20)"
+      },
+      {
+        "pattern": "loyaltyCurrency",
+        "bs": 1.5,
+        "basis": "currency",
+        "source": "Club shop median"
+      },
+      {
+        "pattern": "crusadeCurrency",
+        "bs": 0.7,
+        "basis": "currency",
+        "source": "Crusade shop median"
+      },
+      {
+        "pattern": "guildCredits",
+        "bs": 0.33,
+        "basis": "currency",
+        "source": "Daily Guild Deals median"
+      },
+      {
+        "pattern": "guildWarCurrency",
+        "bs": 0.19,
+        "basis": "currency",
+        "source": "War Shop Deals median"
+      },
+      {
+        "pattern": "legendaryEventCurrency",
+        "bs": 0.53,
+        "basis": "currency",
+        "source": "LE chest shop (lower bound)"
+      },
+      {
+        "pattern": "hreCurrency",
+        "bs": 1.54,
+        "basis": "currency",
+        "source": "HRE crates: 22.7 currency per shard at 35 BS"
+      },
+      {
+        "pattern": "stamina_.+",
+        "bs": null,
+        "basis": "unpriced",
+        "source": "Event and game-mode energy has no Blackstone price"
+      },
+      {
+        "pattern": "tieredRewardPoints_.+",
+        "bs": null,
+        "basis": "unpriced",
+        "source": "Event points only move you along an event track"
+      },
+      {
+        "pattern": "(?:battlePass|legEc|mowEc|seasonalEc|campaignEventEc)Bonus|battlePassEcBonus|hreEcBonus_.+",
+        "bs": null,
+        "basis": "unpriced",
+        "source": "EcBonus rewards: what they pay is not in the datamine"
+      },
+      {
+        "pattern": "subscription_.+",
+        "bs": null,
+        "basis": "unpriced",
+        "source": "Daily payouts of a subscription; not priced yet"
+      },
+      {
+        "pattern": "quest_leg_.+|hrePremium_.+|seasonalPremium|battlePassPremiumStarter",
+        "bs": null,
+        "basis": "unpriced",
+        "source": "Premium mission chains; not priced yet"
+      },
+      {
+        "pattern": "liveEventFeature_.+",
+        "bs": null,
+        "basis": "unpriced",
+        "source": "Unlocks a feature, not a resource"
+      },
+      {
+        "pattern": "sharedIn.+",
+        "bs": null,
+        "basis": "unpriced",
+        "source": "Gifts for guild or friends, not for you"
+      },
+      {
+        "pattern": "expeditionSpeedUp",
+        "bs": null,
+        "basis": "unpriced",
+        "source": "No Blackstone price"
+      },
+      {
+        "pattern": "guildWarCurrencyBonus",
+        "bs": null,
+        "basis": "unpriced",
+        "source": "No Blackstone price"
+      },
+      {
+        "pattern": "avatar.*|playerProfileOrnament_.+",
+        "bs": null,
+        "basis": "unpriced",
+        "source": "Cosmetic"
+      },
+      {
+        "pattern": "lhe_bundle_bonus|battlePassPremium|battlePassExtraPremium",
+        "bs": null,
+        "basis": "unpriced",
+        "source": "Expanded into its rewards when the event is known"
+      }
+    ]
+  }
+]

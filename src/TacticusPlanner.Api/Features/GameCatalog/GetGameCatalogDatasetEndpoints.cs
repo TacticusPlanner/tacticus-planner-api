@@ -460,6 +460,18 @@ public sealed class GetGameCatalogSurvivalEventsEndpoint(IGameCatalogProvider ca
     }
 }
 
+public sealed class GetGameCatalogOffersEndpoint(IGameCatalogProvider catalog)
+    : ServedDatasetEndpoint<IReadOnlyList<GameCatalogOffer>>(catalog, GameCatalogDatasets.Offers)
+{
+    public override void Configure()
+    {
+        Get("game-catalog/offers", "game-catalog/offers/{envelopeHash}");
+        ConfigureServed(
+            "Gets every real-money offer priced in Blackstone.",
+            "One record per real-money product of the game data, ordered by category then id, unreleased ones included: the game category, the US price in cents, the event it belongs to (Hero Release Event with its week, Quest Event or battle pass, by tracking number), and the rewards in game order, each with its amount range, its Blackstone price per unit and the basis of that price (market, projected, currency, chest, dropTable, unpriced or unknown). A Quest Bundle's bonus and a battle pass's premium tracks are expanded into the rewards they pay, marked with via. valueBs sums the priced rewards at the midpoint of their amount.");
+    }
+}
+
 public sealed class GetGameCatalogBattleBoardsEndpoint(IGameCatalogProvider catalog)
     : ServedDatasetEndpoint<IReadOnlyList<GameCatalogBattleBoard>>(catalog, GameCatalogDatasets.BattleBoards)
 {
