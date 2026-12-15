@@ -114,19 +114,19 @@
       },
       "PostHog.AspNetCore": {
         "type": "Direct",
-        "requested": "[2.12.2, )",
-        "resolved": "2.12.2",
-        "contentHash": "r6nvcO6+9zKoh4YUU9C2aDA4XI9iOKEUxNj3+2E7yRi8av9KbvrpV55YAwsp8Z2/tje+MUDFYpVUI/qSZM+0xQ==",
+        "requested": "[2.12.3, )",
+        "resolved": "2.12.3",
+        "contentHash": "rHNhk+OWUBz2EyeWJqxqtkrIzpx3awfn+wfe7q3XJJB5qg8/CL2e+9rOipMCp7PAqJ5n5Tk5kUltdTiHnd4heQ==",
         "dependencies": {
           "Microsoft.FeatureManagement": "4.8.0",
-          "PostHog": "2.31.2"
+          "PostHog": "2.33.1"
         }
       },
       "Scalar.AspNetCore": {
         "type": "Direct",
-        "requested": "[3.4.3, )",
-        "resolved": "3.4.3",
-        "contentHash": "W5RMEh/lRMaxhR3TYccxcH0yLNnKwQGF9q8ijB2DDVH/iv5vfjPSo777RUyhnHgCks6SE/li/iXX5ubezlqJ9Q=="
+        "requested": "[3.4.4, )",
+        "resolved": "3.4.4",
+        "contentHash": "oXqt4X9G+2QR7y1gguWjCs4Q4X9aivlKpIAm6v4ktmKOZdjWqUYW7j1eyB/iGr+8uUlUveXBtUR6abqhUTbRVg=="
       },
       "Vogen": {
         "type": "Direct",
@@ -571,8 +571,8 @@
       },
       "PostHog": {
         "type": "Transitive",
-        "resolved": "2.31.2",
-        "contentHash": "2ICPhGk5KuO1lReW0VMgpXLShukKX6uAvW7xuuyiEvm0Vdmg/0TsDW65HdpnTxAwsD+7Iqdbh8vjJ0JuuvdBcA=="
+        "resolved": "2.33.1",
+        "contentHash": "R1ZcpC9pbKgi+r7yLkjNEzCy76K3Y+tK5rZ9THl/2OdVGkFosm7hvWaHFkNr2ySjlRV9BTMn/8DKbwTILzXdmA=="
       },
       "ReactiveUI.Disposables": {
         "type": "Transitive",
