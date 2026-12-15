@@ -170,7 +170,8 @@ internal static partial class GameCatalogDenormalizer
 
     // The event's own quests (hre<N>_) of each non-Battle Pass group it lists, as chains: a chain starts at a quest no
     // other quest of the event names as a successor. Chains keep questGroups order, then the head's sortPriority
-    // (highest first), then its name.
+    // (highest first), then its name. A quest with more than one successor, or one no chain reaches (a cycle), fails
+    // the event rather than drop missions.
     private static GameCatalogHreChain[] ReadHreChains(
         string id,
         int number,
@@ -187,8 +188,13 @@ internal static partial class GameCatalogDenormalizer
                     .Where(quest => quest.Name.StartsWith(prefix, StringComparison.Ordinal))
                     .ToArray();
                 var byName = own.ToDictionary(quest => quest.Name, StringComparer.Ordinal);
+                if (own.FirstOrDefault(quest => quest.SuccessorQuests is { Count: > 1 }) is { } fork)
+                {
+                    throw HreError(id, $"quest '{fork.Name}' in '{groupRef.GroupName}' has more than one successor.");
+                }
+
                 var successors = own.SelectMany(quest => quest.SuccessorQuests ?? []).ToHashSet(StringComparer.Ordinal);
-                return own
+                var chains = own
                     .Where(quest => !successors.Contains(quest.Name))
                     .OrderByDescending(quest => quest.SortPriority)
                     .ThenBy(quest => quest.Name, StringComparer.Ordinal)
@@ -202,7 +208,15 @@ internal static partial class GameCatalogDenormalizer
                             groupRef.Category ?? "",
                             groupRef.GroupName.Contains("premium", StringComparison.Ordinal),
                             WalkHreChain(id, groupRef.GroupName, head.Name, byName, markBonus: false));
-                    });
+                    })
+                    .ToArray();
+                var reached = chains.SelectMany(chain => chain.Missions).Select(mission => mission.Id).ToHashSet(StringComparer.Ordinal);
+                if (own.FirstOrDefault(quest => !reached.Contains(quest.Name)) is { } stray)
+                {
+                    throw HreError(id, $"quest '{stray.Name}' in '{groupRef.GroupName}' is on no chain (a cycle).");
+                }
+
+                return chains;
             })
             .ToArray();
     }

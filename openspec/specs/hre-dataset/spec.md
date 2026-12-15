@@ -109,6 +109,12 @@ other quest lists as a successor and follows `successorQuests`. Chains of a grou
 - **WHEN** the catalog loads
 - **THEN** loading fails with an error naming `hre`, the event and the quest
 
+#### Scenario: A forked or unreachable quest
+
+- **GIVEN** a quest with two successors, or quests that only name each other (a cycle with no head)
+- **WHEN** the catalog loads
+- **THEN** loading fails with an error naming the quest, rather than dropping its missions
+
 ### Requirement: Each chain carries its id, group and missions
 
 Each chain SHALL carry `id` (the head quest's name without `hre<N>_` and a trailing `_q1`), `group`, `category` (the

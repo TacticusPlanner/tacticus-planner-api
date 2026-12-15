@@ -196,6 +196,41 @@ public sealed class HreDenormalizerTests
     }
 
     [Fact]
+    public void AQuestWithTwoSuccessorsFailsNamingIt()
+    {
+        var quests = """
+            { "hre_free_chain": { "quests": [
+            { "name": "hre1_a_q1", "rewards": ["hreCurrency:10"], "successorQuests": ["hre1_b_q1", "hre1_missing"], "tasks": [{ "name": "DealDamage", "target": 10 }] },
+            { "name": "hre1_b_q1", "rewards": ["hreCurrency:10"], "tasks": [{ "name": "DealDamage", "target": 10 }] }
+            ] } }
+            """;
+
+        var error = Assert.Throws<InvalidOperationException>(() =>
+            GameCatalogDenormalizer.ReadDatamineHres(Sources(ChainEvent("hre_free_chain"), quests: quests), Options));
+
+        Assert.Contains("hre1_a_q1", error.Message, StringComparison.Ordinal);
+    }
+
+    [Fact]
+    public void AQuestNoChainReachesFailsNamingIt()
+    {
+        // `ok` is a valid chain; `a` and `b` name each other, so neither is a chain head.
+        var quests = """
+            { "hre_free_chain": { "quests": [
+            { "name": "hre1_ok_q1", "rewards": ["hreCurrency:10"], "tasks": [{ "name": "DealDamage", "target": 10 }] },
+            { "name": "hre1_a_q1", "rewards": ["hreCurrency:10"], "successorQuests": ["hre1_b_q1"], "tasks": [{ "name": "DealDamage", "target": 10 }] },
+            { "name": "hre1_b_q1", "rewards": ["hreCurrency:10"], "successorQuests": ["hre1_a_q1"], "tasks": [{ "name": "DealDamage", "target": 10 }] }
+            ] } }
+            """;
+
+        var error = Assert.Throws<InvalidOperationException>(() =>
+            GameCatalogDenormalizer.ReadDatamineHres(Sources(ChainEvent("hre_free_chain"), quests: quests), Options));
+
+        Assert.Contains("hre1_a_q1", error.Message, StringComparison.Ordinal);
+        Assert.Contains("hre_free_chain", error.Message, StringComparison.Ordinal);
+    }
+
+    [Fact]
     public void AMissingQuestGroupFails()
     {
         var error = Assert.Throws<InvalidOperationException>(() =>
