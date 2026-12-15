@@ -154,6 +154,7 @@ internal static partial class GameCatalogDenormalizer
             ["kill_tyranids"] = ("hse-purge-order", "default", "Personal"),
             ["hse_deathwatch_vigil"] = ("hse-deathwatch-vigil", "default", "Personal"),
             ["hse_xenos_hunt"] = ("hse-xenos-hunt", "default", "Personal"),
+            ["da_red_gobbo"] = ("hse-da-red-gobbo", "default", "Personal"),
         };
 
     private static readonly string[] HseTierOrder = ["high", "mid", "low", "default"];
@@ -210,6 +211,13 @@ internal static partial class GameCatalogDenormalizer
             {
                 throw HseError(name, $"defines tier '{tier}' twice");
             }
+        }
+
+        // 1.45 re-adds Squig Smash as an untiered event (the Spoils of Grotmas run, paying Stikkbombs) next to its
+        // tiered one under the same name. An untiered entry beside tiered ones is that other run, not a tier: drop it.
+        foreach (var tiers in tiersByEvent.Values.Where(tiers => tiers.Count > 1))
+        {
+            tiers.Remove("default");
         }
 
         var missing = HseSources.Keys.Where(name => !tiersByEvent.ContainsKey(name)).ToArray();
