@@ -7,7 +7,8 @@ namespace TacticusPlanner.GameCatalog.Tests;
 
 public sealed class OffersDenormalizerTests
 {
-    private static readonly Lazy<IReadOnlyList<GameCatalogOffer>> Shipped = new(() => GameCatalogCompiler.Compile().OfferViews);
+    private static readonly Lazy<GameCatalogCompilation> Compiled = new(GameCatalogCompiler.Compile);
+    private static readonly Lazy<IReadOnlyList<GameCatalogOffer>> Shipped = new(() => Compiled.Value.OfferViews);
 
     // ---- shipped data: invariants -------------------------------------------------------------------
 
@@ -36,6 +37,15 @@ public sealed class OffersDenormalizerTests
 
         // A new reward type in a datamine bump lands here: add a rule to Data/curated/blackstone-prices.json.
         Assert.True(unknown.Length == 0, $"Reward types with no price rule: {string.Join(", ", unknown)}");
+    }
+
+    [Fact]
+    public void EveryRewardTypeInsideAChestOrDropTableIsPricedOrDeliberatelyUnpriced()
+    {
+        var unknown = Compiled.Value.OfferUnknownRewardTypes;
+
+        // A chest or drop table that gains an unruled type lands here: add a rule to Data/curated/blackstone-prices.json.
+        Assert.True(unknown.Count == 0, $"Nested reward types with no price rule: {string.Join(", ", unknown)}");
     }
 
     [Fact]
@@ -138,6 +148,17 @@ public sealed class OffersDenormalizerTests
         IReadOnlyList<DatamineLinearHeroEvent>? quests = null,
         string battlePasses = "[]",
         Dictionary<string, List<DatamineTieredProgressReward>>? tracks = null) =>
+        Build(products, out _, rules, chests, dropTables, quests, battlePasses, tracks);
+
+    private static IReadOnlyList<GameCatalogOffer> Build(
+        Dictionary<string, JsonElement> products,
+        out IReadOnlyList<string> unknownTypes,
+        GameCatalogBlackstonePriceRule[]? rules = null,
+        string chests = "{}",
+        string dropTables = "{}",
+        IReadOnlyList<DatamineLinearHeroEvent>? quests = null,
+        string battlePasses = "[]",
+        Dictionary<string, List<DatamineTieredProgressReward>>? tracks = null) =>
         GameCatalogDenormalizer.BuildOffers(new DatamineOfferSources(
             products,
             new GameCatalogBlackstonePrices(rules ?? DefaultRules),
@@ -147,7 +168,8 @@ public sealed class OffersDenormalizerTests
             [new GameCatalogUnlockShardCost("Common", 40), new GameCatalogUnlockShardCost("Rare", 130)],
             quests ?? [],
             [.. Json(battlePasses).EnumerateArray().Select(pass => pass.Clone())],
-            tracks ?? []));
+            tracks ?? []),
+            out unknownTypes);
 
     private static GameCatalogOffer Single(params string[] rewards) =>
         Assert.Single(Build(Products(("offer", "Bundles", rewards))));
@@ -268,6 +290,50 @@ public sealed class OffersDenormalizerTests
         Assert.Equal(GameCatalogOfferPriceBasis.Market, Assert.Single(Assert.Single(offers).Rewards).Basis);
     }
 
+    [Fact]
+    public void ADropTableOfOnlyUnpricedEntriesIsUnpricedNotFree()
+    {
+        var offers = Build(
+            Products(("offer", "Bundles", ["draft_points:100"])),
+            dropTables: """
+                {
+                  "draft_points": {
+                    "type": "draft",
+                    "rewards": [ { "reward": "stamina_a", "amountMin": 5 }, { "reward": "stamina_b", "amountMin": 10 } ]
+                  }
+                }
+                """);
+
+        var reward = Assert.Single(Assert.Single(offers).Rewards);
+        Assert.Equal((null, GameCatalogOfferPriceBasis.Unpriced), (reward.Bs, reward.Basis));
+        Assert.Equal(0, offers[0].ValueBs);
+    }
+
+    [Fact]
+    public void AChestOfOnlyUnpricedRewardsIsUnpricedNotFree()
+    {
+        var offers = Build(
+            Products(("offer", "Bundles", ["chest_a:1"])),
+            chests: """{ "chest_a": [ { "rewards": ["stamina_a:5"] }, { "rewards": [] } ] }""");
+
+        var reward = Assert.Single(Assert.Single(offers).Rewards);
+        Assert.Equal((null, GameCatalogOfferPriceBasis.Unpriced), (reward.Bs, reward.Basis));
+    }
+
+    [Fact]
+    public void AnUnruledTypeInsideAChestOrDropTableIsListed()
+    {
+        var offers = Build(
+            Products(("offer", "Bundles", ["chest_a:1", "table:1"])),
+            out var unknown,
+            chests: """{ "chest_a": [ { "rewards": ["gems:10", "mystery_chest:1"] } ] }""",
+            dropTables: """{ "table": { "type": "randomRoll", "rewards": [ { "reward": "gems" }, { "reward": "mystery_table" } ] } }""");
+
+        // The containers keep the price of what is priced; the unruled types are reported.
+        Assert.Equal([10.0, 0.5], Assert.Single(offers).Rewards.Select(reward => reward.Bs!.Value));
+        Assert.Equal(["mystery_chest", "mystery_table"], unknown);
+    }
+
     // ---- made-up inputs: events and bonus expansion -------------------------------------------------
 
     private static DatamineLinearHeroEvent Quest(int number, int battles) =>
@@ -302,6 +368,33 @@ public sealed class OffersDenormalizerTests
 
         var bonus = Assert.Single(offer.Rewards);
         Assert.Equal(("lhe_bundle_bonus", GameCatalogOfferPriceBasis.Unpriced), (bonus.Type, bonus.Basis));
+    }
+
+    [Fact]
+    public void AQuestWithNoBundleBonusKeepsTheBonusRewardListed()
+    {
+        var offer = Assert.Single(Build(
+            Products(("realMoneyProduct_lhe_adventure_bundle_91", "Quest Bundles", ["gems:10", "lhe_bundle_bonus:1"])),
+            quests: [Quest(91, 17) with { OfferBundleBonus = new DatamineLinearHeroBundleBonus([]) }]));
+
+        var bonus = offer.Rewards[1];
+        Assert.Equal(("lhe_bundle_bonus", GameCatalogOfferPriceBasis.Unpriced, (string?)null), (bonus.Type, bonus.Basis, bonus.Via));
+        Assert.Equal(10, offer.ValueBs);
+    }
+
+    [Fact]
+    public void ABattlePassTrackWithNoChestsKeepsThePremiumRewardListed()
+    {
+        var offer = Assert.Single(Build(
+            Products(("product_bp_44", "Battle Pass", ["battlePassPremium:1"])),
+            battlePasses: """[ { "trackingEventNumber": 44, "progressRewardDetails": [ { "progressRewardId": "bp_44_premium" } ] } ]""",
+            tracks: new Dictionary<string, List<DatamineTieredProgressReward>>(StringComparer.Ordinal)
+            {
+                ["bp_44_premium"] = [new(1, "", null, null), new(2, "", null, null)],
+            }));
+
+        var premium = Assert.Single(offer.Rewards);
+        Assert.Equal(("battlePassPremium", GameCatalogOfferPriceBasis.Unpriced), (premium.Type, premium.Basis));
     }
 
     [Fact]

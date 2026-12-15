@@ -32,7 +32,11 @@ internal static partial class GameCatalogDenormalizer
     private const string BattlePassExtraPremium = "battlePassExtraPremium";
     private const int QuestMedalsPerBattle = 3;
 
-    public static IReadOnlyList<GameCatalogOffer> BuildOffers(DatamineOfferSources sources)
+    public static IReadOnlyList<GameCatalogOffer> BuildOffers(DatamineOfferSources sources) => BuildOffers(sources, out _);
+
+    /// <summary>Builds the offers and lists every reward type, nested in a chest or drop table or not, that no rule,
+    /// chest or drop table prices (basis <c>unknown</c>).</summary>
+    public static IReadOnlyList<GameCatalogOffer> BuildOffers(DatamineOfferSources sources, out IReadOnlyList<string> unknownRewardTypes)
     {
         var pricing = new OfferPricing(sources);
         var questsByNumber = sources.QuestEvents
@@ -41,10 +45,12 @@ internal static partial class GameCatalogDenormalizer
             .ToDictionary(group => group.Key, group => group.First());
         var passTracksByNumber = ReadBattlePassTracks(sources.BattlePasses);
 
-        return [.. sources.RealMoneyProducts
+        IReadOnlyList<GameCatalogOffer> offers = [.. sources.RealMoneyProducts
             .Select(entry => BuildOffer(entry.Key, entry.Value, pricing, questsByNumber, passTracksByNumber, sources.TieredProgressRewards))
             .OrderBy(offer => offer.Category, StringComparer.Ordinal)
             .ThenBy(offer => offer.Id, StringComparer.Ordinal)];
+        unknownRewardTypes = [.. pricing.UnknownTypes];
+        return offers;
     }
 
     private static GameCatalogOffer BuildOffer(
@@ -91,7 +97,9 @@ internal static partial class GameCatalogDenormalizer
                 _ => null,
             };
 
-            if (expanded is null)
+            // An expansion that pays nothing (a quest without a bundle bonus, a track with no stage chests) keeps the
+            // reward itself, priced by its own rule.
+            if (expanded is null or { Length: 0 })
             {
                 rewards.Add(PricedReward(pricing, type, min, max, via: null));
                 continue;
@@ -216,7 +224,9 @@ internal static partial class GameCatalogDenormalizer
 /// <summary>
 /// Prices a reward type in Blackstone per unit: the first curated rule whose pattern matches the whole type, else the
 /// average contents of a chest, else the expected value of a drop table, else unpriced with basis <c>unknown</c>.
-/// Prices are memoized; a chest or drop table that reaches itself again counts that branch as unpriced.
+/// Prices are memoized; a chest or drop table that reaches itself again counts that branch as unpriced. A chest or drop
+/// table none of whose entries has a price is itself <c>unpriced</c>. Every type that resolves to <c>unknown</c>, nested
+/// in a chest or drop table or not, is kept in <see cref="UnknownTypes"/>.
 /// </summary>
 internal sealed class OfferPricing
 {
@@ -227,6 +237,7 @@ internal sealed class OfferPricing
     private readonly Dictionary<string, int> _unlockShardsByRarity;
     private readonly Dictionary<string, (double? Bs, string Basis)> _memo = new(StringComparer.Ordinal);
     private readonly HashSet<string> _inProgress = new(StringComparer.Ordinal);
+    private readonly SortedSet<string> _unknownTypes = new(StringComparer.Ordinal);
 
     public OfferPricing(DatamineOfferSources sources)
     {
@@ -234,6 +245,9 @@ internal sealed class OfferPricing
         _rules = [.. sources.Prices.Rules.Select(rule => (new Regex($"^(?:{rule.Pattern})$", RegexOptions.CultureInvariant), rule))];
         _unlockShardsByRarity = sources.UnlockShardCosts.ToDictionary(cost => cost.Rarity, cost => cost.Shards, StringComparer.Ordinal);
     }
+
+    /// <summary>The types priced so far that no rule, chest or drop table prices (basis <c>unknown</c>).</summary>
+    public IReadOnlyCollection<string> UnknownTypes => _unknownTypes;
 
     public (double? Bs, string Basis) Price(string type)
     {
@@ -249,6 +263,11 @@ internal sealed class OfferPricing
 
         var price = PriceUncached(type);
         _inProgress.Remove(type);
+        if (price.Basis == GameCatalogOfferPriceBasis.Unknown)
+        {
+            _unknownTypes.Add(type);
+        }
+
         _memo[type] = price;
         return price;
     }
@@ -281,28 +300,42 @@ internal sealed class OfferPricing
 
         if (_sources.Chests.TryGetValue(type, out var chest) && chest.ValueKind == JsonValueKind.Array && chest.GetArrayLength() > 0)
         {
-            return (chest.EnumerateArray().Average(ChestVariantValue), GameCatalogOfferPriceBasis.Chest);
+            var variants = chest.EnumerateArray().Select(ChestVariantValue).ToArray();
+            return variants.Any(variant => variant.Priced)
+                ? (variants.Average(variant => variant.Value), GameCatalogOfferPriceBasis.Chest)
+                : (null, GameCatalogOfferPriceBasis.Unpriced);
         }
 
-        if (_sources.DropTables.TryGetValue(type, out var table) && DropTableValue(table) is double value)
+        if (_sources.DropTables.TryGetValue(type, out var table) && DropTableValue(table) is { } tableValue)
         {
-            return (value, GameCatalogOfferPriceBasis.DropTable);
+            return tableValue.Priced
+                ? (tableValue.Value, GameCatalogOfferPriceBasis.DropTable)
+                : (null, GameCatalogOfferPriceBasis.Unpriced);
         }
 
         return (null, GameCatalogOfferPriceBasis.Unknown);
     }
 
-    private double ChestVariantValue(JsonElement variant) =>
-        variant.TryGetProperty("rewards", out var rewards) && rewards.ValueKind == JsonValueKind.Array
-            ? rewards.EnumerateArray().Sum(reward => RewardStringValue(reward.GetString()))
-            : 0;
+    /// <summary>A chest variant's value, and whether any of its rewards has a price.</summary>
+    private (double Value, bool Priced) ChestVariantValue(JsonElement variant)
+    {
+        if (!variant.TryGetProperty("rewards", out var rewards) || rewards.ValueKind != JsonValueKind.Array)
+        {
+            return (0, false);
+        }
 
-    private double RewardStringValue(string? raw) =>
-        ShopNormalization.TryParseRewardRange(raw, out var type, out var min, out var max)
-            ? (Price(type).Bs ?? 0) * (min + max) / 2.0
-            : 0;
+        var values = rewards.EnumerateArray().Select(reward => RewardStringValue(reward.GetString())).ToArray();
+        return (values.Sum(value => value ?? 0), values.Any(value => value is not null));
+    }
 
-    private double? DropTableValue(JsonElement table)
+    /// <summary>A reward string's value; null when it doesn't parse or its type has no price.</summary>
+    private double? RewardStringValue(string? raw) =>
+        ShopNormalization.TryParseRewardRange(raw, out var type, out var min, out var max) && Price(type).Bs is { } bs
+            ? bs * (min + max) / 2.0
+            : null;
+
+    /// <summary>A drop table's expected value, and whether any of its entries has a price; null for an empty table.</summary>
+    private (double Value, bool Priced)? DropTableValue(JsonElement table)
     {
         if (!table.TryGetProperty("rewards", out var rewards) || rewards.ValueKind != JsonValueKind.Array || rewards.GetArrayLength() == 0)
         {
@@ -316,20 +349,22 @@ internal sealed class OfferPricing
                 var min = entry.TryGetProperty("amountMin", out var amountMin) && amountMin.ValueKind == JsonValueKind.Number ? amountMin.GetDouble() : 1;
                 var max = entry.TryGetProperty("amountMax", out var amountMax) && amountMax.ValueKind == JsonValueKind.Number ? amountMax.GetDouble() : min;
                 var weight = entry.TryGetProperty("weight", out var weightValue) && weightValue.ValueKind == JsonValueKind.Number ? weightValue.GetDouble() : 1;
-                return (Value: (Price(type).Bs ?? 0) * (min + max) / 2.0, Weight: weight);
+                var bs = Price(type).Bs;
+                return (Value: (bs ?? 0) * (min + max) / 2.0, Weight: weight, Priced: bs is not null);
             })
             .ToArray();
 
+        var priced = entries.Any(entry => entry.Priced);
         var kind = table.TryGetProperty("type", out var kindValue) ? kindValue.GetString() : null;
         switch (kind)
         {
             case "dropAll":
-                return entries.Sum(entry => entry.Value);
+                return (entries.Sum(entry => entry.Value), priced);
             case "draft":
-                return entries.Max(entry => entry.Value);
+                return (entries.Max(entry => entry.Value), priced);
             default:
                 var totalWeight = entries.Sum(entry => entry.Weight);
-                return totalWeight > 0 ? entries.Sum(entry => entry.Value * entry.Weight) / totalWeight : null;
+                return totalWeight > 0 ? (entries.Sum(entry => entry.Value * entry.Weight) / totalWeight, priced) : null;
         }
     }
 }

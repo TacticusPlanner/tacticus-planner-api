@@ -51,16 +51,21 @@ Each reward type SHALL be priced by the first rule of `Data/curated/blackstone-p
 
 ### Requirement: Chests and drop tables no rule names are priced from their contents
 
-When no rule matches, a type that is a chest of `loot/chests.json` SHALL be priced at the average over the chest's entries of the sum of their priced rewards (basis `chest`), and a type that is a drop table of `loot/dropTables.json` SHALL be priced from its entries (`amountMin`, or the midpoint of `amountMin`..`amountMax`, times the entry's price): the weight-averaged value for `randomRoll`, `urnOfBalls`, `mercy` and `powerLevel`, the sum for `dropAll`, and the highest entry for `draft` (basis `dropTable`). Unpriced entries SHALL count 0. Any other type SHALL be unpriced with basis `unknown`.
+When no rule matches, a type that is a chest of `loot/chests.json` SHALL be priced at the average over the chest's entries of the sum of their priced rewards (basis `chest`), and a type that is a drop table of `loot/dropTables.json` SHALL be priced from its entries (`amountMin`, or the midpoint of `amountMin`..`amountMax`, times the entry's price): the weight-averaged value for `randomRoll`, `urnOfBalls`, `mercy` and `powerLevel`, the sum for `dropAll`, and the highest entry for `draft` (basis `dropTable`). Unpriced entries SHALL count 0; a chest or drop table none of whose entries has a price SHALL be unpriced with basis `unpriced`. Any other type SHALL be unpriced with basis `unknown`, and every such type the offers reach, nested in a chest or drop table or not, SHALL be listed by the compiler so a test can require none.
 
 #### Scenario: A random-rarity orb roll is its expected value
 
 - **GIVEN** `orbsUncommonToLegendary` rolls Uncommon, Rare, Epic and Legendary orbs at weights 60, 45, 30 and 15 and no rule names it
 - **THEN** it is priced at the weighted average of those orbs' prices with basis `dropTable`
 
+#### Scenario: A draft of event points only is unpriced
+
+- **GIVEN** `draft_HSE_emperor_dark_gods_tier_low` drafts only `tieredRewardPoints_*` types, which the rules leave `unpriced`
+- **THEN** it has `bs` null and basis `unpriced`, not 0
+
 ### Requirement: A Quest Bundle's bonus is expanded into its hero's shards
 
-`lhe_bundle_bonus` on a Quest Event bundle SHALL be replaced by `shards_<featuredHero>` with `min` = `max` = shards per medal × 3 × the quest's battle count, taken from the `liveEvents/linearHeroEvent.json` quest with the product's `trackingEventNumber`, and `via` `lhe_bundle_bonus`. When no quest has that number the reward SHALL stay as it is, priced by the rules (the curated list names the bonus types `unpriced`).
+`lhe_bundle_bonus` on a Quest Event bundle SHALL be replaced by `shards_<featuredHero>` with `min` = `max` = shards per medal × 3 × the quest's battle count, taken from the `liveEvents/linearHeroEvent.json` quest with the product's `trackingEventNumber`, and `via` `lhe_bundle_bonus`. When no quest has that number, or the quest's bundle bonus pays nothing, the reward SHALL stay as it is, priced by the rules (the curated list names the bonus types `unpriced`).
 
 #### Scenario: A Quest Bundle pays its hero's shards
 
@@ -69,7 +74,7 @@ When no rule matches, a type that is a chest of `loot/chests.json` SHALL be pric
 
 ### Requirement: Battle pass premium tracks are expanded into their rewards
 
-`battlePassPremium` and `battlePassExtraPremium` on a `product_bp_<N>` offer SHALL be replaced by the rewards of the `premium` and `extra_premium` track of the `liveEvents/battlePass.json` entry whose `trackingEventNumber` is N (from `loot/tieredProgressRewards.json`), summed per type in first-seen order, each with `via` set to the replaced type. When no battle pass has that number the reward SHALL stay as it is, priced by the rules (the curated list names the bonus types `unpriced`).
+`battlePassPremium` and `battlePassExtraPremium` on a `product_bp_<N>` offer SHALL be replaced by the rewards of the `premium` and `extra_premium` track of the `liveEvents/battlePass.json` entry whose `trackingEventNumber` is N (from `loot/tieredProgressRewards.json`), summed per type in first-seen order, each with `via` set to the replaced type. When no battle pass has that number, or its track pays nothing, the reward SHALL stay as it is, priced by the rules (the curated list names the bonus types `unpriced`).
 
 #### Scenario: Battle pass premium lists its track
 

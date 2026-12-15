@@ -159,6 +159,12 @@
         "source": "Daily Deals slot 9: crafted Legendary upgrades"
       },
       {
+        "pattern": "upg(?:Hp|Dmg|Arm)M\\d+C",
+        "bs": 3675,
+        "basis": "market",
+        "source": "Daily Deals slot 9: crafted Mythic upgrades (23 of 31 slots at 3,675)"
+      },
+      {
         "pattern": "upg(?:Hp|Dmg|Arm)C\\d+",
         "bs": 5,
         "basis": "market",

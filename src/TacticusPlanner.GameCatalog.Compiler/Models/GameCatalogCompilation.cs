@@ -85,6 +85,10 @@ public sealed record GameCatalogCompilation(
     IReadOnlyList<GameCatalogOffer> OfferViews
 )
 {
+    /// <summary>Reward types the offers reach, nested in a chest or drop table or not, that no Blackstone price rule,
+    /// chest or drop table prices. Not served; the offers tests require it to be empty.</summary>
+    public IReadOnlyList<string> OfferUnknownRewardTypes { get; init; } = [];
+
     /// <summary>The served payloads of this compilation, except the day-dependent calendar.</summary>
     public GameCatalogServedViews ToServedViews() => new(
             CharacterViews,

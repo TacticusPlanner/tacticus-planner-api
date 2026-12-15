@@ -236,7 +236,8 @@ public static class GameCatalogCompiler
             unlockShardCosts,
             linearHeroEvents,
             LoadDatamine<List<JsonElement>>(GameCatalogDenormalizer.DatamineBattlePassPath),
-            tieredProgressRewards));
+            tieredProgressRewards),
+            out var offerUnknownRewardTypes);
 
         // Served dataset hashes are computed over the canonical JSON of each denormalized payload; the payload
         // types are recorded on the way for the schema hash.
@@ -355,7 +356,10 @@ public static class GameCatalogCompiler
             guildWarViews,
             survivalEventViews,
             battleBoardViews,
-            offerViews);
+            offerViews)
+        {
+            OfferUnknownRewardTypes = offerUnknownRewardTypes,
+        };
 
         var errors = GameCatalogValidator.Validate(snapshot);
         if (errors.Count > 0)
