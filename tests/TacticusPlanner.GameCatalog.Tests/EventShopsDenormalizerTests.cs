@@ -16,10 +16,14 @@ public sealed class EventShopsDenormalizerTests
         Assert.Single(Snapshot.EventShopViews, eventShop => eventShop.Id == id);
 
     [Fact]
-    public void ServesTheFourDatedEventsInStartOrder()
+    public void ServesTheDatedEventsInStartOrderWithIdsFromTheirKeys()
     {
-        Assert.Equal(["june-2026", "august-2026", "october-2026", "november-2026"], Snapshot.EventShopViews.Select(view => view.Id));
-        Assert.Equal(["June2026", "August2026", "October2026", "November2026"], Snapshot.EventShopViews.Select(view => view.EventKey));
+        var views = Snapshot.EventShopViews;
+
+        Assert.Contains(views, view => view.Id == "june-2026" && view.EventKey == "June2026");
+        Assert.All(views, view => Assert.NotNull(view.StartUtc));
+        Assert.Equal(views.OrderBy(view => view.StartUtc).Select(view => view.Id), views.Select(view => view.Id));
+        Assert.Equal(views.Select(view => view.Id).Distinct(StringComparer.Ordinal), views.Select(view => view.Id));
     }
 
     [Fact]

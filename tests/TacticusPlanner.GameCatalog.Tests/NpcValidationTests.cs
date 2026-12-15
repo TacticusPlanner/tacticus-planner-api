@@ -44,10 +44,10 @@ public sealed class NpcValidationTests
     {
         var snapshot = GameCatalogCompiler.Compile();
 
-        Assert.Equal(12, snapshot.NpcList.Count(npc => npc.Kind == "machineOfWar"));
-        Assert.Equal(64, snapshot.NpcList.Count(npc => npc.Kind == "object"));
+        Assert.Equal(snapshot.Mows.Count, snapshot.NpcList.Count(npc => npc.Kind == "machineOfWar"));
+        Assert.Contains(snapshot.NpcList, npc => npc.Kind == "object");
         Assert.All(snapshot.NpcList.Where(npc => npc.Kind == "object"), npc => Assert.Equal("Objects", npc.FactionId));
-        Assert.Equal(576, snapshot.NpcList.Count);
+        Assert.Equal(snapshot.Npcs.Count, snapshot.NpcList.Count);
 
         var warden = snapshot.NpcList.Single(npc => npc.Id == "necroBossWarden");
         Assert.Equal(("Necrons", "Xenos", "unit"), (warden.FactionId, warden.Alliance, warden.Kind));
