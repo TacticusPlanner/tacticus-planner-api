@@ -66,7 +66,8 @@ public sealed record GameCatalogOffer(
 /// One reward of an offer: <see cref="Type"/> as the game names it, its amount range, its Blackstone price per unit
 /// (<see cref="Bs"/>, null when unpriced) and the <see cref="Basis"/> of that price. <see cref="Via"/> names the bonus
 /// reward this one was expanded from (<c>lhe_bundle_bonus</c>, <c>battlePassPremium</c>,
-/// <c>battlePassExtraPremium</c>), else null.
+/// <c>battlePassExtraPremium</c>), else null. <see cref="Icon"/> is the game's icon for a reward that is a drop table
+/// (its <c>icon</c> in <c>loot/dropTables.json</c>, a sprite under the datamine's <c>droptables/</c>), else null.
 /// </summary>
 public sealed record GameCatalogOfferReward(
     string Type,
@@ -74,4 +75,5 @@ public sealed record GameCatalogOfferReward(
     int Max,
     double? Bs,
     string Basis,
-    string? Via);
+    string? Via,
+    string? Icon);
