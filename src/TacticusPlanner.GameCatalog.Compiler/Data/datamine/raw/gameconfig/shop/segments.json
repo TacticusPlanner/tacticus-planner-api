@@ -28,12 +28,24 @@
       {
         "conditions": {
           "needsAssetBundlesDownloaded": true,
-          "minPowerLevel": 30
+          "minPowerLevel": 30,
+          "maxPowerLevel": 49
         },
         "products": [
           "product_chest_silver",
           "product_chest_gold",
           "product_chest_diamond"
+        ]
+      },
+      {
+        "conditions": {
+          "needsAssetBundlesDownloaded": true,
+          "minPowerLevel": 50
+        },
+        "products": [
+          "product_chest_gold",
+          "product_chest_diamond",
+          "product_chest_mythic"
         ]
       }
     ]
@@ -156,7 +168,7 @@
     ]
   },
   {
-    "segmentId": "heroReleaseEvent",
+    "segmentId": "heroReleaseEvent1",
     "productSets": [
       {
         "conditions": {
@@ -164,34 +176,95 @@
           "minPowerLevel": 6
         },
         "products": [
-          "product_hre_progress_chest_01",
-          "product_hre_progress_chest_02",
-          "product_hre_progress_chest_03",
-          "product_hre_progress_chest_04",
-          "product_hre_progress_chest_05",
-          "product_hre_progress_chest_06",
-          "product_hre_progress_chest_07",
-          "product_hre_progress_chest_08",
-          "product_hre_progress_chest_09",
-          "product_hre_progress_chest_10",
-          "product_hre_progress_chest_11",
-          "product_hre_progress_chest_12",
-          "product_hre_progress_chest_13",
-          "product_hre_progress_chest_14",
-          "product_hre_progress_chest_15",
-          "product_hre_progress_chest_16",
-          "product_hre_progress_chest_17",
-          "product_hre_progress_chest_18",
-          "product_hre_progress_chest_19",
-          "product_hre_progress_chest_20",
-          "product_hre_progress_chest_21",
-          "product_hre_progress_chest_22",
-          "product_hre_progress_chest_23",
-          "product_hre_progress_chest_24",
-          "product_hre_progress_chest_25",
-          "product_hre_progress_chest_26",
-          "product_hre_progress_chest_27",
-          "product_hre_progress_chest_28"
+          "product_hre_progress_chest_1_01",
+          "product_hre_progress_chest_1_02",
+          "product_hre_progress_chest_1_03",
+          "product_hre_progress_chest_1_04",
+          "product_hre_progress_chest_1_05",
+          "product_hre_progress_chest_1_06",
+          "product_hre_progress_chest_1_07",
+          "product_hre_progress_chest_1_08",
+          "product_hre_progress_chest_1_09",
+          "product_hre_progress_chest_1_10",
+          "product_hre_progress_chest_1_11",
+          "product_hre_progress_chest_1_12",
+          "product_hre_progress_chest_1_13",
+          "product_hre_progress_chest_1_14",
+          "product_hre_progress_chest_1_15",
+          "product_hre_progress_chest_1_16",
+          "product_hre_progress_chest_1_17",
+          "product_hre_progress_chest_1_18",
+          "product_hre_progress_chest_1_19",
+          "product_hre_progress_chest_1_20",
+          "product_hre_progress_chest_1_21",
+          "product_hre_progress_chest_1_22",
+          "product_hre_progress_chest_1_23",
+          "product_hre_progress_chest_1_24",
+          "product_hre_progress_chest_1_25",
+          "product_hre_progress_chest_1_26",
+          "product_hre_progress_chest_1_27",
+          "product_hre_progress_chest_1_28",
+          "product_hre_progress_chest_1_29",
+          "product_hre_progress_chest_1_30",
+          "product_hre_progress_chest_1_31",
+          "product_hre_progress_chest_1_32",
+          "product_hre_progress_chest_1_33",
+          "product_hre_progress_chest_1_34",
+          "product_hre_progress_chest_1_35",
+          "product_hre_progress_chest_1_36",
+          "product_hre_progress_chest_1_37",
+          "product_hre_progress_chest_1_38"
+        ]
+      }
+    ]
+  },
+  {
+    "segmentId": "heroReleaseEvent2",
+    "productSets": [
+      {
+        "conditions": {
+          "needsAssetBundlesDownloaded": true,
+          "minPowerLevel": 6
+        },
+        "products": [
+          "product_hre_progress_chest_2_01",
+          "product_hre_progress_chest_2_02",
+          "product_hre_progress_chest_2_03",
+          "product_hre_progress_chest_2_04",
+          "product_hre_progress_chest_2_05",
+          "product_hre_progress_chest_2_06",
+          "product_hre_progress_chest_2_07",
+          "product_hre_progress_chest_2_08",
+          "product_hre_progress_chest_2_09",
+          "product_hre_progress_chest_2_10",
+          "product_hre_progress_chest_2_11",
+          "product_hre_progress_chest_2_12",
+          "product_hre_progress_chest_2_13",
+          "product_hre_progress_chest_2_14",
+          "product_hre_progress_chest_2_15",
+          "product_hre_progress_chest_2_16",
+          "product_hre_progress_chest_2_17",
+          "product_hre_progress_chest_2_18",
+          "product_hre_progress_chest_2_19",
+          "product_hre_progress_chest_2_20",
+          "product_hre_progress_chest_2_21",
+          "product_hre_progress_chest_2_22",
+          "product_hre_progress_chest_2_23",
+          "product_hre_progress_chest_2_24",
+          "product_hre_progress_chest_2_25",
+          "product_hre_progress_chest_2_26",
+          "product_hre_progress_chest_2_27",
+          "product_hre_progress_chest_2_28",
+          "product_hre_progress_chest_2_29",
+          "product_hre_progress_chest_2_30",
+          "product_hre_progress_chest_2_31",
+          "product_hre_progress_chest_2_32",
+          "product_hre_progress_chest_2_33",
+          "product_hre_progress_chest_2_34",
+          "product_hre_progress_chest_2_35",
+          "product_hre_progress_chest_2_36",
+          "product_hre_progress_chest_2_37",
+          "product_hre_progress_chest_2_38"
         ]
       }
     ]
@@ -1021,54 +1094,6 @@
           "product_seasonal_event_december_2026_progress_chest_33",
           "product_seasonal_event_december_2026_progress_chest_34",
           "product_seasonal_event_december_2026_progress_chest_35"
-        ]
-      }
-    ]
-  },
-  {
-    "segmentId": "seasonalEventCrescendoA",
-    "productSets": [
-      {
-        "conditions": {
-          "needsAssetBundlesDownloaded": true,
-          "minPowerLevel": 6
-        },
-        "products": [
-          "product_crescendo_event_a_progress_chest_01",
-          "product_crescendo_event_a_progress_chest_02",
-          "product_crescendo_event_a_progress_chest_03",
-          "product_crescendo_event_a_progress_chest_04",
-          "product_crescendo_event_a_progress_chest_05",
-          "product_crescendo_event_a_progress_chest_06",
-          "product_crescendo_event_a_progress_chest_07",
-          "product_crescendo_event_a_progress_chest_08",
-          "product_crescendo_event_a_progress_chest_09",
-          "product_crescendo_event_a_progress_chest_10",
-          "product_crescendo_event_a_progress_chest_11",
-          "product_crescendo_event_a_progress_chest_12",
-          "product_crescendo_event_a_progress_chest_13",
-          "product_crescendo_event_a_progress_chest_14",
-          "product_crescendo_event_a_progress_chest_15",
-          "product_crescendo_event_a_progress_chest_16",
-          "product_crescendo_event_a_progress_chest_17",
-          "product_crescendo_event_a_progress_chest_18",
-          "product_crescendo_event_a_progress_chest_19",
-          "product_crescendo_event_a_progress_chest_20",
-          "product_crescendo_event_a_progress_chest_21",
-          "product_crescendo_event_a_progress_chest_22",
-          "product_crescendo_event_a_progress_chest_23",
-          "product_crescendo_event_a_progress_chest_24",
-          "product_crescendo_event_a_progress_chest_25",
-          "product_crescendo_event_a_progress_chest_26",
-          "product_crescendo_event_a_progress_chest_27",
-          "product_crescendo_event_a_progress_chest_28",
-          "product_crescendo_event_a_progress_chest_29",
-          "product_crescendo_event_a_progress_chest_30",
-          "product_crescendo_event_a_progress_chest_31",
-          "product_crescendo_event_a_progress_chest_32",
-          "product_crescendo_event_a_progress_chest_33",
-          "product_crescendo_event_a_progress_chest_34",
-          "product_crescendo_event_a_progress_chest_35"
         ]
       }
     ]

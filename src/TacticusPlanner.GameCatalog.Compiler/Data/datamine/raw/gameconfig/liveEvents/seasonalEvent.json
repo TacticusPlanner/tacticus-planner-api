@@ -545,6 +545,26 @@
         {
           "base": 889,
           "multiplier": 10
+        },
+        {
+          "base": 889,
+          "multiplier": 5
+        },
+        {
+          "base": 889,
+          "multiplier": 5
+        },
+        {
+          "base": 500,
+          "multiplier": 5
+        },
+        {
+          "base": 500,
+          "multiplier": 5
+        },
+        {
+          "base": 500,
+          "multiplier": 5
         }
       ]
     },
@@ -908,6 +928,26 @@
         {
           "base": 889,
           "multiplier": 10
+        },
+        {
+          "base": 889,
+          "multiplier": 5
+        },
+        {
+          "base": 889,
+          "multiplier": 5
+        },
+        {
+          "base": 500,
+          "multiplier": 5
+        },
+        {
+          "base": 500,
+          "multiplier": 5
+        },
+        {
+          "base": 500,
+          "multiplier": 5
         }
       ]
     },
@@ -1445,551 +1485,6 @@
     "promotedRewardLocaKey": "UI/SeasonalEventScreen_Reward_info_Shop",
     "promotedRewardRequiresAllChestClaimed": false,
     "convertSECurrencyIntoGoldAtEventEnd": true
-  },
-  {
-    "eventType": "seasonalEvent",
-    "eventName": "season_crescendo_a_event",
-    "subtitleLocaKey": "",
-    "titleLocaKey": "",
-    "trackingAdditionalData": "{\"survivalFeaturedHeroId\":\"astraDreir\"}",
-    "previewTitleLocaKey": "",
-    "visualId": "seasonalevent_crescendo_01",
-    "offerId": "",
-    "shortDescriptionLocaKey": "",
-    "longDescriptionLocaKey": "",
-    "removalDelayAfterPurchase": "",
-    "previewSubtitleLocaKey": "",
-    "rewardProgressId": "seasonal_event_crescendo_a",
-    "eventPointId": "xp_seasonalCrescendo",
-    "initialOfferIds": [
-      "offer_seasonal_event_crescendo_01_pass",
-      "offer_seasonal_event_crescendo_01_playmore"
-    ],
-    "chestId": "gold",
-    "shopSegmentId": "seasonalEventCrescendoA",
-    "shopMainPlacement": "seasonal_event_shop_main_crescendo",
-    "offerPlacement": "seasonalSpecialOfferShopCrescendo",
-    "resourceId": "seasonalEventCurrencyCrescendo",
-    "theme": "crescendo_01",
-    "maxPoints": 5450,
-    "tutorialId": "tut_seasonal_event_meta_crescendo_01",
-    "tradeInResourceAmountPerSeasonalCurrency": 150,
-    "tradeInResourceAmountPerPoint": 250,
-    "maxPayouts": {
-      "points": {
-        "freeMissions": 2020,
-        "premiumMissions": 1000,
-        "survivalFree": 2025,
-        "survivalPremium": 405
-      },
-      "ec": {
-        "milestones": 2120,
-        "freeOffers": 40,
-        "premiumOffers": 1893,
-        "leaderboardDailyPayouts": 350,
-        "leaderboardFinalPayout": 400,
-        "syncPvp": 0,
-        "homeScreenEvents": {
-          "defeat_waves_2": 130
-        },
-        "maxLeaderboardPosition": 2500
-      }
-    },
-    "questGroups": [
-      {
-        "groupName": "seasonal_daily",
-        "category": "daily"
-      },
-      {
-        "groupName": "seasonal_seasonal",
-        "category": "seasonal"
-      },
-      {
-        "groupName": "seasonal_seasonal_premium",
-        "category": "seasonal"
-      }
-    ],
-    "endRewardTitle": "SeasonalEvent_UnclaimedRewards_Title",
-    "endRewardBody": "SeasonalEvent_UnclaimedRewards_Body",
-    "endRewardSender": "Sender_Tacticus",
-    "dailyRewardTitle": "SeasonalEvent_DailyRewards_Title",
-    "dailyRewardBody": "SeasonalEvent_DailyRewards_Body",
-    "dailyRewardSender": "SeasonalEvent_DailyRewards_Sender",
-    "ohSoCloseOffer": {
-      "lockType": "season_crescendo_a_event",
-      "rewardCurrency": "seasonalEventCurrencyCrescendo",
-      "costPerEventCrate": [
-        {
-          "base": 35,
-          "multiplier": 2
-        },
-        {
-          "base": 35,
-          "multiplier": 2
-        },
-        {
-          "base": 35,
-          "multiplier": 2
-        },
-        {
-          "base": 37,
-          "multiplier": 2
-        },
-        {
-          "base": 37,
-          "multiplier": 2
-        },
-        {
-          "base": 37,
-          "multiplier": 2
-        },
-        {
-          "base": 42,
-          "multiplier": 2
-        },
-        {
-          "base": 42,
-          "multiplier": 2
-        },
-        {
-          "base": 43,
-          "multiplier": 2
-        },
-        {
-          "base": 47,
-          "multiplier": 2
-        },
-        {
-          "base": 48,
-          "multiplier": 2
-        },
-        {
-          "base": 50,
-          "multiplier": 2
-        },
-        {
-          "base": 58,
-          "multiplier": 2
-        },
-        {
-          "base": 62,
-          "multiplier": 2
-        },
-        {
-          "base": 65,
-          "multiplier": 2
-        },
-        {
-          "base": 75,
-          "multiplier": 2
-        },
-        {
-          "base": 80,
-          "multiplier": 3
-        },
-        {
-          "base": 83,
-          "multiplier": 3
-        },
-        {
-          "base": 125,
-          "multiplier": 5
-        },
-        {
-          "base": 140,
-          "multiplier": 5
-        },
-        {
-          "base": 165,
-          "multiplier": 5
-        },
-        {
-          "base": 175,
-          "multiplier": 5
-        },
-        {
-          "base": 195,
-          "multiplier": 5
-        },
-        {
-          "base": 215,
-          "multiplier": 5
-        },
-        {
-          "base": 295,
-          "multiplier": 5
-        },
-        {
-          "base": 335,
-          "multiplier": 5
-        },
-        {
-          "base": 339,
-          "multiplier": 10
-        },
-        {
-          "base": 489,
-          "multiplier": 10
-        },
-        {
-          "base": 589,
-          "multiplier": 10
-        },
-        {
-          "base": 889,
-          "multiplier": 10
-        },
-        {
-          "base": 1500,
-          "multiplier": 5
-        },
-        {
-          "base": 1500,
-          "multiplier": 5
-        },
-        {
-          "base": 1500,
-          "multiplier": 5
-        },
-        {
-          "base": 1500,
-          "multiplier": 5
-        },
-        {
-          "base": 1500,
-          "multiplier": 5
-        }
-      ]
-    },
-    "includesSurvival": true,
-    "survival": {
-      "featuredHeroId": "astraDreir",
-      "maxStamina": 5,
-      "staminaRegenerationTime": 43201,
-      "staminaRegenerationAmount": 1,
-      "staminaGrantTokensOnStartPolicy": "None",
-      "startStamina": 2,
-      "battleSetId": "survival_crescendo_01",
-      "pctOfMaxScoreToShowIfNoHighScore": 18,
-      "scorePerTurnSkipped": 400,
-      "scorePerKill": {
-        "blackNpc3TraitorGuardsman:6": 8,
-        "blackNpc1Bloodletter:6": 12,
-        "blackNpc3TraitorGuardsman:9": 40,
-        "blackNpc1Bloodletter:7": 61,
-        "blackNpc3TraitorGuardsman:7": 30,
-        "thousNpc1PinkHorror:7": 87,
-        "deathNpc1Poxwalker:12": 121,
-        "deathNpc2PlagueMarine:10": 181,
-        "deathNpc3Nurglings:10": 60,
-        "blackNpc2Terminator:13": 200,
-        "blackNpc1Bloodletter:13": 100,
-        "blackNpc3TraitorGuardsman:13": 67,
-        "thousNpc2Screamer:16": 116,
-        "thousNpc1PinkHorror:16": 232,
-        "deathNpcPutrifier:12": 170,
-        "deathNpc2PlagueMarine:17": 255,
-        "deathNpc3Nurglings:17": 85,
-        "blackBossTerminator:5": 388,
-        "blackNpc1Bloodletter:21": 180,
-        "blackNpc3TraitorGuardsman:25": 129,
-        "thousNpc2Screamer:21": 141,
-        "thousNpcInfernalMaster:13": 282,
-        "thousNpc3RubricMarine:21": 422,
-        "blackNpc3TraitorGuardsman:24": 212,
-        "blackNpc4Havoc:24": 380,
-        "deathNpc3Nurglings:24": 184,
-        "deathNpc2PlagueMarine:24": 368,
-        "deathNpcBlightlord:14": 553,
-        "deathNpcRotbone:14": 553,
-        "thousNpc1PinkHorror:28": 300,
-        "thousNpcAhriman:16": 800,
-        "thousNpcSekhetar:16": 800,
-        "blackNpc1Bloodletter:33": 330,
-        "blackNpc4Havoc:33": 480,
-        "blackNpc3TraitorGuardsman:33": 312,
-        "thousNpc2Screamer:35": 225,
-        "thousNpcTerminator:17": 675,
-        "thousNpc3RubricMarine:35": 675,
-        "deathNpc1Poxwalker:38": 190,
-        "deathNpcBlightbringer:17": 760,
-        "deathNpc2PlagueMarine:38": 570,
-        "deathNpcTyphus:17": 760,
-        "blackNpc1Bloodletter:40": 400,
-        "blackNpcHaarken:18": 870,
-        "blackNpcAbaddon:18": 1087,
-        "blackNpc3TraitorGuardsman:40": 350,
-        "blackNpcObliterator:18": 870,
-        "blackNpc2Terminator:43": 435,
-        "thousNpc1PinkHorror:42": 581,
-        "thousNpcInfernalMaster:18": 1455,
-        "thousNpc3RubricMarine:42": 873,
-        "thousNpcTzaangor:18": 1164,
-        "thousNpcSorcerer:18": 1455,
-        "deathNpc3Nurglings:45": 603,
-        "deathBossBlightlordSurv:1": 1809,
-        "deathBossPutrifierSurv:1": 1809,
-        "deathBossBlightbringerSurv:1": 1809,
-        "deathNpc2PlagueMarine:45": 1206,
-        "deathBossTyphusSurv:2": 1809,
-        "deathBossRotboneSurv:1": 1809,
-        "deathNpc2PlagueMarineSurv:3": 2000,
-        "thousNpc3RubricMarineSurv:3": 2000,
-        "blackNpc4HavocSurv:3": 2000
-      },
-      "rarityCapMilestones": {
-        "Uncommon": "xp_seasonalCrescendo:45",
-        "Rare": "xp_seasonalCrescendo:25",
-        "Epic": "xp_seasonalCrescendo:25",
-        "Legendary": "xp_seasonalCrescendo:25",
-        "Mythic": "xp_seasonalCrescendo:15"
-      },
-      "ironMedalReward": "xp_crusadePoints:25",
-      "bronzeMedalReward": "xp_crusadePoints:50",
-      "silverMedalReward": "xp_crusadePoints:75",
-      "goldMedalReward": "xp_crusadePoints:100",
-      "platinumMedalReward": "xp_crusadePoints:125",
-      "diamondMedalReward": "xp_crusadePoints:150",
-      "adamantineMedalReward": "xp_crusadePoints:200",
-      "ironMedalWave": 1,
-      "bronzeMedalWave": 3,
-      "silverMedalWave": 6,
-      "goldMedalWave": 9,
-      "platinumMedalWave": 11,
-      "diamondMedalWave": 13,
-      "adamantineMedalWave": 16,
-      "statBoostPct": 7,
-      "statBoostAffectedStats": [
-        "hp",
-        "dmg"
-      ],
-      "battleTutorialId": "tut_seasonal_event_1st_crescendo_battle",
-      "postBattleTutorialId": "tut_seasonal_event_meta_post_battle_survival",
-      "persistentRarityUps": {
-        "Uncommon": 3,
-        "Rare": 6,
-        "Epic": 9
-      },
-      "avatarId": "astraDreir",
-      "isMachinesOfWarAllowedInBattle": false,
-      "useLastStand": false,
-      "modifiers": [
-        {
-          "type": "battleGlobalActiveAbility",
-          "abilities": [
-            {
-              "abilityId": "Player_SummonSpawn:astraSmnGuardsman",
-              "abilityLevel": 8,
-              "rarityCap": "Common",
-              "usageCosts": [
-                "crusadeNpc:1",
-                "crusadeNpc:2",
-                "crusadeNpc:3",
-                "crusadeNpc:4",
-                "crusadeNpc:5",
-                "crusadeNpc:6",
-                "crusadeNpc:7",
-                "crusadeNpc:8",
-                "crusadeNpc:9",
-                "crusadeNpc:10",
-                "crusadeNpc:11",
-                "crusadeNpc:12",
-                "crusadeNpc:13",
-                "crusadeNpc:14",
-                "crusadeNpc:15",
-                "crusadeNpc:16",
-                "crusadeNpc:17",
-                "crusadeNpc:18",
-                "crusadeNpc:19",
-                "crusadeNpc:20"
-              ]
-            },
-            {
-              "abilityId": "Player_SummonSpawn:astraSmnGuardsman",
-              "abilityLevel": 17,
-              "rarityCap": "Uncommon",
-              "usageCosts": [
-                "crusadeNpc:1",
-                "crusadeNpc:2",
-                "crusadeNpc:3",
-                "crusadeNpc:4",
-                "crusadeNpc:5",
-                "crusadeNpc:6",
-                "crusadeNpc:7",
-                "crusadeNpc:8",
-                "crusadeNpc:9",
-                "crusadeNpc:10",
-                "crusadeNpc:11",
-                "crusadeNpc:12",
-                "crusadeNpc:13",
-                "crusadeNpc:14",
-                "crusadeNpc:15",
-                "crusadeNpc:16",
-                "crusadeNpc:17",
-                "crusadeNpc:18",
-                "crusadeNpc:19",
-                "crusadeNpc:20"
-              ]
-            },
-            {
-              "abilityId": "Player_SummonSpawn:astraSmnGuardsman",
-              "abilityLevel": 26,
-              "rarityCap": "Rare",
-              "usageCosts": [
-                "crusadeNpc:1",
-                "crusadeNpc:2",
-                "crusadeNpc:3",
-                "crusadeNpc:4",
-                "crusadeNpc:5",
-                "crusadeNpc:6",
-                "crusadeNpc:7",
-                "crusadeNpc:8",
-                "crusadeNpc:9",
-                "crusadeNpc:10",
-                "crusadeNpc:11",
-                "crusadeNpc:12",
-                "crusadeNpc:13",
-                "crusadeNpc:14",
-                "crusadeNpc:15",
-                "crusadeNpc:16",
-                "crusadeNpc:17",
-                "crusadeNpc:18",
-                "crusadeNpc:19",
-                "crusadeNpc:20"
-              ]
-            },
-            {
-              "abilityId": "Player_SummonSpawn:astraSmnGuardsman",
-              "abilityLevel": 35,
-              "rarityCap": "Epic",
-              "usageCosts": [
-                "crusadeNpc:1",
-                "crusadeNpc:2",
-                "crusadeNpc:3",
-                "crusadeNpc:4",
-                "crusadeNpc:5",
-                "crusadeNpc:6",
-                "crusadeNpc:7",
-                "crusadeNpc:8",
-                "crusadeNpc:9",
-                "crusadeNpc:10",
-                "crusadeNpc:11",
-                "crusadeNpc:12",
-                "crusadeNpc:13",
-                "crusadeNpc:14",
-                "crusadeNpc:15",
-                "crusadeNpc:16",
-                "crusadeNpc:17",
-                "crusadeNpc:18",
-                "crusadeNpc:19",
-                "crusadeNpc:20"
-              ]
-            },
-            {
-              "abilityId": "Player_SummonSpawn:astraSmnGuardsman",
-              "abilityLevel": 50,
-              "rarityCap": "Legendary",
-              "usageCosts": [
-                "crusadeNpc:1",
-                "crusadeNpc:2",
-                "crusadeNpc:3",
-                "crusadeNpc:4",
-                "crusadeNpc:5",
-                "crusadeNpc:6",
-                "crusadeNpc:7",
-                "crusadeNpc:8",
-                "crusadeNpc:9",
-                "crusadeNpc:10",
-                "crusadeNpc:11",
-                "crusadeNpc:12",
-                "crusadeNpc:13",
-                "crusadeNpc:14",
-                "crusadeNpc:15",
-                "crusadeNpc:16",
-                "crusadeNpc:17",
-                "crusadeNpc:18",
-                "crusadeNpc:19",
-                "crusadeNpc:20"
-              ]
-            },
-            {
-              "abilityId": "Player_SummonSpawn:astraSmnGuardsman",
-              "abilityLevel": 65,
-              "rarityCap": "Mythic",
-              "usageCosts": [
-                "crusadeNpc:1",
-                "crusadeNpc:2",
-                "crusadeNpc:3",
-                "crusadeNpc:4",
-                "crusadeNpc:5",
-                "crusadeNpc:6",
-                "crusadeNpc:7",
-                "crusadeNpc:8",
-                "crusadeNpc:9",
-                "crusadeNpc:10",
-                "crusadeNpc:11",
-                "crusadeNpc:12",
-                "crusadeNpc:13",
-                "crusadeNpc:14",
-                "crusadeNpc:15",
-                "crusadeNpc:16",
-                "crusadeNpc:17",
-                "crusadeNpc:18",
-                "crusadeNpc:19",
-                "crusadeNpc:20"
-              ]
-            }
-          ],
-          "gameModeRestrictions": {
-            "allowed": [
-              "Survival"
-            ]
-          }
-        }
-      ],
-      "scoreConversionFactor": 1.7,
-      "featuredHeroStatOverrides": {
-        "Common": {
-          "critChance": 20,
-          "critDmg": 50,
-          "blockChance": 30,
-          "blockDmg": 34
-        },
-        "Uncommon": {
-          "critChance": 30,
-          "critDmg": 95,
-          "blockChance": 35,
-          "blockDmg": 74
-        },
-        "Rare": {
-          "critChance": 38,
-          "critDmg": 252,
-          "blockChance": 35,
-          "blockDmg": 185
-        },
-        "Epic": {
-          "critChance": 39,
-          "critDmg": 811,
-          "blockChance": 35,
-          "blockDmg": 604
-        },
-        "Legendary": {
-          "critChance": 40,
-          "critDmg": 1356,
-          "blockChance": 35,
-          "blockDmg": 1024
-        },
-        "Mythic": {
-          "critChance": 41,
-          "critDmg": 2082,
-          "blockChance": 30,
-          "blockDmg": 1828
-        }
-      }
-    },
-    "avatarFrameIdRewardedByOffer": "avatarFrame_frameMay2026",
-    "avatarIdRewardedByOffer": "may_2026_01",
-    "isCrescendoEvent": true
   },
   {
     "eventType": "seasonalEvent",
@@ -2558,7 +2053,7 @@
     "resourceId": "seasonalEventCurrencyOctober2026",
     "theme": "october_2026",
     "promotedUnitId": "astraYarrick",
-    "maxPoints": 4500,
+    "maxPoints": 3300,
     "tutorialId": "tut_seasonal_event_meta_october_2026",
     "tradeInResourceAmountPerSeasonalCurrency": 500,
     "tradeInResourceAmountPerPoint": 250,
@@ -2566,7 +2061,7 @@
       "points": {
         "freeMissions": 2400,
         "premiumMissions": 900,
-        "battlePass": 1200
+        "battlePass": 0
       },
       "ec": {
         "milestones": 450,
@@ -2632,7 +2127,7 @@
     "offerPlacement": "seasonalSpecialOfferShop",
     "resourceId": "seasonalEventCurrencyNovember2026",
     "theme": "november_2026",
-    "maxPoints": 4500,
+    "maxPoints": 3300,
     "tutorialId": "tut_seasonal_event_meta_november_2026",
     "tradeInResourceAmountPerSeasonalCurrency": 500,
     "tradeInResourceAmountPerPoint": 250,
@@ -2640,7 +2135,7 @@
       "points": {
         "freeMissions": 2400,
         "premiumMissions": 900,
-        "battlePass": 1200
+        "battlePass": 0
       },
       "ec": {
         "milestones": 450,
@@ -2680,6 +2175,156 @@
     "merchantProgressRewardId": "se_progress_chests_november_2026",
     "shopTabLocaKey": "SeasonalEvents/eventShop_november_2026_Name",
     "promotedRewardId": "playerProfileTheme_november_2026",
+    "promotedRewardLocaKey": "UI/SeasonalEventScreen_Reward_info_Shop",
+    "promotedRewardRequiresAllChestClaimed": false,
+    "convertSECurrencyIntoGoldAtEventEnd": true
+  },
+  {
+    "eventType": "seasonalEvent",
+    "eventName": "season_holidays_2026_week1_event",
+    "subtitleLocaKey": "SeasonalEvents/name_subtitle_holidays_2026_week1",
+    "titleLocaKey": "",
+    "previewTitleLocaKey": "",
+    "visualId": "seasonalevent_holidays_2026",
+    "offerId": "",
+    "shortDescriptionLocaKey": "",
+    "longDescriptionLocaKey": "",
+    "removalDelayAfterPurchase": "",
+    "previewSubtitleLocaKey": "",
+    "rewardProgressId": "se_milestones_holidays_2026_week1",
+    "eventPointId": "xp_seasonal",
+    "initialOfferIds": [
+      "offer_seasonal_event_holidays_2026_pass"
+    ],
+    "chestId": "diamond",
+    "shopMainPlacement": "seasonal_event_shop_main",
+    "offerPlacement": "seasonalSpecialOfferShop",
+    "resourceId": "seasonalEventCurrencyHolidays2026",
+    "theme": "holidays_2026",
+    "maxPoints": 4500,
+    "tutorialId": "tut_seasonal_event_meta_holidays_2026_week1",
+    "tradeInResourceAmountPerSeasonalCurrency": 500,
+    "tradeInResourceAmountPerPoint": 250,
+    "maxPayouts": {
+      "points": {
+        "freeMissions": 2400,
+        "premiumMissions": 900,
+        "battlePass": 1200
+      },
+      "ec": {
+        "milestones": 450,
+        "freeOffers": 60,
+        "premiumOffers": 3856,
+        "leaderboardDailyPayouts": 0,
+        "leaderboardFinalPayout": 0,
+        "linearHeroEvent": 0,
+        "homeScreenEvents": {
+          "da_red_gobbo": 290
+        }
+      }
+    },
+    "questGroups": [
+      {
+        "groupName": "seasonal_daily",
+        "category": "daily"
+      },
+      {
+        "groupName": "seasonal_seasonal",
+        "category": "seasonal"
+      },
+      {
+        "groupName": "seasonal_seasonal_premium",
+        "category": "seasonal"
+      }
+    ],
+    "endRewardTitle": "SeasonalEvent_UnclaimedRewards_Title",
+    "endRewardBody": "SeasonalEvent_UnclaimedRewards_Body",
+    "endRewardSender": "Sender_Tacticus",
+    "dailyRewardTitle": "SeasonalEvent_DailyRewards_Title",
+    "dailyRewardBody": "SeasonalEvent_DailyRewards_Body",
+    "dailyRewardSender": "SeasonalEvent_DailyRewards_Sender",
+    "includesSurvival": false,
+    "merchantId": "Holidays2026Week1EventShop",
+    "merchantProgressRewardId": "se_progress_chests_holidays_2026_week1",
+    "shopTabLocaKey": "SeasonalEvents/eventShop_holidays_2026_Name",
+    "promotedRewardId": "seasonalEventCurrencyHolidays2026",
+    "promotedRewardLocaKey": "SeasonalEvents/promotedReward_description_holidays_2026_reward_in_chest",
+    "promotedRewardAmount": 100,
+    "promotedRewardRequiresAllChestClaimed": false,
+    "convertSECurrencyIntoGoldAtEventEnd": false,
+    "eventEndRewardsNoEcConversionTitle": "Inbox/Title_SeasonalEventEndRewards_NoEcConversion_holidays_2026",
+    "eventEndRewardsNoEcConversionBody": "Inbox/Body_SeasonalEventEndRewards_NoEcConversion_holidays_2026",
+    "eventEndRewardsNoEcConversionSender": "Inbox/Sender_SeasonalEventEndRewards_NoEcConversion_holidays_2026"
+  },
+  {
+    "eventType": "seasonalEvent",
+    "eventName": "season_holidays_2026_week2_event",
+    "subtitleLocaKey": "SeasonalEvents/name_subtitle_holidays_2026_week2",
+    "titleLocaKey": "",
+    "previewTitleLocaKey": "",
+    "visualId": "seasonalevent_holidays_2026",
+    "offerId": "",
+    "shortDescriptionLocaKey": "",
+    "longDescriptionLocaKey": "",
+    "removalDelayAfterPurchase": "",
+    "previewSubtitleLocaKey": "",
+    "rewardProgressId": "se_milestones_holidays_2026_week2",
+    "eventPointId": "xp_seasonal",
+    "initialOfferIds": [
+      "offer_seasonal_event_holidays_2026_pass"
+    ],
+    "chestId": "diamond",
+    "shopMainPlacement": "seasonal_event_shop_main",
+    "offerPlacement": "seasonalSpecialOfferShop",
+    "resourceId": "seasonalEventCurrencyHolidays2026",
+    "theme": "holidays_2026",
+    "maxPoints": 4500,
+    "tutorialId": "tut_seasonal_event_meta_holidays_2026_week2",
+    "tradeInResourceAmountPerSeasonalCurrency": 500,
+    "tradeInResourceAmountPerPoint": 250,
+    "maxPayouts": {
+      "points": {
+        "freeMissions": 2400,
+        "premiumMissions": 900,
+        "battlePass": 1200
+      },
+      "ec": {
+        "milestones": 450,
+        "freeOffers": 60,
+        "premiumOffers": 3856,
+        "leaderboardDailyPayouts": 0,
+        "leaderboardFinalPayout": 0,
+        "linearHeroEvent": 0,
+        "homeScreenEvents": {
+          "squig_smash": 290
+        }
+      }
+    },
+    "questGroups": [
+      {
+        "groupName": "seasonal_daily",
+        "category": "daily"
+      },
+      {
+        "groupName": "seasonal_seasonal",
+        "category": "seasonal"
+      },
+      {
+        "groupName": "seasonal_seasonal_premium",
+        "category": "seasonal"
+      }
+    ],
+    "endRewardTitle": "SeasonalEvent_UnclaimedRewards_Title",
+    "endRewardBody": "SeasonalEvent_UnclaimedRewards_Body",
+    "endRewardSender": "Sender_Tacticus",
+    "dailyRewardTitle": "SeasonalEvent_DailyRewards_Title",
+    "dailyRewardBody": "SeasonalEvent_DailyRewards_Body",
+    "dailyRewardSender": "SeasonalEvent_DailyRewards_Sender",
+    "includesSurvival": false,
+    "merchantId": "Holidays2026Week2EventShop",
+    "merchantProgressRewardId": "se_progress_chests_holidays_2026_week2",
+    "shopTabLocaKey": "SeasonalEvents/eventShop_holidays_2026_Name",
+    "promotedRewardId": "playerProfileTheme_holidays_2026",
     "promotedRewardLocaKey": "UI/SeasonalEventScreen_Reward_info_Shop",
     "promotedRewardRequiresAllChestClaimed": false,
     "convertSECurrencyIntoGoldAtEventEnd": true

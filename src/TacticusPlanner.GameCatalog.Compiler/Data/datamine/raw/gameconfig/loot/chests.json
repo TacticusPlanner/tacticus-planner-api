@@ -22835,13 +22835,13 @@
       "locaKey": "Chests/ShopMythic",
       "rewards": [
         "gold:15000-16500",
+        "draft_abilityTokensMythic:3",
+        "draft_ascensionOrbsMythic:3",
+        "draft_machinesOfWarTokens:30",
+        "itemAscensionResource_Mythic",
         "xpMythic:2",
         "upgradesMythic",
-        "itemsMythic",
-        "itemAscensionResource_Mythic",
-        "abilityTokenMythic_Imperial:2",
-        "abilityTokenMythic_Xenos:2",
-        "abilityTokenMythic_Chaos:2"
+        "itemsMythic"
       ]
     },
     {
@@ -22849,13 +22849,13 @@
       "locaKey": "Chests/ShopMythic",
       "rewards": [
         "gold:15750-17250",
+        "draft_abilityTokensMythic:3",
+        "draft_ascensionOrbsMythic:3",
+        "draft_machinesOfWarTokens:30",
+        "itemAscensionResource_Mythic",
         "xpMythic:2",
         "upgradesMythic",
-        "itemsMythic",
-        "itemAscensionResource_Mythic",
-        "abilityTokenMythic_Imperial:2",
-        "abilityTokenMythic_Xenos:2",
-        "abilityTokenMythic_Chaos:2"
+        "itemsMythic"
       ]
     },
     {
@@ -22863,13 +22863,13 @@
       "locaKey": "Chests/ShopMythic",
       "rewards": [
         "gold:16500-18000",
+        "draft_abilityTokensMythic:3",
+        "draft_ascensionOrbsMythic:3",
+        "draft_machinesOfWarTokens:30",
+        "itemAscensionResource_Mythic",
         "xpMythic:2",
         "upgradesMythic",
-        "itemsMythic",
-        "itemAscensionResource_Mythic",
-        "abilityTokenMythic_Imperial:2",
-        "abilityTokenMythic_Xenos:2",
-        "abilityTokenMythic_Chaos:2"
+        "itemsMythic"
       ]
     },
     {
@@ -22877,13 +22877,13 @@
       "locaKey": "Chests/ShopMythic",
       "rewards": [
         "gold:17250-18750",
+        "draft_abilityTokensMythic:3",
+        "draft_ascensionOrbsMythic:3",
+        "draft_machinesOfWarTokens:30",
+        "itemAscensionResource_Mythic",
         "xpMythic:2",
         "upgradesMythic",
-        "itemsMythic",
-        "itemAscensionResource_Mythic",
-        "abilityTokenMythic_Imperial:2",
-        "abilityTokenMythic_Xenos:2",
-        "abilityTokenMythic_Chaos:2"
+        "itemsMythic"
       ]
     },
     {
@@ -22891,13 +22891,13 @@
       "locaKey": "Chests/ShopMythic",
       "rewards": [
         "gold:18000-19500",
+        "draft_abilityTokensMythic:3",
+        "draft_ascensionOrbsMythic:3",
+        "draft_machinesOfWarTokens:30",
+        "itemAscensionResource_Mythic",
         "xpMythic:2",
         "upgradesMythic",
-        "itemsMythic",
-        "itemAscensionResource_Mythic",
-        "abilityTokenMythic_Imperial:2",
-        "abilityTokenMythic_Xenos:2",
-        "abilityTokenMythic_Chaos:2"
+        "itemsMythic"
       ]
     },
     {
@@ -22905,13 +22905,13 @@
       "locaKey": "Chests/ShopMythic",
       "rewards": [
         "gold:18750-20250",
+        "draft_abilityTokensMythic:3",
+        "draft_ascensionOrbsMythic:3",
+        "draft_machinesOfWarTokens:30",
+        "itemAscensionResource_Mythic",
         "xpMythic:2",
         "upgradesMythic",
-        "itemsMythic",
-        "itemAscensionResource_Mythic",
-        "abilityTokenMythic_Imperial:2",
-        "abilityTokenMythic_Xenos:2",
-        "abilityTokenMythic_Chaos:2"
+        "itemsMythic"
       ]
     },
     {
@@ -22919,13 +22919,13 @@
       "locaKey": "Chests/ShopMythic",
       "rewards": [
         "gold:19500-21000",
+        "draft_abilityTokensMythic:3",
+        "draft_ascensionOrbsMythic:3",
+        "draft_machinesOfWarTokens:30",
+        "itemAscensionResource_Mythic",
         "xpMythic:2",
         "upgradesMythic",
-        "itemsMythic",
-        "itemAscensionResource_Mythic",
-        "abilityTokenMythic_Imperial:2",
-        "abilityTokenMythic_Xenos:2",
-        "abilityTokenMythic_Chaos:2"
+        "itemsMythic"
       ]
     },
     {
@@ -22933,13 +22933,13 @@
       "locaKey": "Chests/ShopMythic",
       "rewards": [
         "gold:20250-21750",
+        "draft_abilityTokensMythic:3",
+        "draft_ascensionOrbsMythic:3",
+        "draft_machinesOfWarTokens:30",
+        "itemAscensionResource_Mythic",
         "xpMythic:2",
         "upgradesMythic",
-        "itemsMythic",
-        "itemAscensionResource_Mythic",
-        "abilityTokenMythic_Imperial:2",
-        "abilityTokenMythic_Xenos:2",
-        "abilityTokenMythic_Chaos:2"
+        "itemsMythic"
       ]
     },
     {
@@ -22947,13 +22947,13 @@
       "locaKey": "Chests/ShopMythic",
       "rewards": [
         "gold:21000-22500",
+        "draft_abilityTokensMythic:3",
+        "draft_ascensionOrbsMythic:3",
+        "draft_machinesOfWarTokens:30",
+        "itemAscensionResource_Mythic",
         "xpMythic:2",
         "upgradesMythic",
-        "itemsMythic",
-        "itemAscensionResource_Mythic",
-        "abilityTokenMythic_Imperial:2",
-        "abilityTokenMythic_Xenos:2",
-        "abilityTokenMythic_Chaos:2"
+        "itemsMythic"
       ]
     },
     {
@@ -22961,13 +22961,13 @@
       "locaKey": "Chests/ShopMythic",
       "rewards": [
         "gold:21750-23250",
+        "draft_abilityTokensMythic:3",
+        "draft_ascensionOrbsMythic:3",
+        "draft_machinesOfWarTokens:30",
+        "itemAscensionResource_Mythic",
         "xpMythic:2",
         "upgradesMythic",
-        "itemsMythic",
-        "itemAscensionResource_Mythic",
-        "abilityTokenMythic_Imperial:2",
-        "abilityTokenMythic_Xenos:2",
-        "abilityTokenMythic_Chaos:2"
+        "itemsMythic"
       ]
     },
     {
@@ -22975,13 +22975,13 @@
       "locaKey": "Chests/ShopMythic",
       "rewards": [
         "gold:22500-24000",
+        "draft_abilityTokensMythic:3",
+        "draft_ascensionOrbsMythic:3",
+        "draft_machinesOfWarTokens:30",
+        "itemAscensionResource_Mythic",
         "xpMythic:2",
         "upgradesMythic",
-        "itemsMythic",
-        "itemAscensionResource_Mythic",
-        "abilityTokenMythic_Imperial:2",
-        "abilityTokenMythic_Xenos:2",
-        "abilityTokenMythic_Chaos:2"
+        "itemsMythic"
       ]
     },
     {
@@ -22989,13 +22989,13 @@
       "locaKey": "Chests/ShopMythic",
       "rewards": [
         "gold:23250-24750",
+        "draft_abilityTokensMythic:3",
+        "draft_ascensionOrbsMythic:3",
+        "draft_machinesOfWarTokens:30",
+        "itemAscensionResource_Mythic",
         "xpMythic:2",
         "upgradesMythic",
-        "itemsMythic",
-        "itemAscensionResource_Mythic",
-        "abilityTokenMythic_Imperial:2",
-        "abilityTokenMythic_Xenos:2",
-        "abilityTokenMythic_Chaos:2"
+        "itemsMythic"
       ]
     },
     {
@@ -23003,13 +23003,13 @@
       "locaKey": "Chests/ShopMythic",
       "rewards": [
         "gold:24000-25500",
+        "draft_abilityTokensMythic:3",
+        "draft_ascensionOrbsMythic:3",
+        "draft_machinesOfWarTokens:30",
+        "itemAscensionResource_Mythic",
         "xpMythic:2",
         "upgradesMythic",
-        "itemsMythic",
-        "itemAscensionResource_Mythic",
-        "abilityTokenMythic_Imperial:2",
-        "abilityTokenMythic_Xenos:2",
-        "abilityTokenMythic_Chaos:2"
+        "itemsMythic"
       ]
     },
     {
@@ -23017,13 +23017,13 @@
       "locaKey": "Chests/ShopMythic",
       "rewards": [
         "gold:24750-26250",
+        "draft_abilityTokensMythic:3",
+        "draft_ascensionOrbsMythic:3",
+        "draft_machinesOfWarTokens:30",
+        "itemAscensionResource_Mythic",
         "xpMythic:2",
         "upgradesMythic",
-        "itemsMythic",
-        "itemAscensionResource_Mythic",
-        "abilityTokenMythic_Imperial:2",
-        "abilityTokenMythic_Xenos:2",
-        "abilityTokenMythic_Chaos:2"
+        "itemsMythic"
       ]
     },
     {
@@ -23031,13 +23031,13 @@
       "locaKey": "Chests/ShopMythic",
       "rewards": [
         "gold:25500-27000",
+        "draft_abilityTokensMythic:3",
+        "draft_ascensionOrbsMythic:3",
+        "draft_machinesOfWarTokens:30",
+        "itemAscensionResource_Mythic",
         "xpMythic:2",
         "upgradesMythic",
-        "itemsMythic",
-        "itemAscensionResource_Mythic",
-        "abilityTokenMythic_Imperial:2",
-        "abilityTokenMythic_Xenos:2",
-        "abilityTokenMythic_Chaos:2"
+        "itemsMythic"
       ]
     },
     {
@@ -23045,13 +23045,13 @@
       "locaKey": "Chests/ShopMythic",
       "rewards": [
         "gold:26250-27750",
+        "draft_abilityTokensMythic:3",
+        "draft_ascensionOrbsMythic:3",
+        "draft_machinesOfWarTokens:30",
+        "itemAscensionResource_Mythic",
         "xpMythic:2",
         "upgradesMythic",
-        "itemsMythic",
-        "itemAscensionResource_Mythic",
-        "abilityTokenMythic_Imperial:2",
-        "abilityTokenMythic_Xenos:2",
-        "abilityTokenMythic_Chaos:2"
+        "itemsMythic"
       ]
     },
     {
@@ -23059,13 +23059,13 @@
       "locaKey": "Chests/ShopMythic",
       "rewards": [
         "gold:27000-28500",
+        "draft_abilityTokensMythic:3",
+        "draft_ascensionOrbsMythic:3",
+        "draft_machinesOfWarTokens:30",
+        "itemAscensionResource_Mythic",
         "xpMythic:2",
         "upgradesMythic",
-        "itemsMythic",
-        "itemAscensionResource_Mythic",
-        "abilityTokenMythic_Imperial:2",
-        "abilityTokenMythic_Xenos:2",
-        "abilityTokenMythic_Chaos:2"
+        "itemsMythic"
       ]
     },
     {
@@ -23073,13 +23073,13 @@
       "locaKey": "Chests/ShopMythic",
       "rewards": [
         "gold:27750-29250",
+        "draft_abilityTokensMythic:3",
+        "draft_ascensionOrbsMythic:3",
+        "draft_machinesOfWarTokens:30",
+        "itemAscensionResource_Mythic",
         "xpMythic:2",
         "upgradesMythic",
-        "itemsMythic",
-        "itemAscensionResource_Mythic",
-        "abilityTokenMythic_Imperial:2",
-        "abilityTokenMythic_Xenos:2",
-        "abilityTokenMythic_Chaos:2"
+        "itemsMythic"
       ]
     },
     {
@@ -23087,13 +23087,13 @@
       "locaKey": "Chests/ShopMythic",
       "rewards": [
         "gold:28500-30000",
+        "draft_abilityTokensMythic:3",
+        "draft_ascensionOrbsMythic:3",
+        "draft_machinesOfWarTokens:30",
+        "itemAscensionResource_Mythic",
         "xpMythic:2",
         "upgradesMythic",
-        "itemsMythic",
-        "itemAscensionResource_Mythic",
-        "abilityTokenMythic_Imperial:2",
-        "abilityTokenMythic_Xenos:2",
-        "abilityTokenMythic_Chaos:2"
+        "itemsMythic"
       ]
     },
     {
@@ -23101,13 +23101,13 @@
       "locaKey": "Chests/ShopMythic",
       "rewards": [
         "gold:29250-30750",
+        "draft_abilityTokensMythic:3",
+        "draft_ascensionOrbsMythic:3",
+        "draft_machinesOfWarTokens:30",
+        "itemAscensionResource_Mythic",
         "xpMythic:2",
         "upgradesMythic",
-        "itemsMythic",
-        "itemAscensionResource_Mythic",
-        "abilityTokenMythic_Imperial:2",
-        "abilityTokenMythic_Xenos:2",
-        "abilityTokenMythic_Chaos:2"
+        "itemsMythic"
       ]
     },
     {
@@ -23115,13 +23115,13 @@
       "locaKey": "Chests/ShopMythic",
       "rewards": [
         "gold:30000-31500",
+        "draft_abilityTokensMythic:3",
+        "draft_ascensionOrbsMythic:3",
+        "draft_machinesOfWarTokens:30",
+        "itemAscensionResource_Mythic",
         "xpMythic:2",
         "upgradesMythic",
-        "itemsMythic",
-        "itemAscensionResource_Mythic",
-        "abilityTokenMythic_Imperial:2",
-        "abilityTokenMythic_Xenos:2",
-        "abilityTokenMythic_Chaos:2"
+        "itemsMythic"
       ]
     },
     {
@@ -23129,13 +23129,13 @@
       "locaKey": "Chests/ShopMythic",
       "rewards": [
         "gold:30750-32250",
+        "draft_abilityTokensMythic:3",
+        "draft_ascensionOrbsMythic:3",
+        "draft_machinesOfWarTokens:30",
+        "itemAscensionResource_Mythic",
         "xpMythic:2",
         "upgradesMythic",
-        "itemsMythic",
-        "itemAscensionResource_Mythic",
-        "abilityTokenMythic_Imperial:2",
-        "abilityTokenMythic_Xenos:2",
-        "abilityTokenMythic_Chaos:2"
+        "itemsMythic"
       ]
     },
     {
@@ -23143,13 +23143,13 @@
       "locaKey": "Chests/ShopMythic",
       "rewards": [
         "gold:31500-33000",
+        "draft_abilityTokensMythic:3",
+        "draft_ascensionOrbsMythic:3",
+        "draft_machinesOfWarTokens:30",
+        "itemAscensionResource_Mythic",
         "xpMythic:2",
         "upgradesMythic",
-        "itemsMythic",
-        "itemAscensionResource_Mythic",
-        "abilityTokenMythic_Imperial:2",
-        "abilityTokenMythic_Xenos:2",
-        "abilityTokenMythic_Chaos:2"
+        "itemsMythic"
       ]
     },
     {
@@ -23157,13 +23157,13 @@
       "locaKey": "Chests/ShopMythic",
       "rewards": [
         "gold:32250-33750",
+        "draft_abilityTokensMythic:3",
+        "draft_ascensionOrbsMythic:3",
+        "draft_machinesOfWarTokens:30",
+        "itemAscensionResource_Mythic",
         "xpMythic:2",
         "upgradesMythic",
-        "itemsMythic",
-        "itemAscensionResource_Mythic",
-        "abilityTokenMythic_Imperial:2",
-        "abilityTokenMythic_Xenos:2",
-        "abilityTokenMythic_Chaos:2"
+        "itemsMythic"
       ]
     },
     {
@@ -23171,13 +23171,13 @@
       "locaKey": "Chests/ShopMythic",
       "rewards": [
         "gold:33000-34500",
+        "draft_abilityTokensMythic:3",
+        "draft_ascensionOrbsMythic:3",
+        "draft_machinesOfWarTokens:30",
+        "itemAscensionResource_Mythic",
         "xpMythic:2",
         "upgradesMythic",
-        "itemsMythic",
-        "itemAscensionResource_Mythic",
-        "abilityTokenMythic_Imperial:2",
-        "abilityTokenMythic_Xenos:2",
-        "abilityTokenMythic_Chaos:2"
+        "itemsMythic"
       ]
     },
     {
@@ -23185,13 +23185,13 @@
       "locaKey": "Chests/ShopMythic",
       "rewards": [
         "gold:34380-35940",
+        "draft_abilityTokensMythic:3",
+        "draft_ascensionOrbsMythic:3",
+        "draft_machinesOfWarTokens:30",
+        "itemAscensionResource_Mythic",
         "xpMythic:2",
         "upgradesMythic",
-        "itemsMythic",
-        "itemAscensionResource_Mythic",
-        "abilityTokenMythic_Imperial:2",
-        "abilityTokenMythic_Xenos:2",
-        "abilityTokenMythic_Chaos:2"
+        "itemsMythic"
       ]
     },
     {
@@ -23199,13 +23199,13 @@
       "locaKey": "Chests/ShopMythic",
       "rewards": [
         "gold:35760-37380",
+        "draft_abilityTokensMythic:3",
+        "draft_ascensionOrbsMythic:3",
+        "draft_machinesOfWarTokens:30",
+        "itemAscensionResource_Mythic",
         "xpMythic:2",
         "upgradesMythic",
-        "itemsMythic",
-        "itemAscensionResource_Mythic",
-        "abilityTokenMythic_Imperial:2",
-        "abilityTokenMythic_Xenos:2",
-        "abilityTokenMythic_Chaos:2"
+        "itemsMythic"
       ]
     },
     {
@@ -23213,13 +23213,13 @@
       "locaKey": "Chests/ShopMythic",
       "rewards": [
         "gold:37140-38820",
+        "draft_abilityTokensMythic:3",
+        "draft_ascensionOrbsMythic:3",
+        "draft_machinesOfWarTokens:30",
+        "itemAscensionResource_Mythic",
         "xpMythic:2",
         "upgradesMythic",
-        "itemsMythic",
-        "itemAscensionResource_Mythic",
-        "abilityTokenMythic_Imperial:2",
-        "abilityTokenMythic_Xenos:2",
-        "abilityTokenMythic_Chaos:2"
+        "itemsMythic"
       ]
     },
     {
@@ -23227,13 +23227,13 @@
       "locaKey": "Chests/ShopMythic",
       "rewards": [
         "gold:38520-40260",
+        "draft_abilityTokensMythic:3",
+        "draft_ascensionOrbsMythic:3",
+        "draft_machinesOfWarTokens:30",
+        "itemAscensionResource_Mythic",
         "xpMythic:2",
         "upgradesMythic",
-        "itemsMythic",
-        "itemAscensionResource_Mythic",
-        "abilityTokenMythic_Imperial:2",
-        "abilityTokenMythic_Xenos:2",
-        "abilityTokenMythic_Chaos:2"
+        "itemsMythic"
       ]
     },
     {
@@ -23241,13 +23241,13 @@
       "locaKey": "Chests/ShopMythic",
       "rewards": [
         "gold:39900-41700",
+        "draft_abilityTokensMythic:3",
+        "draft_ascensionOrbsMythic:3",
+        "draft_machinesOfWarTokens:30",
+        "itemAscensionResource_Mythic",
         "xpMythic:2",
         "upgradesMythic",
-        "itemsMythic",
-        "itemAscensionResource_Mythic",
-        "abilityTokenMythic_Imperial:2",
-        "abilityTokenMythic_Xenos:2",
-        "abilityTokenMythic_Chaos:2"
+        "itemsMythic"
       ]
     },
     {
@@ -23255,13 +23255,13 @@
       "locaKey": "Chests/ShopMythic",
       "rewards": [
         "gold:41280-43140",
+        "draft_abilityTokensMythic:3",
+        "draft_ascensionOrbsMythic:3",
+        "draft_machinesOfWarTokens:30",
+        "itemAscensionResource_Mythic",
         "xpMythic:2",
         "upgradesMythic",
-        "itemsMythic",
-        "itemAscensionResource_Mythic",
-        "abilityTokenMythic_Imperial:2",
-        "abilityTokenMythic_Xenos:2",
-        "abilityTokenMythic_Chaos:2"
+        "itemsMythic"
       ]
     },
     {
@@ -23269,13 +23269,13 @@
       "locaKey": "Chests/ShopMythic",
       "rewards": [
         "gold:42660-44580",
+        "draft_abilityTokensMythic:3",
+        "draft_ascensionOrbsMythic:3",
+        "draft_machinesOfWarTokens:30",
+        "itemAscensionResource_Mythic",
         "xpMythic:2",
         "upgradesMythic",
-        "itemsMythic",
-        "itemAscensionResource_Mythic",
-        "abilityTokenMythic_Imperial:2",
-        "abilityTokenMythic_Xenos:2",
-        "abilityTokenMythic_Chaos:2"
+        "itemsMythic"
       ]
     },
     {
@@ -23283,13 +23283,13 @@
       "locaKey": "Chests/ShopMythic",
       "rewards": [
         "gold:44040-46020",
+        "draft_abilityTokensMythic:3",
+        "draft_ascensionOrbsMythic:3",
+        "draft_machinesOfWarTokens:30",
+        "itemAscensionResource_Mythic",
         "xpMythic:2",
         "upgradesMythic",
-        "itemsMythic",
-        "itemAscensionResource_Mythic",
-        "abilityTokenMythic_Imperial:2",
-        "abilityTokenMythic_Xenos:2",
-        "abilityTokenMythic_Chaos:2"
+        "itemsMythic"
       ]
     },
     {
@@ -23297,13 +23297,13 @@
       "locaKey": "Chests/ShopMythic",
       "rewards": [
         "gold:45420-47460",
+        "draft_abilityTokensMythic:3",
+        "draft_ascensionOrbsMythic:3",
+        "draft_machinesOfWarTokens:30",
+        "itemAscensionResource_Mythic",
         "xpMythic:2",
         "upgradesMythic",
-        "itemsMythic",
-        "itemAscensionResource_Mythic",
-        "abilityTokenMythic_Imperial:2",
-        "abilityTokenMythic_Xenos:2",
-        "abilityTokenMythic_Chaos:2"
+        "itemsMythic"
       ]
     },
     {
@@ -23311,13 +23311,13 @@
       "locaKey": "Chests/ShopMythic",
       "rewards": [
         "gold:46800-48900",
+        "draft_abilityTokensMythic:3",
+        "draft_ascensionOrbsMythic:3",
+        "draft_machinesOfWarTokens:30",
+        "itemAscensionResource_Mythic",
         "xpMythic:2",
         "upgradesMythic",
-        "itemsMythic",
-        "itemAscensionResource_Mythic",
-        "abilityTokenMythic_Imperial:2",
-        "abilityTokenMythic_Xenos:2",
-        "abilityTokenMythic_Chaos:2"
+        "itemsMythic"
       ]
     },
     {
@@ -23325,13 +23325,13 @@
       "locaKey": "Chests/ShopMythic",
       "rewards": [
         "gold:48180-50340",
+        "draft_abilityTokensMythic:3",
+        "draft_ascensionOrbsMythic:3",
+        "draft_machinesOfWarTokens:30",
+        "itemAscensionResource_Mythic",
         "xpMythic:2",
         "upgradesMythic",
-        "itemsMythic",
-        "itemAscensionResource_Mythic",
-        "abilityTokenMythic_Imperial:2",
-        "abilityTokenMythic_Xenos:2",
-        "abilityTokenMythic_Chaos:2"
+        "itemsMythic"
       ]
     },
     {
@@ -23339,13 +23339,13 @@
       "locaKey": "Chests/ShopMythic",
       "rewards": [
         "gold:49560-51780",
+        "draft_abilityTokensMythic:3",
+        "draft_ascensionOrbsMythic:3",
+        "draft_machinesOfWarTokens:30",
+        "itemAscensionResource_Mythic",
         "xpMythic:2",
         "upgradesMythic",
-        "itemsMythic",
-        "itemAscensionResource_Mythic",
-        "abilityTokenMythic_Imperial:2",
-        "abilityTokenMythic_Xenos:2",
-        "abilityTokenMythic_Chaos:2"
+        "itemsMythic"
       ]
     },
     {
@@ -23353,13 +23353,13 @@
       "locaKey": "Chests/ShopMythic",
       "rewards": [
         "gold:50940-53220",
+        "draft_abilityTokensMythic:3",
+        "draft_ascensionOrbsMythic:3",
+        "draft_machinesOfWarTokens:30",
+        "itemAscensionResource_Mythic",
         "xpMythic:2",
         "upgradesMythic",
-        "itemsMythic",
-        "itemAscensionResource_Mythic",
-        "abilityTokenMythic_Imperial:2",
-        "abilityTokenMythic_Xenos:2",
-        "abilityTokenMythic_Chaos:2"
+        "itemsMythic"
       ]
     },
     {
@@ -23367,13 +23367,13 @@
       "locaKey": "Chests/ShopMythic",
       "rewards": [
         "gold:52320-54660",
+        "draft_abilityTokensMythic:3",
+        "draft_ascensionOrbsMythic:3",
+        "draft_machinesOfWarTokens:30",
+        "itemAscensionResource_Mythic",
         "xpMythic:2",
         "upgradesMythic",
-        "itemsMythic",
-        "itemAscensionResource_Mythic",
-        "abilityTokenMythic_Imperial:2",
-        "abilityTokenMythic_Xenos:2",
-        "abilityTokenMythic_Chaos:2"
+        "itemsMythic"
       ]
     },
     {
@@ -23381,13 +23381,13 @@
       "locaKey": "Chests/ShopMythic",
       "rewards": [
         "gold:53700-56100",
+        "draft_abilityTokensMythic:3",
+        "draft_ascensionOrbsMythic:3",
+        "draft_machinesOfWarTokens:30",
+        "itemAscensionResource_Mythic",
         "xpMythic:2",
         "upgradesMythic",
-        "itemsMythic",
-        "itemAscensionResource_Mythic",
-        "abilityTokenMythic_Imperial:2",
-        "abilityTokenMythic_Xenos:2",
-        "abilityTokenMythic_Chaos:2"
+        "itemsMythic"
       ]
     },
     {
@@ -23395,13 +23395,13 @@
       "locaKey": "Chests/ShopMythic",
       "rewards": [
         "gold:55080-57540",
+        "draft_abilityTokensMythic:3",
+        "draft_ascensionOrbsMythic:3",
+        "draft_machinesOfWarTokens:30",
+        "itemAscensionResource_Mythic",
         "xpMythic:2",
         "upgradesMythic",
-        "itemsMythic",
-        "itemAscensionResource_Mythic",
-        "abilityTokenMythic_Imperial:2",
-        "abilityTokenMythic_Xenos:2",
-        "abilityTokenMythic_Chaos:2"
+        "itemsMythic"
       ]
     },
     {
@@ -23409,13 +23409,13 @@
       "locaKey": "Chests/ShopMythic",
       "rewards": [
         "gold:56460-58980",
+        "draft_abilityTokensMythic:3",
+        "draft_ascensionOrbsMythic:3",
+        "draft_machinesOfWarTokens:30",
+        "itemAscensionResource_Mythic",
         "xpMythic:2",
         "upgradesMythic",
-        "itemsMythic",
-        "itemAscensionResource_Mythic",
-        "abilityTokenMythic_Imperial:2",
-        "abilityTokenMythic_Xenos:2",
-        "abilityTokenMythic_Chaos:2"
+        "itemsMythic"
       ]
     },
     {
@@ -23423,13 +23423,13 @@
       "locaKey": "Chests/ShopMythic",
       "rewards": [
         "gold:57840-60420",
+        "draft_abilityTokensMythic:3",
+        "draft_ascensionOrbsMythic:3",
+        "draft_machinesOfWarTokens:30",
+        "itemAscensionResource_Mythic",
         "xpMythic:2",
         "upgradesMythic",
-        "itemsMythic",
-        "itemAscensionResource_Mythic",
-        "abilityTokenMythic_Imperial:2",
-        "abilityTokenMythic_Xenos:2",
-        "abilityTokenMythic_Chaos:2"
+        "itemsMythic"
       ]
     },
     {
@@ -23437,13 +23437,13 @@
       "locaKey": "Chests/ShopMythic",
       "rewards": [
         "gold:59220-61860",
+        "draft_abilityTokensMythic:3",
+        "draft_ascensionOrbsMythic:3",
+        "draft_machinesOfWarTokens:30",
+        "itemAscensionResource_Mythic",
         "xpMythic:2",
         "upgradesMythic",
-        "itemsMythic",
-        "itemAscensionResource_Mythic",
-        "abilityTokenMythic_Imperial:2",
-        "abilityTokenMythic_Xenos:2",
-        "abilityTokenMythic_Chaos:2"
+        "itemsMythic"
       ]
     },
     {
@@ -23451,13 +23451,13 @@
       "locaKey": "Chests/ShopMythic",
       "rewards": [
         "gold:60600-63300",
+        "draft_abilityTokensMythic:3",
+        "draft_ascensionOrbsMythic:3",
+        "draft_machinesOfWarTokens:30",
+        "itemAscensionResource_Mythic",
         "xpMythic:2",
         "upgradesMythic",
-        "itemsMythic",
-        "itemAscensionResource_Mythic",
-        "abilityTokenMythic_Imperial:2",
-        "abilityTokenMythic_Xenos:2",
-        "abilityTokenMythic_Chaos:2"
+        "itemsMythic"
       ]
     },
     {
@@ -23465,13 +23465,13 @@
       "locaKey": "Chests/ShopMythic",
       "rewards": [
         "gold:61980-64740",
+        "draft_abilityTokensMythic:3",
+        "draft_ascensionOrbsMythic:3",
+        "draft_machinesOfWarTokens:30",
+        "itemAscensionResource_Mythic",
         "xpMythic:2",
         "upgradesMythic",
-        "itemsMythic",
-        "itemAscensionResource_Mythic",
-        "abilityTokenMythic_Imperial:2",
-        "abilityTokenMythic_Xenos:2",
-        "abilityTokenMythic_Chaos:2"
+        "itemsMythic"
       ]
     },
     {
@@ -23479,13 +23479,13 @@
       "locaKey": "Chests/ShopMythic",
       "rewards": [
         "gold:63360-66180",
+        "draft_abilityTokensMythic:3",
+        "draft_ascensionOrbsMythic:3",
+        "draft_machinesOfWarTokens:30",
+        "itemAscensionResource_Mythic",
         "xpMythic:2",
         "upgradesMythic",
-        "itemsMythic",
-        "itemAscensionResource_Mythic",
-        "abilityTokenMythic_Imperial:2",
-        "abilityTokenMythic_Xenos:2",
-        "abilityTokenMythic_Chaos:2"
+        "itemsMythic"
       ]
     },
     {
@@ -23493,13 +23493,13 @@
       "locaKey": "Chests/ShopMythic",
       "rewards": [
         "gold:64740-67620",
+        "draft_abilityTokensMythic:3",
+        "draft_ascensionOrbsMythic:3",
+        "draft_machinesOfWarTokens:30",
+        "itemAscensionResource_Mythic",
         "xpMythic:2",
         "upgradesMythic",
-        "itemsMythic",
-        "itemAscensionResource_Mythic",
-        "abilityTokenMythic_Imperial:2",
-        "abilityTokenMythic_Xenos:2",
-        "abilityTokenMythic_Chaos:2"
+        "itemsMythic"
       ]
     },
     {
@@ -23507,13 +23507,13 @@
       "locaKey": "Chests/ShopMythic",
       "rewards": [
         "gold:66120-69060",
+        "draft_abilityTokensMythic:3",
+        "draft_ascensionOrbsMythic:3",
+        "draft_machinesOfWarTokens:30",
+        "itemAscensionResource_Mythic",
         "xpMythic:2",
         "upgradesMythic",
-        "itemsMythic",
-        "itemAscensionResource_Mythic",
-        "abilityTokenMythic_Imperial:2",
-        "abilityTokenMythic_Xenos:2",
-        "abilityTokenMythic_Chaos:2"
+        "itemsMythic"
       ]
     },
     {
@@ -23521,13 +23521,13 @@
       "locaKey": "Chests/ShopMythic",
       "rewards": [
         "gold:67500-70500",
+        "draft_abilityTokensMythic:3",
+        "draft_ascensionOrbsMythic:3",
+        "draft_machinesOfWarTokens:30",
+        "itemAscensionResource_Mythic",
         "xpMythic:2",
         "upgradesMythic",
-        "itemsMythic",
-        "itemAscensionResource_Mythic",
-        "abilityTokenMythic_Imperial:2",
-        "abilityTokenMythic_Xenos:2",
-        "abilityTokenMythic_Chaos:2"
+        "itemsMythic"
       ]
     },
     {
@@ -23535,13 +23535,13 @@
       "locaKey": "Chests/ShopMythic",
       "rewards": [
         "gold:68880-71940",
+        "draft_abilityTokensMythic:3",
+        "draft_ascensionOrbsMythic:3",
+        "draft_machinesOfWarTokens:30",
+        "itemAscensionResource_Mythic",
         "xpMythic:2",
         "upgradesMythic",
-        "itemsMythic",
-        "itemAscensionResource_Mythic",
-        "abilityTokenMythic_Imperial:2",
-        "abilityTokenMythic_Xenos:2",
-        "abilityTokenMythic_Chaos:2"
+        "itemsMythic"
       ]
     },
     {
@@ -23549,13 +23549,13 @@
       "locaKey": "Chests/ShopMythic",
       "rewards": [
         "gold:70260-73380",
+        "draft_abilityTokensMythic:3",
+        "draft_ascensionOrbsMythic:3",
+        "draft_machinesOfWarTokens:30",
+        "itemAscensionResource_Mythic",
         "xpMythic:2",
         "upgradesMythic",
-        "itemsMythic",
-        "itemAscensionResource_Mythic",
-        "abilityTokenMythic_Imperial:2",
-        "abilityTokenMythic_Xenos:2",
-        "abilityTokenMythic_Chaos:2"
+        "itemsMythic"
       ]
     },
     {
@@ -23563,13 +23563,13 @@
       "locaKey": "Chests/ShopMythic",
       "rewards": [
         "gold:71640-74820",
+        "draft_abilityTokensMythic:3",
+        "draft_ascensionOrbsMythic:3",
+        "draft_machinesOfWarTokens:30",
+        "itemAscensionResource_Mythic",
         "xpMythic:2",
         "upgradesMythic",
-        "itemsMythic",
-        "itemAscensionResource_Mythic",
-        "abilityTokenMythic_Imperial:2",
-        "abilityTokenMythic_Xenos:2",
-        "abilityTokenMythic_Chaos:2"
+        "itemsMythic"
       ]
     },
     {
@@ -23577,13 +23577,13 @@
       "locaKey": "Chests/ShopMythic",
       "rewards": [
         "gold:73020-76260",
+        "draft_abilityTokensMythic:3",
+        "draft_ascensionOrbsMythic:3",
+        "draft_machinesOfWarTokens:30",
+        "itemAscensionResource_Mythic",
         "xpMythic:2",
         "upgradesMythic",
-        "itemsMythic",
-        "itemAscensionResource_Mythic",
-        "abilityTokenMythic_Imperial:2",
-        "abilityTokenMythic_Xenos:2",
-        "abilityTokenMythic_Chaos:2"
+        "itemsMythic"
       ]
     },
     {
@@ -23591,13 +23591,13 @@
       "locaKey": "Chests/ShopMythic",
       "rewards": [
         "gold:74400-77700",
+        "draft_abilityTokensMythic:3",
+        "draft_ascensionOrbsMythic:3",
+        "draft_machinesOfWarTokens:30",
+        "itemAscensionResource_Mythic",
         "xpMythic:2",
         "upgradesMythic",
-        "itemsMythic",
-        "itemAscensionResource_Mythic",
-        "abilityTokenMythic_Imperial:2",
-        "abilityTokenMythic_Xenos:2",
-        "abilityTokenMythic_Chaos:2"
+        "itemsMythic"
       ]
     },
     {
@@ -23605,13 +23605,13 @@
       "locaKey": "Chests/ShopMythic",
       "rewards": [
         "gold:75780-79140",
+        "draft_abilityTokensMythic:3",
+        "draft_ascensionOrbsMythic:3",
+        "draft_machinesOfWarTokens:30",
+        "itemAscensionResource_Mythic",
         "xpMythic:2",
         "upgradesMythic",
-        "itemsMythic",
-        "itemAscensionResource_Mythic",
-        "abilityTokenMythic_Imperial:2",
-        "abilityTokenMythic_Xenos:2",
-        "abilityTokenMythic_Chaos:2"
+        "itemsMythic"
       ]
     },
     {
@@ -23619,13 +23619,13 @@
       "locaKey": "Chests/ShopMythic",
       "rewards": [
         "gold:77160-80580",
+        "draft_abilityTokensMythic:3",
+        "draft_ascensionOrbsMythic:3",
+        "draft_machinesOfWarTokens:30",
+        "itemAscensionResource_Mythic",
         "xpMythic:2",
         "upgradesMythic",
-        "itemsMythic",
-        "itemAscensionResource_Mythic",
-        "abilityTokenMythic_Imperial:2",
-        "abilityTokenMythic_Xenos:2",
-        "abilityTokenMythic_Chaos:2"
+        "itemsMythic"
       ]
     },
     {
@@ -23633,13 +23633,13 @@
       "locaKey": "Chests/ShopMythic",
       "rewards": [
         "gold:78540-82020",
+        "draft_abilityTokensMythic:3",
+        "draft_ascensionOrbsMythic:3",
+        "draft_machinesOfWarTokens:30",
+        "itemAscensionResource_Mythic",
         "xpMythic:2",
         "upgradesMythic",
-        "itemsMythic",
-        "itemAscensionResource_Mythic",
-        "abilityTokenMythic_Imperial:2",
-        "abilityTokenMythic_Xenos:2",
-        "abilityTokenMythic_Chaos:2"
+        "itemsMythic"
       ]
     },
     {
@@ -23647,13 +23647,13 @@
       "locaKey": "Chests/ShopMythic",
       "rewards": [
         "gold:79920-83460",
+        "draft_abilityTokensMythic:3",
+        "draft_ascensionOrbsMythic:3",
+        "draft_machinesOfWarTokens:30",
+        "itemAscensionResource_Mythic",
         "xpMythic:2",
         "upgradesMythic",
-        "itemsMythic",
-        "itemAscensionResource_Mythic",
-        "abilityTokenMythic_Imperial:2",
-        "abilityTokenMythic_Xenos:2",
-        "abilityTokenMythic_Chaos:2"
+        "itemsMythic"
       ]
     },
     {
@@ -23661,13 +23661,13 @@
       "locaKey": "Chests/ShopMythic",
       "rewards": [
         "gold:81300-84900",
+        "draft_abilityTokensMythic:3",
+        "draft_ascensionOrbsMythic:3",
+        "draft_machinesOfWarTokens:30",
+        "itemAscensionResource_Mythic",
         "xpMythic:2",
         "upgradesMythic",
-        "itemsMythic",
-        "itemAscensionResource_Mythic",
-        "abilityTokenMythic_Imperial:2",
-        "abilityTokenMythic_Xenos:2",
-        "abilityTokenMythic_Chaos:2"
+        "itemsMythic"
       ]
     },
     {
@@ -23675,13 +23675,13 @@
       "locaKey": "Chests/ShopMythic",
       "rewards": [
         "gold:82680-86340",
+        "draft_abilityTokensMythic:3",
+        "draft_ascensionOrbsMythic:3",
+        "draft_machinesOfWarTokens:30",
+        "itemAscensionResource_Mythic",
         "xpMythic:2",
         "upgradesMythic",
-        "itemsMythic",
-        "itemAscensionResource_Mythic",
-        "abilityTokenMythic_Imperial:2",
-        "abilityTokenMythic_Xenos:2",
-        "abilityTokenMythic_Chaos:2"
+        "itemsMythic"
       ]
     },
     {
@@ -23689,13 +23689,13 @@
       "locaKey": "Chests/ShopMythic",
       "rewards": [
         "gold:84060-87780",
+        "draft_abilityTokensMythic:3",
+        "draft_ascensionOrbsMythic:3",
+        "draft_machinesOfWarTokens:30",
+        "itemAscensionResource_Mythic",
         "xpMythic:2",
         "upgradesMythic",
-        "itemsMythic",
-        "itemAscensionResource_Mythic",
-        "abilityTokenMythic_Imperial:2",
-        "abilityTokenMythic_Xenos:2",
-        "abilityTokenMythic_Chaos:2"
+        "itemsMythic"
       ]
     },
     {
@@ -23703,13 +23703,13 @@
       "locaKey": "Chests/ShopMythic",
       "rewards": [
         "gold:85440-89220",
+        "draft_abilityTokensMythic:3",
+        "draft_ascensionOrbsMythic:3",
+        "draft_machinesOfWarTokens:30",
+        "itemAscensionResource_Mythic",
         "xpMythic:2",
         "upgradesMythic",
-        "itemsMythic",
-        "itemAscensionResource_Mythic",
-        "abilityTokenMythic_Imperial:2",
-        "abilityTokenMythic_Xenos:2",
-        "abilityTokenMythic_Chaos:2"
+        "itemsMythic"
       ]
     },
     {
@@ -23717,13 +23717,13 @@
       "locaKey": "Chests/ShopMythic",
       "rewards": [
         "gold:86820-90660",
+        "draft_abilityTokensMythic:3",
+        "draft_ascensionOrbsMythic:3",
+        "draft_machinesOfWarTokens:30",
+        "itemAscensionResource_Mythic",
         "xpMythic:2",
         "upgradesMythic",
-        "itemsMythic",
-        "itemAscensionResource_Mythic",
-        "abilityTokenMythic_Imperial:2",
-        "abilityTokenMythic_Xenos:2",
-        "abilityTokenMythic_Chaos:2"
+        "itemsMythic"
       ]
     },
     {
@@ -23731,13 +23731,13 @@
       "locaKey": "Chests/ShopMythic",
       "rewards": [
         "gold:88200-92100",
+        "draft_abilityTokensMythic:3",
+        "draft_ascensionOrbsMythic:3",
+        "draft_machinesOfWarTokens:30",
+        "itemAscensionResource_Mythic",
         "xpMythic:2",
         "upgradesMythic",
-        "itemsMythic",
-        "itemAscensionResource_Mythic",
-        "abilityTokenMythic_Imperial:2",
-        "abilityTokenMythic_Xenos:2",
-        "abilityTokenMythic_Chaos:2"
+        "itemsMythic"
       ]
     },
     {
@@ -23745,13 +23745,13 @@
       "locaKey": "Chests/ShopMythic",
       "rewards": [
         "gold:89580-93540",
+        "draft_abilityTokensMythic:3",
+        "draft_ascensionOrbsMythic:3",
+        "draft_machinesOfWarTokens:30",
+        "itemAscensionResource_Mythic",
         "xpMythic:2",
         "upgradesMythic",
-        "itemsMythic",
-        "itemAscensionResource_Mythic",
-        "abilityTokenMythic_Imperial:2",
-        "abilityTokenMythic_Xenos:2",
-        "abilityTokenMythic_Chaos:2"
+        "itemsMythic"
       ]
     },
     {
@@ -23759,13 +23759,13 @@
       "locaKey": "Chests/ShopMythic",
       "rewards": [
         "gold:90960-94980",
+        "draft_abilityTokensMythic:3",
+        "draft_ascensionOrbsMythic:3",
+        "draft_machinesOfWarTokens:30",
+        "itemAscensionResource_Mythic",
         "xpMythic:2",
         "upgradesMythic",
-        "itemsMythic",
-        "itemAscensionResource_Mythic",
-        "abilityTokenMythic_Imperial:2",
-        "abilityTokenMythic_Xenos:2",
-        "abilityTokenMythic_Chaos:2"
+        "itemsMythic"
       ]
     },
     {
@@ -23773,13 +23773,13 @@
       "locaKey": "Chests/ShopMythic",
       "rewards": [
         "gold:92340-96420",
+        "draft_abilityTokensMythic:3",
+        "draft_ascensionOrbsMythic:3",
+        "draft_machinesOfWarTokens:30",
+        "itemAscensionResource_Mythic",
         "xpMythic:2",
         "upgradesMythic",
-        "itemsMythic",
-        "itemAscensionResource_Mythic",
-        "abilityTokenMythic_Imperial:2",
-        "abilityTokenMythic_Xenos:2",
-        "abilityTokenMythic_Chaos:2"
+        "itemsMythic"
       ]
     },
     {
@@ -23787,13 +23787,13 @@
       "locaKey": "Chests/ShopMythic",
       "rewards": [
         "gold:93720-97860",
+        "draft_abilityTokensMythic:3",
+        "draft_ascensionOrbsMythic:3",
+        "draft_machinesOfWarTokens:30",
+        "itemAscensionResource_Mythic",
         "xpMythic:2",
         "upgradesMythic",
-        "itemsMythic",
-        "itemAscensionResource_Mythic",
-        "abilityTokenMythic_Imperial:2",
-        "abilityTokenMythic_Xenos:2",
-        "abilityTokenMythic_Chaos:2"
+        "itemsMythic"
       ]
     },
     {
@@ -23801,13 +23801,13 @@
       "locaKey": "Chests/ShopMythic",
       "rewards": [
         "gold:95100-99300",
+        "draft_abilityTokensMythic:3",
+        "draft_ascensionOrbsMythic:3",
+        "draft_machinesOfWarTokens:30",
+        "itemAscensionResource_Mythic",
         "xpMythic:2",
         "upgradesMythic",
-        "itemsMythic",
-        "itemAscensionResource_Mythic",
-        "abilityTokenMythic_Imperial:2",
-        "abilityTokenMythic_Xenos:2",
-        "abilityTokenMythic_Chaos:2"
+        "itemsMythic"
       ]
     },
     {
@@ -23815,13 +23815,13 @@
       "locaKey": "Chests/ShopMythic",
       "rewards": [
         "gold:96480-100740",
+        "draft_abilityTokensMythic:3",
+        "draft_ascensionOrbsMythic:3",
+        "draft_machinesOfWarTokens:30",
+        "itemAscensionResource_Mythic",
         "xpMythic:2",
         "upgradesMythic",
-        "itemsMythic",
-        "itemAscensionResource_Mythic",
-        "abilityTokenMythic_Imperial:2",
-        "abilityTokenMythic_Xenos:2",
-        "abilityTokenMythic_Chaos:2"
+        "itemsMythic"
       ]
     },
     {
@@ -23829,13 +23829,13 @@
       "locaKey": "Chests/ShopMythic",
       "rewards": [
         "gold:97860-102180",
+        "draft_abilityTokensMythic:3",
+        "draft_ascensionOrbsMythic:3",
+        "draft_machinesOfWarTokens:30",
+        "itemAscensionResource_Mythic",
         "xpMythic:2",
         "upgradesMythic",
-        "itemsMythic",
-        "itemAscensionResource_Mythic",
-        "abilityTokenMythic_Imperial:2",
-        "abilityTokenMythic_Xenos:2",
-        "abilityTokenMythic_Chaos:2"
+        "itemsMythic"
       ]
     },
     {
@@ -23843,13 +23843,13 @@
       "locaKey": "Chests/ShopMythic",
       "rewards": [
         "gold:99240-103620",
+        "draft_abilityTokensMythic:3",
+        "draft_ascensionOrbsMythic:3",
+        "draft_machinesOfWarTokens:30",
+        "itemAscensionResource_Mythic",
         "xpMythic:2",
         "upgradesMythic",
-        "itemsMythic",
-        "itemAscensionResource_Mythic",
-        "abilityTokenMythic_Imperial:2",
-        "abilityTokenMythic_Xenos:2",
-        "abilityTokenMythic_Chaos:2"
+        "itemsMythic"
       ]
     },
     {
@@ -23857,13 +23857,13 @@
       "locaKey": "Chests/ShopMythic",
       "rewards": [
         "gold:100620-105060",
+        "draft_abilityTokensMythic:3",
+        "draft_ascensionOrbsMythic:3",
+        "draft_machinesOfWarTokens:30",
+        "itemAscensionResource_Mythic",
         "xpMythic:2",
         "upgradesMythic",
-        "itemsMythic",
-        "itemAscensionResource_Mythic",
-        "abilityTokenMythic_Imperial:2",
-        "abilityTokenMythic_Xenos:2",
-        "abilityTokenMythic_Chaos:2"
+        "itemsMythic"
       ]
     },
     {
@@ -23871,13 +23871,13 @@
       "locaKey": "Chests/ShopMythic",
       "rewards": [
         "gold:102000-106500",
+        "draft_abilityTokensMythic:3",
+        "draft_ascensionOrbsMythic:3",
+        "draft_machinesOfWarTokens:30",
+        "itemAscensionResource_Mythic",
         "xpMythic:2",
         "upgradesMythic",
-        "itemsMythic",
-        "itemAscensionResource_Mythic",
-        "abilityTokenMythic_Imperial:2",
-        "abilityTokenMythic_Xenos:2",
-        "abilityTokenMythic_Chaos:2"
+        "itemsMythic"
       ]
     },
     {
@@ -23885,13 +23885,13 @@
       "locaKey": "Chests/ShopMythic",
       "rewards": [
         "gold:103380-107940",
+        "draft_abilityTokensMythic:3",
+        "draft_ascensionOrbsMythic:3",
+        "draft_machinesOfWarTokens:30",
+        "itemAscensionResource_Mythic",
         "xpMythic:2",
         "upgradesMythic",
-        "itemsMythic",
-        "itemAscensionResource_Mythic",
-        "abilityTokenMythic_Imperial:2",
-        "abilityTokenMythic_Xenos:2",
-        "abilityTokenMythic_Chaos:2"
+        "itemsMythic"
       ]
     },
     {
@@ -23899,13 +23899,13 @@
       "locaKey": "Chests/ShopMythic",
       "rewards": [
         "gold:104760-109380",
+        "draft_abilityTokensMythic:3",
+        "draft_ascensionOrbsMythic:3",
+        "draft_machinesOfWarTokens:30",
+        "itemAscensionResource_Mythic",
         "xpMythic:2",
         "upgradesMythic",
-        "itemsMythic",
-        "itemAscensionResource_Mythic",
-        "abilityTokenMythic_Imperial:2",
-        "abilityTokenMythic_Xenos:2",
-        "abilityTokenMythic_Chaos:2"
+        "itemsMythic"
       ]
     },
     {
@@ -23913,13 +23913,13 @@
       "locaKey": "Chests/ShopMythic",
       "rewards": [
         "gold:106140-110820",
+        "draft_abilityTokensMythic:3",
+        "draft_ascensionOrbsMythic:3",
+        "draft_machinesOfWarTokens:30",
+        "itemAscensionResource_Mythic",
         "xpMythic:2",
         "upgradesMythic",
-        "itemsMythic",
-        "itemAscensionResource_Mythic",
-        "abilityTokenMythic_Imperial:2",
-        "abilityTokenMythic_Xenos:2",
-        "abilityTokenMythic_Chaos:2"
+        "itemsMythic"
       ]
     },
     {
@@ -23927,13 +23927,13 @@
       "locaKey": "Chests/ShopMythic",
       "rewards": [
         "gold:107520-112260",
+        "draft_abilityTokensMythic:3",
+        "draft_ascensionOrbsMythic:3",
+        "draft_machinesOfWarTokens:30",
+        "itemAscensionResource_Mythic",
         "xpMythic:2",
         "upgradesMythic",
-        "itemsMythic",
-        "itemAscensionResource_Mythic",
-        "abilityTokenMythic_Imperial:2",
-        "abilityTokenMythic_Xenos:2",
-        "abilityTokenMythic_Chaos:2"
+        "itemsMythic"
       ]
     },
     {
@@ -23941,13 +23941,13 @@
       "locaKey": "Chests/ShopMythic",
       "rewards": [
         "gold:108900-113700",
+        "draft_abilityTokensMythic:3",
+        "draft_ascensionOrbsMythic:3",
+        "draft_machinesOfWarTokens:30",
+        "itemAscensionResource_Mythic",
         "xpMythic:2",
         "upgradesMythic",
-        "itemsMythic",
-        "itemAscensionResource_Mythic",
-        "abilityTokenMythic_Imperial:2",
-        "abilityTokenMythic_Xenos:2",
-        "abilityTokenMythic_Chaos:2"
+        "itemsMythic"
       ]
     },
     {
@@ -23955,13 +23955,13 @@
       "locaKey": "Chests/ShopMythic",
       "rewards": [
         "gold:110280-115140",
+        "draft_abilityTokensMythic:3",
+        "draft_ascensionOrbsMythic:3",
+        "draft_machinesOfWarTokens:30",
+        "itemAscensionResource_Mythic",
         "xpMythic:2",
         "upgradesMythic",
-        "itemsMythic",
-        "itemAscensionResource_Mythic",
-        "abilityTokenMythic_Imperial:2",
-        "abilityTokenMythic_Xenos:2",
-        "abilityTokenMythic_Chaos:2"
+        "itemsMythic"
       ]
     },
     {
@@ -23969,13 +23969,13 @@
       "locaKey": "Chests/ShopMythic",
       "rewards": [
         "gold:111660-116580",
+        "draft_abilityTokensMythic:3",
+        "draft_ascensionOrbsMythic:3",
+        "draft_machinesOfWarTokens:30",
+        "itemAscensionResource_Mythic",
         "xpMythic:2",
         "upgradesMythic",
-        "itemsMythic",
-        "itemAscensionResource_Mythic",
-        "abilityTokenMythic_Imperial:2",
-        "abilityTokenMythic_Xenos:2",
-        "abilityTokenMythic_Chaos:2"
+        "itemsMythic"
       ]
     },
     {
@@ -23983,13 +23983,13 @@
       "locaKey": "Chests/ShopMythic",
       "rewards": [
         "gold:113040-118020",
+        "draft_abilityTokensMythic:3",
+        "draft_ascensionOrbsMythic:3",
+        "draft_machinesOfWarTokens:30",
+        "itemAscensionResource_Mythic",
         "xpMythic:2",
         "upgradesMythic",
-        "itemsMythic",
-        "itemAscensionResource_Mythic",
-        "abilityTokenMythic_Imperial:2",
-        "abilityTokenMythic_Xenos:2",
-        "abilityTokenMythic_Chaos:2"
+        "itemsMythic"
       ]
     },
     {
@@ -23997,13 +23997,13 @@
       "locaKey": "Chests/ShopMythic",
       "rewards": [
         "gold:114420-119460",
+        "draft_abilityTokensMythic:3",
+        "draft_ascensionOrbsMythic:3",
+        "draft_machinesOfWarTokens:30",
+        "itemAscensionResource_Mythic",
         "xpMythic:2",
         "upgradesMythic",
-        "itemsMythic",
-        "itemAscensionResource_Mythic",
-        "abilityTokenMythic_Imperial:2",
-        "abilityTokenMythic_Xenos:2",
-        "abilityTokenMythic_Chaos:2"
+        "itemsMythic"
       ]
     },
     {
@@ -24011,13 +24011,13 @@
       "locaKey": "Chests/ShopMythic",
       "rewards": [
         "gold:115800-120900",
+        "draft_abilityTokensMythic:3",
+        "draft_ascensionOrbsMythic:3",
+        "draft_machinesOfWarTokens:30",
+        "itemAscensionResource_Mythic",
         "xpMythic:2",
         "upgradesMythic",
-        "itemsMythic",
-        "itemAscensionResource_Mythic",
-        "abilityTokenMythic_Imperial:2",
-        "abilityTokenMythic_Xenos:2",
-        "abilityTokenMythic_Chaos:2"
+        "itemsMythic"
       ]
     },
     {
@@ -24025,13 +24025,13 @@
       "locaKey": "Chests/ShopMythic",
       "rewards": [
         "gold:117180-122340",
+        "draft_abilityTokensMythic:3",
+        "draft_ascensionOrbsMythic:3",
+        "draft_machinesOfWarTokens:30",
+        "itemAscensionResource_Mythic",
         "xpMythic:2",
         "upgradesMythic",
-        "itemsMythic",
-        "itemAscensionResource_Mythic",
-        "abilityTokenMythic_Imperial:2",
-        "abilityTokenMythic_Xenos:2",
-        "abilityTokenMythic_Chaos:2"
+        "itemsMythic"
       ]
     },
     {
@@ -24039,13 +24039,13 @@
       "locaKey": "Chests/ShopMythic",
       "rewards": [
         "gold:118560-123780",
+        "draft_abilityTokensMythic:3",
+        "draft_ascensionOrbsMythic:3",
+        "draft_machinesOfWarTokens:30",
+        "itemAscensionResource_Mythic",
         "xpMythic:2",
         "upgradesMythic",
-        "itemsMythic",
-        "itemAscensionResource_Mythic",
-        "abilityTokenMythic_Imperial:2",
-        "abilityTokenMythic_Xenos:2",
-        "abilityTokenMythic_Chaos:2"
+        "itemsMythic"
       ]
     },
     {
@@ -24053,13 +24053,13 @@
       "locaKey": "Chests/ShopMythic",
       "rewards": [
         "gold:119940-125220",
+        "draft_abilityTokensMythic:3",
+        "draft_ascensionOrbsMythic:3",
+        "draft_machinesOfWarTokens:30",
+        "itemAscensionResource_Mythic",
         "xpMythic:2",
         "upgradesMythic",
-        "itemsMythic",
-        "itemAscensionResource_Mythic",
-        "abilityTokenMythic_Imperial:2",
-        "abilityTokenMythic_Xenos:2",
-        "abilityTokenMythic_Chaos:2"
+        "itemsMythic"
       ]
     },
     {
@@ -24067,13 +24067,13 @@
       "locaKey": "Chests/ShopMythic",
       "rewards": [
         "gold:121320-126660",
+        "draft_abilityTokensMythic:3",
+        "draft_ascensionOrbsMythic:3",
+        "draft_machinesOfWarTokens:30",
+        "itemAscensionResource_Mythic",
         "xpMythic:2",
         "upgradesMythic",
-        "itemsMythic",
-        "itemAscensionResource_Mythic",
-        "abilityTokenMythic_Imperial:2",
-        "abilityTokenMythic_Xenos:2",
-        "abilityTokenMythic_Chaos:2"
+        "itemsMythic"
       ]
     },
     {
@@ -24081,13 +24081,13 @@
       "locaKey": "Chests/ShopMythic",
       "rewards": [
         "gold:122700-128100",
+        "draft_abilityTokensMythic:3",
+        "draft_ascensionOrbsMythic:3",
+        "draft_machinesOfWarTokens:30",
+        "itemAscensionResource_Mythic",
         "xpMythic:2",
         "upgradesMythic",
-        "itemsMythic",
-        "itemAscensionResource_Mythic",
-        "abilityTokenMythic_Imperial:2",
-        "abilityTokenMythic_Xenos:2",
-        "abilityTokenMythic_Chaos:2"
+        "itemsMythic"
       ]
     },
     {
@@ -24095,13 +24095,13 @@
       "locaKey": "Chests/ShopMythic",
       "rewards": [
         "gold:124080-129540",
+        "draft_abilityTokensMythic:3",
+        "draft_ascensionOrbsMythic:3",
+        "draft_machinesOfWarTokens:30",
+        "itemAscensionResource_Mythic",
         "xpMythic:2",
         "upgradesMythic",
-        "itemsMythic",
-        "itemAscensionResource_Mythic",
-        "abilityTokenMythic_Imperial:2",
-        "abilityTokenMythic_Xenos:2",
-        "abilityTokenMythic_Chaos:2"
+        "itemsMythic"
       ]
     },
     {
@@ -24109,13 +24109,13 @@
       "locaKey": "Chests/ShopMythic",
       "rewards": [
         "gold:125460-130980",
+        "draft_abilityTokensMythic:3",
+        "draft_ascensionOrbsMythic:3",
+        "draft_machinesOfWarTokens:30",
+        "itemAscensionResource_Mythic",
         "xpMythic:2",
         "upgradesMythic",
-        "itemsMythic",
-        "itemAscensionResource_Mythic",
-        "abilityTokenMythic_Imperial:2",
-        "abilityTokenMythic_Xenos:2",
-        "abilityTokenMythic_Chaos:2"
+        "itemsMythic"
       ]
     },
     {
@@ -24123,13 +24123,13 @@
       "locaKey": "Chests/ShopMythic",
       "rewards": [
         "gold:126840-132420",
+        "draft_abilityTokensMythic:3",
+        "draft_ascensionOrbsMythic:3",
+        "draft_machinesOfWarTokens:30",
+        "itemAscensionResource_Mythic",
         "xpMythic:2",
         "upgradesMythic",
-        "itemsMythic",
-        "itemAscensionResource_Mythic",
-        "abilityTokenMythic_Imperial:2",
-        "abilityTokenMythic_Xenos:2",
-        "abilityTokenMythic_Chaos:2"
+        "itemsMythic"
       ]
     },
     {
@@ -24137,13 +24137,13 @@
       "locaKey": "Chests/ShopMythic",
       "rewards": [
         "gold:128220-133860",
+        "draft_abilityTokensMythic:3",
+        "draft_ascensionOrbsMythic:3",
+        "draft_machinesOfWarTokens:30",
+        "itemAscensionResource_Mythic",
         "xpMythic:2",
         "upgradesMythic",
-        "itemsMythic",
-        "itemAscensionResource_Mythic",
-        "abilityTokenMythic_Imperial:2",
-        "abilityTokenMythic_Xenos:2",
-        "abilityTokenMythic_Chaos:2"
+        "itemsMythic"
       ]
     },
     {
@@ -24151,13 +24151,13 @@
       "locaKey": "Chests/ShopMythic",
       "rewards": [
         "gold:129600-135300",
+        "draft_abilityTokensMythic:3",
+        "draft_ascensionOrbsMythic:3",
+        "draft_machinesOfWarTokens:30",
+        "itemAscensionResource_Mythic",
         "xpMythic:2",
         "upgradesMythic",
-        "itemsMythic",
-        "itemAscensionResource_Mythic",
-        "abilityTokenMythic_Imperial:2",
-        "abilityTokenMythic_Xenos:2",
-        "abilityTokenMythic_Chaos:2"
+        "itemsMythic"
       ]
     },
     {
@@ -24165,13 +24165,13 @@
       "locaKey": "Chests/ShopMythic",
       "rewards": [
         "gold:130980-136740",
+        "draft_abilityTokensMythic:3",
+        "draft_ascensionOrbsMythic:3",
+        "draft_machinesOfWarTokens:30",
+        "itemAscensionResource_Mythic",
         "xpMythic:2",
         "upgradesMythic",
-        "itemsMythic",
-        "itemAscensionResource_Mythic",
-        "abilityTokenMythic_Imperial:2",
-        "abilityTokenMythic_Xenos:2",
-        "abilityTokenMythic_Chaos:2"
+        "itemsMythic"
       ]
     },
     {
@@ -24179,13 +24179,13 @@
       "locaKey": "Chests/ShopMythic",
       "rewards": [
         "gold:132360-138180",
+        "draft_abilityTokensMythic:3",
+        "draft_ascensionOrbsMythic:3",
+        "draft_machinesOfWarTokens:30",
+        "itemAscensionResource_Mythic",
         "xpMythic:2",
         "upgradesMythic",
-        "itemsMythic",
-        "itemAscensionResource_Mythic",
-        "abilityTokenMythic_Imperial:2",
-        "abilityTokenMythic_Xenos:2",
-        "abilityTokenMythic_Chaos:2"
+        "itemsMythic"
       ]
     },
     {
@@ -24193,13 +24193,13 @@
       "locaKey": "Chests/ShopMythic",
       "rewards": [
         "gold:133740-139620",
+        "draft_abilityTokensMythic:3",
+        "draft_ascensionOrbsMythic:3",
+        "draft_machinesOfWarTokens:30",
+        "itemAscensionResource_Mythic",
         "xpMythic:2",
         "upgradesMythic",
-        "itemsMythic",
-        "itemAscensionResource_Mythic",
-        "abilityTokenMythic_Imperial:2",
-        "abilityTokenMythic_Xenos:2",
-        "abilityTokenMythic_Chaos:2"
+        "itemsMythic"
       ]
     },
     {
@@ -24207,13 +24207,13 @@
       "locaKey": "Chests/ShopMythic",
       "rewards": [
         "gold:135120-141060",
+        "draft_abilityTokensMythic:3",
+        "draft_ascensionOrbsMythic:3",
+        "draft_machinesOfWarTokens:30",
+        "itemAscensionResource_Mythic",
         "xpMythic:2",
         "upgradesMythic",
-        "itemsMythic",
-        "itemAscensionResource_Mythic",
-        "abilityTokenMythic_Imperial:2",
-        "abilityTokenMythic_Xenos:2",
-        "abilityTokenMythic_Chaos:2"
+        "itemsMythic"
       ]
     },
     {
@@ -24221,13 +24221,13 @@
       "locaKey": "Chests/ShopMythic",
       "rewards": [
         "gold:136500-142500",
+        "draft_abilityTokensMythic:3",
+        "draft_ascensionOrbsMythic:3",
+        "draft_machinesOfWarTokens:30",
+        "itemAscensionResource_Mythic",
         "xpMythic:2",
         "upgradesMythic",
-        "itemsMythic",
-        "itemAscensionResource_Mythic",
-        "abilityTokenMythic_Imperial:2",
-        "abilityTokenMythic_Xenos:2",
-        "abilityTokenMythic_Chaos:2"
+        "itemsMythic"
       ]
     }
   ],
@@ -31402,7 +31402,7 @@
       ]
     }
   ],
-  "hre_progress_chest_01": [
+  "hre_progress_chest_1_01": [
     {
       "type": "HRE",
       "onlineFeature": "HreChest",
@@ -31410,13 +31410,13 @@
       "rewards": [
         "gold:500-550",
         "gems:1-2",
-        "upgradesCommonToRare",
-        "consumables",
-        "hreShards:10-11"
+        "raidTicket:3-4",
+        "xpBooksAll:1",
+        "hreShards:11"
       ]
     }
   ],
-  "hre_progress_chest_02": [
+  "hre_progress_chest_1_02": [
     {
       "type": "HRE",
       "onlineFeature": "HreChest",
@@ -31424,13 +31424,13 @@
       "rewards": [
         "gold:600-660",
         "gems:2-3",
-        "upgradesUncommonToRare",
-        "consumables",
-        "hreShards:11-12"
+        "raidTicket:3-4",
+        "xpBooksAll:1",
+        "hreShards:12"
       ]
     }
   ],
-  "hre_progress_chest_03": [
+  "hre_progress_chest_1_03": [
     {
       "type": "HRE",
       "onlineFeature": "HreChest",
@@ -31438,13 +31438,13 @@
       "rewards": [
         "gold:700-770",
         "gems:3-5",
-        "upgradesUncommonToRare",
-        "consumables",
-        "hreShards:12-13"
+        "raidTicket:3-4",
+        "xpBooksAll:1",
+        "hreShards:13"
       ]
     }
   ],
-  "hre_progress_chest_04": [
+  "hre_progress_chest_1_04": [
     {
       "type": "HRE",
       "onlineFeature": "HreChest",
@@ -31452,13 +31452,13 @@
       "rewards": [
         "gold:800-880",
         "gems:4-6",
-        "upgradesUncommonToRare",
-        "consumables",
-        "hreShards:13-14"
+        "raidTicket:3-4",
+        "xpBooksAll:1",
+        "hreShards:14"
       ]
     }
   ],
-  "hre_progress_chest_05": [
+  "hre_progress_chest_1_05": [
     {
       "type": "HRE",
       "onlineFeature": "HreChest",
@@ -31466,13 +31466,13 @@
       "rewards": [
         "gold:900-990",
         "gems:5-8",
-        "upgradesUncommonToEpic",
-        "consumables",
-        "hreShards:14-15"
+        "raidTicket:3-4",
+        "xpBooksAll:1",
+        "hreShards:15"
       ]
     }
   ],
-  "hre_progress_chest_06": [
+  "hre_progress_chest_1_06": [
     {
       "type": "HRE",
       "onlineFeature": "HreChest",
@@ -31480,13 +31480,13 @@
       "rewards": [
         "gold:1000-1100",
         "gems:6-9",
-        "upgradesUncommonToEpic",
-        "consumables",
-        "hreShards:15-16"
+        "raidTicket:3-4",
+        "xpBooksAll:1",
+        "hreShards:16"
       ]
     }
   ],
-  "hre_progress_chest_07": [
+  "hre_progress_chest_1_07": [
     {
       "type": "HRE",
       "onlineFeature": "HreChest",
@@ -31494,13 +31494,13 @@
       "rewards": [
         "gold:1100-1210",
         "gems:7-11",
-        "upgradesUncommonToEpic",
-        "consumables",
-        "hreShards:16-17"
+        "raidTicket:3-4",
+        "xpBooksAll:1",
+        "hreShards:17"
       ]
     }
   ],
-  "hre_progress_chest_08": [
+  "hre_progress_chest_1_08": [
     {
       "type": "HRE",
       "onlineFeature": "HreChest",
@@ -31508,13 +31508,13 @@
       "rewards": [
         "gold:1200-1320",
         "gems:8-12",
-        "upgradesUncommonToEpic",
-        "consumables",
-        "hreShards:17-18"
+        "raidTicket:3-4",
+        "xpBooksAll:1",
+        "hreShards:17"
       ]
     }
   ],
-  "hre_progress_chest_09": [
+  "hre_progress_chest_1_09": [
     {
       "type": "HRE",
       "onlineFeature": "HreChest",
@@ -31522,13 +31522,13 @@
       "rewards": [
         "gold:1300-1430",
         "gems:9-14",
-        "upgradesRareToEpic",
-        "consumables",
-        "hreShards:18-19"
+        "raidTicket:3-4",
+        "xpBooksAll:1",
+        "hreShards:18"
       ]
     }
   ],
-  "hre_progress_chest_10": [
+  "hre_progress_chest_1_10": [
     {
       "type": "HRE",
       "onlineFeature": "HreChest",
@@ -31536,13 +31536,13 @@
       "rewards": [
         "gold:1400-1540",
         "gems:10-15",
-        "upgradesRareToEpic",
-        "consumables",
-        "hreShards:19-20"
+        "raidTicket:3-4",
+        "xpBooksAll:1",
+        "hreShards:19"
       ]
     }
   ],
-  "hre_progress_chest_11": [
+  "hre_progress_chest_1_11": [
     {
       "type": "HRE",
       "onlineFeature": "HreChest",
@@ -31550,13 +31550,13 @@
       "rewards": [
         "gold:1500-1650",
         "gems:11-17",
-        "upgradesUncommonToLegendary",
-        "consumables",
-        "hreShards:20-21"
+        "raidTicket:3-4",
+        "xpBooksAll:1",
+        "hreShards:20"
       ]
     }
   ],
-  "hre_progress_chest_12": [
+  "hre_progress_chest_1_12": [
     {
       "type": "HRE",
       "onlineFeature": "HreChest",
@@ -31564,13 +31564,13 @@
       "rewards": [
         "gold:1600-1760",
         "gems:12-18",
-        "upgradesUncommonToLegendary",
-        "consumables",
-        "hreShards:21-22"
+        "raidTicket:3-4",
+        "xpBooksAll:1",
+        "hreShards:21"
       ]
     }
   ],
-  "hre_progress_chest_13": [
+  "hre_progress_chest_1_13": [
     {
       "type": "HRE",
       "onlineFeature": "HreChest",
@@ -31578,13 +31578,13 @@
       "rewards": [
         "gold:1700-1870",
         "gems:13-20",
-        "upgradesUncommonToLegendary",
-        "consumables",
-        "hreShards:22-23"
+        "raidTicket:3-4",
+        "xpBooksAll:1",
+        "hreShards:22"
       ]
     }
   ],
-  "hre_progress_chest_14": [
+  "hre_progress_chest_1_14": [
     {
       "type": "HRE",
       "onlineFeature": "HreChest",
@@ -31592,13 +31592,13 @@
       "rewards": [
         "gold:1800-1980",
         "gems:14-21",
-        "upgradesUncommonToLegendary",
-        "consumables",
-        "hreShards:23-24"
+        "raidTicket:3-4",
+        "xpBooksAll:1",
+        "hreShards:23"
       ]
     }
   ],
-  "hre_progress_chest_15": [
+  "hre_progress_chest_1_15": [
     {
       "type": "HRE",
       "onlineFeature": "HreChest",
@@ -31606,13 +31606,13 @@
       "rewards": [
         "gold:1900-2090",
         "gems:15-23",
-        "upgradesRareToLegendary",
-        "consumables",
-        "hreShards:24-25"
+        "raidTicket:3-4",
+        "xpBooksAll:1",
+        "hreShards:24"
       ]
     }
   ],
-  "hre_progress_chest_16": [
+  "hre_progress_chest_1_16": [
     {
       "type": "HRE",
       "onlineFeature": "HreChest",
@@ -31620,13 +31620,13 @@
       "rewards": [
         "gold:2000-2200",
         "gems:16-24",
-        "upgradesRareToLegendary",
-        "consumables",
-        "hreShards:26-27"
+        "raidTicket:3-4",
+        "xpBooksAll:1",
+        "hreShards:27"
       ]
     }
   ],
-  "hre_progress_chest_17": [
+  "hre_progress_chest_1_17": [
     {
       "type": "HRE",
       "onlineFeature": "HreChest",
@@ -31634,13 +31634,13 @@
       "rewards": [
         "gold:2100-2310",
         "gems:17-26",
-        "upgradesRareToLegendary",
-        "consumables",
-        "hreShards:28-29"
+        "raidTicket:3-4",
+        "xpBooksAll:1",
+        "hreShards:30"
       ]
     }
   ],
-  "hre_progress_chest_18": [
+  "hre_progress_chest_1_18": [
     {
       "type": "HRE",
       "onlineFeature": "HreChest",
@@ -31648,13 +31648,13 @@
       "rewards": [
         "gold:2200-2420",
         "gems:18-27",
-        "upgradesRareToLegendary",
-        "consumables",
-        "hreShards:30-31"
+        "raidTicket:3-4",
+        "xpBooksAll:1",
+        "hreShards:31"
       ]
     }
   ],
-  "hre_progress_chest_19": [
+  "hre_progress_chest_1_19": [
     {
       "type": "HRE",
       "onlineFeature": "HreChest",
@@ -31662,13 +31662,13 @@
       "rewards": [
         "gold:2300-2530",
         "gems:19-29",
-        "upgradesEpicToLegendary",
-        "consumables",
-        "hreShards:32-33"
+        "raidTicket:3-4",
+        "xpBooksAll:1",
+        "hreShards:32"
       ]
     }
   ],
-  "hre_progress_chest_20": [
+  "hre_progress_chest_1_20": [
     {
       "type": "HRE",
       "onlineFeature": "HreChest",
@@ -31676,13 +31676,13 @@
       "rewards": [
         "gold:2400-2640",
         "gems:20-30",
-        "upgradesEpicToLegendary",
-        "consumables",
-        "hreShards:33-34"
+        "raidTicket:3-4",
+        "xpBooksAll:1",
+        "hreShards:33"
       ]
     }
   ],
-  "hre_progress_chest_21": [
+  "hre_progress_chest_1_21": [
     {
       "type": "HRE",
       "onlineFeature": "HreChest",
@@ -31690,13 +31690,13 @@
       "rewards": [
         "gold:2500-2750",
         "gems:21-32",
-        "upgradesEpicToLegendary",
-        "consumables",
-        "hreShards:34-35"
+        "raidTicket:3-4",
+        "xpBooksAll:1",
+        "hreShards:34"
       ]
     }
   ],
-  "hre_progress_chest_22": [
+  "hre_progress_chest_1_22": [
     {
       "type": "HRE",
       "onlineFeature": "HreChest",
@@ -31704,13 +31704,13 @@
       "rewards": [
         "gold:2600-2860",
         "gems:22-33",
-        "upgradesEpicToLegendary",
-        "consumables",
-        "hreShards:35-36"
+        "raidTicket:3-4",
+        "xpBooksAll:1",
+        "hreShards:35"
       ]
     }
   ],
-  "hre_progress_chest_23": [
+  "hre_progress_chest_1_23": [
     {
       "type": "HRE",
       "onlineFeature": "HreChest",
@@ -31718,13 +31718,13 @@
       "rewards": [
         "gold:2700-2970",
         "gems:23-35",
-        "upgradesEpicToLegendary",
-        "consumables",
-        "hreShards:36-37"
+        "raidTicket:3-4",
+        "xpBooksAll:1",
+        "hreShards:37"
       ]
     }
   ],
-  "hre_progress_chest_24": [
+  "hre_progress_chest_1_24": [
     {
       "type": "HRE",
       "onlineFeature": "HreChest",
@@ -31732,13 +31732,13 @@
       "rewards": [
         "gold:2800-3080",
         "gems:24-36",
-        "upgradesEpicToLegendary",
-        "consumables",
-        "hreShards:37-38"
+        "raidTicket:3-4",
+        "xpBooksAll:1",
+        "hreShards:39"
       ]
     }
   ],
-  "hre_progress_chest_25": [
+  "hre_progress_chest_1_25": [
     {
       "type": "HRE",
       "onlineFeature": "HreChest",
@@ -31746,13 +31746,13 @@
       "rewards": [
         "gold:2900-3190",
         "gems:25-38",
-        "upgradesEpicToLegendary",
-        "consumables",
-        "hreShards:38-39"
+        "raidTicket:3-4",
+        "xpBooksAll:1",
+        "hreShards:41"
       ]
     }
   ],
-  "hre_progress_chest_26": [
+  "hre_progress_chest_1_26": [
     {
       "type": "HRE",
       "onlineFeature": "HreChest",
@@ -31760,13 +31760,13 @@
       "rewards": [
         "gold:3000-3300",
         "gems:26-39",
-        "upgradesEpicToLegendary",
-        "consumables",
-        "hreShards:40-41"
+        "raidTicket:3-4",
+        "xpBooksAll:1",
+        "hreShards:43"
       ]
     }
   ],
-  "hre_progress_chest_27": [
+  "hre_progress_chest_1_27": [
     {
       "type": "HRE",
       "onlineFeature": "HreChest",
@@ -31774,13 +31774,13 @@
       "rewards": [
         "gold:3100-3410",
         "gems:27-41",
-        "upgradesEpicToLegendary",
-        "consumables",
-        "hreShards:40-41"
+        "raidTicket:3-4",
+        "xpBooksAll:1",
+        "hreShards:45"
       ]
     }
   ],
-  "hre_progress_chest_28": [
+  "hre_progress_chest_1_28": [
     {
       "type": "HRE",
       "onlineFeature": "HreChest",
@@ -31788,9 +31788,641 @@
       "rewards": [
         "gold:3200-3520",
         "gems:28-42",
-        "upgradesEpicToLegendary",
-        "consumables",
-        "hreShards:40-41"
+        "raidTicket:3-4",
+        "xpBooksAll:1",
+        "hreShards:47"
+      ]
+    }
+  ],
+  "hre_progress_chest_1_29": [
+    {
+      "type": "HRE",
+      "onlineFeature": "HreChest",
+      "locaKey": "Chests/Festival",
+      "rewards": [
+        "gold:3300-3630",
+        "xpLegendary:1",
+        "hreShards:49"
+      ]
+    }
+  ],
+  "hre_progress_chest_1_30": [
+    {
+      "type": "HRE",
+      "onlineFeature": "HreChest",
+      "locaKey": "Chests/Festival",
+      "rewards": [
+        "gold:3400-3740",
+        "xpLegendary:1",
+        "hreShards:51"
+      ]
+    }
+  ],
+  "hre_progress_chest_1_31": [
+    {
+      "type": "HRE",
+      "onlineFeature": "HreChest",
+      "locaKey": "Chests/Festival",
+      "rewards": [
+        "gold:3500-3850",
+        "xpLegendary:1",
+        "hreShards:53"
+      ]
+    }
+  ],
+  "hre_progress_chest_1_32": [
+    {
+      "type": "HRE",
+      "onlineFeature": "HreChest",
+      "locaKey": "Chests/Festival",
+      "rewards": [
+        "gold:3600-3960",
+        "xpLegendary:1",
+        "hreShards:55"
+      ]
+    }
+  ],
+  "hre_progress_chest_1_33": [
+    {
+      "type": "HRE",
+      "onlineFeature": "HreChest",
+      "locaKey": "Chests/Festival",
+      "rewards": [
+        "gold:3700-4070",
+        "xpLegendary:1",
+        "hreShards:60"
+      ]
+    }
+  ],
+  "hre_progress_chest_1_34": [
+    {
+      "type": "HRE",
+      "onlineFeature": "HreChest",
+      "locaKey": "Chests/Festival",
+      "rewards": [
+        "gold:3800-4180",
+        "xpMythic:1",
+        "heroAscensionOrbMythic_Imperial:2"
+      ]
+    }
+  ],
+  "hre_progress_chest_1_35": [
+    {
+      "type": "HRE",
+      "onlineFeature": "HreChest",
+      "locaKey": "Chests/Festival",
+      "rewards": [
+        "gold:3900-4290",
+        "xpMythic:1",
+        "heroAscensionOrbMythic_Imperial:2"
+      ]
+    }
+  ],
+  "hre_progress_chest_1_36": [
+    {
+      "type": "HRE",
+      "onlineFeature": "HreChest",
+      "locaKey": "Chests/Festival",
+      "rewards": [
+        "gold:4000-4400",
+        "xpMythic:1",
+        "heroAscensionOrbMythic_Imperial:2"
+      ]
+    }
+  ],
+  "hre_progress_chest_1_37": [
+    {
+      "type": "HRE",
+      "onlineFeature": "HreChest",
+      "locaKey": "Chests/Festival",
+      "rewards": [
+        "gold:4100-4510",
+        "xpMythic:1",
+        "heroAscensionOrbMythic_Imperial:2"
+      ]
+    }
+  ],
+  "hre_progress_chest_1_38": [
+    {
+      "type": "HRE",
+      "onlineFeature": "HreChest",
+      "locaKey": "Chests/Festival",
+      "rewards": [
+        "gold:4200-4620",
+        "xpMythic:1",
+        "heroAscensionOrbMythic_Imperial:2"
+      ]
+    }
+  ],
+  "hre_progress_chest_2_01": [
+    {
+      "type": "HRE",
+      "onlineFeature": "HreChest",
+      "locaKey": "Chests/Festival",
+      "rewards": [
+        "gold:500-550",
+        "gems:1-2",
+        "raidTicket:3-4",
+        "xpBooksAll:1",
+        "hreShards:11"
+      ]
+    }
+  ],
+  "hre_progress_chest_2_02": [
+    {
+      "type": "HRE",
+      "onlineFeature": "HreChest",
+      "locaKey": "Chests/Festival",
+      "rewards": [
+        "gold:600-660",
+        "gems:2-3",
+        "raidTicket:3-4",
+        "xpBooksAll:1",
+        "hreShards:12"
+      ]
+    }
+  ],
+  "hre_progress_chest_2_03": [
+    {
+      "type": "HRE",
+      "onlineFeature": "HreChest",
+      "locaKey": "Chests/Festival",
+      "rewards": [
+        "gold:700-770",
+        "gems:3-5",
+        "raidTicket:3-4",
+        "xpBooksAll:1",
+        "hreShards:13"
+      ]
+    }
+  ],
+  "hre_progress_chest_2_04": [
+    {
+      "type": "HRE",
+      "onlineFeature": "HreChest",
+      "locaKey": "Chests/Festival",
+      "rewards": [
+        "gold:800-880",
+        "gems:4-6",
+        "raidTicket:3-4",
+        "xpBooksAll:1",
+        "hreShards:14"
+      ]
+    }
+  ],
+  "hre_progress_chest_2_05": [
+    {
+      "type": "HRE",
+      "onlineFeature": "HreChest",
+      "locaKey": "Chests/Festival",
+      "rewards": [
+        "gold:900-990",
+        "gems:5-8",
+        "raidTicket:3-4",
+        "xpBooksAll:1",
+        "hreShards:15"
+      ]
+    }
+  ],
+  "hre_progress_chest_2_06": [
+    {
+      "type": "HRE",
+      "onlineFeature": "HreChest",
+      "locaKey": "Chests/Festival",
+      "rewards": [
+        "gold:1000-1100",
+        "gems:6-9",
+        "raidTicket:3-4",
+        "xpBooksAll:1",
+        "hreShards:16"
+      ]
+    }
+  ],
+  "hre_progress_chest_2_07": [
+    {
+      "type": "HRE",
+      "onlineFeature": "HreChest",
+      "locaKey": "Chests/Festival",
+      "rewards": [
+        "gold:1100-1210",
+        "gems:7-11",
+        "raidTicket:3-4",
+        "xpBooksAll:1",
+        "hreShards:17"
+      ]
+    }
+  ],
+  "hre_progress_chest_2_08": [
+    {
+      "type": "HRE",
+      "onlineFeature": "HreChest",
+      "locaKey": "Chests/Festival",
+      "rewards": [
+        "gold:1200-1320",
+        "gems:8-12",
+        "raidTicket:3-4",
+        "xpBooksAll:1",
+        "hreShards:17"
+      ]
+    }
+  ],
+  "hre_progress_chest_2_09": [
+    {
+      "type": "HRE",
+      "onlineFeature": "HreChest",
+      "locaKey": "Chests/Festival",
+      "rewards": [
+        "gold:1300-1430",
+        "gems:9-14",
+        "raidTicket:3-4",
+        "xpBooksAll:1",
+        "hreShards:18"
+      ]
+    }
+  ],
+  "hre_progress_chest_2_10": [
+    {
+      "type": "HRE",
+      "onlineFeature": "HreChest",
+      "locaKey": "Chests/Festival",
+      "rewards": [
+        "gold:1400-1540",
+        "gems:10-15",
+        "raidTicket:3-4",
+        "xpBooksAll:1",
+        "hreShards:19"
+      ]
+    }
+  ],
+  "hre_progress_chest_2_11": [
+    {
+      "type": "HRE",
+      "onlineFeature": "HreChest",
+      "locaKey": "Chests/Festival",
+      "rewards": [
+        "gold:1500-1650",
+        "gems:11-17",
+        "raidTicket:3-4",
+        "xpBooksAll:1",
+        "hreShards:20"
+      ]
+    }
+  ],
+  "hre_progress_chest_2_12": [
+    {
+      "type": "HRE",
+      "onlineFeature": "HreChest",
+      "locaKey": "Chests/Festival",
+      "rewards": [
+        "gold:1600-1760",
+        "gems:12-18",
+        "raidTicket:3-4",
+        "xpBooksAll:1",
+        "hreShards:21"
+      ]
+    }
+  ],
+  "hre_progress_chest_2_13": [
+    {
+      "type": "HRE",
+      "onlineFeature": "HreChest",
+      "locaKey": "Chests/Festival",
+      "rewards": [
+        "gold:1700-1870",
+        "gems:13-20",
+        "raidTicket:3-4",
+        "xpBooksAll:1",
+        "hreShards:22"
+      ]
+    }
+  ],
+  "hre_progress_chest_2_14": [
+    {
+      "type": "HRE",
+      "onlineFeature": "HreChest",
+      "locaKey": "Chests/Festival",
+      "rewards": [
+        "gold:1800-1980",
+        "gems:14-21",
+        "raidTicket:3-4",
+        "xpBooksAll:1",
+        "hreShards:23"
+      ]
+    }
+  ],
+  "hre_progress_chest_2_15": [
+    {
+      "type": "HRE",
+      "onlineFeature": "HreChest",
+      "locaKey": "Chests/Festival",
+      "rewards": [
+        "gold:1900-2090",
+        "gems:15-23",
+        "raidTicket:3-4",
+        "xpBooksAll:1",
+        "hreShards:24"
+      ]
+    }
+  ],
+  "hre_progress_chest_2_16": [
+    {
+      "type": "HRE",
+      "onlineFeature": "HreChest",
+      "locaKey": "Chests/Festival",
+      "rewards": [
+        "gold:2000-2200",
+        "gems:16-24",
+        "raidTicket:3-4",
+        "xpBooksAll:1",
+        "hreShards:27"
+      ]
+    }
+  ],
+  "hre_progress_chest_2_17": [
+    {
+      "type": "HRE",
+      "onlineFeature": "HreChest",
+      "locaKey": "Chests/Festival",
+      "rewards": [
+        "gold:2100-2310",
+        "gems:17-26",
+        "raidTicket:3-4",
+        "xpBooksAll:1",
+        "hreShards:30"
+      ]
+    }
+  ],
+  "hre_progress_chest_2_18": [
+    {
+      "type": "HRE",
+      "onlineFeature": "HreChest",
+      "locaKey": "Chests/Festival",
+      "rewards": [
+        "gold:2200-2420",
+        "gems:18-27",
+        "raidTicket:3-4",
+        "xpBooksAll:1",
+        "hreShards:31"
+      ]
+    }
+  ],
+  "hre_progress_chest_2_19": [
+    {
+      "type": "HRE",
+      "onlineFeature": "HreChest",
+      "locaKey": "Chests/Festival",
+      "rewards": [
+        "gold:2300-2530",
+        "gems:19-29",
+        "raidTicket:3-4",
+        "xpBooksAll:1",
+        "hreShards:32"
+      ]
+    }
+  ],
+  "hre_progress_chest_2_20": [
+    {
+      "type": "HRE",
+      "onlineFeature": "HreChest",
+      "locaKey": "Chests/Festival",
+      "rewards": [
+        "gold:2400-2640",
+        "gems:20-30",
+        "raidTicket:3-4",
+        "xpBooksAll:1",
+        "hreShards:33"
+      ]
+    }
+  ],
+  "hre_progress_chest_2_21": [
+    {
+      "type": "HRE",
+      "onlineFeature": "HreChest",
+      "locaKey": "Chests/Festival",
+      "rewards": [
+        "gold:2500-2750",
+        "gems:21-32",
+        "raidTicket:3-4",
+        "xpBooksAll:1",
+        "hreShards:34"
+      ]
+    }
+  ],
+  "hre_progress_chest_2_22": [
+    {
+      "type": "HRE",
+      "onlineFeature": "HreChest",
+      "locaKey": "Chests/Festival",
+      "rewards": [
+        "gold:2600-2860",
+        "gems:22-33",
+        "raidTicket:3-4",
+        "xpBooksAll:1",
+        "hreShards:35"
+      ]
+    }
+  ],
+  "hre_progress_chest_2_23": [
+    {
+      "type": "HRE",
+      "onlineFeature": "HreChest",
+      "locaKey": "Chests/Festival",
+      "rewards": [
+        "gold:2700-2970",
+        "gems:23-35",
+        "raidTicket:3-4",
+        "xpBooksAll:1",
+        "hreShards:37"
+      ]
+    }
+  ],
+  "hre_progress_chest_2_24": [
+    {
+      "type": "HRE",
+      "onlineFeature": "HreChest",
+      "locaKey": "Chests/Festival",
+      "rewards": [
+        "gold:2800-3080",
+        "gems:24-36",
+        "raidTicket:3-4",
+        "xpBooksAll:1",
+        "hreShards:39"
+      ]
+    }
+  ],
+  "hre_progress_chest_2_25": [
+    {
+      "type": "HRE",
+      "onlineFeature": "HreChest",
+      "locaKey": "Chests/Festival",
+      "rewards": [
+        "gold:2900-3190",
+        "gems:25-38",
+        "raidTicket:3-4",
+        "xpBooksAll:1",
+        "hreShards:41"
+      ]
+    }
+  ],
+  "hre_progress_chest_2_26": [
+    {
+      "type": "HRE",
+      "onlineFeature": "HreChest",
+      "locaKey": "Chests/Festival",
+      "rewards": [
+        "gold:3000-3300",
+        "gems:26-39",
+        "raidTicket:3-4",
+        "xpBooksAll:1",
+        "hreShards:43"
+      ]
+    }
+  ],
+  "hre_progress_chest_2_27": [
+    {
+      "type": "HRE",
+      "onlineFeature": "HreChest",
+      "locaKey": "Chests/Festival",
+      "rewards": [
+        "gold:3100-3410",
+        "gems:27-41",
+        "raidTicket:3-4",
+        "xpBooksAll:1",
+        "hreShards:45"
+      ]
+    }
+  ],
+  "hre_progress_chest_2_28": [
+    {
+      "type": "HRE",
+      "onlineFeature": "HreChest",
+      "locaKey": "Chests/Festival",
+      "rewards": [
+        "gold:3200-3520",
+        "gems:28-42",
+        "raidTicket:3-4",
+        "xpBooksAll:1",
+        "hreShards:47"
+      ]
+    }
+  ],
+  "hre_progress_chest_2_29": [
+    {
+      "type": "HRE",
+      "onlineFeature": "HreChest",
+      "locaKey": "Chests/Festival",
+      "rewards": [
+        "gold:3300-3630",
+        "xpLegendary:1",
+        "hreShards:49"
+      ]
+    }
+  ],
+  "hre_progress_chest_2_30": [
+    {
+      "type": "HRE",
+      "onlineFeature": "HreChest",
+      "locaKey": "Chests/Festival",
+      "rewards": [
+        "gold:3400-3740",
+        "xpLegendary:1",
+        "hreShards:51"
+      ]
+    }
+  ],
+  "hre_progress_chest_2_31": [
+    {
+      "type": "HRE",
+      "onlineFeature": "HreChest",
+      "locaKey": "Chests/Festival",
+      "rewards": [
+        "gold:3500-3850",
+        "xpLegendary:1",
+        "hreShards:53"
+      ]
+    }
+  ],
+  "hre_progress_chest_2_32": [
+    {
+      "type": "HRE",
+      "onlineFeature": "HreChest",
+      "locaKey": "Chests/Festival",
+      "rewards": [
+        "gold:3600-3960",
+        "xpLegendary:1",
+        "hreShards:55"
+      ]
+    }
+  ],
+  "hre_progress_chest_2_33": [
+    {
+      "type": "HRE",
+      "onlineFeature": "HreChest",
+      "locaKey": "Chests/Festival",
+      "rewards": [
+        "gold:3700-4070",
+        "xpLegendary:1",
+        "hreShards:60"
+      ]
+    }
+  ],
+  "hre_progress_chest_2_34": [
+    {
+      "type": "HRE",
+      "onlineFeature": "HreChest",
+      "locaKey": "Chests/Festival",
+      "rewards": [
+        "gold:3800-4180",
+        "xpMythic:1",
+        "heroAscensionOrbMythic_Chaos:2"
+      ]
+    }
+  ],
+  "hre_progress_chest_2_35": [
+    {
+      "type": "HRE",
+      "onlineFeature": "HreChest",
+      "locaKey": "Chests/Festival",
+      "rewards": [
+        "gold:3900-4290",
+        "xpMythic:1",
+        "heroAscensionOrbMythic_Chaos:2"
+      ]
+    }
+  ],
+  "hre_progress_chest_2_36": [
+    {
+      "type": "HRE",
+      "onlineFeature": "HreChest",
+      "locaKey": "Chests/Festival",
+      "rewards": [
+        "gold:4000-4400",
+        "xpMythic:1",
+        "heroAscensionOrbMythic_Chaos:2"
+      ]
+    }
+  ],
+  "hre_progress_chest_2_37": [
+    {
+      "type": "HRE",
+      "onlineFeature": "HreChest",
+      "locaKey": "Chests/Festival",
+      "rewards": [
+        "gold:4100-4510",
+        "xpMythic:1",
+        "heroAscensionOrbMythic_Chaos:2"
+      ]
+    }
+  ],
+  "hre_progress_chest_2_38": [
+    {
+      "type": "HRE",
+      "onlineFeature": "HreChest",
+      "locaKey": "Chests/Festival",
+      "rewards": [
+        "gold:4200-4620",
+        "xpMythic:1",
+        "heroAscensionOrbMythic_Chaos:2"
       ]
     }
   ],
@@ -33149,7 +33781,7 @@
         "gold:250-275",
         "raidTicket:2-3",
         "xpUncommon",
-        "abilityTokensImperialCommonToUncommon"
+        "abilityTokensXenosCommonToUncommon"
       ]
     }
   ],
@@ -33161,7 +33793,7 @@
         "gold:250-275",
         "raidTicket:2-3",
         "xpUncommon",
-        "abilityTokensImperialCommonToUncommon"
+        "abilityTokensXenosCommonToUncommon"
       ]
     }
   ],
@@ -33173,7 +33805,7 @@
         "gold:250-275",
         "raidTicket:2-3",
         "xpUncommon",
-        "abilityTokensImperialCommonToUncommon"
+        "abilityTokensXenosCommonToUncommon"
       ]
     }
   ],
@@ -33185,7 +33817,7 @@
         "gold:250-275",
         "raidTicket:2-3",
         "xpUncommon",
-        "abilityTokensImperialCommonToUncommon"
+        "abilityTokensXenosCommonToUncommon"
       ]
     }
   ],
@@ -33197,7 +33829,7 @@
         "gold:250-275",
         "raidTicket:2-3",
         "xpUncommon",
-        "abilityTokensImperialCommonToUncommon"
+        "abilityTokensXenosCommonToUncommon"
       ]
     }
   ],
@@ -33209,8 +33841,8 @@
         "gold:250-275",
         "raidTicket:2-3",
         "xpUncommon",
-        "abilityTokensImperialCommonToUncommon",
-        "heroAscensionOrbUncommon_Imperial"
+        "abilityTokensXenosCommonToUncommon",
+        "heroAscensionOrbUncommon_Xenos"
       ]
     }
   ],
@@ -33222,8 +33854,8 @@
         "gold:250-275",
         "raidTicket:2-3",
         "xpUncommon",
-        "abilityTokensImperialCommonToUncommon",
-        "heroAscensionOrbUncommon_Imperial"
+        "abilityTokensXenosCommonToUncommon",
+        "heroAscensionOrbUncommon_Xenos"
       ]
     }
   ],
@@ -33235,8 +33867,8 @@
         "gold:250-275",
         "raidTicket:2-3",
         "xpUncommon",
-        "abilityTokensImperialCommonToUncommon",
-        "heroAscensionOrbUncommon_Imperial"
+        "abilityTokensXenosCommonToUncommon",
+        "heroAscensionOrbUncommon_Xenos"
       ]
     }
   ],
@@ -33248,9 +33880,9 @@
         "gold:500-550",
         "raidTicket:4-5",
         "xpRare",
-        "abilityTokensImperialCommonToUncommon",
-        "abilityTokensImperialUncommonToRare",
-        "heroAscensionOrbRare_Imperial"
+        "abilityTokensXenosCommonToUncommon",
+        "abilityTokensXenosUncommonToRare",
+        "heroAscensionOrbRare_Xenos"
       ]
     }
   ],
@@ -33262,9 +33894,9 @@
         "gold:500-550",
         "raidTicket:4-5",
         "xpRare",
-        "abilityTokensImperialCommonToUncommon",
-        "abilityTokensImperialUncommonToRare",
-        "heroAscensionOrbRare_Imperial"
+        "abilityTokensXenosCommonToUncommon",
+        "abilityTokensXenosUncommonToRare",
+        "heroAscensionOrbRare_Xenos"
       ]
     }
   ],
@@ -33276,9 +33908,9 @@
         "gold:500-550",
         "raidTicket:4-5",
         "xpRare",
-        "abilityTokensImperialCommonToUncommon",
-        "abilityTokensImperialUncommonToRare",
-        "heroAscensionOrbRare_Imperial"
+        "abilityTokensXenosCommonToUncommon",
+        "abilityTokensXenosUncommonToRare",
+        "heroAscensionOrbRare_Xenos"
       ]
     }
   ],
@@ -33290,10 +33922,10 @@
         "gold:1000-1100",
         "raidTicket:6-8",
         "xpEpic",
-        "abilityTokensImperialCommonToUncommon",
-        "abilityTokensImperialRareToEpic",
-        "heroAscensionOrbEpic_Imperial:2",
-        "heroAscensionOrbEpic_Imperial:2"
+        "abilityTokensXenosCommonToUncommon",
+        "abilityTokensXenosRareToEpic",
+        "heroAscensionOrbEpic_Xenos:2",
+        "heroAscensionOrbEpic_Xenos:2"
       ]
     }
   ],
@@ -33305,245 +33937,14 @@
         "gold:1000-1100",
         "raidTicket:6-8",
         "xpEpic",
-        "abilityTokensImperialCommonToUncommon",
-        "abilityTokensImperialRareToEpic",
-        "heroAscensionOrbEpic_Imperial:2",
-        "heroAscensionOrbEpic_Imperial:2"
+        "abilityTokensXenosCommonToUncommon",
+        "abilityTokensXenosRareToEpic",
+        "heroAscensionOrbEpic_Xenos:2",
+        "heroAscensionOrbEpic_Xenos:2"
       ]
     }
   ],
   "lhe_chest_4_14": [
-    {
-      "type": "Diamond",
-      "locaKey": "Chests/LHE_Diamond",
-      "rewards": [
-        "gold:4000-4500",
-        "raidTicket:20-30",
-        "xpLegendary:2",
-        "abilityTokensImperialCommonToUncommon:2",
-        "abilityTokensImperialEpicToLegendary",
-        "abilityTokensImperialEpicToLegendary",
-        "heroAscensionOrbEpic_Imperial:2"
-      ]
-    }
-  ],
-  "lhe_chest_4_15": [
-    {
-      "type": "Diamond",
-      "locaKey": "Chests/LHE_Diamond",
-      "rewards": [
-        "gold:4000-4500",
-        "raidTicket:20-30",
-        "xpLegendary:2",
-        "abilityTokensImperialCommonToUncommon:2",
-        "abilityTokensImperialEpicToLegendary",
-        "abilityTokensImperialEpicToLegendary",
-        "heroAscensionOrbLegendary_Imperial"
-      ]
-    }
-  ],
-  "lhe_chest_4_16": [
-    {
-      "type": "Diamond",
-      "locaKey": "Chests/LHE_Diamond",
-      "rewards": [
-        "gold:4000-4500",
-        "raidTicket:20-30",
-        "xpLegendary:2",
-        "abilityTokensImperialCommonToUncommon:2",
-        "abilityTokensImperialEpicToLegendary",
-        "abilityTokenLegendary_Imperial",
-        "heroAscensionOrbLegendary_Imperial"
-      ]
-    }
-  ],
-  "lhe_chest_4_17": [
-    {
-      "type": "Mythic",
-      "locaKey": "Chests/LHE_Mythic",
-      "rewards": [
-        "gold:8000-9000",
-        "raidTicket:20-30",
-        "xpMythic",
-        "abilityTokensImperialCommonToUncommon:2",
-        "abilityTokensImperialEpicToLegendary",
-        "abilityTokenMythic_Imperial",
-        "heroAscensionOrbMythic_Imperial"
-      ]
-    }
-  ],
-  "lhe_chest_5_01": [
-    {
-      "type": "Bronze",
-      "locaKey": "Chests/LHE_Bronze",
-      "rewards": [
-        "gold:250-275",
-        "raidTicket:2-3",
-        "xpUncommon",
-        "abilityTokensXenosCommonToUncommon"
-      ]
-    }
-  ],
-  "lhe_chest_5_02": [
-    {
-      "type": "Bronze",
-      "locaKey": "Chests/LHE_Bronze",
-      "rewards": [
-        "gold:250-275",
-        "raidTicket:2-3",
-        "xpUncommon",
-        "abilityTokensXenosCommonToUncommon"
-      ]
-    }
-  ],
-  "lhe_chest_5_03": [
-    {
-      "type": "Bronze",
-      "locaKey": "Chests/LHE_Bronze",
-      "rewards": [
-        "gold:250-275",
-        "raidTicket:2-3",
-        "xpUncommon",
-        "abilityTokensXenosCommonToUncommon"
-      ]
-    }
-  ],
-  "lhe_chest_5_04": [
-    {
-      "type": "Bronze",
-      "locaKey": "Chests/LHE_Bronze",
-      "rewards": [
-        "gold:250-275",
-        "raidTicket:2-3",
-        "xpUncommon",
-        "abilityTokensXenosCommonToUncommon"
-      ]
-    }
-  ],
-  "lhe_chest_5_05": [
-    {
-      "type": "Bronze",
-      "locaKey": "Chests/LHE_Bronze",
-      "rewards": [
-        "gold:250-275",
-        "raidTicket:2-3",
-        "xpUncommon",
-        "abilityTokensXenosCommonToUncommon"
-      ]
-    }
-  ],
-  "lhe_chest_5_06": [
-    {
-      "type": "Bronze",
-      "locaKey": "Chests/LHE_Bronze",
-      "rewards": [
-        "gold:250-275",
-        "raidTicket:2-3",
-        "xpUncommon",
-        "abilityTokensXenosCommonToUncommon",
-        "heroAscensionOrbUncommon_Xenos"
-      ]
-    }
-  ],
-  "lhe_chest_5_07": [
-    {
-      "type": "Bronze",
-      "locaKey": "Chests/LHE_Bronze",
-      "rewards": [
-        "gold:250-275",
-        "raidTicket:2-3",
-        "xpUncommon",
-        "abilityTokensXenosCommonToUncommon",
-        "heroAscensionOrbUncommon_Xenos"
-      ]
-    }
-  ],
-  "lhe_chest_5_08": [
-    {
-      "type": "Bronze",
-      "locaKey": "Chests/LHE_Bronze",
-      "rewards": [
-        "gold:250-275",
-        "raidTicket:2-3",
-        "xpUncommon",
-        "abilityTokensXenosCommonToUncommon",
-        "heroAscensionOrbUncommon_Xenos"
-      ]
-    }
-  ],
-  "lhe_chest_5_09": [
-    {
-      "type": "Silver",
-      "locaKey": "Chests/LHE_Silver",
-      "rewards": [
-        "gold:500-550",
-        "raidTicket:4-5",
-        "xpRare",
-        "abilityTokensXenosCommonToUncommon",
-        "abilityTokensXenosUncommonToRare",
-        "heroAscensionOrbRare_Xenos"
-      ]
-    }
-  ],
-  "lhe_chest_5_10": [
-    {
-      "type": "Silver",
-      "locaKey": "Chests/LHE_Silver",
-      "rewards": [
-        "gold:500-550",
-        "raidTicket:4-5",
-        "xpRare",
-        "abilityTokensXenosCommonToUncommon",
-        "abilityTokensXenosUncommonToRare",
-        "heroAscensionOrbRare_Xenos"
-      ]
-    }
-  ],
-  "lhe_chest_5_11": [
-    {
-      "type": "Silver",
-      "locaKey": "Chests/LHE_Silver",
-      "rewards": [
-        "gold:500-550",
-        "raidTicket:4-5",
-        "xpRare",
-        "abilityTokensXenosCommonToUncommon",
-        "abilityTokensXenosUncommonToRare",
-        "heroAscensionOrbRare_Xenos"
-      ]
-    }
-  ],
-  "lhe_chest_5_12": [
-    {
-      "type": "Gold",
-      "locaKey": "Chests/LHE_Gold",
-      "rewards": [
-        "gold:1000-1100",
-        "raidTicket:6-8",
-        "xpEpic",
-        "abilityTokensXenosCommonToUncommon",
-        "abilityTokensXenosRareToEpic",
-        "heroAscensionOrbEpic_Xenos:2",
-        "heroAscensionOrbEpic_Xenos:2"
-      ]
-    }
-  ],
-  "lhe_chest_5_13": [
-    {
-      "type": "Gold",
-      "locaKey": "Chests/LHE_Gold",
-      "rewards": [
-        "gold:1000-1100",
-        "raidTicket:6-8",
-        "xpEpic",
-        "abilityTokensXenosCommonToUncommon",
-        "abilityTokensXenosRareToEpic",
-        "heroAscensionOrbEpic_Xenos:2",
-        "heroAscensionOrbEpic_Xenos:2"
-      ]
-    }
-  ],
-  "lhe_chest_5_14": [
     {
       "type": "Diamond",
       "locaKey": "Chests/LHE_Diamond",
@@ -33558,7 +33959,7 @@
       ]
     }
   ],
-  "lhe_chest_5_15": [
+  "lhe_chest_4_15": [
     {
       "type": "Diamond",
       "locaKey": "Chests/LHE_Diamond",
@@ -33573,7 +33974,7 @@
       ]
     }
   ],
-  "lhe_chest_5_16": [
+  "lhe_chest_4_16": [
     {
       "type": "Diamond",
       "locaKey": "Chests/LHE_Diamond",
@@ -33588,7 +33989,7 @@
       ]
     }
   ],
-  "lhe_chest_5_17": [
+  "lhe_chest_4_17": [
     {
       "type": "Mythic",
       "locaKey": "Chests/LHE_Mythic",
@@ -33600,6 +34001,237 @@
         "abilityTokensXenosEpicToLegendary",
         "abilityTokenMythic_Xenos",
         "heroAscensionOrbMythic_Xenos"
+      ]
+    }
+  ],
+  "lhe_chest_5_01": [
+    {
+      "type": "Bronze",
+      "locaKey": "Chests/LHE_Bronze",
+      "rewards": [
+        "gold:250-275",
+        "raidTicket:2-3",
+        "xpUncommon",
+        "abilityTokensImperialCommonToUncommon"
+      ]
+    }
+  ],
+  "lhe_chest_5_02": [
+    {
+      "type": "Bronze",
+      "locaKey": "Chests/LHE_Bronze",
+      "rewards": [
+        "gold:250-275",
+        "raidTicket:2-3",
+        "xpUncommon",
+        "abilityTokensImperialCommonToUncommon"
+      ]
+    }
+  ],
+  "lhe_chest_5_03": [
+    {
+      "type": "Bronze",
+      "locaKey": "Chests/LHE_Bronze",
+      "rewards": [
+        "gold:250-275",
+        "raidTicket:2-3",
+        "xpUncommon",
+        "abilityTokensImperialCommonToUncommon"
+      ]
+    }
+  ],
+  "lhe_chest_5_04": [
+    {
+      "type": "Bronze",
+      "locaKey": "Chests/LHE_Bronze",
+      "rewards": [
+        "gold:250-275",
+        "raidTicket:2-3",
+        "xpUncommon",
+        "abilityTokensImperialCommonToUncommon"
+      ]
+    }
+  ],
+  "lhe_chest_5_05": [
+    {
+      "type": "Bronze",
+      "locaKey": "Chests/LHE_Bronze",
+      "rewards": [
+        "gold:250-275",
+        "raidTicket:2-3",
+        "xpUncommon",
+        "abilityTokensImperialCommonToUncommon"
+      ]
+    }
+  ],
+  "lhe_chest_5_06": [
+    {
+      "type": "Bronze",
+      "locaKey": "Chests/LHE_Bronze",
+      "rewards": [
+        "gold:250-275",
+        "raidTicket:2-3",
+        "xpUncommon",
+        "abilityTokensImperialCommonToUncommon",
+        "heroAscensionOrbUncommon_Imperial"
+      ]
+    }
+  ],
+  "lhe_chest_5_07": [
+    {
+      "type": "Bronze",
+      "locaKey": "Chests/LHE_Bronze",
+      "rewards": [
+        "gold:250-275",
+        "raidTicket:2-3",
+        "xpUncommon",
+        "abilityTokensImperialCommonToUncommon",
+        "heroAscensionOrbUncommon_Imperial"
+      ]
+    }
+  ],
+  "lhe_chest_5_08": [
+    {
+      "type": "Bronze",
+      "locaKey": "Chests/LHE_Bronze",
+      "rewards": [
+        "gold:250-275",
+        "raidTicket:2-3",
+        "xpUncommon",
+        "abilityTokensImperialCommonToUncommon",
+        "heroAscensionOrbUncommon_Imperial"
+      ]
+    }
+  ],
+  "lhe_chest_5_09": [
+    {
+      "type": "Silver",
+      "locaKey": "Chests/LHE_Silver",
+      "rewards": [
+        "gold:500-550",
+        "raidTicket:4-5",
+        "xpRare",
+        "abilityTokensImperialCommonToUncommon",
+        "abilityTokensImperialUncommonToRare",
+        "heroAscensionOrbRare_Imperial"
+      ]
+    }
+  ],
+  "lhe_chest_5_10": [
+    {
+      "type": "Silver",
+      "locaKey": "Chests/LHE_Silver",
+      "rewards": [
+        "gold:500-550",
+        "raidTicket:4-5",
+        "xpRare",
+        "abilityTokensImperialCommonToUncommon",
+        "abilityTokensImperialUncommonToRare",
+        "heroAscensionOrbRare_Imperial"
+      ]
+    }
+  ],
+  "lhe_chest_5_11": [
+    {
+      "type": "Silver",
+      "locaKey": "Chests/LHE_Silver",
+      "rewards": [
+        "gold:500-550",
+        "raidTicket:4-5",
+        "xpRare",
+        "abilityTokensImperialCommonToUncommon",
+        "abilityTokensImperialUncommonToRare",
+        "heroAscensionOrbRare_Imperial"
+      ]
+    }
+  ],
+  "lhe_chest_5_12": [
+    {
+      "type": "Gold",
+      "locaKey": "Chests/LHE_Gold",
+      "rewards": [
+        "gold:1000-1100",
+        "raidTicket:6-8",
+        "xpEpic",
+        "abilityTokensImperialCommonToUncommon",
+        "abilityTokensImperialRareToEpic",
+        "heroAscensionOrbEpic_Imperial:2",
+        "heroAscensionOrbEpic_Imperial:2"
+      ]
+    }
+  ],
+  "lhe_chest_5_13": [
+    {
+      "type": "Gold",
+      "locaKey": "Chests/LHE_Gold",
+      "rewards": [
+        "gold:1000-1100",
+        "raidTicket:6-8",
+        "xpEpic",
+        "abilityTokensImperialCommonToUncommon",
+        "abilityTokensImperialRareToEpic",
+        "heroAscensionOrbEpic_Imperial:2",
+        "heroAscensionOrbEpic_Imperial:2"
+      ]
+    }
+  ],
+  "lhe_chest_5_14": [
+    {
+      "type": "Diamond",
+      "locaKey": "Chests/LHE_Diamond",
+      "rewards": [
+        "gold:4000-4500",
+        "raidTicket:20-30",
+        "xpLegendary:2",
+        "abilityTokensImperialCommonToUncommon:2",
+        "abilityTokensImperialEpicToLegendary",
+        "abilityTokensImperialEpicToLegendary",
+        "heroAscensionOrbEpic_Imperial:2"
+      ]
+    }
+  ],
+  "lhe_chest_5_15": [
+    {
+      "type": "Diamond",
+      "locaKey": "Chests/LHE_Diamond",
+      "rewards": [
+        "gold:4000-4500",
+        "raidTicket:20-30",
+        "xpLegendary:2",
+        "abilityTokensImperialCommonToUncommon:2",
+        "abilityTokensImperialEpicToLegendary",
+        "abilityTokensImperialEpicToLegendary",
+        "heroAscensionOrbLegendary_Imperial"
+      ]
+    }
+  ],
+  "lhe_chest_5_16": [
+    {
+      "type": "Diamond",
+      "locaKey": "Chests/LHE_Diamond",
+      "rewards": [
+        "gold:4000-4500",
+        "raidTicket:20-30",
+        "xpLegendary:2",
+        "abilityTokensImperialCommonToUncommon:2",
+        "abilityTokensImperialEpicToLegendary",
+        "abilityTokenLegendary_Imperial",
+        "heroAscensionOrbLegendary_Imperial"
+      ]
+    }
+  ],
+  "lhe_chest_5_17": [
+    {
+      "type": "Mythic",
+      "locaKey": "Chests/LHE_Mythic",
+      "rewards": [
+        "gold:8000-9000",
+        "raidTicket:20-30",
+        "xpMythic",
+        "abilityTokensImperialCommonToUncommon:2",
+        "abilityTokensImperialEpicToLegendary",
+        "abilityTokenMythic_Imperial",
+        "heroAscensionOrbMythic_Imperial"
       ]
     }
   ],
@@ -43908,391 +44540,6 @@
       ]
     }
   ],
-  "crescendo_event_a_progress_chest_01": [
-    {
-      "type": "Seasonal",
-      "locaKey": "Chests/SeasonalCrescendo",
-      "rewards": [
-        "gold:600-660",
-        "xp_crusadePoints:100",
-        "xpEpic:5"
-      ]
-    }
-  ],
-  "crescendo_event_a_progress_chest_02": [
-    {
-      "type": "Seasonal",
-      "locaKey": "Chests/SeasonalCrescendo",
-      "rewards": [
-        "gold:800-880",
-        "xp_crusadePoints:150",
-        "xpEpic:5"
-      ]
-    }
-  ],
-  "crescendo_event_a_progress_chest_03": [
-    {
-      "type": "Seasonal",
-      "locaKey": "Chests/SeasonalCrescendo",
-      "rewards": [
-        "gold:900-990",
-        "xp_crusadePoints:200",
-        "xpEpic:5"
-      ]
-    }
-  ],
-  "crescendo_event_a_progress_chest_04": [
-    {
-      "type": "Seasonal",
-      "locaKey": "Chests/SeasonalCrescendo",
-      "rewards": [
-        "gold:1000-1100",
-        "xp_crusadePoints:250",
-        "xpEpic:5"
-      ]
-    }
-  ],
-  "crescendo_event_a_progress_chest_05": [
-    {
-      "type": "Seasonal",
-      "locaKey": "Chests/SeasonalCrescendo",
-      "rewards": [
-        "gold:1300-1430",
-        "xp_crusadePoints:300",
-        "xpEpic:5"
-      ]
-    }
-  ],
-  "crescendo_event_a_progress_chest_06": [
-    {
-      "type": "Seasonal",
-      "locaKey": "Chests/SeasonalCrescendo",
-      "rewards": [
-        "gold:1500-1650",
-        "xp_crusadePoints:350",
-        "xpEpic:5"
-      ]
-    }
-  ],
-  "crescendo_event_a_progress_chest_07": [
-    {
-      "type": "Seasonal",
-      "locaKey": "Chests/SeasonalCrescendo",
-      "rewards": [
-        "gold:1800-1980",
-        "xp_crusadePoints:400",
-        "xpEpic:5"
-      ]
-    }
-  ],
-  "crescendo_event_a_progress_chest_08": [
-    {
-      "type": "Seasonal",
-      "locaKey": "Chests/SeasonalCrescendo",
-      "rewards": [
-        "gold:2100-2310",
-        "xp_crusadePoints:450",
-        "xpEpic:5"
-      ]
-    }
-  ],
-  "crescendo_event_a_progress_chest_09": [
-    {
-      "type": "Seasonal",
-      "locaKey": "Chests/SeasonalCrescendo",
-      "rewards": [
-        "gold:2500-2750",
-        "xp_crusadePoints:500",
-        "xpEpic:5"
-      ]
-    }
-  ],
-  "crescendo_event_a_progress_chest_10": [
-    {
-      "type": "Seasonal",
-      "locaKey": "Chests/SeasonalCrescendo",
-      "rewards": [
-        "gold:3000-3300",
-        "xp_crusadePoints:550",
-        "xpEpic:10"
-      ]
-    }
-  ],
-  "crescendo_event_a_progress_chest_11": [
-    {
-      "type": "Seasonal",
-      "locaKey": "Chests/SeasonalCrescendo",
-      "rewards": [
-        "gold:3600-3960",
-        "xp_crusadePoints:650",
-        "xpEpic:10"
-      ]
-    }
-  ],
-  "crescendo_event_a_progress_chest_12": [
-    {
-      "type": "Seasonal",
-      "locaKey": "Chests/SeasonalCrescendo",
-      "rewards": [
-        "gold:4400-4840",
-        "xp_crusadePoints:750",
-        "xpEpic:10"
-      ]
-    }
-  ],
-  "crescendo_event_a_progress_chest_13": [
-    {
-      "type": "Seasonal",
-      "locaKey": "Chests/SeasonalCrescendo",
-      "rewards": [
-        "gold:5300-5830",
-        "xp_crusadePoints:850",
-        "xpEpic:10"
-      ]
-    }
-  ],
-  "crescendo_event_a_progress_chest_14": [
-    {
-      "type": "Seasonal",
-      "locaKey": "Chests/SeasonalCrescendo",
-      "rewards": [
-        "gold:6300-6930",
-        "xp_crusadePoints:950",
-        "xpEpic:10"
-      ]
-    }
-  ],
-  "crescendo_event_a_progress_chest_15": [
-    {
-      "type": "Seasonal",
-      "locaKey": "Chests/SeasonalCrescendo",
-      "rewards": [
-        "gold:7500-8250",
-        "xp_crusadePoints:1050",
-        "xpLegendary:5"
-      ]
-    }
-  ],
-  "crescendo_event_a_progress_chest_16": [
-    {
-      "type": "Seasonal",
-      "locaKey": "Chests/SeasonalCrescendo",
-      "rewards": [
-        "gold:9000-9900",
-        "xp_crusadePoints:1150",
-        "xpLegendary:5"
-      ]
-    }
-  ],
-  "crescendo_event_a_progress_chest_17": [
-    {
-      "type": "Seasonal",
-      "locaKey": "Chests/SeasonalCrescendo",
-      "rewards": [
-        "gold:10800-11880",
-        "xp_crusadePoints:1250",
-        "xpLegendary:5"
-      ]
-    }
-  ],
-  "crescendo_event_a_progress_chest_18": [
-    {
-      "type": "Seasonal",
-      "locaKey": "Chests/SeasonalCrescendo",
-      "rewards": [
-        "gold:12500-13750",
-        "xp_crusadePoints:1350",
-        "xpLegendary:5"
-      ]
-    }
-  ],
-  "crescendo_event_a_progress_chest_19": [
-    {
-      "type": "Seasonal",
-      "locaKey": "Chests/SeasonalCrescendo",
-      "rewards": [
-        "gold:15000-16500",
-        "xp_crusadePoints:1450",
-        "xpLegendary:5"
-      ]
-    }
-  ],
-  "crescendo_event_a_progress_chest_20": [
-    {
-      "type": "Seasonal",
-      "locaKey": "Chests/SeasonalCrescendo",
-      "rewards": [
-        "gold:17500-19250",
-        "xp_crusadePoints:1500",
-        "xpLegendary:5"
-      ]
-    }
-  ],
-  "crescendo_event_a_progress_chest_21": [
-    {
-      "type": "Seasonal",
-      "locaKey": "Chests/SeasonalCrescendo",
-      "rewards": [
-        "gold:21500-23650",
-        "xp_crusadePoints:1550",
-        "xpLegendary:5"
-      ]
-    }
-  ],
-  "crescendo_event_a_progress_chest_22": [
-    {
-      "type": "Seasonal",
-      "locaKey": "Chests/SeasonalCrescendo",
-      "rewards": [
-        "gold:25000-27500",
-        "xp_crusadePoints:1600",
-        "xpLegendary:10"
-      ]
-    }
-  ],
-  "crescendo_event_a_progress_chest_23": [
-    {
-      "type": "Seasonal",
-      "locaKey": "Chests/SeasonalCrescendo",
-      "rewards": [
-        "gold:31500-34650",
-        "xp_crusadePoints:1650",
-        "xpLegendary:10"
-      ]
-    }
-  ],
-  "crescendo_event_a_progress_chest_24": [
-    {
-      "type": "Seasonal",
-      "locaKey": "Chests/SeasonalCrescendo",
-      "rewards": [
-        "gold:37500-41250",
-        "xp_crusadePoints:1700",
-        "xpLegendary:10"
-      ]
-    }
-  ],
-  "crescendo_event_a_progress_chest_25": [
-    {
-      "type": "Seasonal",
-      "locaKey": "Chests/SeasonalCrescendo",
-      "rewards": [
-        "gold:45000-49500",
-        "xp_crusadePoints:1750",
-        "xpLegendary:10"
-      ]
-    }
-  ],
-  "crescendo_event_a_progress_chest_26": [
-    {
-      "type": "Seasonal",
-      "locaKey": "Chests/SeasonalCrescendo",
-      "rewards": [
-        "gold:50000-55000",
-        "xp_crusadePoints:1800",
-        "xpLegendary:10"
-      ]
-    }
-  ],
-  "crescendo_event_a_progress_chest_27": [
-    {
-      "type": "Seasonal",
-      "locaKey": "Chests/SeasonalCrescendo",
-      "rewards": [
-        "gold:62500-68750",
-        "xp_crusadePoints:1850",
-        "xpLegendary:10"
-      ]
-    }
-  ],
-  "crescendo_event_a_progress_chest_28": [
-    {
-      "type": "Seasonal",
-      "locaKey": "Chests/SeasonalCrescendo",
-      "rewards": [
-        "gold:75000-82500",
-        "xp_crusadePoints:1900",
-        "xpMythic:2"
-      ]
-    }
-  ],
-  "crescendo_event_a_progress_chest_29": [
-    {
-      "type": "Seasonal",
-      "locaKey": "Chests/SeasonalCrescendo",
-      "rewards": [
-        "gold:85000-93500",
-        "xp_crusadePoints:1950",
-        "xpMythic:2"
-      ]
-    }
-  ],
-  "crescendo_event_a_progress_chest_30": [
-    {
-      "type": "Seasonal",
-      "locaKey": "Chests/SeasonalCrescendo",
-      "rewards": [
-        "gold:100000-110000",
-        "xp_crusadePoints:2000",
-        "xpMythic:3"
-      ]
-    }
-  ],
-  "crescendo_event_a_progress_chest_31": [
-    {
-      "type": "Seasonal",
-      "locaKey": "Chests/SeasonalCrescendo",
-      "rewards": [
-        "gold:50000-55000",
-        "xp_crusadePoints:2050",
-        "xpMythic:3"
-      ]
-    }
-  ],
-  "crescendo_event_a_progress_chest_32": [
-    {
-      "type": "Seasonal",
-      "locaKey": "Chests/SeasonalCrescendo",
-      "rewards": [
-        "gold:62500-68750",
-        "xp_crusadePoints:2100",
-        "xpMythic:3"
-      ]
-    }
-  ],
-  "crescendo_event_a_progress_chest_33": [
-    {
-      "type": "Seasonal",
-      "locaKey": "Chests/SeasonalCrescendo",
-      "rewards": [
-        "gold:75000-82500",
-        "xp_crusadePoints:2150",
-        "xpMythic:4"
-      ]
-    }
-  ],
-  "crescendo_event_a_progress_chest_34": [
-    {
-      "type": "Seasonal",
-      "locaKey": "Chests/SeasonalCrescendo",
-      "rewards": [
-        "gold:85000-93500",
-        "xp_crusadePoints:2200",
-        "xpMythic:5"
-      ]
-    }
-  ],
-  "crescendo_event_a_progress_chest_35": [
-    {
-      "type": "Seasonal",
-      "locaKey": "Chests/SeasonalCrescendo",
-      "rewards": [
-        "gold:100000-110000",
-        "xp_crusadePoints:2250",
-        "xpMythic:5"
-      ]
-    }
-  ],
   "crescendo_event_b_progress_chest_01": [
     {
       "type": "Seasonal",
@@ -45077,6 +45324,408 @@
         "gold:50000-55000",
         "ShardsWorldEaters:25",
         "playerProfileTheme_november_2026"
+      ]
+    }
+  ],
+  "se_progress_chest_holidays_2026_week1_01": [
+    {
+      "type": "Seasonal",
+      "locaKey": "Chests/Seasonal",
+      "rewards": [
+        "gold:600-660",
+        "ShardsTau:5-6"
+      ]
+    }
+  ],
+  "se_progress_chest_holidays_2026_week1_02": [
+    {
+      "type": "Seasonal",
+      "locaKey": "Chests/Seasonal",
+      "rewards": [
+        "gold:800-880",
+        "ShardsTau:5-6"
+      ]
+    }
+  ],
+  "se_progress_chest_holidays_2026_week1_03": [
+    {
+      "type": "Seasonal",
+      "locaKey": "Chests/Seasonal",
+      "rewards": [
+        "gold:1000-1100",
+        "ShardsTau:5-6"
+      ]
+    }
+  ],
+  "se_progress_chest_holidays_2026_week1_04": [
+    {
+      "type": "Seasonal",
+      "locaKey": "Chests/Seasonal",
+      "rewards": [
+        "gold:1500-1650",
+        "ShardsTau:5-6"
+      ]
+    }
+  ],
+  "se_progress_chest_holidays_2026_week1_05": [
+    {
+      "type": "Seasonal",
+      "locaKey": "Chests/Seasonal",
+      "rewards": [
+        "gold:2000-2200",
+        "ShardsTau:5-6"
+      ]
+    }
+  ],
+  "se_progress_chest_holidays_2026_week1_06": [
+    {
+      "type": "Seasonal",
+      "locaKey": "Chests/Seasonal",
+      "rewards": [
+        "gold:3000-3300",
+        "ShardsTau:5-6"
+      ]
+    }
+  ],
+  "se_progress_chest_holidays_2026_week1_07": [
+    {
+      "type": "Seasonal",
+      "locaKey": "Chests/Seasonal",
+      "rewards": [
+        "gold:4500-4950",
+        "ShardsTau:5-6"
+      ]
+    }
+  ],
+  "se_progress_chest_holidays_2026_week1_08": [
+    {
+      "type": "Seasonal",
+      "locaKey": "Chests/Seasonal",
+      "rewards": [
+        "gold:6500-7150",
+        "ShardsTau:5-6"
+      ]
+    }
+  ],
+  "se_progress_chest_holidays_2026_week1_09": [
+    {
+      "type": "Seasonal",
+      "locaKey": "Chests/Seasonal",
+      "rewards": [
+        "gold:8000-8800",
+        "ShardsTau:5-6"
+      ]
+    }
+  ],
+  "se_progress_chest_holidays_2026_week1_10": [
+    {
+      "type": "Seasonal",
+      "locaKey": "Chests/Seasonal",
+      "rewards": [
+        "gold:10000-11000",
+        "ShardsTau:5-6"
+      ]
+    }
+  ],
+  "se_progress_chest_holidays_2026_week1_11": [
+    {
+      "type": "Seasonal",
+      "locaKey": "Chests/Seasonal",
+      "rewards": [
+        "gold:12000-13200",
+        "ShardsTau:5-6"
+      ]
+    }
+  ],
+  "se_progress_chest_holidays_2026_week1_12": [
+    {
+      "type": "Seasonal",
+      "locaKey": "Chests/Seasonal",
+      "rewards": [
+        "gold:14000-15400",
+        "ShardsTau:5-6"
+      ]
+    }
+  ],
+  "se_progress_chest_holidays_2026_week1_13": [
+    {
+      "type": "Seasonal",
+      "locaKey": "Chests/Seasonal",
+      "rewards": [
+        "gold:16000-17600",
+        "ShardsTau:5-6"
+      ]
+    }
+  ],
+  "se_progress_chest_holidays_2026_week1_14": [
+    {
+      "type": "Seasonal",
+      "locaKey": "Chests/Seasonal",
+      "rewards": [
+        "gold:18000-19800",
+        "ShardsTau:5-6"
+      ]
+    }
+  ],
+  "se_progress_chest_holidays_2026_week1_15": [
+    {
+      "type": "Seasonal",
+      "locaKey": "Chests/Seasonal",
+      "rewards": [
+        "gold:20000-22000",
+        "ShardsTau:5-6"
+      ]
+    }
+  ],
+  "se_progress_chest_holidays_2026_week1_16": [
+    {
+      "type": "Seasonal",
+      "locaKey": "Chests/Seasonal",
+      "rewards": [
+        "gold:22500-24750",
+        "ShardsTau:5-6"
+      ]
+    }
+  ],
+  "se_progress_chest_holidays_2026_week1_17": [
+    {
+      "type": "Seasonal",
+      "locaKey": "Chests/Seasonal",
+      "rewards": [
+        "gold:25000-27500",
+        "ShardsTau:10-12"
+      ]
+    }
+  ],
+  "se_progress_chest_holidays_2026_week1_18": [
+    {
+      "type": "Seasonal",
+      "locaKey": "Chests/Seasonal",
+      "rewards": [
+        "gold:30000-33000",
+        "ShardsTau:15-16"
+      ]
+    }
+  ],
+  "se_progress_chest_holidays_2026_week1_19": [
+    {
+      "type": "Seasonal",
+      "locaKey": "Chests/Seasonal",
+      "rewards": [
+        "gold:40000-44000",
+        "ShardsTau:20-24"
+      ]
+    }
+  ],
+  "se_progress_chest_holidays_2026_week1_20": [
+    {
+      "type": "Seasonal",
+      "locaKey": "Chests/Seasonal",
+      "rewards": [
+        "gold:50000-55000",
+        "ShardsTau:25-30",
+        "seasonalEventCurrencyHolidays2026:100"
+      ]
+    }
+  ],
+  "se_progress_chest_holidays_2026_week2_01": [
+    {
+      "type": "Seasonal",
+      "locaKey": "Chests/Seasonal",
+      "rewards": [
+        "gold:600-660",
+        "ShardsEldar:5-6"
+      ]
+    }
+  ],
+  "se_progress_chest_holidays_2026_week2_02": [
+    {
+      "type": "Seasonal",
+      "locaKey": "Chests/Seasonal",
+      "rewards": [
+        "gold:800-880",
+        "ShardsEldar:5-6"
+      ]
+    }
+  ],
+  "se_progress_chest_holidays_2026_week2_03": [
+    {
+      "type": "Seasonal",
+      "locaKey": "Chests/Seasonal",
+      "rewards": [
+        "gold:1000-1100",
+        "ShardsEldar:5-6"
+      ]
+    }
+  ],
+  "se_progress_chest_holidays_2026_week2_04": [
+    {
+      "type": "Seasonal",
+      "locaKey": "Chests/Seasonal",
+      "rewards": [
+        "gold:1500-1650",
+        "ShardsEldar:5-6"
+      ]
+    }
+  ],
+  "se_progress_chest_holidays_2026_week2_05": [
+    {
+      "type": "Seasonal",
+      "locaKey": "Chests/Seasonal",
+      "rewards": [
+        "gold:2000-2200",
+        "ShardsEldar:5-6"
+      ]
+    }
+  ],
+  "se_progress_chest_holidays_2026_week2_06": [
+    {
+      "type": "Seasonal",
+      "locaKey": "Chests/Seasonal",
+      "rewards": [
+        "gold:3000-3300",
+        "ShardsEldar:5-6"
+      ]
+    }
+  ],
+  "se_progress_chest_holidays_2026_week2_07": [
+    {
+      "type": "Seasonal",
+      "locaKey": "Chests/Seasonal",
+      "rewards": [
+        "gold:4500-4950",
+        "ShardsEldar:5-6"
+      ]
+    }
+  ],
+  "se_progress_chest_holidays_2026_week2_08": [
+    {
+      "type": "Seasonal",
+      "locaKey": "Chests/Seasonal",
+      "rewards": [
+        "gold:6500-7150",
+        "ShardsEldar:5-6"
+      ]
+    }
+  ],
+  "se_progress_chest_holidays_2026_week2_09": [
+    {
+      "type": "Seasonal",
+      "locaKey": "Chests/Seasonal",
+      "rewards": [
+        "gold:8000-8800",
+        "ShardsEldar:5-6"
+      ]
+    }
+  ],
+  "se_progress_chest_holidays_2026_week2_10": [
+    {
+      "type": "Seasonal",
+      "locaKey": "Chests/Seasonal",
+      "rewards": [
+        "gold:10000-11000",
+        "ShardsEldar:5-6"
+      ]
+    }
+  ],
+  "se_progress_chest_holidays_2026_week2_11": [
+    {
+      "type": "Seasonal",
+      "locaKey": "Chests/Seasonal",
+      "rewards": [
+        "gold:12000-13200",
+        "ShardsEldar:5-6"
+      ]
+    }
+  ],
+  "se_progress_chest_holidays_2026_week2_12": [
+    {
+      "type": "Seasonal",
+      "locaKey": "Chests/Seasonal",
+      "rewards": [
+        "gold:14000-15400",
+        "ShardsEldar:5-6"
+      ]
+    }
+  ],
+  "se_progress_chest_holidays_2026_week2_13": [
+    {
+      "type": "Seasonal",
+      "locaKey": "Chests/Seasonal",
+      "rewards": [
+        "gold:16000-17600",
+        "ShardsEldar:5-6"
+      ]
+    }
+  ],
+  "se_progress_chest_holidays_2026_week2_14": [
+    {
+      "type": "Seasonal",
+      "locaKey": "Chests/Seasonal",
+      "rewards": [
+        "gold:18000-19800",
+        "ShardsEldar:5-6"
+      ]
+    }
+  ],
+  "se_progress_chest_holidays_2026_week2_15": [
+    {
+      "type": "Seasonal",
+      "locaKey": "Chests/Seasonal",
+      "rewards": [
+        "gold:20000-22000",
+        "ShardsEldar:5-6"
+      ]
+    }
+  ],
+  "se_progress_chest_holidays_2026_week2_16": [
+    {
+      "type": "Seasonal",
+      "locaKey": "Chests/Seasonal",
+      "rewards": [
+        "gold:22500-24750",
+        "ShardsEldar:5-6"
+      ]
+    }
+  ],
+  "se_progress_chest_holidays_2026_week2_17": [
+    {
+      "type": "Seasonal",
+      "locaKey": "Chests/Seasonal",
+      "rewards": [
+        "gold:25000-27500",
+        "ShardsEldar:10-12"
+      ]
+    }
+  ],
+  "se_progress_chest_holidays_2026_week2_18": [
+    {
+      "type": "Seasonal",
+      "locaKey": "Chests/Seasonal",
+      "rewards": [
+        "gold:30000-33000",
+        "ShardsEldar:15-16"
+      ]
+    }
+  ],
+  "se_progress_chest_holidays_2026_week2_19": [
+    {
+      "type": "Seasonal",
+      "locaKey": "Chests/Seasonal",
+      "rewards": [
+        "gold:40000-44000",
+        "ShardsEldar:20-24"
+      ]
+    }
+  ],
+  "se_progress_chest_holidays_2026_week2_20": [
+    {
+      "type": "Seasonal",
+      "locaKey": "Chests/Seasonal",
+      "rewards": [
+        "gold:50000-55000",
+        "ShardsEldar:25-30",
+        "playerProfileTheme_holidays_2026"
       ]
     }
   ],
@@ -58353,281 +59002,6 @@
       ]
     }
   ],
-  "seasonal_event_crescendo_a_leaderboard_chest_00": [
-    {
-      "type": "Diamond",
-      "locaKey": "Chests/DefaultDiamond",
-      "rewards": [
-        "seasonalEventCurrencyCrescendo:400",
-        "gold:7000-8000",
-        "gems:25-30"
-      ]
-    }
-  ],
-  "seasonal_event_crescendo_a_leaderboard_chest_10": [
-    {
-      "type": "Diamond",
-      "locaKey": "Chests/DefaultDiamond",
-      "rewards": [
-        "seasonalEventCurrencyCrescendo:368",
-        "gold:5500-6500",
-        "gems:20-25"
-      ]
-    }
-  ],
-  "seasonal_event_crescendo_a_leaderboard_chest_20": [
-    {
-      "type": "Diamond",
-      "locaKey": "Chests/DefaultDiamond",
-      "rewards": [
-        "seasonalEventCurrencyCrescendo:352",
-        "gold:4300-5200",
-        "gems:19-24"
-      ]
-    }
-  ],
-  "seasonal_event_crescendo_a_leaderboard_chest_30": [
-    {
-      "type": "Gold",
-      "locaKey": "Chests/DefaultGold",
-      "rewards": [
-        "seasonalEventCurrencyCrescendo:336",
-        "gold:3700-4400",
-        "gems:18-23"
-      ]
-    }
-  ],
-  "seasonal_event_crescendo_a_leaderboard_chest_40": [
-    {
-      "type": "Gold",
-      "locaKey": "Chests/DefaultGold",
-      "rewards": [
-        "seasonalEventCurrencyCrescendo:320",
-        "gold:3300-4000",
-        "gems:17-22"
-      ]
-    }
-  ],
-  "seasonal_event_crescendo_a_leaderboard_chest_50": [
-    {
-      "type": "Gold",
-      "locaKey": "Chests/DefaultGold",
-      "rewards": [
-        "seasonalEventCurrencyCrescendo:304",
-        "gold:2900-3500",
-        "gems:16-21"
-      ]
-    }
-  ],
-  "seasonal_event_crescendo_a_leaderboard_chest_60": [
-    {
-      "type": "Silver",
-      "locaKey": "Chests/DefaultSilver",
-      "rewards": [
-        "seasonalEventCurrencyCrescendo:288",
-        "gold:2500-3000",
-        "gems:15-20"
-      ]
-    }
-  ],
-  "seasonal_event_crescendo_a_leaderboard_chest_70": [
-    {
-      "type": "Silver",
-      "locaKey": "Chests/DefaultSilver",
-      "rewards": [
-        "seasonalEventCurrencyCrescendo:272",
-        "gold:2000-2400",
-        "gems:14-19"
-      ]
-    }
-  ],
-  "seasonal_event_crescendo_a_leaderboard_chest_80": [
-    {
-      "type": "Silver",
-      "locaKey": "Chests/DefaultSilver",
-      "rewards": [
-        "seasonalEventCurrencyCrescendo:256",
-        "gold:1800-2200",
-        "gems:13-18"
-      ]
-    }
-  ],
-  "seasonal_event_crescendo_a_leaderboard_chest_90": [
-    {
-      "type": "Bronze",
-      "locaKey": "Chests/DefaultBronze",
-      "rewards": [
-        "seasonalEventCurrencyCrescendo:240",
-        "gold:1700-2000",
-        "gems:12-17"
-      ]
-    }
-  ],
-  "seasonal_event_crescendo_a_leaderboard_chest_100": [
-    {
-      "type": "Bronze",
-      "locaKey": "Chests/DefaultBronze",
-      "rewards": [
-        "seasonalEventCurrencyCrescendo:224",
-        "gold:1600-1900",
-        "gems:11-16"
-      ]
-    }
-  ],
-  "seasonal_event_crescendo_a_leaderboard_chest_110": [
-    {
-      "type": "Bronze",
-      "locaKey": "Chests/DefaultBronze",
-      "rewards": [
-        "seasonalEventCurrencyCrescendo:208",
-        "gold:1500-1800",
-        "gems:10-15"
-      ]
-    }
-  ],
-  "seasonal_event_crescendo_a_leaderboard_chest_120": [
-    {
-      "type": "Wood",
-      "locaKey": "Chests/DefaultWood",
-      "rewards": [
-        "seasonalEventCurrencyCrescendo:192",
-        "gold:1500-1700",
-        "gems:9-14"
-      ]
-    }
-  ],
-  "seasonal_event_crescendo_a_leaderboard_chest_130": [
-    {
-      "type": "Wood",
-      "locaKey": "Chests/DefaultWood",
-      "rewards": [
-        "seasonalEventCurrencyCrescendo:184",
-        "gold:1100-1300",
-        "gems:8-13"
-      ]
-    }
-  ],
-  "seasonal_event_crescendo_a_leaderboard_chest_140": [
-    {
-      "type": "Wood",
-      "locaKey": "Chests/DefaultWood",
-      "rewards": [
-        "seasonalEventCurrencyCrescendo:168",
-        "gold:1000-1200",
-        "gems:7-12"
-      ]
-    }
-  ],
-  "seasonal_event_crescendo_a_leaderboard_chest_150": [
-    {
-      "type": "Wood",
-      "locaKey": "Chests/DefaultWood",
-      "rewards": [
-        "seasonalEventCurrencyCrescendo:152",
-        "gold:800-1000",
-        "gems:6-11"
-      ]
-    }
-  ],
-  "seasonal_event_crescendo_a_leaderboard_chest_160": [
-    {
-      "type": "Wood",
-      "locaKey": "Chests/DefaultWood",
-      "rewards": [
-        "seasonalEventCurrencyCrescendo:144",
-        "gold:700-900",
-        "gems:5-10"
-      ]
-    }
-  ],
-  "seasonal_event_crescendo_a_leaderboard_chest_170": [
-    {
-      "type": "Wood",
-      "locaKey": "Chests/DefaultWood",
-      "rewards": [
-        "seasonalEventCurrencyCrescendo:128",
-        "gold:600-700",
-        "gems:4-8"
-      ]
-    }
-  ],
-  "seasonal_event_crescendo_a_leaderboard_chest_180": [
-    {
-      "type": "Wood",
-      "locaKey": "Chests/DefaultWood",
-      "rewards": [
-        "seasonalEventCurrencyCrescendo:120",
-        "gold:400-500",
-        "gems:3-5"
-      ]
-    }
-  ],
-  "seasonal_event_crescendo_a_leaderboard_chest_190": [
-    {
-      "type": "Wood",
-      "locaKey": "Chests/DefaultWood",
-      "rewards": [
-        "seasonalEventCurrencyCrescendo:104",
-        "gold:250-400",
-        "gems:2-3"
-      ]
-    }
-  ],
-  "seasonal_event_crescendo_a_leaderboard_chest_200": [
-    {
-      "type": "Wood",
-      "locaKey": "Chests/DefaultWood",
-      "rewards": [
-        "seasonalEventCurrencyCrescendo:88",
-        "gold:250-400",
-        "gems:2-3"
-      ]
-    }
-  ],
-  "seasonal_event_crescendo_a_leaderboard_chest_210": [
-    {
-      "type": "Wood",
-      "locaKey": "Chests/DefaultWood",
-      "rewards": [
-        "seasonalEventCurrencyCrescendo:72",
-        "gold:250-400",
-        "gems:2-3"
-      ]
-    }
-  ],
-  "seasonal_event_crescendo_a_leaderboard_chest_220": [
-    {
-      "type": "Wood",
-      "locaKey": "Chests/DefaultWood",
-      "rewards": [
-        "seasonalEventCurrencyCrescendo:56",
-        "gold:250-400",
-        "gems:2-3"
-      ]
-    }
-  ],
-  "seasonal_event_crescendo_a_leaderboard_chest_230": [
-    {
-      "type": "Wood",
-      "locaKey": "Chests/DefaultWood",
-      "rewards": [
-        "seasonalEventCurrencyCrescendo:48",
-        "gold:250-400",
-        "gems:2-3"
-      ]
-    }
-  ],
-  "seasonal_event_crescendo_a_leaderboard_chest_240": [
-    {
-      "type": "Wood",
-      "locaKey": "Chests/DefaultWood",
-      "rewards": [
-        "seasonalEventCurrencyCrescendo:32",
-        "gold:250-400",
-        "gems:2-3"
-      ]
-    }
-  ],
   "seasonal_event_crescendo_b_leaderboard_chest_00": [
     {
       "type": "Diamond",
@@ -63177,6 +63551,1330 @@
     }
   ],
   "chest_crusade_lb_global_guild_season_02_180": [
+    {
+      "type": "Wood",
+      "locaKey": "Chests/Crusade_Global_Guild_Wood",
+      "rewards": [
+        "crusadeCurrency:125"
+      ]
+    }
+  ],
+  "chest_crusade_lb_capture_default_side_season_03_000": [
+    {
+      "type": "Diamond",
+      "locaKey": "Chests/Crusade_Planet_Side_Diamond",
+      "rewards": [
+        "crusadeCurrency:600"
+      ]
+    }
+  ],
+  "chest_crusade_lb_capture_default_side_season_03_010": [
+    {
+      "type": "Diamond",
+      "locaKey": "Chests/Crusade_Planet_Side_Diamond",
+      "rewards": [
+        "crusadeCurrency:585"
+      ]
+    }
+  ],
+  "chest_crusade_lb_capture_default_side_season_03_020": [
+    {
+      "type": "Diamond",
+      "locaKey": "Chests/Crusade_Planet_Side_Diamond",
+      "rewards": [
+        "crusadeCurrency:570"
+      ]
+    }
+  ],
+  "chest_crusade_lb_capture_default_side_season_03_030": [
+    {
+      "type": "Diamond",
+      "locaKey": "Chests/Crusade_Planet_Side_Diamond",
+      "rewards": [
+        "crusadeCurrency:555"
+      ]
+    }
+  ],
+  "chest_crusade_lb_capture_default_side_season_03_040": [
+    {
+      "type": "Diamond",
+      "locaKey": "Chests/Crusade_Planet_Side_Diamond",
+      "rewards": [
+        "crusadeCurrency:540"
+      ]
+    }
+  ],
+  "chest_crusade_lb_capture_default_side_season_03_050": [
+    {
+      "type": "Diamond",
+      "locaKey": "Chests/Crusade_Planet_Side_Diamond",
+      "rewards": [
+        "crusadeCurrency:525"
+      ]
+    }
+  ],
+  "chest_crusade_lb_capture_default_side_season_03_060": [
+    {
+      "type": "Diamond",
+      "locaKey": "Chests/Crusade_Planet_Side_Diamond",
+      "rewards": [
+        "crusadeCurrency:510"
+      ]
+    }
+  ],
+  "chest_crusade_lb_capture_default_side_season_03_070": [
+    {
+      "type": "Diamond",
+      "locaKey": "Chests/Crusade_Planet_Side_Diamond",
+      "rewards": [
+        "crusadeCurrency:495"
+      ]
+    }
+  ],
+  "chest_crusade_lb_capture_default_side_season_03_080": [
+    {
+      "type": "Diamond",
+      "locaKey": "Chests/Crusade_Planet_Side_Diamond",
+      "rewards": [
+        "crusadeCurrency:480"
+      ]
+    }
+  ],
+  "chest_crusade_lb_capture_default_side_season_03_090": [
+    {
+      "type": "Diamond",
+      "locaKey": "Chests/Crusade_Planet_Side_Diamond",
+      "rewards": [
+        "crusadeCurrency:465"
+      ]
+    }
+  ],
+  "chest_crusade_lb_capture_default_side_season_03_100": [
+    {
+      "type": "Diamond",
+      "locaKey": "Chests/Crusade_Planet_Side_Diamond",
+      "rewards": [
+        "crusadeCurrency:450"
+      ]
+    }
+  ],
+  "chest_crusade_lb_capture_default_side_season_03_110": [
+    {
+      "type": "Diamond",
+      "locaKey": "Chests/Crusade_Planet_Side_Diamond",
+      "rewards": [
+        "crusadeCurrency:435"
+      ]
+    }
+  ],
+  "chest_crusade_lb_capture_default_side_season_03_120": [
+    {
+      "type": "Gold",
+      "locaKey": "Chests/Crusade_Planet_Side_Gold",
+      "rewards": [
+        "crusadeCurrency:325"
+      ]
+    }
+  ],
+  "chest_crusade_lb_capture_default_side_season_03_130": [
+    {
+      "type": "Gold",
+      "locaKey": "Chests/Crusade_Planet_Side_Gold",
+      "rewards": [
+        "crusadeCurrency:275"
+      ]
+    }
+  ],
+  "chest_crusade_lb_capture_default_side_season_03_140": [
+    {
+      "type": "Silver",
+      "locaKey": "Chests/Crusade_Planet_Side_Silver",
+      "rewards": [
+        "crusadeCurrency:225"
+      ]
+    }
+  ],
+  "chest_crusade_lb_capture_default_side_season_03_150": [
+    {
+      "type": "Silver",
+      "locaKey": "Chests/Crusade_Planet_Side_Silver",
+      "rewards": [
+        "crusadeCurrency:175"
+      ]
+    }
+  ],
+  "chest_crusade_lb_capture_default_side_season_03_160": [
+    {
+      "type": "Bronze",
+      "locaKey": "Chests/Crusade_Planet_Side_Bronze",
+      "rewards": [
+        "crusadeCurrency:125"
+      ]
+    }
+  ],
+  "chest_crusade_lb_capture_default_side_season_03_170": [
+    {
+      "type": "Bronze",
+      "locaKey": "Chests/Crusade_Planet_Side_Bronze",
+      "rewards": [
+        "crusadeCurrency:75"
+      ]
+    }
+  ],
+  "chest_crusade_lb_capture_default_side_season_03_180": [
+    {
+      "type": "Wood",
+      "locaKey": "Chests/Crusade_Planet_Side_Wood",
+      "rewards": [
+        "crusadeCurrency:25"
+      ]
+    }
+  ],
+  "chest_crusade_lb_capture_default_side_season_03_190": [
+    {
+      "type": "Wood",
+      "locaKey": "Chests/Crusade_Planet_Side_Wood",
+      "rewards": [
+        "crusadeCurrency:5"
+      ]
+    }
+  ],
+  "chest_crusade_lb_capture_default_faction_season_03_000": [
+    {
+      "type": "Diamond",
+      "locaKey": "Chests/Crusade_Planet_Faction_Diamond",
+      "rewards": [
+        "crusadeCurrency:425"
+      ]
+    }
+  ],
+  "chest_crusade_lb_capture_default_faction_season_03_010": [
+    {
+      "type": "Diamond",
+      "locaKey": "Chests/Crusade_Planet_Faction_Diamond",
+      "rewards": [
+        "crusadeCurrency:400"
+      ]
+    }
+  ],
+  "chest_crusade_lb_capture_default_faction_season_03_020": [
+    {
+      "type": "Diamond",
+      "locaKey": "Chests/Crusade_Planet_Faction_Diamond",
+      "rewards": [
+        "crusadeCurrency:375"
+      ]
+    }
+  ],
+  "chest_crusade_lb_capture_default_faction_season_03_030": [
+    {
+      "type": "Diamond",
+      "locaKey": "Chests/Crusade_Planet_Faction_Diamond",
+      "rewards": [
+        "crusadeCurrency:350"
+      ]
+    }
+  ],
+  "chest_crusade_lb_capture_default_faction_season_03_040": [
+    {
+      "type": "Diamond",
+      "locaKey": "Chests/Crusade_Planet_Faction_Diamond",
+      "rewards": [
+        "crusadeCurrency:325"
+      ]
+    }
+  ],
+  "chest_crusade_lb_capture_default_faction_season_03_050": [
+    {
+      "type": "Gold",
+      "locaKey": "Chests/Crusade_Planet_Faction_Gold",
+      "rewards": [
+        "crusadeCurrency:300"
+      ]
+    }
+  ],
+  "chest_crusade_lb_capture_default_faction_season_03_060": [
+    {
+      "type": "Gold",
+      "locaKey": "Chests/Crusade_Planet_Faction_Gold",
+      "rewards": [
+        "crusadeCurrency:250"
+      ]
+    }
+  ],
+  "chest_crusade_lb_capture_default_faction_season_03_070": [
+    {
+      "type": "Gold",
+      "locaKey": "Chests/Crusade_Planet_Faction_Gold",
+      "rewards": [
+        "crusadeCurrency:200"
+      ]
+    }
+  ],
+  "chest_crusade_lb_capture_default_faction_season_03_080": [
+    {
+      "type": "Silver",
+      "locaKey": "Chests/Crusade_Planet_Faction_Silver",
+      "rewards": [
+        "crusadeCurrency:165"
+      ]
+    }
+  ],
+  "chest_crusade_lb_capture_default_faction_season_03_090": [
+    {
+      "type": "Silver",
+      "locaKey": "Chests/Crusade_Planet_Faction_Silver",
+      "rewards": [
+        "crusadeCurrency:135"
+      ]
+    }
+  ],
+  "chest_crusade_lb_capture_default_faction_season_03_100": [
+    {
+      "type": "Silver",
+      "locaKey": "Chests/Crusade_Planet_Faction_Silver",
+      "rewards": [
+        "crusadeCurrency:105"
+      ]
+    }
+  ],
+  "chest_crusade_lb_capture_default_faction_season_03_110": [
+    {
+      "type": "Bronze",
+      "locaKey": "Chests/Crusade_Planet_Faction_Bronze",
+      "rewards": [
+        "crusadeCurrency:75"
+      ]
+    }
+  ],
+  "chest_crusade_lb_capture_default_faction_season_03_120": [
+    {
+      "type": "Bronze",
+      "locaKey": "Chests/Crusade_Planet_Faction_Bronze",
+      "rewards": [
+        "crusadeCurrency:45"
+      ]
+    }
+  ],
+  "chest_crusade_lb_capture_default_faction_season_03_130": [
+    {
+      "type": "Wood",
+      "locaKey": "Chests/Crusade_Planet_Faction_Wood",
+      "rewards": [
+        "crusadeCurrency:15"
+      ]
+    }
+  ],
+  "chest_crusade_lb_capture_default_faction_season_03_140": [
+    {
+      "type": "Wood",
+      "locaKey": "Chests/Crusade_Planet_Faction_Wood",
+      "rewards": [
+        "crusadeCurrency:3"
+      ]
+    }
+  ],
+  "chest_crusade_lb_global_player_season_03_intermediate_000": [
+    {
+      "type": "Diamond",
+      "locaKey": "Chests/Crusade_Global_Player_Intermediate_Diamond",
+      "rewards": [
+        "crusadeCurrency:720",
+        "shards_templGrimaldus:40"
+      ]
+    }
+  ],
+  "chest_crusade_lb_global_player_season_03_intermediate_010": [
+    {
+      "type": "Diamond",
+      "locaKey": "Chests/Crusade_Global_Player_Intermediate_Diamond",
+      "rewards": [
+        "crusadeCurrency:690",
+        "shards_templGrimaldus:38"
+      ]
+    }
+  ],
+  "chest_crusade_lb_global_player_season_03_intermediate_020": [
+    {
+      "type": "Diamond",
+      "locaKey": "Chests/Crusade_Global_Player_Intermediate_Diamond",
+      "rewards": [
+        "crusadeCurrency:660",
+        "shards_templGrimaldus:36"
+      ]
+    }
+  ],
+  "chest_crusade_lb_global_player_season_03_intermediate_030": [
+    {
+      "type": "Diamond",
+      "locaKey": "Chests/Crusade_Global_Player_Intermediate_Diamond",
+      "rewards": [
+        "crusadeCurrency:630",
+        "shards_templGrimaldus:34"
+      ]
+    }
+  ],
+  "chest_crusade_lb_global_player_season_03_intermediate_040": [
+    {
+      "type": "Diamond",
+      "locaKey": "Chests/Crusade_Global_Player_Intermediate_Diamond",
+      "rewards": [
+        "crusadeCurrency:600",
+        "shards_templGrimaldus:32"
+      ]
+    }
+  ],
+  "chest_crusade_lb_global_player_season_03_intermediate_050": [
+    {
+      "type": "Diamond",
+      "locaKey": "Chests/Crusade_Global_Player_Intermediate_Diamond",
+      "rewards": [
+        "crusadeCurrency:570",
+        "shards_templGrimaldus:30"
+      ]
+    }
+  ],
+  "chest_crusade_lb_global_player_season_03_intermediate_060": [
+    {
+      "type": "Diamond",
+      "locaKey": "Chests/Crusade_Global_Player_Intermediate_Diamond",
+      "rewards": [
+        "crusadeCurrency:540",
+        "shards_templGrimaldus:28"
+      ]
+    }
+  ],
+  "chest_crusade_lb_global_player_season_03_intermediate_070": [
+    {
+      "type": "Diamond",
+      "locaKey": "Chests/Crusade_Global_Player_Intermediate_Diamond",
+      "rewards": [
+        "crusadeCurrency:510",
+        "shards_templGrimaldus:26"
+      ]
+    }
+  ],
+  "chest_crusade_lb_global_player_season_03_intermediate_080": [
+    {
+      "type": "Diamond",
+      "locaKey": "Chests/Crusade_Global_Player_Intermediate_Diamond",
+      "rewards": [
+        "crusadeCurrency:480",
+        "shards_templGrimaldus:24"
+      ]
+    }
+  ],
+  "chest_crusade_lb_global_player_season_03_intermediate_090": [
+    {
+      "type": "Diamond",
+      "locaKey": "Chests/Crusade_Global_Player_Intermediate_Diamond",
+      "rewards": [
+        "crusadeCurrency:450",
+        "shards_templGrimaldus:22"
+      ]
+    }
+  ],
+  "chest_crusade_lb_global_player_season_03_intermediate_100": [
+    {
+      "type": "Diamond",
+      "locaKey": "Chests/Crusade_Global_Player_Intermediate_Diamond",
+      "rewards": [
+        "crusadeCurrency:420",
+        "shards_templGrimaldus:20"
+      ]
+    }
+  ],
+  "chest_crusade_lb_global_player_season_03_intermediate_110": [
+    {
+      "type": "Diamond",
+      "locaKey": "Chests/Crusade_Global_Player_Intermediate_Diamond",
+      "rewards": [
+        "crusadeCurrency:390",
+        "shards_templGrimaldus:18"
+      ]
+    }
+  ],
+  "chest_crusade_lb_global_player_season_03_intermediate_120": [
+    {
+      "type": "Gold",
+      "locaKey": "Chests/Crusade_Global_Player_Intermediate_Gold",
+      "rewards": [
+        "crusadeCurrency:330",
+        "shards_templGrimaldus:17"
+      ]
+    }
+  ],
+  "chest_crusade_lb_global_player_season_03_intermediate_130": [
+    {
+      "type": "Gold",
+      "locaKey": "Chests/Crusade_Global_Player_Intermediate_Gold",
+      "rewards": [
+        "crusadeCurrency:300",
+        "shards_templGrimaldus:16"
+      ]
+    }
+  ],
+  "chest_crusade_lb_global_player_season_03_intermediate_140": [
+    {
+      "type": "Gold",
+      "locaKey": "Chests/Crusade_Global_Player_Intermediate_Gold",
+      "rewards": [
+        "crusadeCurrency:270",
+        "shards_templGrimaldus:15"
+      ]
+    }
+  ],
+  "chest_crusade_lb_global_player_season_03_intermediate_150": [
+    {
+      "type": "Silver",
+      "locaKey": "Chests/Crusade_Global_Player_Intermediate_Silver",
+      "rewards": [
+        "crusadeCurrency:240",
+        "shards_templGrimaldus:14"
+      ]
+    }
+  ],
+  "chest_crusade_lb_global_player_season_03_intermediate_160": [
+    {
+      "type": "Silver",
+      "locaKey": "Chests/Crusade_Global_Player_Intermediate_Silver",
+      "rewards": [
+        "crusadeCurrency:210",
+        "shards_templGrimaldus:13"
+      ]
+    }
+  ],
+  "chest_crusade_lb_global_player_season_03_intermediate_170": [
+    {
+      "type": "Silver",
+      "locaKey": "Chests/Crusade_Global_Player_Intermediate_Silver",
+      "rewards": [
+        "crusadeCurrency:180",
+        "shards_templGrimaldus:12"
+      ]
+    }
+  ],
+  "chest_crusade_lb_global_player_season_03_intermediate_180": [
+    {
+      "type": "Bronze",
+      "locaKey": "Chests/Crusade_Global_Player_Intermediate_Bronze",
+      "rewards": [
+        "crusadeCurrency:150",
+        "shards_templGrimaldus:11"
+      ]
+    }
+  ],
+  "chest_crusade_lb_global_player_season_03_intermediate_190": [
+    {
+      "type": "Bronze",
+      "locaKey": "Chests/Crusade_Global_Player_Intermediate_Bronze",
+      "rewards": [
+        "crusadeCurrency:120",
+        "shards_templGrimaldus:10"
+      ]
+    }
+  ],
+  "chest_crusade_lb_global_player_season_03_intermediate_200": [
+    {
+      "type": "Bronze",
+      "locaKey": "Chests/Crusade_Global_Player_Intermediate_Bronze",
+      "rewards": [
+        "crusadeCurrency:90",
+        "shards_templGrimaldus:8"
+      ]
+    }
+  ],
+  "chest_crusade_lb_global_player_season_03_intermediate_210": [
+    {
+      "type": "Wood",
+      "locaKey": "Chests/Crusade_Global_Player_Intermediate_Wood",
+      "rewards": [
+        "crusadeCurrency:50",
+        "shards_templGrimaldus:6"
+      ]
+    }
+  ],
+  "chest_crusade_lb_global_player_season_03_intermediate_220": [
+    {
+      "type": "Wood",
+      "locaKey": "Chests/Crusade_Global_Player_Intermediate_Wood",
+      "rewards": [
+        "crusadeCurrency:25",
+        "shards_templGrimaldus:4"
+      ]
+    }
+  ],
+  "chest_crusade_lb_global_player_season_03_final_000": [
+    {
+      "type": "Diamond",
+      "locaKey": "Chests/Crusade_Global_Player_Final_Diamond",
+      "rewards": [
+        "crusadeCurrency:2880",
+        "shards_templGrimaldus:40"
+      ]
+    }
+  ],
+  "chest_crusade_lb_global_player_season_03_final_010": [
+    {
+      "type": "Diamond",
+      "locaKey": "Chests/Crusade_Global_Player_Final_Diamond",
+      "rewards": [
+        "crusadeCurrency:2760",
+        "shards_templGrimaldus:38"
+      ]
+    }
+  ],
+  "chest_crusade_lb_global_player_season_03_final_020": [
+    {
+      "type": "Diamond",
+      "locaKey": "Chests/Crusade_Global_Player_Final_Diamond",
+      "rewards": [
+        "crusadeCurrency:2640",
+        "shards_templGrimaldus:36"
+      ]
+    }
+  ],
+  "chest_crusade_lb_global_player_season_03_final_030": [
+    {
+      "type": "Diamond",
+      "locaKey": "Chests/Crusade_Global_Player_Final_Diamond",
+      "rewards": [
+        "crusadeCurrency:2520",
+        "shards_templGrimaldus:34"
+      ]
+    }
+  ],
+  "chest_crusade_lb_global_player_season_03_final_040": [
+    {
+      "type": "Diamond",
+      "locaKey": "Chests/Crusade_Global_Player_Final_Diamond",
+      "rewards": [
+        "crusadeCurrency:2400",
+        "shards_templGrimaldus:32"
+      ]
+    }
+  ],
+  "chest_crusade_lb_global_player_season_03_final_050": [
+    {
+      "type": "Diamond",
+      "locaKey": "Chests/Crusade_Global_Player_Final_Diamond",
+      "rewards": [
+        "crusadeCurrency:2280",
+        "shards_templGrimaldus:30"
+      ]
+    }
+  ],
+  "chest_crusade_lb_global_player_season_03_final_060": [
+    {
+      "type": "Diamond",
+      "locaKey": "Chests/Crusade_Global_Player_Final_Diamond",
+      "rewards": [
+        "crusadeCurrency:2160",
+        "shards_templGrimaldus:28"
+      ]
+    }
+  ],
+  "chest_crusade_lb_global_player_season_03_final_070": [
+    {
+      "type": "Diamond",
+      "locaKey": "Chests/Crusade_Global_Player_Final_Diamond",
+      "rewards": [
+        "crusadeCurrency:2040",
+        "shards_templGrimaldus:26"
+      ]
+    }
+  ],
+  "chest_crusade_lb_global_player_season_03_final_080": [
+    {
+      "type": "Diamond",
+      "locaKey": "Chests/Crusade_Global_Player_Final_Diamond",
+      "rewards": [
+        "crusadeCurrency:1920",
+        "shards_templGrimaldus:24"
+      ]
+    }
+  ],
+  "chest_crusade_lb_global_player_season_03_final_090": [
+    {
+      "type": "Diamond",
+      "locaKey": "Chests/Crusade_Global_Player_Final_Diamond",
+      "rewards": [
+        "crusadeCurrency:1800",
+        "shards_templGrimaldus:22"
+      ]
+    }
+  ],
+  "chest_crusade_lb_global_player_season_03_final_100": [
+    {
+      "type": "Diamond",
+      "locaKey": "Chests/Crusade_Global_Player_Final_Diamond",
+      "rewards": [
+        "crusadeCurrency:1680",
+        "shards_templGrimaldus:20"
+      ]
+    }
+  ],
+  "chest_crusade_lb_global_player_season_03_final_110": [
+    {
+      "type": "Diamond",
+      "locaKey": "Chests/Crusade_Global_Player_Final_Diamond",
+      "rewards": [
+        "crusadeCurrency:1560",
+        "shards_templGrimaldus:18"
+      ]
+    }
+  ],
+  "chest_crusade_lb_global_player_season_03_final_120": [
+    {
+      "type": "Gold",
+      "locaKey": "Chests/Crusade_Global_Player_Final_Gold",
+      "rewards": [
+        "crusadeCurrency:1320",
+        "shards_templGrimaldus:17"
+      ]
+    }
+  ],
+  "chest_crusade_lb_global_player_season_03_final_130": [
+    {
+      "type": "Gold",
+      "locaKey": "Chests/Crusade_Global_Player_Final_Gold",
+      "rewards": [
+        "crusadeCurrency:1200",
+        "shards_templGrimaldus:16"
+      ]
+    }
+  ],
+  "chest_crusade_lb_global_player_season_03_final_140": [
+    {
+      "type": "Gold",
+      "locaKey": "Chests/Crusade_Global_Player_Final_Gold",
+      "rewards": [
+        "crusadeCurrency:1080",
+        "shards_templGrimaldus:15"
+      ]
+    }
+  ],
+  "chest_crusade_lb_global_player_season_03_final_150": [
+    {
+      "type": "Silver",
+      "locaKey": "Chests/Crusade_Global_Player_Final_Silver",
+      "rewards": [
+        "crusadeCurrency:960",
+        "shards_templGrimaldus:14"
+      ]
+    }
+  ],
+  "chest_crusade_lb_global_player_season_03_final_160": [
+    {
+      "type": "Silver",
+      "locaKey": "Chests/Crusade_Global_Player_Final_Silver",
+      "rewards": [
+        "crusadeCurrency:840",
+        "shards_templGrimaldus:13"
+      ]
+    }
+  ],
+  "chest_crusade_lb_global_player_season_03_final_170": [
+    {
+      "type": "Silver",
+      "locaKey": "Chests/Crusade_Global_Player_Final_Silver",
+      "rewards": [
+        "crusadeCurrency:720",
+        "shards_templGrimaldus:12"
+      ]
+    }
+  ],
+  "chest_crusade_lb_global_player_season_03_final_180": [
+    {
+      "type": "Bronze",
+      "locaKey": "Chests/Crusade_Global_Player_Final_Bronze",
+      "rewards": [
+        "crusadeCurrency:600",
+        "shards_templGrimaldus:11"
+      ]
+    }
+  ],
+  "chest_crusade_lb_global_player_season_03_final_190": [
+    {
+      "type": "Bronze",
+      "locaKey": "Chests/Crusade_Global_Player_Final_Bronze",
+      "rewards": [
+        "crusadeCurrency:480",
+        "shards_templGrimaldus:10"
+      ]
+    }
+  ],
+  "chest_crusade_lb_global_player_season_03_final_200": [
+    {
+      "type": "Bronze",
+      "locaKey": "Chests/Crusade_Global_Player_Final_Bronze",
+      "rewards": [
+        "crusadeCurrency:360",
+        "shards_templGrimaldus:8"
+      ]
+    }
+  ],
+  "chest_crusade_lb_global_player_season_03_final_210": [
+    {
+      "type": "Wood",
+      "locaKey": "Chests/Crusade_Global_Player_Final_Wood",
+      "rewards": [
+        "crusadeCurrency:200",
+        "shards_templGrimaldus:6"
+      ]
+    }
+  ],
+  "chest_crusade_lb_global_player_season_03_final_220": [
+    {
+      "type": "Wood",
+      "locaKey": "Chests/Crusade_Global_Player_Final_Wood",
+      "rewards": [
+        "crusadeCurrency:100",
+        "shards_templGrimaldus:4"
+      ]
+    }
+  ],
+  "chest_crusade_lb_global_faction_season_03_intermediate_000": [
+    {
+      "type": "Diamond",
+      "locaKey": "Chests/Crusade_Global_Faction_Intermediate_Diamond",
+      "rewards": [
+        "crusadeCurrency:500"
+      ]
+    }
+  ],
+  "chest_crusade_lb_global_faction_season_03_intermediate_010": [
+    {
+      "type": "Diamond",
+      "locaKey": "Chests/Crusade_Global_Faction_Intermediate_Diamond",
+      "rewards": [
+        "crusadeCurrency:475"
+      ]
+    }
+  ],
+  "chest_crusade_lb_global_faction_season_03_intermediate_020": [
+    {
+      "type": "Diamond",
+      "locaKey": "Chests/Crusade_Global_Faction_Intermediate_Diamond",
+      "rewards": [
+        "crusadeCurrency:450"
+      ]
+    }
+  ],
+  "chest_crusade_lb_global_faction_season_03_intermediate_030": [
+    {
+      "type": "Diamond",
+      "locaKey": "Chests/Crusade_Global_Faction_Intermediate_Diamond",
+      "rewards": [
+        "crusadeCurrency:425"
+      ]
+    }
+  ],
+  "chest_crusade_lb_global_faction_season_03_intermediate_040": [
+    {
+      "type": "Diamond",
+      "locaKey": "Chests/Crusade_Global_Faction_Intermediate_Diamond",
+      "rewards": [
+        "crusadeCurrency:400"
+      ]
+    }
+  ],
+  "chest_crusade_lb_global_faction_season_03_intermediate_050": [
+    {
+      "type": "Diamond",
+      "locaKey": "Chests/Crusade_Global_Faction_Intermediate_Diamond",
+      "rewards": [
+        "crusadeCurrency:375"
+      ]
+    }
+  ],
+  "chest_crusade_lb_global_faction_season_03_intermediate_060": [
+    {
+      "type": "Diamond",
+      "locaKey": "Chests/Crusade_Global_Faction_Intermediate_Diamond",
+      "rewards": [
+        "crusadeCurrency:350"
+      ]
+    }
+  ],
+  "chest_crusade_lb_global_faction_season_03_intermediate_070": [
+    {
+      "type": "Gold",
+      "locaKey": "Chests/Crusade_Global_Faction_Intermediate_Gold",
+      "rewards": [
+        "crusadeCurrency:325"
+      ]
+    }
+  ],
+  "chest_crusade_lb_global_faction_season_03_intermediate_080": [
+    {
+      "type": "Gold",
+      "locaKey": "Chests/Crusade_Global_Faction_Intermediate_Gold",
+      "rewards": [
+        "crusadeCurrency:300"
+      ]
+    }
+  ],
+  "chest_crusade_lb_global_faction_season_03_intermediate_090": [
+    {
+      "type": "Gold",
+      "locaKey": "Chests/Crusade_Global_Faction_Intermediate_Gold",
+      "rewards": [
+        "crusadeCurrency:275"
+      ]
+    }
+  ],
+  "chest_crusade_lb_global_faction_season_03_intermediate_100": [
+    {
+      "type": "Gold",
+      "locaKey": "Chests/Crusade_Global_Faction_Intermediate_Gold",
+      "rewards": [
+        "crusadeCurrency:250"
+      ]
+    }
+  ],
+  "chest_crusade_lb_global_faction_season_03_intermediate_110": [
+    {
+      "type": "Silver",
+      "locaKey": "Chests/Crusade_Global_Faction_Intermediate_Silver",
+      "rewards": [
+        "crusadeCurrency:225"
+      ]
+    }
+  ],
+  "chest_crusade_lb_global_faction_season_03_intermediate_120": [
+    {
+      "type": "Silver",
+      "locaKey": "Chests/Crusade_Global_Faction_Intermediate_Silver",
+      "rewards": [
+        "crusadeCurrency:200"
+      ]
+    }
+  ],
+  "chest_crusade_lb_global_faction_season_03_intermediate_130": [
+    {
+      "type": "Silver",
+      "locaKey": "Chests/Crusade_Global_Faction_Intermediate_Silver",
+      "rewards": [
+        "crusadeCurrency:175"
+      ]
+    }
+  ],
+  "chest_crusade_lb_global_faction_season_03_intermediate_140": [
+    {
+      "type": "Silver",
+      "locaKey": "Chests/Crusade_Global_Faction_Intermediate_Silver",
+      "rewards": [
+        "crusadeCurrency:150"
+      ]
+    }
+  ],
+  "chest_crusade_lb_global_faction_season_03_intermediate_150": [
+    {
+      "type": "Bronze",
+      "locaKey": "Chests/Crusade_Global_Faction_Intermediate_Bronze",
+      "rewards": [
+        "crusadeCurrency:125"
+      ]
+    }
+  ],
+  "chest_crusade_lb_global_faction_season_03_intermediate_160": [
+    {
+      "type": "Bronze",
+      "locaKey": "Chests/Crusade_Global_Faction_Intermediate_Bronze",
+      "rewards": [
+        "crusadeCurrency:100"
+      ]
+    }
+  ],
+  "chest_crusade_lb_global_faction_season_03_intermediate_170": [
+    {
+      "type": "Bronze",
+      "locaKey": "Chests/Crusade_Global_Faction_Intermediate_Bronze",
+      "rewards": [
+        "crusadeCurrency:75"
+      ]
+    }
+  ],
+  "chest_crusade_lb_global_faction_season_03_intermediate_180": [
+    {
+      "type": "Wood",
+      "locaKey": "Chests/Crusade_Global_Faction_Intermediate_Wood",
+      "rewards": [
+        "crusadeCurrency:50"
+      ]
+    }
+  ],
+  "chest_crusade_lb_global_faction_season_03_intermediate_190": [
+    {
+      "type": "Wood",
+      "locaKey": "Chests/Crusade_Global_Faction_Intermediate_Wood",
+      "rewards": [
+        "crusadeCurrency:30"
+      ]
+    }
+  ],
+  "chest_crusade_lb_global_faction_season_03_intermediate_200": [
+    {
+      "type": "Wood",
+      "locaKey": "Chests/Crusade_Global_Faction_Intermediate_Wood",
+      "rewards": [
+        "crusadeCurrency:15"
+      ]
+    }
+  ],
+  "chest_crusade_lb_global_faction_season_03_final_000": [
+    {
+      "type": "Diamond",
+      "locaKey": "Chests/Crusade_Global_Faction_Final_Diamond",
+      "rewards": [
+        "crusadeCurrency:2000"
+      ]
+    }
+  ],
+  "chest_crusade_lb_global_faction_season_03_final_010": [
+    {
+      "type": "Diamond",
+      "locaKey": "Chests/Crusade_Global_Faction_Final_Diamond",
+      "rewards": [
+        "crusadeCurrency:1900"
+      ]
+    }
+  ],
+  "chest_crusade_lb_global_faction_season_03_final_020": [
+    {
+      "type": "Diamond",
+      "locaKey": "Chests/Crusade_Global_Faction_Final_Diamond",
+      "rewards": [
+        "crusadeCurrency:1800"
+      ]
+    }
+  ],
+  "chest_crusade_lb_global_faction_season_03_final_030": [
+    {
+      "type": "Diamond",
+      "locaKey": "Chests/Crusade_Global_Faction_Final_Diamond",
+      "rewards": [
+        "crusadeCurrency:1700"
+      ]
+    }
+  ],
+  "chest_crusade_lb_global_faction_season_03_final_040": [
+    {
+      "type": "Diamond",
+      "locaKey": "Chests/Crusade_Global_Faction_Final_Diamond",
+      "rewards": [
+        "crusadeCurrency:1600"
+      ]
+    }
+  ],
+  "chest_crusade_lb_global_faction_season_03_final_050": [
+    {
+      "type": "Diamond",
+      "locaKey": "Chests/Crusade_Global_Faction_Final_Diamond",
+      "rewards": [
+        "crusadeCurrency:1500"
+      ]
+    }
+  ],
+  "chest_crusade_lb_global_faction_season_03_final_060": [
+    {
+      "type": "Diamond",
+      "locaKey": "Chests/Crusade_Global_Faction_Final_Diamond",
+      "rewards": [
+        "crusadeCurrency:1400"
+      ]
+    }
+  ],
+  "chest_crusade_lb_global_faction_season_03_final_070": [
+    {
+      "type": "Gold",
+      "locaKey": "Chests/Crusade_Global_Faction_Final_Gold",
+      "rewards": [
+        "crusadeCurrency:1300"
+      ]
+    }
+  ],
+  "chest_crusade_lb_global_faction_season_03_final_080": [
+    {
+      "type": "Gold",
+      "locaKey": "Chests/Crusade_Global_Faction_Final_Gold",
+      "rewards": [
+        "crusadeCurrency:1200"
+      ]
+    }
+  ],
+  "chest_crusade_lb_global_faction_season_03_final_090": [
+    {
+      "type": "Gold",
+      "locaKey": "Chests/Crusade_Global_Faction_Final_Gold",
+      "rewards": [
+        "crusadeCurrency:1100"
+      ]
+    }
+  ],
+  "chest_crusade_lb_global_faction_season_03_final_100": [
+    {
+      "type": "Gold",
+      "locaKey": "Chests/Crusade_Global_Faction_Final_Gold",
+      "rewards": [
+        "crusadeCurrency:1000"
+      ]
+    }
+  ],
+  "chest_crusade_lb_global_faction_season_03_final_110": [
+    {
+      "type": "Silver",
+      "locaKey": "Chests/Crusade_Global_Faction_Final_Silver",
+      "rewards": [
+        "crusadeCurrency:900"
+      ]
+    }
+  ],
+  "chest_crusade_lb_global_faction_season_03_final_120": [
+    {
+      "type": "Silver",
+      "locaKey": "Chests/Crusade_Global_Faction_Final_Silver",
+      "rewards": [
+        "crusadeCurrency:800"
+      ]
+    }
+  ],
+  "chest_crusade_lb_global_faction_season_03_final_130": [
+    {
+      "type": "Silver",
+      "locaKey": "Chests/Crusade_Global_Faction_Final_Silver",
+      "rewards": [
+        "crusadeCurrency:700"
+      ]
+    }
+  ],
+  "chest_crusade_lb_global_faction_season_03_final_140": [
+    {
+      "type": "Silver",
+      "locaKey": "Chests/Crusade_Global_Faction_Final_Silver",
+      "rewards": [
+        "crusadeCurrency:600"
+      ]
+    }
+  ],
+  "chest_crusade_lb_global_faction_season_03_final_150": [
+    {
+      "type": "Bronze",
+      "locaKey": "Chests/Crusade_Global_Faction_Final_Bronze",
+      "rewards": [
+        "crusadeCurrency:500"
+      ]
+    }
+  ],
+  "chest_crusade_lb_global_faction_season_03_final_160": [
+    {
+      "type": "Bronze",
+      "locaKey": "Chests/Crusade_Global_Faction_Final_Bronze",
+      "rewards": [
+        "crusadeCurrency:400"
+      ]
+    }
+  ],
+  "chest_crusade_lb_global_faction_season_03_final_170": [
+    {
+      "type": "Bronze",
+      "locaKey": "Chests/Crusade_Global_Faction_Final_Bronze",
+      "rewards": [
+        "crusadeCurrency:300"
+      ]
+    }
+  ],
+  "chest_crusade_lb_global_faction_season_03_final_180": [
+    {
+      "type": "Wood",
+      "locaKey": "Chests/Crusade_Global_Faction_Final_Wood",
+      "rewards": [
+        "crusadeCurrency:200"
+      ]
+    }
+  ],
+  "chest_crusade_lb_global_faction_season_03_final_190": [
+    {
+      "type": "Wood",
+      "locaKey": "Chests/Crusade_Global_Faction_Final_Wood",
+      "rewards": [
+        "crusadeCurrency:120"
+      ]
+    }
+  ],
+  "chest_crusade_lb_global_faction_season_03_final_200": [
+    {
+      "type": "Wood",
+      "locaKey": "Chests/Crusade_Global_Faction_Final_Wood",
+      "rewards": [
+        "crusadeCurrency:60"
+      ]
+    }
+  ],
+  "chest_crusade_lb_global_guild_season_03_000": [
+    {
+      "type": "Diamond",
+      "locaKey": "Chests/Crusade_Global_Guild_Diamond",
+      "rewards": [
+        "crusadeCurrency:2500"
+      ]
+    }
+  ],
+  "chest_crusade_lb_global_guild_season_03_010": [
+    {
+      "type": "Diamond",
+      "locaKey": "Chests/Crusade_Global_Guild_Diamond",
+      "rewards": [
+        "crusadeCurrency:2375"
+      ]
+    }
+  ],
+  "chest_crusade_lb_global_guild_season_03_020": [
+    {
+      "type": "Diamond",
+      "locaKey": "Chests/Crusade_Global_Guild_Diamond",
+      "rewards": [
+        "crusadeCurrency:2250"
+      ]
+    }
+  ],
+  "chest_crusade_lb_global_guild_season_03_030": [
+    {
+      "type": "Diamond",
+      "locaKey": "Chests/Crusade_Global_Guild_Diamond",
+      "rewards": [
+        "crusadeCurrency:2125"
+      ]
+    }
+  ],
+  "chest_crusade_lb_global_guild_season_03_040": [
+    {
+      "type": "Diamond",
+      "locaKey": "Chests/Crusade_Global_Guild_Diamond",
+      "rewards": [
+        "crusadeCurrency:2000"
+      ]
+    }
+  ],
+  "chest_crusade_lb_global_guild_season_03_050": [
+    {
+      "type": "Diamond",
+      "locaKey": "Chests/Crusade_Global_Guild_Diamond",
+      "rewards": [
+        "crusadeCurrency:1875"
+      ]
+    }
+  ],
+  "chest_crusade_lb_global_guild_season_03_060": [
+    {
+      "type": "Diamond",
+      "locaKey": "Chests/Crusade_Global_Guild_Diamond",
+      "rewards": [
+        "crusadeCurrency:1750"
+      ]
+    }
+  ],
+  "chest_crusade_lb_global_guild_season_03_070": [
+    {
+      "type": "Diamond",
+      "locaKey": "Chests/Crusade_Global_Guild_Diamond",
+      "rewards": [
+        "crusadeCurrency:1625"
+      ]
+    }
+  ],
+  "chest_crusade_lb_global_guild_season_03_080": [
+    {
+      "type": "Diamond",
+      "locaKey": "Chests/Crusade_Global_Guild_Diamond",
+      "rewards": [
+        "crusadeCurrency:1500"
+      ]
+    }
+  ],
+  "chest_crusade_lb_global_guild_season_03_090": [
+    {
+      "type": "Gold",
+      "locaKey": "Chests/Crusade_Global_Guild_Gold",
+      "rewards": [
+        "crusadeCurrency:1250"
+      ]
+    }
+  ],
+  "chest_crusade_lb_global_guild_season_03_100": [
+    {
+      "type": "Gold",
+      "locaKey": "Chests/Crusade_Global_Guild_Gold",
+      "rewards": [
+        "crusadeCurrency:1125"
+      ]
+    }
+  ],
+  "chest_crusade_lb_global_guild_season_03_110": [
+    {
+      "type": "Gold",
+      "locaKey": "Chests/Crusade_Global_Guild_Gold",
+      "rewards": [
+        "crusadeCurrency:1000"
+      ]
+    }
+  ],
+  "chest_crusade_lb_global_guild_season_03_120": [
+    {
+      "type": "Silver",
+      "locaKey": "Chests/Crusade_Global_Guild_Silver",
+      "rewards": [
+        "crusadeCurrency:875"
+      ]
+    }
+  ],
+  "chest_crusade_lb_global_guild_season_03_130": [
+    {
+      "type": "Silver",
+      "locaKey": "Chests/Crusade_Global_Guild_Silver",
+      "rewards": [
+        "crusadeCurrency:750"
+      ]
+    }
+  ],
+  "chest_crusade_lb_global_guild_season_03_140": [
+    {
+      "type": "Silver",
+      "locaKey": "Chests/Crusade_Global_Guild_Silver",
+      "rewards": [
+        "crusadeCurrency:625"
+      ]
+    }
+  ],
+  "chest_crusade_lb_global_guild_season_03_150": [
+    {
+      "type": "Bronze",
+      "locaKey": "Chests/Crusade_Global_Guild_Bronze",
+      "rewards": [
+        "crusadeCurrency:500"
+      ]
+    }
+  ],
+  "chest_crusade_lb_global_guild_season_03_160": [
+    {
+      "type": "Bronze",
+      "locaKey": "Chests/Crusade_Global_Guild_Bronze",
+      "rewards": [
+        "crusadeCurrency:375"
+      ]
+    }
+  ],
+  "chest_crusade_lb_global_guild_season_03_170": [
+    {
+      "type": "Wood",
+      "locaKey": "Chests/Crusade_Global_Guild_Wood",
+      "rewards": [
+        "crusadeCurrency:250"
+      ]
+    }
+  ],
+  "chest_crusade_lb_global_guild_season_03_180": [
     {
       "type": "Wood",
       "locaKey": "Chests/Crusade_Global_Guild_Wood",

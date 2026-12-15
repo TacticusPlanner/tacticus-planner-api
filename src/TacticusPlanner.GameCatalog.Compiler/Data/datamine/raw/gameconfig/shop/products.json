@@ -510,312 +510,840 @@
       "amount": 1500
     }
   },
-  "product_hre_progress_chest_01": {
+  "product_hre_progress_chest_1_01": {
     "productType": "chest",
     "iconType": "chestSprite",
     "icon": "hre",
     "locaKey": "Chests/EventChest_1",
-    "chestId": "hre_progress_chest_01",
+    "chestId": "hre_progress_chest_1_01",
     "cost": {
       "type": "hreCurrency",
       "amount": 100
     }
   },
-  "product_hre_progress_chest_02": {
+  "product_hre_progress_chest_1_02": {
     "productType": "chest",
     "iconType": "chestSprite",
     "icon": "hre",
     "locaKey": "Chests/EventChest_2",
-    "chestId": "hre_progress_chest_02",
+    "chestId": "hre_progress_chest_1_02",
     "cost": {
       "type": "hreCurrency",
       "amount": 120
     }
   },
-  "product_hre_progress_chest_03": {
+  "product_hre_progress_chest_1_03": {
     "productType": "chest",
     "iconType": "chestSprite",
     "icon": "hre",
     "locaKey": "Chests/EventChest_3",
-    "chestId": "hre_progress_chest_03",
+    "chestId": "hre_progress_chest_1_03",
     "cost": {
       "type": "hreCurrency",
       "amount": 140
     }
   },
-  "product_hre_progress_chest_04": {
+  "product_hre_progress_chest_1_04": {
     "productType": "chest",
     "iconType": "chestSprite",
     "icon": "hre",
     "locaKey": "Chests/EventChest_4",
-    "chestId": "hre_progress_chest_04",
+    "chestId": "hre_progress_chest_1_04",
     "cost": {
       "type": "hreCurrency",
       "amount": 160
     }
   },
-  "product_hre_progress_chest_05": {
+  "product_hre_progress_chest_1_05": {
     "productType": "chest",
     "iconType": "chestSprite",
     "icon": "hre",
     "locaKey": "Chests/EventChest_5",
-    "chestId": "hre_progress_chest_05",
+    "chestId": "hre_progress_chest_1_05",
     "cost": {
       "type": "hreCurrency",
       "amount": 180
     }
   },
-  "product_hre_progress_chest_06": {
+  "product_hre_progress_chest_1_06": {
     "productType": "chest",
     "iconType": "chestSprite",
     "icon": "hre",
     "locaKey": "Chests/EventChest_6",
-    "chestId": "hre_progress_chest_06",
+    "chestId": "hre_progress_chest_1_06",
     "cost": {
       "type": "hreCurrency",
       "amount": 200
     }
   },
-  "product_hre_progress_chest_07": {
+  "product_hre_progress_chest_1_07": {
     "productType": "chest",
     "iconType": "chestSprite",
     "icon": "hre",
     "locaKey": "Chests/EventChest_7",
-    "chestId": "hre_progress_chest_07",
+    "chestId": "hre_progress_chest_1_07",
     "cost": {
       "type": "hreCurrency",
       "amount": 220
     }
   },
-  "product_hre_progress_chest_08": {
+  "product_hre_progress_chest_1_08": {
     "productType": "chest",
     "iconType": "chestSprite",
     "icon": "hre",
     "locaKey": "Chests/EventChest_8",
-    "chestId": "hre_progress_chest_08",
+    "chestId": "hre_progress_chest_1_08",
     "cost": {
       "type": "hreCurrency",
       "amount": 240
     }
   },
-  "product_hre_progress_chest_09": {
+  "product_hre_progress_chest_1_09": {
     "productType": "chest",
     "iconType": "chestSprite",
     "icon": "hre",
     "locaKey": "Chests/EventChest_9",
-    "chestId": "hre_progress_chest_09",
+    "chestId": "hre_progress_chest_1_09",
     "cost": {
       "type": "hreCurrency",
       "amount": 260
     }
   },
-  "product_hre_progress_chest_10": {
+  "product_hre_progress_chest_1_10": {
     "productType": "chest",
     "iconType": "chestSprite",
     "icon": "hre",
     "locaKey": "Chests/EventChest_10",
-    "chestId": "hre_progress_chest_10",
+    "chestId": "hre_progress_chest_1_10",
     "cost": {
       "type": "hreCurrency",
       "amount": 280
     }
   },
-  "product_hre_progress_chest_11": {
+  "product_hre_progress_chest_1_11": {
     "productType": "chest",
     "iconType": "chestSprite",
     "icon": "hre",
     "locaKey": "Chests/EventChest_11",
-    "chestId": "hre_progress_chest_11",
+    "chestId": "hre_progress_chest_1_11",
     "cost": {
       "type": "hreCurrency",
       "amount": 300
     }
   },
-  "product_hre_progress_chest_12": {
+  "product_hre_progress_chest_1_12": {
     "productType": "chest",
     "iconType": "chestSprite",
     "icon": "hre",
     "locaKey": "Chests/EventChest_12",
-    "chestId": "hre_progress_chest_12",
+    "chestId": "hre_progress_chest_1_12",
     "cost": {
       "type": "hreCurrency",
       "amount": 320
     }
   },
-  "product_hre_progress_chest_13": {
+  "product_hre_progress_chest_1_13": {
     "productType": "chest",
     "iconType": "chestSprite",
     "icon": "hre",
     "locaKey": "Chests/EventChest_13",
-    "chestId": "hre_progress_chest_13",
+    "chestId": "hre_progress_chest_1_13",
     "cost": {
       "type": "hreCurrency",
       "amount": 340
     }
   },
-  "product_hre_progress_chest_14": {
+  "product_hre_progress_chest_1_14": {
     "productType": "chest",
     "iconType": "chestSprite",
     "icon": "hre",
     "locaKey": "Chests/EventChest_14",
-    "chestId": "hre_progress_chest_14",
+    "chestId": "hre_progress_chest_1_14",
     "cost": {
       "type": "hreCurrency",
       "amount": 360
     }
   },
-  "product_hre_progress_chest_15": {
+  "product_hre_progress_chest_1_15": {
     "productType": "chest",
     "iconType": "chestSprite",
     "icon": "hre",
     "locaKey": "Chests/EventChest_15",
-    "chestId": "hre_progress_chest_15",
+    "chestId": "hre_progress_chest_1_15",
     "cost": {
       "type": "hreCurrency",
       "amount": 380
     }
   },
-  "product_hre_progress_chest_16": {
+  "product_hre_progress_chest_1_16": {
     "productType": "chest",
     "iconType": "chestSprite",
     "icon": "hre",
     "locaKey": "Chests/EventChest_16",
-    "chestId": "hre_progress_chest_16",
+    "chestId": "hre_progress_chest_1_16",
     "cost": {
       "type": "hreCurrency",
       "amount": 400
     }
   },
-  "product_hre_progress_chest_17": {
+  "product_hre_progress_chest_1_17": {
     "productType": "chest",
     "iconType": "chestSprite",
     "icon": "hre",
     "locaKey": "Chests/EventChest_17",
-    "chestId": "hre_progress_chest_17",
+    "chestId": "hre_progress_chest_1_17",
     "cost": {
       "type": "hreCurrency",
       "amount": 450
     }
   },
-  "product_hre_progress_chest_18": {
+  "product_hre_progress_chest_1_18": {
     "productType": "chest",
     "iconType": "chestSprite",
     "icon": "hre",
     "locaKey": "Chests/EventChest_18",
-    "chestId": "hre_progress_chest_18",
+    "chestId": "hre_progress_chest_1_18",
     "cost": {
       "type": "hreCurrency",
       "amount": 500
     }
   },
-  "product_hre_progress_chest_19": {
+  "product_hre_progress_chest_1_19": {
     "productType": "chest",
     "iconType": "chestSprite",
     "icon": "hre",
     "locaKey": "Chests/EventChest_19",
-    "chestId": "hre_progress_chest_19",
+    "chestId": "hre_progress_chest_1_19",
     "cost": {
       "type": "hreCurrency",
       "amount": 550
     }
   },
-  "product_hre_progress_chest_20": {
+  "product_hre_progress_chest_1_20": {
     "productType": "chest",
     "iconType": "chestSprite",
     "icon": "hre",
     "locaKey": "Chests/EventChest_20",
-    "chestId": "hre_progress_chest_20",
+    "chestId": "hre_progress_chest_1_20",
     "cost": {
       "type": "hreCurrency",
       "amount": 600
     }
   },
-  "product_hre_progress_chest_21": {
+  "product_hre_progress_chest_1_21": {
     "productType": "chest",
     "iconType": "chestSprite",
     "icon": "hre",
     "locaKey": "Chests/EventChest_21",
-    "chestId": "hre_progress_chest_21",
+    "chestId": "hre_progress_chest_1_21",
     "cost": {
       "type": "hreCurrency",
       "amount": 650
     }
   },
-  "product_hre_progress_chest_22": {
+  "product_hre_progress_chest_1_22": {
     "productType": "chest",
     "iconType": "chestSprite",
     "icon": "hre",
     "locaKey": "Chests/EventChest_22",
-    "chestId": "hre_progress_chest_22",
+    "chestId": "hre_progress_chest_1_22",
     "cost": {
       "type": "hreCurrency",
       "amount": 700
     }
   },
-  "product_hre_progress_chest_23": {
+  "product_hre_progress_chest_1_23": {
     "productType": "chest",
     "iconType": "chestSprite",
     "icon": "hre",
     "locaKey": "Chests/EventChest_23",
-    "chestId": "hre_progress_chest_23",
+    "chestId": "hre_progress_chest_1_23",
     "cost": {
       "type": "hreCurrency",
       "amount": 750
     }
   },
-  "product_hre_progress_chest_24": {
+  "product_hre_progress_chest_1_24": {
     "productType": "chest",
     "iconType": "chestSprite",
     "icon": "hre",
     "locaKey": "Chests/EventChest_24",
-    "chestId": "hre_progress_chest_24",
+    "chestId": "hre_progress_chest_1_24",
     "cost": {
       "type": "hreCurrency",
       "amount": 800
     }
   },
-  "product_hre_progress_chest_25": {
+  "product_hre_progress_chest_1_25": {
     "productType": "chest",
     "iconType": "chestSprite",
     "icon": "hre",
     "locaKey": "Chests/EventChest_25",
-    "chestId": "hre_progress_chest_25",
+    "chestId": "hre_progress_chest_1_25",
     "cost": {
       "type": "hreCurrency",
       "amount": 850
     }
   },
-  "product_hre_progress_chest_26": {
+  "product_hre_progress_chest_1_26": {
     "productType": "chest",
     "iconType": "chestSprite",
     "icon": "hre",
     "locaKey": "Chests/EventChest_26",
-    "chestId": "hre_progress_chest_26",
+    "chestId": "hre_progress_chest_1_26",
     "cost": {
       "type": "hreCurrency",
       "amount": 900
     }
   },
-  "product_hre_progress_chest_27": {
+  "product_hre_progress_chest_1_27": {
     "productType": "chest",
     "iconType": "chestSprite",
     "icon": "hre",
     "locaKey": "Chests/EventChest_27",
-    "chestId": "hre_progress_chest_27",
+    "chestId": "hre_progress_chest_1_27",
     "cost": {
       "type": "hreCurrency",
       "amount": 1000
     }
   },
-  "product_hre_progress_chest_28": {
+  "product_hre_progress_chest_1_28": {
     "productType": "chest",
     "iconType": "chestSprite",
     "icon": "hre",
     "locaKey": "Chests/EventChest_28",
-    "chestId": "hre_progress_chest_28",
+    "chestId": "hre_progress_chest_1_28",
     "cost": {
       "type": "hreCurrency",
-      "amount": 5000
+      "amount": 1000
+    }
+  },
+  "product_hre_progress_chest_1_29": {
+    "productType": "chest",
+    "iconType": "chestSprite",
+    "icon": "hre",
+    "locaKey": "Chests/EventChest_29",
+    "chestId": "hre_progress_chest_1_29",
+    "cost": {
+      "type": "hreCurrency",
+      "amount": 1000
+    }
+  },
+  "product_hre_progress_chest_1_30": {
+    "productType": "chest",
+    "iconType": "chestSprite",
+    "icon": "hre",
+    "locaKey": "Chests/EventChest_30",
+    "chestId": "hre_progress_chest_1_30",
+    "cost": {
+      "type": "hreCurrency",
+      "amount": 1000
+    }
+  },
+  "product_hre_progress_chest_1_31": {
+    "productType": "chest",
+    "iconType": "chestSprite",
+    "icon": "hre",
+    "locaKey": "Chests/EventChest_31",
+    "chestId": "hre_progress_chest_1_31",
+    "cost": {
+      "type": "hreCurrency",
+      "amount": 1000
+    }
+  },
+  "product_hre_progress_chest_1_32": {
+    "productType": "chest",
+    "iconType": "chestSprite",
+    "icon": "hre",
+    "locaKey": "Chests/EventChest_32",
+    "chestId": "hre_progress_chest_1_32",
+    "cost": {
+      "type": "hreCurrency",
+      "amount": 1000
+    }
+  },
+  "product_hre_progress_chest_1_33": {
+    "productType": "chest",
+    "iconType": "chestSprite",
+    "icon": "hre",
+    "locaKey": "Chests/EventChest_33",
+    "chestId": "hre_progress_chest_1_33",
+    "cost": {
+      "type": "hreCurrency",
+      "amount": 1000
+    }
+  },
+  "product_hre_progress_chest_1_34": {
+    "productType": "chest",
+    "iconType": "chestSprite",
+    "icon": "hre",
+    "locaKey": "Chests/EventChest_34",
+    "chestId": "hre_progress_chest_1_34",
+    "cost": {
+      "type": "hreCurrency",
+      "amount": 1000
+    }
+  },
+  "product_hre_progress_chest_1_35": {
+    "productType": "chest",
+    "iconType": "chestSprite",
+    "icon": "hre",
+    "locaKey": "Chests/EventChest_35",
+    "chestId": "hre_progress_chest_1_35",
+    "cost": {
+      "type": "hreCurrency",
+      "amount": 1000
+    }
+  },
+  "product_hre_progress_chest_1_36": {
+    "productType": "chest",
+    "iconType": "chestSprite",
+    "icon": "hre",
+    "locaKey": "Chests/EventChest_36",
+    "chestId": "hre_progress_chest_1_36",
+    "cost": {
+      "type": "hreCurrency",
+      "amount": 1000
+    }
+  },
+  "product_hre_progress_chest_1_37": {
+    "productType": "chest",
+    "iconType": "chestSprite",
+    "icon": "hre",
+    "locaKey": "Chests/EventChest_37",
+    "chestId": "hre_progress_chest_1_37",
+    "cost": {
+      "type": "hreCurrency",
+      "amount": 1000
+    }
+  },
+  "product_hre_progress_chest_1_38": {
+    "productType": "chest",
+    "iconType": "chestSprite",
+    "icon": "hre",
+    "locaKey": "Chests/EventChest_38",
+    "chestId": "hre_progress_chest_1_38",
+    "cost": {
+      "type": "hreCurrency",
+      "amount": 1000
+    }
+  },
+  "product_hre_progress_chest_2_01": {
+    "productType": "chest",
+    "iconType": "chestSprite",
+    "icon": "hre",
+    "locaKey": "Chests/EventChest_1",
+    "chestId": "hre_progress_chest_2_01",
+    "cost": {
+      "type": "hreCurrency",
+      "amount": 0
+    }
+  },
+  "product_hre_progress_chest_2_02": {
+    "productType": "chest",
+    "iconType": "chestSprite",
+    "icon": "hre",
+    "locaKey": "Chests/EventChest_2",
+    "chestId": "hre_progress_chest_2_02",
+    "cost": {
+      "type": "hreCurrency",
+      "amount": 0
+    }
+  },
+  "product_hre_progress_chest_2_03": {
+    "productType": "chest",
+    "iconType": "chestSprite",
+    "icon": "hre",
+    "locaKey": "Chests/EventChest_3",
+    "chestId": "hre_progress_chest_2_03",
+    "cost": {
+      "type": "hreCurrency",
+      "amount": 0
+    }
+  },
+  "product_hre_progress_chest_2_04": {
+    "productType": "chest",
+    "iconType": "chestSprite",
+    "icon": "hre",
+    "locaKey": "Chests/EventChest_4",
+    "chestId": "hre_progress_chest_2_04",
+    "cost": {
+      "type": "hreCurrency",
+      "amount": 0
+    }
+  },
+  "product_hre_progress_chest_2_05": {
+    "productType": "chest",
+    "iconType": "chestSprite",
+    "icon": "hre",
+    "locaKey": "Chests/EventChest_5",
+    "chestId": "hre_progress_chest_2_05",
+    "cost": {
+      "type": "hreCurrency",
+      "amount": 0
+    }
+  },
+  "product_hre_progress_chest_2_06": {
+    "productType": "chest",
+    "iconType": "chestSprite",
+    "icon": "hre",
+    "locaKey": "Chests/EventChest_6",
+    "chestId": "hre_progress_chest_2_06",
+    "cost": {
+      "type": "hreCurrency",
+      "amount": 0
+    }
+  },
+  "product_hre_progress_chest_2_07": {
+    "productType": "chest",
+    "iconType": "chestSprite",
+    "icon": "hre",
+    "locaKey": "Chests/EventChest_7",
+    "chestId": "hre_progress_chest_2_07",
+    "cost": {
+      "type": "hreCurrency",
+      "amount": 0
+    }
+  },
+  "product_hre_progress_chest_2_08": {
+    "productType": "chest",
+    "iconType": "chestSprite",
+    "icon": "hre",
+    "locaKey": "Chests/EventChest_8",
+    "chestId": "hre_progress_chest_2_08",
+    "cost": {
+      "type": "hreCurrency",
+      "amount": 0
+    }
+  },
+  "product_hre_progress_chest_2_09": {
+    "productType": "chest",
+    "iconType": "chestSprite",
+    "icon": "hre",
+    "locaKey": "Chests/EventChest_9",
+    "chestId": "hre_progress_chest_2_09",
+    "cost": {
+      "type": "hreCurrency",
+      "amount": 0
+    }
+  },
+  "product_hre_progress_chest_2_10": {
+    "productType": "chest",
+    "iconType": "chestSprite",
+    "icon": "hre",
+    "locaKey": "Chests/EventChest_10",
+    "chestId": "hre_progress_chest_2_10",
+    "cost": {
+      "type": "hreCurrency",
+      "amount": 0
+    }
+  },
+  "product_hre_progress_chest_2_11": {
+    "productType": "chest",
+    "iconType": "chestSprite",
+    "icon": "hre",
+    "locaKey": "Chests/EventChest_11",
+    "chestId": "hre_progress_chest_2_11",
+    "cost": {
+      "type": "hreCurrency",
+      "amount": 0
+    }
+  },
+  "product_hre_progress_chest_2_12": {
+    "productType": "chest",
+    "iconType": "chestSprite",
+    "icon": "hre",
+    "locaKey": "Chests/EventChest_12",
+    "chestId": "hre_progress_chest_2_12",
+    "cost": {
+      "type": "hreCurrency",
+      "amount": 0
+    }
+  },
+  "product_hre_progress_chest_2_13": {
+    "productType": "chest",
+    "iconType": "chestSprite",
+    "icon": "hre",
+    "locaKey": "Chests/EventChest_13",
+    "chestId": "hre_progress_chest_2_13",
+    "cost": {
+      "type": "hreCurrency",
+      "amount": 0
+    }
+  },
+  "product_hre_progress_chest_2_14": {
+    "productType": "chest",
+    "iconType": "chestSprite",
+    "icon": "hre",
+    "locaKey": "Chests/EventChest_14",
+    "chestId": "hre_progress_chest_2_14",
+    "cost": {
+      "type": "hreCurrency",
+      "amount": 0
+    }
+  },
+  "product_hre_progress_chest_2_15": {
+    "productType": "chest",
+    "iconType": "chestSprite",
+    "icon": "hre",
+    "locaKey": "Chests/EventChest_15",
+    "chestId": "hre_progress_chest_2_15",
+    "cost": {
+      "type": "hreCurrency",
+      "amount": 0
+    }
+  },
+  "product_hre_progress_chest_2_16": {
+    "productType": "chest",
+    "iconType": "chestSprite",
+    "icon": "hre",
+    "locaKey": "Chests/EventChest_16",
+    "chestId": "hre_progress_chest_2_16",
+    "cost": {
+      "type": "hreCurrency",
+      "amount": 0
+    }
+  },
+  "product_hre_progress_chest_2_17": {
+    "productType": "chest",
+    "iconType": "chestSprite",
+    "icon": "hre",
+    "locaKey": "Chests/EventChest_17",
+    "chestId": "hre_progress_chest_2_17",
+    "cost": {
+      "type": "hreCurrency",
+      "amount": 0
+    }
+  },
+  "product_hre_progress_chest_2_18": {
+    "productType": "chest",
+    "iconType": "chestSprite",
+    "icon": "hre",
+    "locaKey": "Chests/EventChest_18",
+    "chestId": "hre_progress_chest_2_18",
+    "cost": {
+      "type": "hreCurrency",
+      "amount": 0
+    }
+  },
+  "product_hre_progress_chest_2_19": {
+    "productType": "chest",
+    "iconType": "chestSprite",
+    "icon": "hre",
+    "locaKey": "Chests/EventChest_19",
+    "chestId": "hre_progress_chest_2_19",
+    "cost": {
+      "type": "hreCurrency",
+      "amount": 0
+    }
+  },
+  "product_hre_progress_chest_2_20": {
+    "productType": "chest",
+    "iconType": "chestSprite",
+    "icon": "hre",
+    "locaKey": "Chests/EventChest_20",
+    "chestId": "hre_progress_chest_2_20",
+    "cost": {
+      "type": "hreCurrency",
+      "amount": 0
+    }
+  },
+  "product_hre_progress_chest_2_21": {
+    "productType": "chest",
+    "iconType": "chestSprite",
+    "icon": "hre",
+    "locaKey": "Chests/EventChest_21",
+    "chestId": "hre_progress_chest_2_21",
+    "cost": {
+      "type": "hreCurrency",
+      "amount": 0
+    }
+  },
+  "product_hre_progress_chest_2_22": {
+    "productType": "chest",
+    "iconType": "chestSprite",
+    "icon": "hre",
+    "locaKey": "Chests/EventChest_22",
+    "chestId": "hre_progress_chest_2_22",
+    "cost": {
+      "type": "hreCurrency",
+      "amount": 0
+    }
+  },
+  "product_hre_progress_chest_2_23": {
+    "productType": "chest",
+    "iconType": "chestSprite",
+    "icon": "hre",
+    "locaKey": "Chests/EventChest_23",
+    "chestId": "hre_progress_chest_2_23",
+    "cost": {
+      "type": "hreCurrency",
+      "amount": 0
+    }
+  },
+  "product_hre_progress_chest_2_24": {
+    "productType": "chest",
+    "iconType": "chestSprite",
+    "icon": "hre",
+    "locaKey": "Chests/EventChest_24",
+    "chestId": "hre_progress_chest_2_24",
+    "cost": {
+      "type": "hreCurrency",
+      "amount": 0
+    }
+  },
+  "product_hre_progress_chest_2_25": {
+    "productType": "chest",
+    "iconType": "chestSprite",
+    "icon": "hre",
+    "locaKey": "Chests/EventChest_25",
+    "chestId": "hre_progress_chest_2_25",
+    "cost": {
+      "type": "hreCurrency",
+      "amount": 0
+    }
+  },
+  "product_hre_progress_chest_2_26": {
+    "productType": "chest",
+    "iconType": "chestSprite",
+    "icon": "hre",
+    "locaKey": "Chests/EventChest_26",
+    "chestId": "hre_progress_chest_2_26",
+    "cost": {
+      "type": "hreCurrency",
+      "amount": 0
+    }
+  },
+  "product_hre_progress_chest_2_27": {
+    "productType": "chest",
+    "iconType": "chestSprite",
+    "icon": "hre",
+    "locaKey": "Chests/EventChest_27",
+    "chestId": "hre_progress_chest_2_27",
+    "cost": {
+      "type": "hreCurrency",
+      "amount": 0
+    }
+  },
+  "product_hre_progress_chest_2_28": {
+    "productType": "chest",
+    "iconType": "chestSprite",
+    "icon": "hre",
+    "locaKey": "Chests/EventChest_28",
+    "chestId": "hre_progress_chest_2_28",
+    "cost": {
+      "type": "hreCurrency",
+      "amount": 0
+    }
+  },
+  "product_hre_progress_chest_2_29": {
+    "productType": "chest",
+    "iconType": "chestSprite",
+    "icon": "hre",
+    "locaKey": "Chests/EventChest_29",
+    "chestId": "hre_progress_chest_2_29",
+    "cost": {
+      "type": "hreCurrency",
+      "amount": 0
+    }
+  },
+  "product_hre_progress_chest_2_30": {
+    "productType": "chest",
+    "iconType": "chestSprite",
+    "icon": "hre",
+    "locaKey": "Chests/EventChest_30",
+    "chestId": "hre_progress_chest_2_30",
+    "cost": {
+      "type": "hreCurrency",
+      "amount": 0
+    }
+  },
+  "product_hre_progress_chest_2_31": {
+    "productType": "chest",
+    "iconType": "chestSprite",
+    "icon": "hre",
+    "locaKey": "Chests/EventChest_31",
+    "chestId": "hre_progress_chest_2_31",
+    "cost": {
+      "type": "hreCurrency",
+      "amount": 0
+    }
+  },
+  "product_hre_progress_chest_2_32": {
+    "productType": "chest",
+    "iconType": "chestSprite",
+    "icon": "hre",
+    "locaKey": "Chests/EventChest_32",
+    "chestId": "hre_progress_chest_2_32",
+    "cost": {
+      "type": "hreCurrency",
+      "amount": 0
+    }
+  },
+  "product_hre_progress_chest_2_33": {
+    "productType": "chest",
+    "iconType": "chestSprite",
+    "icon": "hre",
+    "locaKey": "Chests/EventChest_33",
+    "chestId": "hre_progress_chest_2_33",
+    "cost": {
+      "type": "hreCurrency",
+      "amount": 0
+    }
+  },
+  "product_hre_progress_chest_2_34": {
+    "productType": "chest",
+    "iconType": "chestSprite",
+    "icon": "hre",
+    "locaKey": "Chests/EventChest_34",
+    "chestId": "hre_progress_chest_2_34",
+    "cost": {
+      "type": "hreCurrency",
+      "amount": 0
+    }
+  },
+  "product_hre_progress_chest_2_35": {
+    "productType": "chest",
+    "iconType": "chestSprite",
+    "icon": "hre",
+    "locaKey": "Chests/EventChest_35",
+    "chestId": "hre_progress_chest_2_35",
+    "cost": {
+      "type": "hreCurrency",
+      "amount": 0
+    }
+  },
+  "product_hre_progress_chest_2_36": {
+    "productType": "chest",
+    "iconType": "chestSprite",
+    "icon": "hre",
+    "locaKey": "Chests/EventChest_36",
+    "chestId": "hre_progress_chest_2_36",
+    "cost": {
+      "type": "hreCurrency",
+      "amount": 0
+    }
+  },
+  "product_hre_progress_chest_2_37": {
+    "productType": "chest",
+    "iconType": "chestSprite",
+    "icon": "hre",
+    "locaKey": "Chests/EventChest_37",
+    "chestId": "hre_progress_chest_2_37",
+    "cost": {
+      "type": "hreCurrency",
+      "amount": 0
+    }
+  },
+  "product_hre_progress_chest_2_38": {
+    "productType": "chest",
+    "iconType": "chestSprite",
+    "icon": "hre",
+    "locaKey": "Chests/EventChest_38",
+    "chestId": "hre_progress_chest_2_38",
+    "cost": {
+      "type": "hreCurrency",
+      "amount": 0
     }
   },
   "product_pvp_refresh_opponents": {
@@ -9638,391 +10166,6 @@
       "amount": 250
     }
   },
-  "product_crescendo_event_a_progress_chest_01": {
-    "productType": "chest",
-    "iconType": "chestSprite",
-    "icon": "hre",
-    "locaKey": "Chests/EventChest_1",
-    "chestId": "crescendo_event_a_progress_chest_01",
-    "cost": {
-      "type": "seasonalEventCurrencyCrescendo",
-      "amount": 40
-    }
-  },
-  "product_crescendo_event_a_progress_chest_02": {
-    "productType": "chest",
-    "iconType": "chestSprite",
-    "icon": "hre",
-    "locaKey": "Chests/EventChest_2",
-    "chestId": "crescendo_event_a_progress_chest_02",
-    "cost": {
-      "type": "seasonalEventCurrencyCrescendo",
-      "amount": 45
-    }
-  },
-  "product_crescendo_event_a_progress_chest_03": {
-    "productType": "chest",
-    "iconType": "chestSprite",
-    "icon": "hre",
-    "locaKey": "Chests/EventChest_3",
-    "chestId": "crescendo_event_a_progress_chest_03",
-    "cost": {
-      "type": "seasonalEventCurrencyCrescendo",
-      "amount": 50
-    }
-  },
-  "product_crescendo_event_a_progress_chest_04": {
-    "productType": "chest",
-    "iconType": "chestSprite",
-    "icon": "hre",
-    "locaKey": "Chests/EventChest_4",
-    "chestId": "crescendo_event_a_progress_chest_04",
-    "cost": {
-      "type": "seasonalEventCurrencyCrescendo",
-      "amount": 55
-    }
-  },
-  "product_crescendo_event_a_progress_chest_05": {
-    "productType": "chest",
-    "iconType": "chestSprite",
-    "icon": "hre",
-    "locaKey": "Chests/EventChest_5",
-    "chestId": "crescendo_event_a_progress_chest_05",
-    "cost": {
-      "type": "seasonalEventCurrencyCrescendo",
-      "amount": 60
-    }
-  },
-  "product_crescendo_event_a_progress_chest_06": {
-    "productType": "chest",
-    "iconType": "chestSprite",
-    "icon": "hre",
-    "locaKey": "Chests/EventChest_6",
-    "chestId": "crescendo_event_a_progress_chest_06",
-    "cost": {
-      "type": "seasonalEventCurrencyCrescendo",
-      "amount": 65
-    }
-  },
-  "product_crescendo_event_a_progress_chest_07": {
-    "productType": "chest",
-    "iconType": "chestSprite",
-    "icon": "hre",
-    "locaKey": "Chests/EventChest_7",
-    "chestId": "crescendo_event_a_progress_chest_07",
-    "cost": {
-      "type": "seasonalEventCurrencyCrescendo",
-      "amount": 70
-    }
-  },
-  "product_crescendo_event_a_progress_chest_08": {
-    "productType": "chest",
-    "iconType": "chestSprite",
-    "icon": "hre",
-    "locaKey": "Chests/EventChest_8",
-    "chestId": "crescendo_event_a_progress_chest_08",
-    "cost": {
-      "type": "seasonalEventCurrencyCrescendo",
-      "amount": 75
-    }
-  },
-  "product_crescendo_event_a_progress_chest_09": {
-    "productType": "chest",
-    "iconType": "chestSprite",
-    "icon": "hre",
-    "locaKey": "Chests/EventChest_9",
-    "chestId": "crescendo_event_a_progress_chest_09",
-    "cost": {
-      "type": "seasonalEventCurrencyCrescendo",
-      "amount": 80
-    }
-  },
-  "product_crescendo_event_a_progress_chest_10": {
-    "productType": "chest",
-    "iconType": "chestSprite",
-    "icon": "hre",
-    "locaKey": "Chests/EventChest_10",
-    "chestId": "crescendo_event_a_progress_chest_10",
-    "cost": {
-      "type": "seasonalEventCurrencyCrescendo",
-      "amount": 85
-    }
-  },
-  "product_crescendo_event_a_progress_chest_11": {
-    "productType": "chest",
-    "iconType": "chestSprite",
-    "icon": "hre",
-    "locaKey": "Chests/EventChest_11",
-    "chestId": "crescendo_event_a_progress_chest_11",
-    "cost": {
-      "type": "seasonalEventCurrencyCrescendo",
-      "amount": 90
-    }
-  },
-  "product_crescendo_event_a_progress_chest_12": {
-    "productType": "chest",
-    "iconType": "chestSprite",
-    "icon": "hre",
-    "locaKey": "Chests/EventChest_12",
-    "chestId": "crescendo_event_a_progress_chest_12",
-    "cost": {
-      "type": "seasonalEventCurrencyCrescendo",
-      "amount": 95
-    }
-  },
-  "product_crescendo_event_a_progress_chest_13": {
-    "productType": "chest",
-    "iconType": "chestSprite",
-    "icon": "hre",
-    "locaKey": "Chests/EventChest_13",
-    "chestId": "crescendo_event_a_progress_chest_13",
-    "cost": {
-      "type": "seasonalEventCurrencyCrescendo",
-      "amount": 100
-    }
-  },
-  "product_crescendo_event_a_progress_chest_14": {
-    "productType": "chest",
-    "iconType": "chestSprite",
-    "icon": "hre",
-    "locaKey": "Chests/EventChest_14",
-    "chestId": "crescendo_event_a_progress_chest_14",
-    "cost": {
-      "type": "seasonalEventCurrencyCrescendo",
-      "amount": 105
-    }
-  },
-  "product_crescendo_event_a_progress_chest_15": {
-    "productType": "chest",
-    "iconType": "chestSprite",
-    "icon": "hre",
-    "locaKey": "Chests/EventChest_15",
-    "chestId": "crescendo_event_a_progress_chest_15",
-    "cost": {
-      "type": "seasonalEventCurrencyCrescendo",
-      "amount": 110
-    }
-  },
-  "product_crescendo_event_a_progress_chest_16": {
-    "productType": "chest",
-    "iconType": "chestSprite",
-    "icon": "hre",
-    "locaKey": "Chests/EventChest_16",
-    "chestId": "crescendo_event_a_progress_chest_16",
-    "cost": {
-      "type": "seasonalEventCurrencyCrescendo",
-      "amount": 115
-    }
-  },
-  "product_crescendo_event_a_progress_chest_17": {
-    "productType": "chest",
-    "iconType": "chestSprite",
-    "icon": "hre",
-    "locaKey": "Chests/EventChest_17",
-    "chestId": "crescendo_event_a_progress_chest_17",
-    "cost": {
-      "type": "seasonalEventCurrencyCrescendo",
-      "amount": 120
-    }
-  },
-  "product_crescendo_event_a_progress_chest_18": {
-    "productType": "chest",
-    "iconType": "chestSprite",
-    "icon": "hre",
-    "locaKey": "Chests/EventChest_18",
-    "chestId": "crescendo_event_a_progress_chest_18",
-    "cost": {
-      "type": "seasonalEventCurrencyCrescendo",
-      "amount": 125
-    }
-  },
-  "product_crescendo_event_a_progress_chest_19": {
-    "productType": "chest",
-    "iconType": "chestSprite",
-    "icon": "hre",
-    "locaKey": "Chests/EventChest_19",
-    "chestId": "crescendo_event_a_progress_chest_19",
-    "cost": {
-      "type": "seasonalEventCurrencyCrescendo",
-      "amount": 130
-    }
-  },
-  "product_crescendo_event_a_progress_chest_20": {
-    "productType": "chest",
-    "iconType": "chestSprite",
-    "icon": "hre",
-    "locaKey": "Chests/EventChest_20",
-    "chestId": "crescendo_event_a_progress_chest_20",
-    "cost": {
-      "type": "seasonalEventCurrencyCrescendo",
-      "amount": 140
-    }
-  },
-  "product_crescendo_event_a_progress_chest_21": {
-    "productType": "chest",
-    "iconType": "chestSprite",
-    "icon": "hre",
-    "locaKey": "Chests/EventChest_21",
-    "chestId": "crescendo_event_a_progress_chest_21",
-    "cost": {
-      "type": "seasonalEventCurrencyCrescendo",
-      "amount": 150
-    }
-  },
-  "product_crescendo_event_a_progress_chest_22": {
-    "productType": "chest",
-    "iconType": "chestSprite",
-    "icon": "hre",
-    "locaKey": "Chests/EventChest_22",
-    "chestId": "crescendo_event_a_progress_chest_22",
-    "cost": {
-      "type": "seasonalEventCurrencyCrescendo",
-      "amount": 160
-    }
-  },
-  "product_crescendo_event_a_progress_chest_23": {
-    "productType": "chest",
-    "iconType": "chestSprite",
-    "icon": "hre",
-    "locaKey": "Chests/EventChest_23",
-    "chestId": "crescendo_event_a_progress_chest_23",
-    "cost": {
-      "type": "seasonalEventCurrencyCrescendo",
-      "amount": 170
-    }
-  },
-  "product_crescendo_event_a_progress_chest_24": {
-    "productType": "chest",
-    "iconType": "chestSprite",
-    "icon": "hre",
-    "locaKey": "Chests/EventChest_24",
-    "chestId": "crescendo_event_a_progress_chest_24",
-    "cost": {
-      "type": "seasonalEventCurrencyCrescendo",
-      "amount": 180
-    }
-  },
-  "product_crescendo_event_a_progress_chest_25": {
-    "productType": "chest",
-    "iconType": "chestSprite",
-    "icon": "hre",
-    "locaKey": "Chests/EventChest_25",
-    "chestId": "crescendo_event_a_progress_chest_25",
-    "cost": {
-      "type": "seasonalEventCurrencyCrescendo",
-      "amount": 190
-    }
-  },
-  "product_crescendo_event_a_progress_chest_26": {
-    "productType": "chest",
-    "iconType": "chestSprite",
-    "icon": "hre",
-    "locaKey": "Chests/EventChest_26",
-    "chestId": "crescendo_event_a_progress_chest_26",
-    "cost": {
-      "type": "seasonalEventCurrencyCrescendo",
-      "amount": 200
-    }
-  },
-  "product_crescendo_event_a_progress_chest_27": {
-    "productType": "chest",
-    "iconType": "chestSprite",
-    "icon": "hre",
-    "locaKey": "Chests/EventChest_27",
-    "chestId": "crescendo_event_a_progress_chest_27",
-    "cost": {
-      "type": "seasonalEventCurrencyCrescendo",
-      "amount": 215
-    }
-  },
-  "product_crescendo_event_a_progress_chest_28": {
-    "productType": "chest",
-    "iconType": "chestSprite",
-    "icon": "hre",
-    "locaKey": "Chests/EventChest_28",
-    "chestId": "crescendo_event_a_progress_chest_28",
-    "cost": {
-      "type": "seasonalEventCurrencyCrescendo",
-      "amount": 230
-    }
-  },
-  "product_crescendo_event_a_progress_chest_29": {
-    "productType": "chest",
-    "iconType": "chestSprite",
-    "icon": "hre",
-    "locaKey": "Chests/EventChest_29",
-    "chestId": "crescendo_event_a_progress_chest_29",
-    "cost": {
-      "type": "seasonalEventCurrencyCrescendo",
-      "amount": 250
-    }
-  },
-  "product_crescendo_event_a_progress_chest_30": {
-    "productType": "chest",
-    "iconType": "chestSprite",
-    "icon": "hre",
-    "locaKey": "Chests/EventChest_30",
-    "chestId": "crescendo_event_a_progress_chest_30",
-    "cost": {
-      "type": "seasonalEventCurrencyCrescendo",
-      "amount": 280
-    }
-  },
-  "product_crescendo_event_a_progress_chest_31": {
-    "productType": "chest",
-    "iconType": "chestSprite",
-    "icon": "hre",
-    "locaKey": "Chests/EventChest_31",
-    "chestId": "crescendo_event_a_progress_chest_31",
-    "cost": {
-      "type": "seasonalEventCurrencyCrescendo",
-      "amount": 320
-    }
-  },
-  "product_crescendo_event_a_progress_chest_32": {
-    "productType": "chest",
-    "iconType": "chestSprite",
-    "icon": "hre",
-    "locaKey": "Chests/EventChest_32",
-    "chestId": "crescendo_event_a_progress_chest_32",
-    "cost": {
-      "type": "seasonalEventCurrencyCrescendo",
-      "amount": 450
-    }
-  },
-  "product_crescendo_event_a_progress_chest_33": {
-    "productType": "chest",
-    "iconType": "chestSprite",
-    "icon": "hre",
-    "locaKey": "Chests/EventChest_33",
-    "chestId": "crescendo_event_a_progress_chest_33",
-    "cost": {
-      "type": "seasonalEventCurrencyCrescendo",
-      "amount": 525
-    }
-  },
-  "product_crescendo_event_a_progress_chest_34": {
-    "productType": "chest",
-    "iconType": "chestSprite",
-    "icon": "hre",
-    "locaKey": "Chests/EventChest_34",
-    "chestId": "crescendo_event_a_progress_chest_34",
-    "cost": {
-      "type": "seasonalEventCurrencyCrescendo",
-      "amount": 700
-    }
-  },
-  "product_crescendo_event_a_progress_chest_35": {
-    "productType": "chest",
-    "iconType": "chestSprite",
-    "icon": "hre",
-    "locaKey": "Chests/EventChest_35",
-    "chestId": "crescendo_event_a_progress_chest_35",
-    "cost": {
-      "type": "seasonalEventCurrencyCrescendo",
-      "amount": 800
-    }
-  },
   "product_crescendo_event_b_progress_chest_01": {
     "productType": "chest",
     "iconType": "chestSprite",
@@ -10845,6 +10988,446 @@
     "chestId": "se_progress_chest_november_2026_20",
     "cost": {
       "type": "seasonalEventCurrencyNovember2026",
+      "amount": 250
+    }
+  },
+  "product_se_progress_chest_holidays_2026_week1_01": {
+    "productType": "chest",
+    "iconType": "chestSprite",
+    "icon": "hre",
+    "locaKey": "Chests/EventChest_1",
+    "chestId": "se_progress_chest_holidays_2026_week1_01",
+    "cost": {
+      "type": "seasonalEventCurrencyHolidays2026",
+      "amount": 30
+    }
+  },
+  "product_se_progress_chest_holidays_2026_week1_02": {
+    "productType": "chest",
+    "iconType": "chestSprite",
+    "icon": "hre",
+    "locaKey": "Chests/EventChest_2",
+    "chestId": "se_progress_chest_holidays_2026_week1_02",
+    "cost": {
+      "type": "seasonalEventCurrencyHolidays2026",
+      "amount": 35
+    }
+  },
+  "product_se_progress_chest_holidays_2026_week1_03": {
+    "productType": "chest",
+    "iconType": "chestSprite",
+    "icon": "hre",
+    "locaKey": "Chests/EventChest_3",
+    "chestId": "se_progress_chest_holidays_2026_week1_03",
+    "cost": {
+      "type": "seasonalEventCurrencyHolidays2026",
+      "amount": 40
+    }
+  },
+  "product_se_progress_chest_holidays_2026_week1_04": {
+    "productType": "chest",
+    "iconType": "chestSprite",
+    "icon": "hre",
+    "locaKey": "Chests/EventChest_4",
+    "chestId": "se_progress_chest_holidays_2026_week1_04",
+    "cost": {
+      "type": "seasonalEventCurrencyHolidays2026",
+      "amount": 45
+    }
+  },
+  "product_se_progress_chest_holidays_2026_week1_05": {
+    "productType": "chest",
+    "iconType": "chestSprite",
+    "icon": "hre",
+    "locaKey": "Chests/EventChest_5",
+    "chestId": "se_progress_chest_holidays_2026_week1_05",
+    "cost": {
+      "type": "seasonalEventCurrencyHolidays2026",
+      "amount": 50
+    }
+  },
+  "product_se_progress_chest_holidays_2026_week1_06": {
+    "productType": "chest",
+    "iconType": "chestSprite",
+    "icon": "hre",
+    "locaKey": "Chests/EventChest_6",
+    "chestId": "se_progress_chest_holidays_2026_week1_06",
+    "cost": {
+      "type": "seasonalEventCurrencyHolidays2026",
+      "amount": 55
+    }
+  },
+  "product_se_progress_chest_holidays_2026_week1_07": {
+    "productType": "chest",
+    "iconType": "chestSprite",
+    "icon": "hre",
+    "locaKey": "Chests/EventChest_7",
+    "chestId": "se_progress_chest_holidays_2026_week1_07",
+    "cost": {
+      "type": "seasonalEventCurrencyHolidays2026",
+      "amount": 60
+    }
+  },
+  "product_se_progress_chest_holidays_2026_week1_08": {
+    "productType": "chest",
+    "iconType": "chestSprite",
+    "icon": "hre",
+    "locaKey": "Chests/EventChest_8",
+    "chestId": "se_progress_chest_holidays_2026_week1_08",
+    "cost": {
+      "type": "seasonalEventCurrencyHolidays2026",
+      "amount": 65
+    }
+  },
+  "product_se_progress_chest_holidays_2026_week1_09": {
+    "productType": "chest",
+    "iconType": "chestSprite",
+    "icon": "hre",
+    "locaKey": "Chests/EventChest_9",
+    "chestId": "se_progress_chest_holidays_2026_week1_09",
+    "cost": {
+      "type": "seasonalEventCurrencyHolidays2026",
+      "amount": 70
+    }
+  },
+  "product_se_progress_chest_holidays_2026_week1_10": {
+    "productType": "chest",
+    "iconType": "chestSprite",
+    "icon": "hre",
+    "locaKey": "Chests/EventChest_10",
+    "chestId": "se_progress_chest_holidays_2026_week1_10",
+    "cost": {
+      "type": "seasonalEventCurrencyHolidays2026",
+      "amount": 75
+    }
+  },
+  "product_se_progress_chest_holidays_2026_week1_11": {
+    "productType": "chest",
+    "iconType": "chestSprite",
+    "icon": "hre",
+    "locaKey": "Chests/EventChest_11",
+    "chestId": "se_progress_chest_holidays_2026_week1_11",
+    "cost": {
+      "type": "seasonalEventCurrencyHolidays2026",
+      "amount": 80
+    }
+  },
+  "product_se_progress_chest_holidays_2026_week1_12": {
+    "productType": "chest",
+    "iconType": "chestSprite",
+    "icon": "hre",
+    "locaKey": "Chests/EventChest_12",
+    "chestId": "se_progress_chest_holidays_2026_week1_12",
+    "cost": {
+      "type": "seasonalEventCurrencyHolidays2026",
+      "amount": 85
+    }
+  },
+  "product_se_progress_chest_holidays_2026_week1_13": {
+    "productType": "chest",
+    "iconType": "chestSprite",
+    "icon": "hre",
+    "locaKey": "Chests/EventChest_13",
+    "chestId": "se_progress_chest_holidays_2026_week1_13",
+    "cost": {
+      "type": "seasonalEventCurrencyHolidays2026",
+      "amount": 90
+    }
+  },
+  "product_se_progress_chest_holidays_2026_week1_14": {
+    "productType": "chest",
+    "iconType": "chestSprite",
+    "icon": "hre",
+    "locaKey": "Chests/EventChest_14",
+    "chestId": "se_progress_chest_holidays_2026_week1_14",
+    "cost": {
+      "type": "seasonalEventCurrencyHolidays2026",
+      "amount": 95
+    }
+  },
+  "product_se_progress_chest_holidays_2026_week1_15": {
+    "productType": "chest",
+    "iconType": "chestSprite",
+    "icon": "hre",
+    "locaKey": "Chests/EventChest_15",
+    "chestId": "se_progress_chest_holidays_2026_week1_15",
+    "cost": {
+      "type": "seasonalEventCurrencyHolidays2026",
+      "amount": 100
+    }
+  },
+  "product_se_progress_chest_holidays_2026_week1_16": {
+    "productType": "chest",
+    "iconType": "chestSprite",
+    "icon": "hre",
+    "locaKey": "Chests/EventChest_16",
+    "chestId": "se_progress_chest_holidays_2026_week1_16",
+    "cost": {
+      "type": "seasonalEventCurrencyHolidays2026",
+      "amount": 110
+    }
+  },
+  "product_se_progress_chest_holidays_2026_week1_17": {
+    "productType": "chest",
+    "iconType": "chestSprite",
+    "icon": "hre",
+    "locaKey": "Chests/EventChest_17",
+    "chestId": "se_progress_chest_holidays_2026_week1_17",
+    "cost": {
+      "type": "seasonalEventCurrencyHolidays2026",
+      "amount": 130
+    }
+  },
+  "product_se_progress_chest_holidays_2026_week1_18": {
+    "productType": "chest",
+    "iconType": "chestSprite",
+    "icon": "hre",
+    "locaKey": "Chests/EventChest_18",
+    "chestId": "se_progress_chest_holidays_2026_week1_18",
+    "cost": {
+      "type": "seasonalEventCurrencyHolidays2026",
+      "amount": 160
+    }
+  },
+  "product_se_progress_chest_holidays_2026_week1_19": {
+    "productType": "chest",
+    "iconType": "chestSprite",
+    "icon": "hre",
+    "locaKey": "Chests/EventChest_19",
+    "chestId": "se_progress_chest_holidays_2026_week1_19",
+    "cost": {
+      "type": "seasonalEventCurrencyHolidays2026",
+      "amount": 220
+    }
+  },
+  "product_se_progress_chest_holidays_2026_week1_20": {
+    "productType": "chest",
+    "iconType": "chestSprite",
+    "icon": "hre",
+    "locaKey": "Chests/EventChest_20",
+    "chestId": "se_progress_chest_holidays_2026_week1_20",
+    "cost": {
+      "type": "seasonalEventCurrencyHolidays2026",
+      "amount": 250
+    }
+  },
+  "product_se_progress_chest_holidays_2026_week2_01": {
+    "productType": "chest",
+    "iconType": "chestSprite",
+    "icon": "hre",
+    "locaKey": "Chests/EventChest_1",
+    "chestId": "se_progress_chest_holidays_2026_week2_01",
+    "cost": {
+      "type": "seasonalEventCurrencyHolidays2026",
+      "amount": 30
+    }
+  },
+  "product_se_progress_chest_holidays_2026_week2_02": {
+    "productType": "chest",
+    "iconType": "chestSprite",
+    "icon": "hre",
+    "locaKey": "Chests/EventChest_2",
+    "chestId": "se_progress_chest_holidays_2026_week2_02",
+    "cost": {
+      "type": "seasonalEventCurrencyHolidays2026",
+      "amount": 35
+    }
+  },
+  "product_se_progress_chest_holidays_2026_week2_03": {
+    "productType": "chest",
+    "iconType": "chestSprite",
+    "icon": "hre",
+    "locaKey": "Chests/EventChest_3",
+    "chestId": "se_progress_chest_holidays_2026_week2_03",
+    "cost": {
+      "type": "seasonalEventCurrencyHolidays2026",
+      "amount": 40
+    }
+  },
+  "product_se_progress_chest_holidays_2026_week2_04": {
+    "productType": "chest",
+    "iconType": "chestSprite",
+    "icon": "hre",
+    "locaKey": "Chests/EventChest_4",
+    "chestId": "se_progress_chest_holidays_2026_week2_04",
+    "cost": {
+      "type": "seasonalEventCurrencyHolidays2026",
+      "amount": 45
+    }
+  },
+  "product_se_progress_chest_holidays_2026_week2_05": {
+    "productType": "chest",
+    "iconType": "chestSprite",
+    "icon": "hre",
+    "locaKey": "Chests/EventChest_5",
+    "chestId": "se_progress_chest_holidays_2026_week2_05",
+    "cost": {
+      "type": "seasonalEventCurrencyHolidays2026",
+      "amount": 50
+    }
+  },
+  "product_se_progress_chest_holidays_2026_week2_06": {
+    "productType": "chest",
+    "iconType": "chestSprite",
+    "icon": "hre",
+    "locaKey": "Chests/EventChest_6",
+    "chestId": "se_progress_chest_holidays_2026_week2_06",
+    "cost": {
+      "type": "seasonalEventCurrencyHolidays2026",
+      "amount": 55
+    }
+  },
+  "product_se_progress_chest_holidays_2026_week2_07": {
+    "productType": "chest",
+    "iconType": "chestSprite",
+    "icon": "hre",
+    "locaKey": "Chests/EventChest_7",
+    "chestId": "se_progress_chest_holidays_2026_week2_07",
+    "cost": {
+      "type": "seasonalEventCurrencyHolidays2026",
+      "amount": 60
+    }
+  },
+  "product_se_progress_chest_holidays_2026_week2_08": {
+    "productType": "chest",
+    "iconType": "chestSprite",
+    "icon": "hre",
+    "locaKey": "Chests/EventChest_8",
+    "chestId": "se_progress_chest_holidays_2026_week2_08",
+    "cost": {
+      "type": "seasonalEventCurrencyHolidays2026",
+      "amount": 65
+    }
+  },
+  "product_se_progress_chest_holidays_2026_week2_09": {
+    "productType": "chest",
+    "iconType": "chestSprite",
+    "icon": "hre",
+    "locaKey": "Chests/EventChest_9",
+    "chestId": "se_progress_chest_holidays_2026_week2_09",
+    "cost": {
+      "type": "seasonalEventCurrencyHolidays2026",
+      "amount": 70
+    }
+  },
+  "product_se_progress_chest_holidays_2026_week2_10": {
+    "productType": "chest",
+    "iconType": "chestSprite",
+    "icon": "hre",
+    "locaKey": "Chests/EventChest_10",
+    "chestId": "se_progress_chest_holidays_2026_week2_10",
+    "cost": {
+      "type": "seasonalEventCurrencyHolidays2026",
+      "amount": 75
+    }
+  },
+  "product_se_progress_chest_holidays_2026_week2_11": {
+    "productType": "chest",
+    "iconType": "chestSprite",
+    "icon": "hre",
+    "locaKey": "Chests/EventChest_11",
+    "chestId": "se_progress_chest_holidays_2026_week2_11",
+    "cost": {
+      "type": "seasonalEventCurrencyHolidays2026",
+      "amount": 80
+    }
+  },
+  "product_se_progress_chest_holidays_2026_week2_12": {
+    "productType": "chest",
+    "iconType": "chestSprite",
+    "icon": "hre",
+    "locaKey": "Chests/EventChest_12",
+    "chestId": "se_progress_chest_holidays_2026_week2_12",
+    "cost": {
+      "type": "seasonalEventCurrencyHolidays2026",
+      "amount": 85
+    }
+  },
+  "product_se_progress_chest_holidays_2026_week2_13": {
+    "productType": "chest",
+    "iconType": "chestSprite",
+    "icon": "hre",
+    "locaKey": "Chests/EventChest_13",
+    "chestId": "se_progress_chest_holidays_2026_week2_13",
+    "cost": {
+      "type": "seasonalEventCurrencyHolidays2026",
+      "amount": 90
+    }
+  },
+  "product_se_progress_chest_holidays_2026_week2_14": {
+    "productType": "chest",
+    "iconType": "chestSprite",
+    "icon": "hre",
+    "locaKey": "Chests/EventChest_14",
+    "chestId": "se_progress_chest_holidays_2026_week2_14",
+    "cost": {
+      "type": "seasonalEventCurrencyHolidays2026",
+      "amount": 95
+    }
+  },
+  "product_se_progress_chest_holidays_2026_week2_15": {
+    "productType": "chest",
+    "iconType": "chestSprite",
+    "icon": "hre",
+    "locaKey": "Chests/EventChest_15",
+    "chestId": "se_progress_chest_holidays_2026_week2_15",
+    "cost": {
+      "type": "seasonalEventCurrencyHolidays2026",
+      "amount": 100
+    }
+  },
+  "product_se_progress_chest_holidays_2026_week2_16": {
+    "productType": "chest",
+    "iconType": "chestSprite",
+    "icon": "hre",
+    "locaKey": "Chests/EventChest_16",
+    "chestId": "se_progress_chest_holidays_2026_week2_16",
+    "cost": {
+      "type": "seasonalEventCurrencyHolidays2026",
+      "amount": 110
+    }
+  },
+  "product_se_progress_chest_holidays_2026_week2_17": {
+    "productType": "chest",
+    "iconType": "chestSprite",
+    "icon": "hre",
+    "locaKey": "Chests/EventChest_17",
+    "chestId": "se_progress_chest_holidays_2026_week2_17",
+    "cost": {
+      "type": "seasonalEventCurrencyHolidays2026",
+      "amount": 130
+    }
+  },
+  "product_se_progress_chest_holidays_2026_week2_18": {
+    "productType": "chest",
+    "iconType": "chestSprite",
+    "icon": "hre",
+    "locaKey": "Chests/EventChest_18",
+    "chestId": "se_progress_chest_holidays_2026_week2_18",
+    "cost": {
+      "type": "seasonalEventCurrencyHolidays2026",
+      "amount": 160
+    }
+  },
+  "product_se_progress_chest_holidays_2026_week2_19": {
+    "productType": "chest",
+    "iconType": "chestSprite",
+    "icon": "hre",
+    "locaKey": "Chests/EventChest_19",
+    "chestId": "se_progress_chest_holidays_2026_week2_19",
+    "cost": {
+      "type": "seasonalEventCurrencyHolidays2026",
+      "amount": 220
+    }
+  },
+  "product_se_progress_chest_holidays_2026_week2_20": {
+    "productType": "chest",
+    "iconType": "chestSprite",
+    "icon": "hre",
+    "locaKey": "Chests/EventChest_20",
+    "chestId": "se_progress_chest_holidays_2026_week2_20",
+    "cost": {
+      "type": "seasonalEventCurrencyHolidays2026",
       "amount": 250
     }
   },
@@ -12730,6 +13313,17 @@
       "amount": 0
     }
   },
+  "product_calendar_advent_2026_day_11_under_15_free": {
+    "productType": "product",
+    "iconType": "productSprite",
+    "rewards": [
+      "summoningToken:1"
+    ],
+    "cost": {
+      "type": "gems",
+      "amount": 0
+    }
+  },
   "product_calendar_advent_2026_day_13_free": {
     "productType": "product",
     "iconType": "productSprite",
@@ -12843,6 +13437,32 @@
     "iconType": "productSprite",
     "rewards": [
       "seasonalEventCurrencyNovember2026:5",
+      "summoningToken:1"
+    ],
+    "cost": {
+      "type": "gems",
+      "amount": 0
+    }
+  },
+  "product_loyalty_currency_holidays_2026": {
+    "productType": "product",
+    "iconType": "productSprite",
+    "rewards": [
+      "seasonalEventCurrencyHolidays2026:100",
+      "specialSummoningToken:1",
+      "xpLegendary:10",
+      "gems:200"
+    ],
+    "cost": {
+      "type": "loyaltyCurrency",
+      "amount": 499
+    }
+  },
+  "product_webstore_free_holidays_2026": {
+    "productType": "product",
+    "iconType": "productSprite",
+    "rewards": [
+      "seasonalEventCurrencyHolidays2026:5",
       "summoningToken:1"
     ],
     "cost": {
@@ -12995,6 +13615,57 @@
       "stamina:60",
       "raidTicket:10",
       "gems:50"
+    ],
+    "cost": {
+      "type": "gems",
+      "amount": 0
+    }
+  },
+  "product_calendar_seasonal_event_holidays_2026_day_1_free": {
+    "productType": "product",
+    "iconType": "productSprite",
+    "rewards": [
+      "seasonalEventCurrencyHolidays2026:10",
+      "summoningToken:2",
+      "gems:50"
+    ],
+    "cost": {
+      "type": "gems",
+      "amount": 0
+    }
+  },
+  "product_calendar_seasonal_event_holidays_2026_day_4_free": {
+    "productType": "product",
+    "iconType": "productSprite",
+    "rewards": [
+      "seasonalEventCurrencyHolidays2026:10",
+      "summoningToken:1"
+    ],
+    "cost": {
+      "type": "gems",
+      "amount": 0
+    }
+  },
+  "product_calendar_seasonal_event_holidays_2026_day_8_free": {
+    "productType": "product",
+    "iconType": "productSprite",
+    "rewards": [
+      "seasonalEventCurrencyHolidays2026:10",
+      "gems:100",
+      "stamina:60",
+      "raidTicket:10"
+    ],
+    "cost": {
+      "type": "gems",
+      "amount": 0
+    }
+  },
+  "product_calendar_seasonal_event_holidays_2026_day_12_free": {
+    "productType": "product",
+    "iconType": "productSprite",
+    "rewards": [
+      "seasonalEventCurrencyHolidays2026:10",
+      "summoningToken:1"
     ],
     "cost": {
       "type": "gems",

@@ -4,11 +4,11 @@
     "eventName": "hero_release_event_1",
     "subtitleLocaKey": "",
     "titleLocaKey": "LiveEvents/herorelease_title",
-    "trackingEventNumber": 45,
-    "trackingFeaturedFaction": "Orks",
+    "trackingEventNumber": 47,
+    "trackingFeaturedFaction": "AdeptusAstartes",
     "previewTitleLocaKey": "LiveEvents/herorelease_preview_title",
-    "visualId": "herorelease_orks_weirdboy",
-    "trackingFeaturedHero": "orksWeirdboy",
+    "visualId": "herorelease_astar_librarian",
+    "trackingFeaturedHero": "astarLibrarian",
     "offerId": "",
     "shortDescriptionLocaKey": "LiveEvents/herorelease_desc_short",
     "longDescriptionLocaKey": "LiveEvents/herorelease_desc_long",
@@ -24,7 +24,7 @@
       "CampaignEvent"
     ],
     "unlockableHero": {
-      "heroId": "orksWeirdboy",
+      "heroId": "astarLibrarian",
       "baseRarity": "Rare",
       "maxRarity": "Legendary"
     },
@@ -226,24 +226,71 @@
           "reward": "hreCurrency:245"
         },
         {
-          "scorePoints": 100000,
+          "scorePoints": 85000,
+          "reward": "hreCurrency:250"
+        },
+        {
+          "scorePoints": 95000,
+          "reward": "hreCurrency:250"
+        },
+        {
+          "scorePoints": 105000,
+          "reward": "hreCurrency:250"
+        },
+        {
+          "scorePoints": 120000,
+          "reward": "hreCurrency:250"
+        },
+        {
+          "scorePoints": 135000,
+          "reward": "hreCurrency:250"
+        },
+        {
+          "scorePoints": 150000,
+          "reward": "hreCurrency:250"
+        },
+        {
+          "scorePoints": 170000,
+          "reward": "hreCurrency:250"
+        },
+        {
+          "scorePoints": 200000,
           "reward": "hreCurrency:250"
         },
         {
           "scorePoints": 250000,
-          "reward": "hreCurrency:255"
+          "reward": "hreCurrency:250"
+        },
+        {
+          "scorePoints": 300000,
+          "reward": "hreCurrency:250"
+        },
+        {
+          "scorePoints": 350000,
+          "reward": "hreCurrency:250"
+        },
+        {
+          "scorePoints": 400000,
+          "reward": "hreCurrency:250"
+        },
+        {
+          "scorePoints": 450000,
+          "reward": "hreCurrency:250"
         },
         {
           "scorePoints": 500000,
-          "reward": "hreCurrency:260"
+          "reward": "hreCurrency:250"
+        },
+        {
+          "scorePoints": 750000,
+          "reward": "hreCurrency:250"
         },
         {
           "scorePoints": 1000000,
-          "reward": "hreCurrency:265"
+          "reward": "hreCurrency:250"
         }
       ]
     },
-    "questId": "hre1_q1",
     "ohSoCloseOffer": {
       "unlock": {
         "base": 450,
@@ -256,6 +303,29 @@
       "rewardCurrency": "hreShards",
       "lockType": "hre"
     },
+    "shopSegmentId": "heroReleaseEvent1",
+    "questGroups": [
+      {
+        "groupName": "hre_free_chain",
+        "category": "seasonal"
+      },
+      {
+        "groupName": "hre_premium_week1",
+        "category": "weekly"
+      },
+      {
+        "groupName": "hre_premium_week2",
+        "category": "weekly"
+      },
+      {
+        "groupName": "battlepass_weekly_premium",
+        "category": "special"
+      },
+      {
+        "groupName": "battlepass_daily",
+        "category": "special"
+      }
+    ],
     "ecBonusRetroactive": true
   },
   {
@@ -485,24 +555,71 @@
           "reward": "hreCurrency:245"
         },
         {
-          "scorePoints": 100000,
+          "scorePoints": 85000,
+          "reward": "hreCurrency:250"
+        },
+        {
+          "scorePoints": 95000,
+          "reward": "hreCurrency:250"
+        },
+        {
+          "scorePoints": 105000,
+          "reward": "hreCurrency:250"
+        },
+        {
+          "scorePoints": 120000,
+          "reward": "hreCurrency:250"
+        },
+        {
+          "scorePoints": 135000,
+          "reward": "hreCurrency:250"
+        },
+        {
+          "scorePoints": 150000,
+          "reward": "hreCurrency:250"
+        },
+        {
+          "scorePoints": 170000,
+          "reward": "hreCurrency:250"
+        },
+        {
+          "scorePoints": 200000,
           "reward": "hreCurrency:250"
         },
         {
           "scorePoints": 250000,
-          "reward": "hreCurrency:255"
+          "reward": "hreCurrency:250"
+        },
+        {
+          "scorePoints": 300000,
+          "reward": "hreCurrency:250"
+        },
+        {
+          "scorePoints": 350000,
+          "reward": "hreCurrency:250"
+        },
+        {
+          "scorePoints": 400000,
+          "reward": "hreCurrency:250"
+        },
+        {
+          "scorePoints": 450000,
+          "reward": "hreCurrency:250"
         },
         {
           "scorePoints": 500000,
-          "reward": "hreCurrency:260"
+          "reward": "hreCurrency:250"
+        },
+        {
+          "scorePoints": 750000,
+          "reward": "hreCurrency:250"
         },
         {
           "scorePoints": 1000000,
-          "reward": "hreCurrency:265"
+          "reward": "hreCurrency:250"
         }
       ]
     },
-    "questId": "hre2_q1",
     "ohSoCloseOffer": {
       "unlock": {
         "base": 450,
@@ -515,6 +632,29 @@
       "rewardCurrency": "hreShards",
       "lockType": "hre"
     },
+    "shopSegmentId": "heroReleaseEvent2",
+    "questGroups": [
+      {
+        "groupName": "hre_free_chain",
+        "category": "seasonal"
+      },
+      {
+        "groupName": "hre_premium_week1",
+        "category": "weekly"
+      },
+      {
+        "groupName": "hre_premium_week2",
+        "category": "weekly"
+      },
+      {
+        "groupName": "battlepass_weekly_premium",
+        "category": "special"
+      },
+      {
+        "groupName": "battlepass_daily",
+        "category": "special"
+      }
+    ],
     "ecBonusRetroactive": true
   }
 ]
