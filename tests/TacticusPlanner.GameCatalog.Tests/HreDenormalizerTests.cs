@@ -106,17 +106,118 @@ public sealed class HreDenormalizerTests
         Assert.Equal((100, false), (hre.Missions[0].Currency, hre.Missions[0].Bonus));
         Assert.Equal(["RaidBattles_description", null], hre.Missions.Select(mission => mission.Tasks[0].LocaKey));
         Assert.Equal(new GameCatalogHrePhaseChest(0, "hre_phase_chest_1_00", 550, 33), hre.Leaderboard.Phases[0].Tiers[0]);
-        Assert.Equal([new GameCatalogHreChest("hre_progress_chest_01", 100, 10, 11)], hre.ChestShop);
+        var chest = Assert.Single(hre.ChestShop);
+        Assert.Equal(("hre_progress_chest_01", 100, 10, 11), (chest.ChestId, chest.Cost, chest.MinShards, chest.MaxShards));
+        Assert.Equal(["gold:500-550", "hreShards:10-11"], chest.Rewards);
     }
 
+    // Two events share each 1.45 group; each event's quests start with hre<N>_.
+    private const string ChainGroups = """
+        {
+          "hre_free_chain": { "quests": [
+            { "name": "hre1_loot_q1", "sortPriority": 810, "rewards": ["hreCurrency:65"], "successorQuests": ["hre1_loot_q2"], "tasks": [{ "name": "CollectPiecesOfLoot", "target": 300 }] },
+            { "name": "hre1_loot_q2", "sortPriority": 810, "rewards": ["hreCurrency:75"], "tasks": [{ "name": "CollectPiecesOfLoot", "target": 350 }] },
+            { "name": "hre1_damage_q1", "sortPriority": 820, "rewards": ["hreCurrency:50"], "tasks": [{ "name": "DealDamage", "target": 15000 }, { "name": "SlayEnemies", "target": 90 }] },
+            { "name": "hre2_damage_q1", "sortPriority": 820, "rewards": ["hreCurrency:50"], "tasks": [{ "name": "DealDamage", "target": 15000 }] }
+          ] },
+          "hre_premium_week1": { "quests": [
+            { "name": "hre1_premium_chain_week1_q1", "rewards": ["hreCurrency:60"], "tasks": [{ "name": "SpendStamina", "target": 120 }] }
+          ] },
+          "battlepass_daily": { "quests": [
+            { "name": "bp1_day_01_s", "rewards": ["xp_battlepass:15", "hreCurrency:6"], "tasks": [{ "name": "ScoreCrits", "target": 20, "taskParameters": { "gameModes": ["PvP"] } }] },
+            { "name": "bp1_day_01_l", "rewards": ["hreCurrency:18"] },
+            { "name": "bp1_day_02_s", "rewards": ["hreCurrency:6"] },
+            { "name": "bp1_day_01_m", "rewards": ["hreCurrency:12"] },
+            { "name": "bp1_day_03_s", "rewards": ["xp_battlepass:15"] }
+          ] },
+          "battlepass_weekly_premium": { "quests": [
+            { "name": "bp1_week_1_premium", "rewards": ["xp_battlepass:75"] },
+            { "name": "bp1_week_2_premium", "rewards": ["xp_battlepass:75", "hreCurrency:100"] }
+          ] }
+        }
+        """;
+
+    private static DatamineHeroReleaseEvent ChainEvent(params string[] groups) =>
+        Event(questId: null) with
+        {
+            QuestGroups = [.. groups.Select(group => new DatamineHreQuestGroupRef(group, group.Contains("week", StringComparison.Ordinal) ? "weekly" : "seasonal"))],
+            TrackingEventNumber = 47,
+        };
+
     [Fact]
-    public void AnEventWithQuestGroupsInsteadOfAQuestIdHasNoMissionsYet()
+    public void AnEventWithQuestGroupsServesItsOwnChainsInsteadOfMissions()
     {
         var hre = Assert.Single(GameCatalogDenormalizer.ReadDatamineHres(
-            Sources(Event(questId: null) with { QuestGroups = [new DatamineHreQuestGroupRef("hre_free_chain", "Free")] }),
+            Sources(ChainEvent("hre_free_chain", "hre_premium_week1", "battlepass_daily", "battlepass_weekly_premium"), quests: ChainGroups),
             Options));
 
         Assert.Empty(hre.Missions);
+        Assert.Equal(47, hre.TrackingEventNumber);
+        // Highest sortPriority first within a group; event 2's quest stays out; Battle Pass groups are no chains.
+        Assert.Equal(
+            [("damage", "hre_free_chain", "seasonal", false, 1), ("loot", "hre_free_chain", "seasonal", false, 2), ("premium_chain_week1", "hre_premium_week1", "weekly", true, 1)],
+            hre.Chains.Select(chain => (chain.Id, chain.Group, chain.Category, chain.Premium, chain.Missions.Count)));
+        var loot = hre.Chains[1].Missions;
+        Assert.Equal([(1, "hre1_loot_q1", 65, false), (2, "hre1_loot_q2", 75, false)], loot.Select(mission => (mission.Index, mission.Id, mission.Currency, mission.Bonus)));
+        Assert.Equal(["DealDamage", "SlayEnemies"], hre.Chains[0].Missions[0].Tasks.Select(task => task.Name));
+    }
+
+    [Fact]
+    public void BattlePassGroupsGiveTheDailyAmountsAndTheWeeklyPremiumAmount()
+    {
+        var hre = Assert.Single(GameCatalogDenormalizer.ReadDatamineHres(
+            Sources(ChainEvent("hre_free_chain", "battlepass_daily", "battlepass_weekly_premium"), quests: ChainGroups),
+            Options));
+
+        Assert.Equal([6, 12, 18], hre.BattlePass.DailyCurrency);
+        Assert.Equal(100, hre.BattlePass.WeeklyPremiumCurrency);
+    }
+
+    [Fact]
+    public void AnEventWithoutQuestGroupsHasNoChainsAndNoBattlePassCurrency()
+    {
+        var hre = Assert.Single(GameCatalogDenormalizer.ReadDatamineHres(Sources(), Options));
+
+        Assert.Empty(hre.Chains);
+        Assert.Equal((0, 0), (hre.BattlePass.DailyCurrency.Count, hre.BattlePass.WeeklyPremiumCurrency));
+        Assert.Null(hre.TrackingEventNumber);
+    }
+
+    [Fact]
+    public void ABrokenChainFailsNamingTheQuest()
+    {
+        var quests = """{ "hre_free_chain": { "quests": [ { "name": "hre1_loot_q1", "rewards": ["hreCurrency:65"], "successorQuests": ["hre1_loot_q2"], "tasks": [{ "name": "CollectPiecesOfLoot", "target": 300 }] } ] } }""";
+
+        var error = Assert.Throws<InvalidOperationException>(() =>
+            GameCatalogDenormalizer.ReadDatamineHres(Sources(ChainEvent("hre_free_chain"), quests: quests), Options));
+
+        Assert.Contains("hre", error.Message, StringComparison.Ordinal);
+        Assert.Contains("hre1_loot_q2", error.Message, StringComparison.Ordinal);
+    }
+
+    [Fact]
+    public void AMissingQuestGroupFails()
+    {
+        var error = Assert.Throws<InvalidOperationException>(() =>
+            GameCatalogDenormalizer.ReadDatamineHres(Sources(ChainEvent("hre_premium_week9"), quests: ChainGroups), Options));
+
+        Assert.Contains("hre_premium_week9", error.Message, StringComparison.Ordinal);
+    }
+
+    [Fact]
+    public void TheShippedEventsServeEitherOneChainOrChains()
+    {
+        Assert.All(Snapshot.HreViews, hre =>
+        {
+            Assert.True(hre.Missions.Count > 0 ^ hre.Chains.Count > 0, hre.Id);
+            Assert.Equal(hre.Chains.Count, hre.Chains.Select(chain => chain.Id).Distinct().Count());
+            Assert.All(hre.Chains.SelectMany(chain => chain.Missions), mission =>
+            {
+                Assert.False(mission.Bonus, mission.Id);
+                Assert.StartsWith($"hre{hre.Id["hero_release_event_".Length..]}_", mission.Id, StringComparison.Ordinal);
+            });
+            Assert.All(hre.Chains, chain => Assert.Equal(Enumerable.Range(1, chain.Missions.Count), chain.Missions.Select(mission => mission.Index)));
+        });
     }
 
     [Fact]
@@ -129,7 +230,10 @@ public sealed class HreDenormalizerTests
             Options));
 
         // A chest with no shards (the last 1.45 chests pay Mythic XP) is served at 0-0.
-        Assert.Equal([new GameCatalogHreChest("hre_progress_chest_1_01", 100, 11, 11), new GameCatalogHreChest("hre_progress_chest_1_02", 1000, 0, 0)], hre.ChestShop);
+        Assert.Equal(
+            [("hre_progress_chest_1_01", 100, 11, 11), ("hre_progress_chest_1_02", 1000, 0, 0)],
+            hre.ChestShop.Select(chest => (chest.ChestId, chest.Cost, chest.MinShards, chest.MaxShards)));
+        Assert.Equal(["xpMythic:3"], hre.ChestShop[1].Rewards);
     }
 
     [Fact]
@@ -194,5 +298,21 @@ public sealed class HreDenormalizerTests
         Assert.All(errors, error => Assert.Equal("InvalidHre", error.Code));
         Assert.Contains(errors, error => error.Message.Contains("unlocks 'nobody'", StringComparison.Ordinal));
         Assert.Contains(errors, error => error.Message.Contains("unknown factionId 'Squats'", StringComparison.Ordinal));
+    }
+
+    [Fact]
+    public void AChainTaskWithAnUnknownHeroFailsValidation()
+    {
+        var task = new GameCatalogHreMissionTask("UnlockUnit", 1, new Dictionary<string, string> { ["heroId"] = "nobody" }, null);
+        var hre = Snapshot.HreViews[0] with
+        {
+            Chains = [new GameCatalogHreChain("bonus_chain", "hre_free_chain", "seasonal", false, [new GameCatalogHreMission(1, "hre1_bonus_chain_q1", false, 65, [], [task])])],
+        };
+        var errors = new List<GameCatalogValidationError>();
+
+        GameCatalogValidator.ValidateHres([hre], Snapshot.CharacterViews, Snapshot.FactionViews, Snapshot.DamageTypeViews, errors);
+
+        var error = Assert.Single(errors);
+        Assert.Contains("'hre1_bonus_chain_q1' task 'UnlockUnit' has unknown heroId 'nobody'", error.Message, StringComparison.Ordinal);
     }
 }

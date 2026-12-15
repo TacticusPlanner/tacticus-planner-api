@@ -1,6 +1,6 @@
 ﻿{
   version: 1.45.61.3235+b33a0d1a0cfe,
-  schemaHash: 6a9edb1e0b0130c08aef7d3237d312ff5ee2d604823dbaa55e98e83af187e363,
+  schemaHash: 7fe63f8502534aeaf01018b1d8167d7e857906ab4511de42b765c807e4e00f33,
   gameVersion: 1.45.61.3235,
   sourceHash: {time-dependent},
   datasets: [
@@ -86,7 +86,7 @@
     },
     {
       key: hre,
-      hash: b16b8418a7d1b15d6cda578878f072239bbe2780bf2d7b65ec1c5d3c0dc5f747,
+      hash: c2a35d4a959425bb328942d0311c5e7b1d53e5bd2986545ab660b76f4a002471,
       url: /api/v1/game-catalog/hre/{envelopeHash}
     },
     {

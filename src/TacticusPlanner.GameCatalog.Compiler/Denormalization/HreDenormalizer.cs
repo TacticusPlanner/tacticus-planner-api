@@ -22,8 +22,9 @@ internal static partial class GameCatalogDenormalizer
     /// (event N reads <c>heroReleaseLeaderboard</c> for N = 1, else <c>heroReleaseLeaderboard_N</c>) with each phase
     /// chest's currency and shards, the chest shop (event N's <c>hre_progress_chest_N_*</c> products, or every
     /// unnumbered <c>hre_progress_chest_*</c> product before 1.45, by chest id) and the Oh So Close offer.
-    /// Since 1.45 an event lists <c>questGroups</c> (parallel chains) instead of one <c>questId</c> chain; such an
-    /// event is served with no missions until the catalog models the chains.
+    /// Since 1.45 an event lists <c>questGroups</c> instead of one <c>questId</c> chain: such an event serves no
+    /// <c>missions</c> but <c>chains</c> (its own <c>hre&lt;N&gt;_</c> quests of each group, split along
+    /// <c>successorQuests</c>) and the event currency of the Battle Pass groups it lists.
     /// </summary>
     /// <exception cref="InvalidOperationException">A source is missing or a reward is unmappable.</exception>
     public static IReadOnlyList<GameCatalogHre> ReadDatamineHres(DatamineHreSources sources, JsonSerializerOptions options)
@@ -77,7 +78,10 @@ internal static partial class GameCatalogDenormalizer
                     source.QuestId is { Length: > 0 } questId ? ReadHreMissions(id, questId, sources.QuestGroups, options) : [],
                     ReadHreLeaderboard(id, number, sources),
                     ReadHreChestShop(id, number, sources),
-                    ohSoClose);
+                    ohSoClose,
+                    source.TrackingEventNumber,
+                    ReadHreChains(id, number, source.QuestGroups ?? [], sources.QuestGroups, options),
+                    ReadHreBattlePass(id, source.QuestGroups ?? [], sources.QuestGroups));
             })
             .OrderBy(hre => hre.Id, StringComparer.Ordinal)
             .ToArray();
@@ -90,16 +94,33 @@ internal static partial class GameCatalogDenormalizer
         JsonSerializerOptions options)
     {
         var groupKey = questId.Split('_')[0];
-        var quests = questGroups.TryGetValue(groupKey, out var group)
-            ? group.Deserialize<DatamineHreQuestGroup>(options)?.Quests.ToDictionary(quest => quest.Name, StringComparer.Ordinal)
-            : null;
-        if (quests is null)
-        {
-            throw HreError(id, $"quest group '{groupKey}' is missing.");
-        }
+        var quests = HreGroupQuests(id, groupKey, questGroups, options)
+            .ToDictionary(quest => quest.Name, StringComparer.Ordinal);
+        return WalkHreChain(id, groupKey, questId, quests, markBonus: true);
+    }
 
+    // A quest group's quests, deserialized; fails naming the group when it is missing.
+    private static IReadOnlyList<DatamineHreQuest> HreGroupQuests(
+        string id,
+        string groupKey,
+        IReadOnlyDictionary<string, JsonElement> questGroups,
+        JsonSerializerOptions options) =>
+        questGroups.TryGetValue(groupKey, out var group)
+            && group.Deserialize<DatamineHreQuestGroup>(options)?.Quests is { } quests
+                ? quests
+                : throw HreError(id, $"quest group '{groupKey}' is missing.");
+
+    // The missions from `head` along successorQuests. With markBonus the last mission of a chain longer than one is
+    // the bonus (the pre-1.45 single chain); 1.45 chains have no bonus mission.
+    private static GameCatalogHreMission[] WalkHreChain(
+        string id,
+        string groupKey,
+        string head,
+        Dictionary<string, DatamineHreQuest> quests,
+        bool markBonus)
+    {
         var missions = new List<GameCatalogHreMission>();
-        for (var name = questId; name is not null;)
+        for (var name = head; name is not null;)
         {
             if (!quests.TryGetValue(name, out var quest) || missions.Any(mission => mission.Id == name))
             {
@@ -111,7 +132,7 @@ internal static partial class GameCatalogDenormalizer
             missions.Add(new GameCatalogHreMission(
                 missions.Count + 1,
                 quest.Name,
-                next is null && missions.Count > 0,
+                markBonus && next is null && missions.Count > 0,
                 rewards.Select(reward => HreRewardAmount(id, reward, "hreCurrency")).Sum() ?? 0,
                 rewards,
                 (quest.Tasks ?? []).Select(task => new GameCatalogHreMissionTask(
@@ -128,6 +149,82 @@ internal static partial class GameCatalogDenormalizer
         }
 
         return [.. missions];
+    }
+
+    // Each quest's rewards of a group, read without its tasks (Battle Pass task parameters hold lists).
+    private static IEnumerable<string[]> HreGroupRewards(
+        string id,
+        string groupKey,
+        IReadOnlyDictionary<string, JsonElement> questGroups) =>
+        questGroups.TryGetValue(groupKey, out var group)
+            && group.ValueKind == JsonValueKind.Object
+            && group.TryGetProperty("quests", out var quests)
+            && quests.ValueKind == JsonValueKind.Array
+                ? quests.EnumerateArray().Select(quest => quest.TryGetProperty("rewards", out var rewards) && rewards.ValueKind == JsonValueKind.Array
+                    ? rewards.EnumerateArray().Select(reward => reward.GetString() ?? "").ToArray()
+                    : [])
+                : throw HreError(id, $"quest group '{groupKey}' is missing.");
+
+    private static bool IsBattlePassGroup(string groupName) =>
+        groupName.StartsWith("battlepass", StringComparison.Ordinal);
+
+    // The event's own quests (hre<N>_) of each non-Battle Pass group it lists, as chains: a chain starts at a quest no
+    // other quest of the event names as a successor. Chains keep questGroups order, then the head's sortPriority
+    // (highest first), then its name.
+    private static GameCatalogHreChain[] ReadHreChains(
+        string id,
+        int number,
+        IReadOnlyList<DatamineHreQuestGroupRef> groupRefs,
+        IReadOnlyDictionary<string, JsonElement> questGroups,
+        JsonSerializerOptions options)
+    {
+        var prefix = $"hre{number.ToString(CultureInfo.InvariantCulture)}_";
+        return groupRefs
+            .Where(groupRef => !IsBattlePassGroup(groupRef.GroupName))
+            .SelectMany(groupRef =>
+            {
+                var own = HreGroupQuests(id, groupRef.GroupName, questGroups, options)
+                    .Where(quest => quest.Name.StartsWith(prefix, StringComparison.Ordinal))
+                    .ToArray();
+                var byName = own.ToDictionary(quest => quest.Name, StringComparer.Ordinal);
+                var successors = own.SelectMany(quest => quest.SuccessorQuests ?? []).ToHashSet(StringComparer.Ordinal);
+                return own
+                    .Where(quest => !successors.Contains(quest.Name))
+                    .OrderByDescending(quest => quest.SortPriority)
+                    .ThenBy(quest => quest.Name, StringComparer.Ordinal)
+                    .Select(head =>
+                    {
+                        var chainId = head.Name[prefix.Length..];
+                        chainId = chainId.EndsWith("_q1", StringComparison.Ordinal) ? chainId[..^3] : chainId;
+                        return new GameCatalogHreChain(
+                            chainId,
+                            groupRef.GroupName,
+                            groupRef.Category ?? "",
+                            groupRef.GroupName.Contains("premium", StringComparison.Ordinal),
+                            WalkHreChain(id, groupRef.GroupName, head.Name, byName, markBonus: false));
+                    });
+            })
+            .ToArray();
+    }
+
+    // The hreCurrency the Battle Pass groups the event lists pay: the distinct amounts of the daily group's quests and
+    // the largest amount of a weekly premium quest.
+    private static GameCatalogHreBattlePass ReadHreBattlePass(
+        string id,
+        IReadOnlyList<DatamineHreQuestGroupRef> groupRefs,
+        IReadOnlyDictionary<string, JsonElement> questGroups)
+    {
+        int[] Amounts(Func<string, bool> pick) => groupRefs
+            .Where(groupRef => IsBattlePassGroup(groupRef.GroupName) && pick(groupRef.GroupName))
+            .SelectMany(groupRef => HreGroupRewards(id, groupRef.GroupName, questGroups))
+            .Select(rewards => rewards.Select(reward => HreRewardAmount(id, reward, "hreCurrency")).Sum() ?? 0)
+            .Where(amount => amount > 0)
+            .ToArray();
+
+        var weekly = Amounts(name => name.Contains("weekly_premium", StringComparison.Ordinal));
+        return new GameCatalogHreBattlePass(
+            [.. Amounts(name => name.Contains("daily", StringComparison.Ordinal)).Distinct().Order()],
+            weekly.Length == 0 ? 0 : weekly.Max());
     }
 
     private static GameCatalogHreLeaderboard ReadHreLeaderboard(string id, int number, DatamineHreSources sources)
@@ -196,11 +293,12 @@ internal static partial class GameCatalogDenormalizer
                 }
 
                 // The last chests of a 1.45 event pay Mythic XP and orbs instead of shards.
-                var shards = HreChestRewards(id, chestId, sources.Chests)
+                var rewards = HreChestRewards(id, chestId, sources.Chests);
+                var shards = rewards
                     .Select(reward => HreRewardRange(id, reward, "hreShards"))
                     .SingleOrDefault(range => range is not null)
                     ?? (0, 0);
-                return new GameCatalogHreChest(chestId, price, shards.Min, shards.Max);
+                return new GameCatalogHreChest(chestId, price, shards.Min, shards.Max, rewards);
             })
             .OrderBy(chest => chest.ChestId, StringComparer.Ordinal)
             .ToArray();
