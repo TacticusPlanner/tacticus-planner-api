@@ -18,5 +18,7 @@
       LogicalName="datamine/$([System.String]::Copy('%(RecursiveDir)').Replace('\', '/'))%(Filename)%(Extension)" />
     <!-- The datamine's own game build (e.g. 1.43.157.2989), served as the manifest gameVersion. -->
     <EmbeddedResource Include="Data\datamine\raw\VERSION" LogicalName="datamine/VERSION" />
+    <!-- Where the datamine came from: "apk" means its boards are still the last PC extraction. -->
+    <EmbeddedResource Include="Data\datamine\raw\SOURCE" LogicalName="datamine/SOURCE" Condition="Exists('Data\datamine\raw\SOURCE')" />
   </ItemGroup>
 </Project>

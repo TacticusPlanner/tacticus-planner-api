@@ -68,7 +68,8 @@ public static class GameCatalogCompiler
         var questEvents = GameCatalogDenormalizer.ReadDatamineQuestEvents(
             LoadDatamine<List<DatamineLinearHeroEvent>>(GameCatalogDenormalizer.DatamineLinearHeroEventsPath),
             LoadDatamine<Dictionary<string, JsonElement>>(GameCatalogDenormalizer.DatamineRealMoneyProductsPath),
-            boardId => LoadDatamine<DatamineBoard>(GameCatalogDenormalizer.DatamineBoardPath(boardId)));
+            boardId => LoadDatamine<DatamineBoard>(GameCatalogDenormalizer.DatamineBoardPath(boardId)),
+            GameCatalogSourceRelease.BoardsMayLag);
         var questCrates = LoadDataset<IReadOnlyList<GameCatalogQuestCrate>>(GameCatalogDatasets.QuestCrates);
         var factionViews = GameCatalogDenormalizer.ReadDatamineFactions(
             LoadDatamine<Dictionary<string, DatamineFaction>>(GameCatalogDenormalizer.DatamineFactionsPath));
@@ -221,7 +222,8 @@ public static class GameCatalogCompiler
         var battleBoardViews = GameCatalogDenormalizer.BuildBattleBoards(
             GameCatalogDenormalizer.CollectBattleBoardUses(
                 campaignBattleViews, lreBattleViews, questEventViews, incursionViews, raidBossesView, guildWarViews),
-            boardId => LoadDatamine<DatamineBoard>(GameCatalogDenormalizer.DatamineBoardPath(boardId)));
+            boardId => LoadDatamine<DatamineBoard>(GameCatalogDenormalizer.DatamineBoardPath(boardId)),
+            GameCatalogSourceRelease.BoardsMayLag);
 
         // Served dataset hashes are computed over the canonical JSON of each denormalized payload; the payload
         // types are recorded on the way for the schema hash.

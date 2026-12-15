@@ -14,6 +14,11 @@ public static class GameCatalogSourceRelease
     /// <c>1.43.157.2989</c>).</summary>
     public static string GameVersion { get; } = ReadDatamineVersion();
 
+    /// <summary>True when the pinned datamine came from an Android build (its <c>raw/SOURCE</c> is <c>apk</c>). The
+    /// Android build ships no board bundles, so <c>raw/boards</c> is still the last PC extraction and a new battle may
+    /// name a spawn point set its board doesn't have yet; Datamine PC re-extracts the boards for the same version.</summary>
+    public static bool BoardsMayLag { get; } = ReadDatamineSource() == "apk";
+
     /// <summary>Release tag of the embedded snapshot: <see cref="GameVersion"/> plus a short digest of every
     /// embedded data file, e.g. <c>1.43.157.2989+3f2a9c01b7de</c>. Any datamine or curated change moves it;
     /// a code-only change does not.</summary>
@@ -27,6 +32,17 @@ public static class GameCatalogSourceRelease
         return version.Length > 0
             ? version
             : throw new InvalidOperationException("Datamine file 'raw/VERSION' is empty.");
+    }
+
+    private static string ReadDatamineSource()
+    {
+        if (!DatamineFiles.RawPaths.Contains("SOURCE", StringComparer.Ordinal))
+        {
+            return "pc";
+        }
+
+        using var reader = new StreamReader(DatamineFiles.Open("SOURCE"));
+        return reader.ReadToEnd().Trim();
     }
 
     private static string ComputeDataDigest()
