@@ -20,14 +20,14 @@ internal static partial class GameCatalogDenormalizer
     /// Builds one record per datamine Hero Release Event, ordered by id: the unlockable hero, how battles score points,
     /// the points milestones, the mission chain (from <c>questId</c> along <c>successorQuests</c>), the leaderboard
     /// (event N reads <c>heroReleaseLeaderboard</c> for N = 1, else <c>heroReleaseLeaderboard_N</c>) with each phase
-    /// chest's currency and shards, the chest shop (every <c>hre_progress_chest_*</c> product, by chest id) and the
-    /// Oh So Close offer.
+    /// chest's currency and shards, the chest shop (event N's <c>hre_progress_chest_N_*</c> products, or every
+    /// unnumbered <c>hre_progress_chest_*</c> product before 1.45, by chest id) and the Oh So Close offer.
+    /// Since 1.45 an event lists <c>questGroups</c> (parallel chains) instead of one <c>questId</c> chain; such an
+    /// event is served with no missions until the catalog models the chains.
     /// </summary>
     /// <exception cref="InvalidOperationException">A source is missing or a reward is unmappable.</exception>
     public static IReadOnlyList<GameCatalogHre> ReadDatamineHres(DatamineHreSources sources, JsonSerializerOptions options)
     {
-        var chestShop = ReadHreChestShop(sources);
-
         return sources.Events
             .Select(source =>
             {
@@ -42,10 +42,10 @@ internal static partial class GameCatalogDenormalizer
                 var score = source.ScorePoints ?? throw HreError(id, "it has no scorePoints.");
                 if (hero is not { HeroId: { Length: > 0 } heroId, BaseRarity: { Length: > 0 } baseRarity, MaxRarity: { Length: > 0 } maxRarity }
                     || source.TrackingFeaturedFaction is not { Length: > 0 } faction
-                    || source.QuestId is not { Length: > 0 } questId
+                    || (source.QuestId is not { Length: > 0 } && source.QuestGroups is not { Count: > 0 })
                     || source.OhSoCloseOffer is not { Unlock: not null, Ascension: not null } ohSoClose)
                 {
-                    throw HreError(id, "it needs an unlockable hero, a featured faction, a questId and an ohSoCloseOffer.");
+                    throw HreError(id, "it needs an unlockable hero, a featured faction, a questId or questGroups and an ohSoCloseOffer.");
                 }
 
                 var milestones = (score.Rewards ?? []).Select(reward => new GameCatalogHreMilestone(
@@ -74,9 +74,9 @@ internal static partial class GameCatalogDenormalizer
                             ? new SortedDictionary<string, IReadOnlyList<int>>(table.ToDictionary(), StringComparer.Ordinal)
                             : new SortedDictionary<string, IReadOnlyList<int>>(StringComparer.Ordinal)),
                     milestones,
-                    ReadHreMissions(id, questId, sources.QuestGroups, options),
+                    source.QuestId is { Length: > 0 } questId ? ReadHreMissions(id, questId, sources.QuestGroups, options) : [],
                     ReadHreLeaderboard(id, number, sources),
-                    chestShop,
+                    ReadHreChestShop(id, number, sources),
                     ohSoClose);
             })
             .OrderBy(hre => hre.Id, StringComparer.Ordinal)
@@ -158,30 +158,61 @@ internal static partial class GameCatalogDenormalizer
                 }).ToArray())).ToArray());
     }
 
-    private static GameCatalogHreChest[] ReadHreChestShop(DatamineHreSources sources) =>
-        sources.Products
+    private static GameCatalogHreChest[] ReadHreChestShop(string id, int number, DatamineHreSources sources)
+    {
+        var chests = sources.Products
             .Select(pair => pair.Value)
             .Where(product => product.ValueKind == JsonValueKind.Object
                 && product.TryGetProperty("chestId", out var chestId)
                 && chestId.GetString()?.StartsWith(HreChestPrefix, StringComparison.Ordinal) == true)
-            .Select(product =>
+            .Select(product => (Product: product, ChestId: product.GetProperty("chestId").GetString()!))
+            .ToArray();
+
+        // Since 1.45 each event has its own numbered chests (hre_progress_chest_<event>_<NN>); before, all events
+        // shared one unnumbered set (hre_progress_chest_<NN>).
+        var eventPrefix = $"{HreChestPrefix}{number.ToString(CultureInfo.InvariantCulture)}_";
+        var numbered = chests.Where(chest => chest.ChestId[HreChestPrefix.Length..].Contains('_', StringComparison.Ordinal)).ToArray();
+        var own = numbered.Length > 0
+            ? numbered.Where(chest => chest.ChestId.StartsWith(eventPrefix, StringComparison.Ordinal)).ToArray()
+            : chests;
+        if (own.Length == 0)
+        {
+            throw HreError(id, $"it has no {eventPrefix}* chests in the chest shop.");
+        }
+
+        // An event slot the game isn't running prices every chest at 0 (1.45 ships slot 2 that way): no shop to serve.
+        if (own.All(chest => HreChestCost(chest.Product) == 0))
+        {
+            return [];
+        }
+
+        return own
+            .Select(chest =>
             {
-                var chestId = product.GetProperty("chestId").GetString()!;
-                if (!product.TryGetProperty("cost", out var cost)
-                    || !cost.TryGetProperty("type", out var type) || type.GetString() != "hreCurrency"
-                    || !cost.TryGetProperty("amount", out var amount) || !amount.TryGetInt32(out var price) || price <= 0)
+                var (product, chestId) = chest;
+                if (HreChestCost(product) is not { } price || price <= 0)
                 {
-                    throw HreError("chest shop", $"chest '{chestId}' must cost a positive hreCurrency amount.");
+                    throw HreError(id, $"chest '{chestId}' must cost a positive hreCurrency amount.");
                 }
 
-                var shards = HreChestRewards("chest shop", chestId, sources.Chests)
-                    .Select(reward => HreRewardRange("chest shop", reward, "hreShards"))
+                // The last chests of a 1.45 event pay Mythic XP and orbs instead of shards.
+                var shards = HreChestRewards(id, chestId, sources.Chests)
+                    .Select(reward => HreRewardRange(id, reward, "hreShards"))
                     .SingleOrDefault(range => range is not null)
-                    ?? throw HreError("chest shop", $"chest '{chestId}' holds no hreShards.");
+                    ?? (0, 0);
                 return new GameCatalogHreChest(chestId, price, shards.Min, shards.Max);
             })
             .OrderBy(chest => chest.ChestId, StringComparer.Ordinal)
             .ToArray();
+    }
+
+    // A chest product's hreCurrency cost, or null when it isn't priced in hreCurrency.
+    private static int? HreChestCost(JsonElement product) =>
+        product.TryGetProperty("cost", out var cost)
+            && cost.TryGetProperty("type", out var type) && type.GetString() == "hreCurrency"
+            && cost.TryGetProperty("amount", out var amount) && amount.TryGetInt32(out var price)
+                ? price
+                : null;
 
     private static string[] HreChestRewards(string id, string chestId, IReadOnlyDictionary<string, JsonElement> chests)
     {
