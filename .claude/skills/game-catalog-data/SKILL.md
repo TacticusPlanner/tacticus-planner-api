@@ -46,7 +46,7 @@ restrictions); these are silently ignored on deserialize.
   (matched by leaf filename, so subfolders don't matter). The csproj embeds `Data/**/*.json` by glob, so a
   new `{key}.json` only needs its key registered in `GameCatalogDatasets`. There is **no manifest file**.
   `Data/curated/` holds hand-kept data with no game source (event definitions/occurrences, horde-mode tiers,
-  guild-raid meta, `enums.json`); it is only a folder, so the leaf-name lookup is unchanged.
+  guild-raid meta, Blackstone prices, `enums.json`); it is only a folder, so the leaf-name lookup is unchanged.
 - **Datamine source** — `Data/datamine/` holds byte-identical copies of `tacticus-planner-data-mines` `raw/`
   files (see **Datamine source** below). They are embedded as `datamine/<raw path>` and opened with
   `DatamineFiles.Open("gameconfig/items.json")`, never by the leaf-name convention.
@@ -323,6 +323,18 @@ restrictions); these are silently ignored on deserialize.
   currency whose prefix contains every part of the id (`crescendo_event_a`). Offers are `initialOfferIds` through
   `shop/offers.json` and `shop/realMoneyProducts.json` (US price in cents). Dates come from calendar `survival`
   occurrences (`survivalEventId`); undated events serve nulls.
+- **offers** is one record per `shop/realMoneyProducts.json` product, ordered by category then id
+  (`Denormalization/OffersDenormalizer.cs`), each reward priced in Blackstone (`gems`) per unit. The price is the first
+  rule of the curated `Data/curated/blackstone-prices.json` (one record, ordered regex `rules`, each `{ pattern, bs,
+  basis, per, source }`, matched against the whole reward type) that matches, else the average contents of a
+  `loot/chests.json` chest, else the expected value of a `loot/dropTables.json` table (weighted average; `dropAll` sums,
+  `draft` takes the best pick), else `unknown`. `per: unlockShard` multiplies by the unlock shard cost of the unit the
+  pattern's `unit` group names. `lhe_bundle_bonus` expands into the Quest Event's `offerBundleBonus` shards × 3 medals ×
+  battles, `battlePassPremium` / `battlePassExtraPremium` into the summed `tieredProgressRewards` track of the
+  `liveEvents/battlePass.json` entry with that number (`via` names the bonus). The event comes from the id:
+  `_w<week>_<number>` (HRE Offers), `lhe_adventure_bundle_<number>`, `product_bp_<number>`. `valueBs` sums priced
+  rewards at their midpoint. A bump that adds a reward type with no rule fails `OffersDenormalizerTests` naming the
+  type: add a rule (a `projected` price, or `unpriced` when there is no fair one).
 
 ## Horde-mode tiers
 

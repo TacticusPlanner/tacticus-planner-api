@@ -1,0 +1,344 @@
+[
+  {
+    "eventType": "battlePass",
+    "eventName": "battlepass_a",
+    "subtitleLocaKey": "",
+    "titleLocaKey": "",
+    "trackingEventNumber": 44,
+    "trackingFeaturedFaction": "SpaceWolves",
+    "previewTitleLocaKey": "",
+    "visualId": "battlepass",
+    "trackingFeaturedHero": "spaceWolfPriest",
+    "offerId": "",
+    "shortDescriptionLocaKey": "",
+    "longDescriptionLocaKey": "",
+    "removalDelayAfterPurchase": "",
+    "previewSubtitleLocaKey": "",
+    "progressRewardDetails": [
+      {
+        "progressRewardId": "battle_pass_bp_a_free",
+        "locked": false,
+        "visualId": "bp_s1_free",
+        "mustClaimInOrder": false
+      },
+      {
+        "progressRewardId": "battle_pass_bp_a_premium",
+        "locked": true,
+        "visualId": "bp_s1_premium",
+        "mustClaimInOrder": false
+      },
+      {
+        "progressRewardId": "battle_pass_bp_a_extra_premium",
+        "locked": true,
+        "visualId": "bp_s1_premium",
+        "mustClaimInOrder": false
+      }
+    ],
+    "scores": {
+      "pointsPerVictory": {
+        "Campaign": 3,
+        "EliteCampaign": 5,
+        "MirrorCampaign": 3,
+        "MirrorEliteCampaign": 5,
+        "PvP": 6,
+        "GuildBoss": 9,
+        "TreasureBeach": 9,
+        "Waves": 15,
+        "LinearHeroEvent": 3,
+        "SyncPvp": 3,
+        "LegendaryEvent": 9,
+        "GuildWars": 6,
+        "MachinesOfWarEvent": 5,
+        "Survival": 15,
+        "CampaignEvent": 3
+      },
+      "pointsPerRaid": {
+        "Campaign": 3,
+        "EliteCampaign": 5,
+        "MirrorCampaign": 3,
+        "MirrorEliteCampaign": 5,
+        "MachinesOfWarEvent": 5,
+        "CampaignEvent": 3
+      }
+    },
+    "premiumOfferId": "offer_battle_pass_a_premium",
+    "extraPremiumOfferId": "offer_battle_pass_a_extra_premium",
+    "extraPremiumUpgradeOfferId": "offer_battle_pass_a_extra_premium_upgrade",
+    "theme": "default",
+    "shopConfigId": "shop_battlepassOffersA",
+    "questGroups": [
+      {
+        "groupName": "battlepass_daily",
+        "category": "daily"
+      },
+      {
+        "groupName": "battlepass_weekly",
+        "category": "weekly"
+      },
+      {
+        "groupName": "battlepass_seasonal",
+        "category": "seasonal"
+      },
+      {
+        "groupName": "battlepass_daily_premium",
+        "category": "daily"
+      },
+      {
+        "groupName": "battlepass_weekly_premium",
+        "category": "weekly"
+      },
+      {
+        "groupName": "battlepass_seasonal_premium",
+        "category": "seasonal"
+      }
+    ],
+    "featuredUnitId": "spaceWolfPriest"
+  },
+  {
+    "eventType": "battlePass",
+    "eventName": "battlepass_c",
+    "subtitleLocaKey": "",
+    "titleLocaKey": "",
+    "trackingEventNumber": 42,
+    "trackingFeaturedFaction": "DarkAngels",
+    "previewTitleLocaKey": "",
+    "visualId": "battlepass",
+    "trackingFeaturedHero": "darkaCompanion",
+    "offerId": "",
+    "shortDescriptionLocaKey": "",
+    "longDescriptionLocaKey": "",
+    "removalDelayAfterPurchase": "",
+    "previewSubtitleLocaKey": "",
+    "progressRewardDetails": [
+      {
+        "progressRewardId": "battle_pass_bp_c_free",
+        "locked": false,
+        "visualId": "bp_s1_free",
+        "mustClaimInOrder": false
+      },
+      {
+        "progressRewardId": "battle_pass_bp_c_premium",
+        "locked": true,
+        "visualId": "bp_s1_premium",
+        "mustClaimInOrder": false
+      },
+      {
+        "progressRewardId": "battle_pass_bp_c_extra_premium",
+        "locked": true,
+        "visualId": "bp_s1_premium",
+        "mustClaimInOrder": false
+      }
+    ],
+    "scores": {
+      "pointsPerVictory": {
+        "Campaign": 3,
+        "EliteCampaign": 5,
+        "MirrorCampaign": 3,
+        "MirrorEliteCampaign": 5,
+        "PvP": 6,
+        "GuildBoss": 9,
+        "TreasureBeach": 9,
+        "Waves": 15,
+        "LinearHeroEvent": 3,
+        "SyncPvp": 3,
+        "LegendaryEvent": 9,
+        "GuildWars": 6,
+        "MachinesOfWarEvent": 5,
+        "Survival": 15,
+        "CampaignEvent": 3
+      },
+      "pointsPerRaid": {
+        "Campaign": 3,
+        "EliteCampaign": 5,
+        "MirrorCampaign": 3,
+        "MirrorEliteCampaign": 5,
+        "MachinesOfWarEvent": 5,
+        "CampaignEvent": 3
+      }
+    },
+    "premiumOfferId": "offer_battle_pass_c_premium",
+    "extraPremiumOfferId": "offer_battle_pass_c_extra_premium",
+    "extraPremiumUpgradeOfferId": "offer_battle_pass_c_extra_premium_upgrade",
+    "theme": "default",
+    "shopConfigId": "shop_battlepassOffersC",
+    "questGroups": [
+      {
+        "groupName": "battlepass_daily",
+        "category": "daily"
+      },
+      {
+        "groupName": "battlepass_weekly",
+        "category": "weekly"
+      },
+      {
+        "groupName": "battlepass_seasonal",
+        "category": "seasonal"
+      },
+      {
+        "groupName": "battlepass_daily_premium",
+        "category": "daily"
+      },
+      {
+        "groupName": "battlepass_weekly_premium",
+        "category": "weekly"
+      },
+      {
+        "groupName": "battlepass_seasonal_premium",
+        "category": "seasonal"
+      }
+    ],
+    "featuredUnitId": "darkaCompanion"
+  },
+  {
+    "eventType": "battlePass",
+    "eventName": "battlepass_d",
+    "subtitleLocaKey": "",
+    "titleLocaKey": "",
+    "trackingEventNumber": 43,
+    "trackingFeaturedFaction": "ThousandSons",
+    "previewTitleLocaKey": "",
+    "visualId": "battlepass",
+    "trackingFeaturedHero": "thousAhriman",
+    "offerId": "",
+    "shortDescriptionLocaKey": "",
+    "longDescriptionLocaKey": "",
+    "removalDelayAfterPurchase": "",
+    "previewSubtitleLocaKey": "",
+    "progressRewardDetails": [
+      {
+        "progressRewardId": "battle_pass_bp_d_free",
+        "locked": false,
+        "visualId": "bp_s1_free",
+        "mustClaimInOrder": false
+      },
+      {
+        "progressRewardId": "battle_pass_bp_d_premium",
+        "locked": true,
+        "visualId": "bp_s1_premium",
+        "mustClaimInOrder": false
+      },
+      {
+        "progressRewardId": "battle_pass_bp_d_extra_premium",
+        "locked": true,
+        "visualId": "bp_s1_premium",
+        "mustClaimInOrder": false
+      }
+    ],
+    "scores": {
+      "pointsPerVictory": {
+        "Campaign": 3,
+        "EliteCampaign": 5,
+        "MirrorCampaign": 3,
+        "MirrorEliteCampaign": 5,
+        "PvP": 6,
+        "GuildBoss": 9,
+        "TreasureBeach": 9,
+        "Waves": 15,
+        "LinearHeroEvent": 3,
+        "SyncPvp": 3,
+        "LegendaryEvent": 9,
+        "GuildWars": 6,
+        "MachinesOfWarEvent": 5,
+        "Survival": 15,
+        "CampaignEvent": 3
+      },
+      "pointsPerRaid": {
+        "Campaign": 3,
+        "EliteCampaign": 5,
+        "MirrorCampaign": 3,
+        "MirrorEliteCampaign": 5,
+        "MachinesOfWarEvent": 5,
+        "CampaignEvent": 3
+      }
+    },
+    "premiumOfferId": "offer_battle_pass_d_premium",
+    "extraPremiumOfferId": "offer_battle_pass_d_extra_premium",
+    "extraPremiumUpgradeOfferId": "offer_battle_pass_d_extra_premium_upgrade",
+    "theme": "default",
+    "shopConfigId": "shop_battlepassOffersD",
+    "questGroups": [
+      {
+        "groupName": "battlepass_daily",
+        "category": "daily"
+      },
+      {
+        "groupName": "battlepass_weekly",
+        "category": "weekly"
+      },
+      {
+        "groupName": "battlepass_seasonal",
+        "category": "seasonal"
+      },
+      {
+        "groupName": "battlepass_daily_premium",
+        "category": "daily"
+      },
+      {
+        "groupName": "battlepass_weekly_premium",
+        "category": "weekly"
+      },
+      {
+        "groupName": "battlepass_seasonal_premium",
+        "category": "seasonal"
+      }
+    ],
+    "featuredUnitId": "thousAhriman"
+  },
+  {
+    "eventType": "battlePass",
+    "eventName": "battlepass_starter",
+    "subtitleLocaKey": "",
+    "titleLocaKey": "",
+    "trackingFeaturedFaction": "WorldEaters",
+    "previewTitleLocaKey": "",
+    "visualId": "battlepass",
+    "trackingFeaturedHero": "worldJakhal",
+    "offerId": "",
+    "shortDescriptionLocaKey": "",
+    "longDescriptionLocaKey": "",
+    "removalDelayAfterPurchase": "",
+    "previewSubtitleLocaKey": "",
+    "progressRewardDetails": [
+      {
+        "progressRewardId": "battle_pass_bp_starter_free",
+        "locked": false,
+        "visualId": "bp_s1_free",
+        "mustClaimInOrder": false
+      },
+      {
+        "progressRewardId": "battle_pass_bp_starter_premium",
+        "locked": true,
+        "visualId": "bp_s1_premium",
+        "mustClaimInOrder": false
+      }
+    ],
+    "scores": {
+      "pointsPerVictory": {
+        "Campaign": 3,
+        "EliteCampaign": 5,
+        "MirrorCampaign": 3,
+        "MirrorEliteCampaign": 5,
+        "PvP": 6,
+        "GuildBoss": 9,
+        "TreasureBeach": 9,
+        "Waves": 15,
+        "LinearHeroEvent": 3,
+        "SyncPvp": 3,
+        "LegendaryEvent": 9,
+        "GuildWars": 6,
+        "MachinesOfWarEvent": 5,
+        "Survival": 15,
+        "CampaignEvent": 3
+      },
+      "pointsPerRaid": {
+        "Campaign": 3,
+        "EliteCampaign": 5,
+        "MirrorCampaign": 3,
+        "MirrorEliteCampaign": 5
+      }
+    },
+    "premiumOfferId": "offer_battle_pass_starter_premium",
+    "theme": "default",
+    "featuredUnitId": "worldJakhal"
+  }
+]

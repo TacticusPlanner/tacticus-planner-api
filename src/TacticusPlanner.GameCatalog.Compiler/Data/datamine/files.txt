@@ -630,6 +630,7 @@ gameconfig/consumables.json                                  # progression-rules
 gameconfig/globalValues.json                                 # global-values
 gameconfig/items.json                                        # equipment
 gameconfig/leaderboards.json                                 # hre
+gameconfig/liveEvents/battlePass.json                        # offers (battle pass tracks)
 gameconfig/liveEvents/campaignEvent.json                     # campaign-battles (event milestone rewards)
 gameconfig/liveEvents/heroReleaseEvent.json                  # hre
 gameconfig/liveEvents/homeScreenEvent.json                   # event-definitions (config.hse)
@@ -638,6 +639,7 @@ gameconfig/liveEvents/linearHeroEvent.json                   # quest-events
 gameconfig/liveEvents/mowEvent.json                          # incursions
 gameconfig/liveEvents/seasonalEvent.json                     # survival-events
 gameconfig/loot/chests.json                                  # lres (shards per chest), hre, incursions
+gameconfig/loot/dropTables.json                              # offers (drop-table prices)
 gameconfig/loot/tieredProgressRewards.json                   # event-definitions (config.hse ladders), lres (points ladder)
 gameconfig/quests/groups.json                                # mythic-quests, lres (missions), hre
 gameconfig/shop/merchants.json                               # shops

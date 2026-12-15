@@ -3430,6 +3430,104 @@
         }
       }
     },
+    "/api/v1/game-catalog/offers": {
+      "get": {
+        "tags": [
+          "Game-Catalog"
+        ],
+        "summary": "Gets every real-money offer priced in Blackstone.",
+        "operationId": "TacticusPlannerApiFeaturesGameCatalogGetGameCatalogOffersEndpoint1",
+        "responses": {
+          "200": {
+            "description": "One record per real-money product of the game data, ordered by category then id, unreleased ones included: the game category, the US price in cents, the event it belongs to (Hero Release Event with its week, Quest Event or battle pass, by tracking number), and the rewards in game order, each with its amount range, its Blackstone price per unit and the basis of that price (market, projected, currency, chest, dropTable, unpriced or unknown). A Quest Bundle's bonus and a battle pass's premium tracks are expanded into the rewards they pay, marked with via. valueBs sums the priced rewards at the midpoint of their amount.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/GameCatalogDatasetEnvelopeOfIReadOnlyListOfGameCatalogOffer"
+                }
+              }
+            }
+          },
+          "304": {
+            "description": "The dataset has not changed."
+          },
+          "403": {
+            "description": "Forbidden",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiProblem"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "The envelope hash is not the current release's.",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiProblem"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/game-catalog/offers/{envelopeHash}": {
+      "get": {
+        "tags": [
+          "Game-Catalog"
+        ],
+        "summary": "Gets every real-money offer priced in Blackstone.",
+        "operationId": "TacticusPlannerApiFeaturesGameCatalogGetGameCatalogOffersEndpoint2",
+        "parameters": [
+          {
+            "name": "envelopeHash",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "One record per real-money product of the game data, ordered by category then id, unreleased ones included: the game category, the US price in cents, the event it belongs to (Hero Release Event with its week, Quest Event or battle pass, by tracking number), and the rewards in game order, each with its amount range, its Blackstone price per unit and the basis of that price (market, projected, currency, chest, dropTable, unpriced or unknown). A Quest Bundle's bonus and a battle pass's premium tracks are expanded into the rewards they pay, marked with via. valueBs sums the priced rewards at the midpoint of their amount.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/GameCatalogDatasetEnvelopeOfIReadOnlyListOfGameCatalogOffer"
+                }
+              }
+            }
+          },
+          "304": {
+            "description": "The dataset has not changed."
+          },
+          "403": {
+            "description": "Forbidden",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiProblem"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "The envelope hash is not the current release's.",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiProblem"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "/api/v1/game-catalog/onslaught-rewards": {
       "get": {
         "tags": [
@@ -14218,6 +14316,47 @@
           }
         }
       },
+      "GameCatalogDatasetEnvelopeOfIReadOnlyListOfGameCatalogOffer": {
+        "required": [
+          "version",
+          "schemaHash",
+          "gameVersion",
+          "sourceHash",
+          "datasetKey",
+          "datasetHash",
+          "data"
+        ],
+        "type": "object",
+        "properties": {
+          "version": {
+            "type": "string"
+          },
+          "schemaHash": {
+            "type": "string"
+          },
+          "gameVersion": {
+            "type": "string"
+          },
+          "sourceHash": {
+            "type": "string"
+          },
+          "datasetKey": {
+            "type": "string"
+          },
+          "datasetHash": {
+            "type": "string"
+          },
+          "data": {
+            "type": [
+              "null",
+              "array"
+            ],
+            "items": {
+              "$ref": "#/components/schemas/GameCatalogOffer"
+            }
+          }
+        }
+      },
       "GameCatalogDatasetEnvelopeOfIReadOnlyListOfGameCatalogOnslaughtReward": {
         "required": [
           "version",
@@ -17455,6 +17594,98 @@
           },
           "npcs": {
             "$ref": "#/components/schemas/IReadOnlyListOfGameCatalogNpcTier"
+          }
+        }
+      },
+      "GameCatalogOffer": {
+        "required": [
+          "id",
+          "category",
+          "priceUsdCents",
+          "eventKind",
+          "eventNumber",
+          "eventWeek",
+          "rewards",
+          "valueBs"
+        ],
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string"
+          },
+          "category": {
+            "type": "string"
+          },
+          "priceUsdCents": {
+            "type": "integer",
+            "format": "int32"
+          },
+          "eventKind": {
+            "type": [
+              "null",
+              "string"
+            ]
+          },
+          "eventNumber": {
+            "type": [
+              "null",
+              "integer"
+            ],
+            "format": "int32"
+          },
+          "eventWeek": {
+            "type": [
+              "null",
+              "integer"
+            ],
+            "format": "int32"
+          },
+          "rewards": {
+            "$ref": "#/components/schemas/IReadOnlyListOfGameCatalogOfferReward"
+          },
+          "valueBs": {
+            "type": "number",
+            "format": "double"
+          }
+        }
+      },
+      "GameCatalogOfferReward": {
+        "required": [
+          "type",
+          "min",
+          "max",
+          "bs",
+          "basis",
+          "via"
+        ],
+        "type": "object",
+        "properties": {
+          "type": {
+            "type": "string"
+          },
+          "min": {
+            "type": "integer",
+            "format": "int32"
+          },
+          "max": {
+            "type": "integer",
+            "format": "int32"
+          },
+          "bs": {
+            "type": [
+              "null",
+              "number"
+            ],
+            "format": "double"
+          },
+          "basis": {
+            "type": "string"
+          },
+          "via": {
+            "type": [
+              "null",
+              "string"
+            ]
           }
         }
       },
@@ -22411,6 +22642,12 @@
         "type": "array",
         "items": {
           "$ref": "#/components/schemas/GameCatalogNpcTier"
+        }
+      },
+      "IReadOnlyListOfGameCatalogOfferReward": {
+        "type": "array",
+        "items": {
+          "$ref": "#/components/schemas/GameCatalogOfferReward"
         }
       },
       "IReadOnlyListOfGameCatalogQuestBattleView": {

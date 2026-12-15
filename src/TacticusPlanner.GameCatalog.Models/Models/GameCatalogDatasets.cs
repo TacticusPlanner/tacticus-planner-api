@@ -68,6 +68,15 @@ public static class GameCatalogDatasets
     // battle-boards: one record per board a served battle uses (grid, visual placement, terrain, every spawn point set)
     // from the datamine boards/<boardId>.json. See Denormalization/BattleBoardsDenormalizer.cs.
     public const string BattleBoards = "battle-boards";
+    // offers: one record per real-money product of the datamine shop/realMoneyProducts.json, its rewards priced in
+    // Blackstone by the curated blackstone-prices rules, chests and drop tables. See Denormalization/OffersDenormalizer.cs.
+    public const string Offers = "offers";
+
+    /// <summary>
+    /// Curated Blackstone price rules (one record of ordered regex rules) the offers dataset prices rewards with;
+    /// never served on its own. See Denormalization/OffersDenormalizer.cs.
+    /// </summary>
+    public const string BlackstonePrices = "blackstone-prices";
 
     // Route/key prefixes for the split dataset families.
     public const string UnitsPrefix = "units";
@@ -327,5 +336,6 @@ public static class GameCatalogDatasets
         GuildWar,
         SurvivalEvents,
         BattleBoards,
+        Offers,
     ];
 }

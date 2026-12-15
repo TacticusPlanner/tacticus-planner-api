@@ -1,6 +1,6 @@
 ﻿{
-  version: 1.45.61.3235+306da8212434,
-  schemaHash: 758a2c2e5a0459c0f760af9e30c92979fd4b71798ef2d5d72869c053357bec31,
+  version: 1.45.61.3235+ab8ce6b47ee4,
+  schemaHash: 2fb3740a17af19f7ca3956f9c4e4cbaed3d4283a3536e5cbe79006174defc409,
   gameVersion: 1.45.61.3235,
   sourceHash: {time-dependent},
   datasets: [
@@ -133,6 +133,11 @@
       key: npcs,
       hash: f1630fe39a1443842eefbaeb93e06563f97a00a1c6c17d6b9bb2ee2edec4dea5,
       url: /api/v1/game-catalog/npcs/{envelopeHash}
+    },
+    {
+      key: offers,
+      hash: e8ebc1ddd83c5591d73fd8a554672a978de1c33538a9ccbd734fca8e64e380e8,
+      url: /api/v1/game-catalog/offers/{envelopeHash}
     },
     {
       key: onslaught-rewards,
