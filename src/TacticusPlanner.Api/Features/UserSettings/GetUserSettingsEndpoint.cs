@@ -1,3 +1,4 @@
+using System.Text.Json.Serialization;
 using FastEndpoints;
 using Microsoft.EntityFrameworkCore;
 using TacticusPlanner.Api.Features.Auth;
@@ -81,16 +82,40 @@ public enum LegendaryEventTilePart
     Relic,
 }
 
+/// <summary>How the Guild Raid Tokens page colours its cells.</summary>
+public enum GuildRaidTokensColourBy
+{
+    Thresholds,
+    Gradient,
+}
+
+/// <summary>The player's own view of the Guild Raid Tokens page.</summary>
+/// <param name="FullSpendAt">Their own "full spend" band, or null while they use their guild's bands.</param>
+/// <param name="WarnBelow">Their own "warn below" band; null exactly when <paramref name="FullSpendAt"/> is.</param>
+public sealed record GuildRaidTokensView(
+    [property: JsonRequired] GuildRaidTokensColourBy ColourBy, int? FullSpendAt, int? WarnBelow)
+{
+    public const int MaxBand = 200;
+
+    public static GuildRaidTokensView From(UserSettingsData settings) =>
+        new(
+            settings.GuildRaidTokensGradient ? GuildRaidTokensColourBy.Gradient : GuildRaidTokensColourBy.Thresholds,
+            settings.GuildRaidTokensFullSpendAt,
+            settings.GuildRaidTokensWarnBelow);
+}
+
 /// <param name="Preferences">The account preferences that are on, each once, in declaration order (default
 /// none).</param>
 /// <param name="LegendaryEventTileHidden">The Legendary Event unit tile parts the player hides, each once, in
 /// declaration order (default none: every part shows).</param>
+/// <param name="GuildRaidTokens">The player's own Tokens page view (default thresholds and the guild's bands).</param>
 public sealed record UserSettingsResponse(
     int DailyEnergy,
     XpBookRarity XpBookRarity,
     UserPreference[] Preferences,
     long Revision,
-    LegendaryEventTilePart[] LegendaryEventTileHidden)
+    LegendaryEventTilePart[] LegendaryEventTileHidden,
+    GuildRaidTokensView GuildRaidTokens)
 {
     public static UserSettingsResponse From(UserSettingsEntity settings) =>
         new(
@@ -98,7 +123,8 @@ public sealed record UserSettingsResponse(
             NormalizeXpBookRarity(settings.Settings.XpBookRarity),
             ToList(settings.Settings.EffectivePreferences),
             settings.Revision,
-            ToTileList(settings.Settings.LegendaryEventTileHidden));
+            ToTileList(settings.Settings.LegendaryEventTileHidden),
+            GuildRaidTokensView.From(settings.Settings));
 
     private static readonly (LegendaryEventTilePart Part, LegendaryEventTileParts Flag)[] TileBits =
         Enum.GetValues<LegendaryEventTilePart>()

@@ -5,6 +5,7 @@ using TacticusPlanner.Api.Http;
 using TacticusPlanner.Domain.GuildRaids;
 using TacticusPlanner.Domain.GuildRaids.Enums;
 using TacticusPlanner.Domain.Guilds;
+using TacticusPlanner.GameCatalog;
 using TacticusPlanner.Persistence;
 
 namespace TacticusPlanner.Api.Features.Guilds;
@@ -41,6 +42,19 @@ public sealed record GuildRaidDefaultFilter(
     GuildRaidDamageFilter Damage,
     GuildRaidKillsFilter Kills);
 
+/// <summary>The guild's expectations for raid tokens, which colour the Tokens page.</summary>
+/// <param name="Mode">How a season's tokens are counted: <see cref="PerSeason"/>, or <see cref="PerDay"/> × the
+/// season's token days.</param>
+/// <param name="FullSpendAt">Spending this many or more is a full spend.</param>
+/// <param name="WarnBelow">Spending fewer falls short; at most <paramref name="FullSpendAt"/>.</param>
+/// <param name="AllowPersonalBands">Whether each player may colour the Tokens page with their own bands.</param>
+public sealed record GuildRaidTokens(
+    GuildRaidTokensMode Mode, int PerSeason, int PerDay, int FullSpendAt, int WarnBelow, bool AllowPersonalBands)
+{
+    public static GuildRaidTokens From(GuildRaidTokensSettings tokens) =>
+        new(tokens.Mode, tokens.PerSeason, tokens.PerDay, tokens.FullSpendAt, tokens.WarnBelow, tokens.AllowPersonalBands);
+}
+
 /// <param name="Label">The label every guildmate already sees for that player.</param>
 public sealed record GuildRaidSettingsChange(Guid PlayerId, string? Label);
 
@@ -51,11 +65,13 @@ public sealed record GuildRaidSettingsChange(Guid PlayerId, string? Label);
 /// <param name="HiddenPages">The pages each role group does not see; the client leaves them out of the nav and sends
 /// their routes to the first page the role group does see.</param>
 /// <param name="Privacy">What the summary hides below Whole guild.</param>
+/// <param name="Tokens">The tokens expectations; the defaults while none are stored.</param>
 public sealed record GuildRaidSettingsResponse(
     GuildRaidFirstPage FirstPage,
     GuildRaidHiddenPages HiddenPages,
     GuildRaidPrivacy Privacy,
     GuildRaidDefaultFilter DefaultFilter,
+    GuildRaidTokens Tokens,
     long Revision,
     DateTimeOffset? UpdatedAt,
     GuildRaidSettingsChange? UpdatedBy);
@@ -76,6 +92,7 @@ internal static class GuildRaidSettingsView
                 settings.FilterEncounters,
                 settings.FilterDamage,
                 settings.FilterKills),
+            GuildRaidTokens.From(settings.Tokens),
             settings.Revision,
             settings.UpdatedAt,
             updatedBy is null
@@ -109,7 +126,7 @@ public sealed class GetGuildRaidSettingsEndpoint : EndpointWithoutRequest<GuildR
         Summary(summary =>
         {
             summary.Summary = "Reads the guild's Guild Raid settings: the first page and the hidden pages per role group, "
-                + "what the summary hides below Whole guild, and the default filters.";
+                + "what the summary hides below Whole guild, the default filters, and the tokens expectations.";
             summary.Description = "For any linked member, whatever their role, claim or raid access: the defaults while "
                 + "none are stored. Never calls the Tacticus API.";
             summary.Response<GuildRaidSettingsResponse>(StatusCodes.Status200OK, "The effective settings.");
@@ -162,17 +179,34 @@ public sealed record GuildRaidDefaultFilterRequest(
     GuildRaidDamageFilter? Damage,
     GuildRaidKillsFilter? Kills);
 
+/// <param name="Mode">Required.</param>
+/// <param name="PerSeason">Required; 1 to 100.</param>
+/// <param name="PerDay">Required; 1 to 10.</param>
+/// <param name="FullSpendAt">Required; 0 to the season's tokens in the chosen mode.</param>
+/// <param name="WarnBelow">Required; 0 to <paramref name="FullSpendAt"/>.</param>
+/// <param name="AllowPersonalBands">Required.</param>
+public sealed record GuildRaidTokensRequest(
+    GuildRaidTokensMode? Mode,
+    int? PerSeason,
+    int? PerDay,
+    int? FullSpendAt,
+    int? WarnBelow,
+    bool? AllowPersonalBands);
+
 /// <param name="Revision">The revision the caller read; required.</param>
 /// <param name="FirstPage">Required.</param>
 /// <param name="HiddenPages">Required.</param>
 /// <param name="Privacy">Required.</param>
 /// <param name="DefaultFilter">Required.</param>
+/// <param name="Tokens">Optional: null keeps the stored tokens expectations, so a client that predates them keeps
+/// saving the rest.</param>
 public sealed record SetGuildRaidSettingsRequest(
     long? Revision,
     GuildRaidFirstPageRequest? FirstPage,
     GuildRaidHiddenPagesRequest? HiddenPages,
     GuildRaidPrivacyRequest? Privacy,
-    GuildRaidDefaultFilterRequest? DefaultFilter);
+    GuildRaidDefaultFilterRequest? DefaultFilter,
+    GuildRaidTokensRequest? Tokens = null);
 
 public sealed class SetGuildRaidSettingsEndpoint : Endpoint<SetGuildRaidSettingsRequest, GuildRaidSettingsResponse>
 {
@@ -186,12 +220,14 @@ public sealed class SetGuildRaidSettingsEndpoint : Endpoint<SetGuildRaidSettings
             summary.Summary = "Replaces the guild's Guild Raid settings.";
             summary.Description = "For a confirmed Leader or Co-Leader. Send the revision you read; another change since "
                 + "answers 409 concurrency. Records the time and the caller's guild player. A boss pair is not checked "
-                + "against the stored seasons. Applies to the next read and never calls the Tacticus API.";
+                + "against the stored seasons. Leaving tokens out keeps the stored tokens expectations. Applies to the "
+                + "next read and never calls the Tacticus API.";
             summary.Response<GuildRaidSettingsResponse>(StatusCodes.Status200OK, "The stored settings.");
             summary.Response(StatusCodes.Status400BadRequest,
                 "A field is missing or unknown, a hidden page is listed twice for a role group or is Your overview, "
                 + "the team minimum is outside 1 to 10, or the boss pairs are "
-                + "empty, over 40, duplicated or have a blank boss id.");
+                + "empty, over 40, duplicated or have a blank boss id, or tokens are incomplete, out of range or have "
+                + "Warn below over Full spend at or Full spend at over the season's tokens.");
             summary.Response(StatusCodes.Status401Unauthorized, "The request is missing required identity claims.");
             summary.Response(StatusCodes.Status403Forbidden,
                 "guildVerificationRequired: the caller is not a confirmed Leader or Co-Leader.");
@@ -250,6 +286,17 @@ public sealed class SetGuildRaidSettingsEndpoint : Endpoint<SetGuildRaidSettings
                 FilterEncounters = filter.Encounters!.Value,
                 FilterDamage = filter.Damage!.Value,
                 FilterKills = filter.Kills!.Value,
+                Tokens = req.Tokens is { } tokens
+                    ? new GuildRaidTokensSettings
+                    {
+                        Mode = tokens.Mode!.Value,
+                        PerSeason = tokens.PerSeason!.Value,
+                        PerDay = tokens.PerDay!.Value,
+                        FullSpendAt = tokens.FullSpendAt!.Value,
+                        WarnBelow = tokens.WarnBelow!.Value,
+                        AllowPersonalBands = tokens.AllowPersonalBands!.Value,
+                    }
+                    : current.Tokens,
             }, ct);
         if (saved is null)
         {
@@ -302,6 +349,8 @@ public sealed class SetGuildRaidSettingsEndpoint : Endpoint<SetGuildRaidSettings
                 $"The team minimum is {GuildRaidPrivacy.MinTeamMinimumPlayers} to {GuildRaidPrivacy.MaxTeamMinimumPlayers} players.");
         }
 
+        ValidateTokens(req.Tokens);
+
         if (req.DefaultFilter is not { Encounters: not null, Damage: not null, Kills: not null } filter)
         {
             AddError(request => request.DefaultFilter!, "Default filter needs Encounters, Damage and Kills.");
@@ -324,6 +373,47 @@ public sealed class SetGuildRaidSettingsEndpoint : Endpoint<SetGuildRaidSettings
         else if (bosses.DistinctBy(pick => (pick.BossId!.Trim(), pick.Difficulty)).Count() != bosses.Count)
         {
             AddError(request => request.DefaultFilter!.Bosses!, "Each boss pair can be listed once.");
+        }
+    }
+
+    private void ValidateTokens(GuildRaidTokensRequest? tokens)
+    {
+        if (tokens is null)
+        {
+            return;
+        }
+
+        if (tokens is not
+            {
+                Mode: { } mode, PerSeason: { } perSeason, PerDay: { } perDay, FullSpendAt: { } fullSpendAt,
+                WarnBelow: { } warnBelow, AllowPersonalBands: not null,
+            })
+        {
+            AddError(request => request.Tokens!, "Tokens needs a mode, tokens per season and per day, both bands and whether "
+                + "people may change the bands.");
+            return;
+        }
+
+        if (perSeason is < GuildRaidTokensSettings.MinPerSeason or > GuildRaidTokensSettings.MaxPerSeason)
+        {
+            AddError(request => request.Tokens!.PerSeason!,
+                $"Tokens per season is {GuildRaidTokensSettings.MinPerSeason} to {GuildRaidTokensSettings.MaxPerSeason}.");
+            return;
+        }
+
+        if (perDay is < GuildRaidTokensSettings.MinPerDay or > GuildRaidTokensSettings.MaxPerDay)
+        {
+            AddError(request => request.Tokens!.PerDay!,
+                $"Tokens per day is {GuildRaidTokensSettings.MinPerDay} to {GuildRaidTokensSettings.MaxPerDay}.");
+            return;
+        }
+
+        var maximum = new GuildRaidTokensSettings { Mode = mode, PerSeason = perSeason, PerDay = perDay }
+            .TokensPerSeason(GuildRaidSeasonCalendar.From(Resolve<IGameCatalogProvider>())?.TokenDays);
+        if (warnBelow < 0 || warnBelow > fullSpendAt || fullSpendAt > maximum)
+        {
+            AddError(request => request.Tokens!.FullSpendAt!,
+                $"The bands need 0 ≤ Warn below ≤ Full spend at ≤ {maximum}, the season's tokens.");
         }
     }
 }

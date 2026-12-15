@@ -4188,6 +4188,12 @@ namespace TacticusPlanner.Persistence.Migrations
 
                             b1.Property<int>("DailyEnergy");
 
+                            b1.Property<int?>("GuildRaidTokensFullSpendAt");
+
+                            b1.Property<bool>("GuildRaidTokensGradient");
+
+                            b1.Property<int?>("GuildRaidTokensWarnBelow");
+
                             b1.Property<long>("LegendaryEventTileHidden");
 
                             b1.Property<long>("Preferences");
