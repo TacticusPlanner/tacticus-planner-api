@@ -5,106 +5,96 @@ using Xunit;
 
 namespace TacticusPlanner.GameCatalog.Tests;
 
+// The game rotates its quests every update, so shipped-data tests check what holds for every quest and the
+// denormalizer's rules run on a made-up quest.
 public sealed class QuestEventsDenormalizerTests
 {
     private static readonly GameCatalogCompilation Snapshot = GameCatalogCompiler.Compile();
 
-    private static GameCatalogQuestEventView Quest(string id) =>
-        Snapshot.QuestEventViews.Single(quest => quest.FeaturedCharacterId == id);
+    private static GameCatalogRawQuestBattle RawBattle(string number, params GameCatalogRawQuestEnemy[] enemies) => new(
+        number,
+        "C1_01",
+        2,
+        4,
+        3,
+        new GameCatalogRawQuestLoot(new GameCatalogRawQuestLootReward("upgArmC002", 3, 4)),
+        enemies,
+        [new GameCatalogRawQuestObjective("MaxHits", JsonDocument.Parse("3").RootElement, 100), new GameCatalogRawQuestObjective("UseNoSummons", null, 100)]);
+
+    private static GameCatalogQuestEventView Build(params GameCatalogRawQuestTier[] tiers) => Assert.Single(GameCatalogDenormalizer.BuildQuestEvents(
+        [new GameCatalogRawQuestEvent("astarCyrus", ["Ultramarines"], ["BlackLegion"], tiers, new GameCatalogQuestTokens(6, 7200, 1, 50), new GameCatalogQuestScorePoints(100, 100))]));
 
     [Fact]
-    public void ShippedDatasetServesTheGamesFiveQuestsWithSeventeenBattlesEach()
+    public void ShippedQuestsServeSeventeenBattlesFromCommonToMythic()
     {
-        Assert.Equal(["astarEradicator", "lostaFearmonger", "orksWeirdboy", "tyranParasite", "votanChampion"], Snapshot.QuestEventViews.Select(quest => quest.FeaturedCharacterId));
-        Assert.All(Snapshot.QuestEventViews, quest => Assert.Equal(Enumerable.Range(1, 17), quest.Battles.Select(battle => battle.Number)));
-    }
-
-    [Fact]
-    public void EradicatorBattleOneIsServedWithGroupedEnemiesAndTypedObjectives()
-    {
-        var eradicator = Quest("astarEradicator");
-
-        Assert.Equal(["AdeptusAstartes", "Ultramarines", "Sisterhood", "BloodAngels"], eradicator.AllowedFactionIds);
-        Assert.Equal(["BlackLegion"], eradicator.EnemyFactionIds);
-        var battle = eradicator.Battles[0];
-        Assert.Equal(("Common", 1, 3, "EC2_04", 3, 2), (battle.Tier, battle.TierPosition, battle.DeploySlots, battle.BoardId, battle.SpawnPointsSet, battle.LightningVictoryTurns));
+        Assert.NotEmpty(Snapshot.QuestEventViews);
         Assert.Equal(
-            [new GameCatalogQuestEnemyView("blackBossHaarkenLHE", 1, 1), new GameCatalogQuestEnemyView("blackNpc3TraitorGuardsman", 3, 6)],
-            battle.Enemies);
+            Snapshot.QuestEventViews.Select(quest => quest.FeaturedCharacterId).Order(StringComparer.Ordinal),
+            Snapshot.QuestEventViews.Select(quest => quest.FeaturedCharacterId));
+        Assert.All(Snapshot.QuestEventViews, quest =>
+        {
+            Assert.Equal(Enumerable.Range(1, 17), quest.Battles.Select(battle => battle.Number));
+            Assert.Equal("Common", quest.Battles[0].Tier);
+            Assert.Equal("Mythic", quest.Battles[^1].Tier);
+            Assert.All(quest.Battles, battle => Assert.InRange(battle.DeploySlots, 1, 5));
+        });
+    }
+
+    [Fact]
+    public void ShippedQuestsMatchTheirRawBattles()
+    {
+        foreach (var raw in Snapshot.QuestEvents)
+        {
+            var served = Snapshot.QuestEventViews.Single(quest => quest.FeaturedCharacterId == raw.UnitId);
+            var rawBattles = raw.Tiers.SelectMany(tier => tier.Battles).OrderBy(battle => int.Parse(battle.BattleNr, System.Globalization.CultureInfo.InvariantCulture)).ToArray();
+
+            Assert.Equal(rawBattles.Select(battle => (battle.BoardId, battle.SpawnPointsSet, battle.DeploySlots)), served.Battles.Select(battle => (battle.BoardId, battle.SpawnPointsSet, battle.DeploySlots)));
+            Assert.Equal(rawBattles.Select(battle => battle.Enemies.Count), served.Battles.Select(battle => battle.Enemies.Sum(enemy => enemy.Count)));
+        }
+    }
+
+    [Fact]
+    public void ABattleGroupsTheSameNpcAtTheSameIndexAndKeepsOtherIndexesApart()
+    {
+        var quest = Build(new GameCatalogRawQuestTier(0,
+        [
+            RawBattle("1", new GameCatalogRawQuestEnemy("blackBoss", 2), new GameCatalogRawQuestEnemy("blackNpc", 8), new GameCatalogRawQuestEnemy("blackNpc", 5), new GameCatalogRawQuestEnemy("blackNpc", 5), new GameCatalogRawQuestEnemy("blackNpc", 8), new GameCatalogRawQuestEnemy("powupArmor", null)),
+        ]));
+
         Assert.Equal(
-            [new GameCatalogQuestObjectiveView("NoDamageTakenByAnyHero", null, 100), new GameCatalogQuestObjectiveView("UseNoSummons", null, 100)],
-            battle.Objectives);
-        Assert.Equal(new GameCatalogQuestLootView("upgArmC002", 3, 4), battle.Loot);
+            [new GameCatalogQuestEnemyView("blackBoss", 2, 1), new GameCatalogQuestEnemyView("blackNpc", 8, 2), new GameCatalogQuestEnemyView("blackNpc", 5, 2), new GameCatalogQuestEnemyView("powupArmor", 1, 1)],
+            quest.Battles[0].Enemies);
     }
 
     [Fact]
-    public void EradicatorBattleThreeKeepsTheSameNpcAtDifferentIndexesApart()
+    public void BattlesAreNumberedAcrossTiersWithTheirRarityAndPosition()
     {
-        Assert.Equal(
-            [
-                new GameCatalogQuestEnemyView("blackBossHaarkenLHE", 2, 1),
-                new GameCatalogQuestEnemyView("blackNpc3TraitorGuardsman", 8, 1),
-                new GameCatalogQuestEnemyView("blackNpc3TraitorGuardsman", 5, 9),
-            ],
-            Quest("astarEradicator").Battles[2].Enemies);
-    }
+        var quest = Build(
+            new GameCatalogRawQuestTier(5, [RawBattle("3", new GameCatalogRawQuestEnemy("blackNpc", 1))]),
+            new GameCatalogRawQuestTier(0, [RawBattle("1", new GameCatalogRawQuestEnemy("blackNpc", 1)), RawBattle("2", new GameCatalogRawQuestEnemy("blackNpc", 1))]));
 
-    [Fact]
-    public void EradicatorBattleSeventeenIsTheMythicBattle()
-    {
-        var battle = Quest("astarEradicator").Battles[16];
-
-        Assert.Equal(("Mythic", 1, 5, "C2_47", 3), (battle.Tier, battle.TierPosition, battle.DeploySlots, battle.BoardId, battle.LightningVictoryTurns));
-        Assert.Equal(new GameCatalogQuestLootView("upgHpM004", 1, 6), battle.Loot);
-    }
-
-    [Fact]
-    public void DeploySlotsAreEachBattlesOwnSpawnpoints()
-    {
-        var battles = Quest("astarEradicator").Battles;
-
-        Assert.Equal([3, 4, 5, 3, 4, 5, 3, 3, 3, 4, 5, 3, 4, 5, 5, 5, 5], battles.Select(battle => battle.DeploySlots));
-        Assert.Equal([1, 2, 3, 4, 5], battles.Where(battle => battle.Tier == "Rare").Select(battle => battle.TierPosition));
-        // Parasite of Mortrex differs from the tier-position pattern: battle 6 deploys 4 (its board has 4 player hexes),
-        // and battle 15 too: its spawnpoints say 5, but slots are capped at its board's 4 player hexes.
-        Assert.Equal([3, 4, 4, 3, 4, 4, 3, 3, 3, 4, 4, 3, 4, 4, 4, 4, 4], Quest("tyranParasite").Battles.Select(battle => battle.DeploySlots));
-        Assert.All(Quest("orksWeirdboy").Battles, battle => Assert.Equal(3, battle.DeploySlots));
-    }
-
-    [Fact]
-    public void EachQuestServesItsBundleFromTheTrackingNumbersProduct()
-    {
-        var bundle = Quest("tyranParasite").Bundle;
-
-        Assert.NotNull(bundle);
-        Assert.Equal((1999, 2), (bundle.PriceCents, bundle.ShardsPerMedal));
-        Assert.Equal(
-            [
-                new GameCatalogRewardRangeView("heroAscensionOrbRare_Xenos", 3, 3),
-                new GameCatalogRewardRangeView("heroAscensionOrbEpic_Xenos", 2, 2),
-                new GameCatalogRewardRangeView("heroAscensionOrbLegendary_Xenos", 1, 1),
-                new GameCatalogRewardRangeView("summoningToken", 5, 5),
-                new GameCatalogRewardRangeView("stamina_lhe", 6, 6),
-                new GameCatalogRewardRangeView("raidTicket", 20, 20),
-            ],
-            bundle.Rewards);
-        Assert.Equal("heroAscensionOrbRare_Imperial", Quest("astarEradicator").Bundle!.Rewards[0].Type);
-        Assert.All(Snapshot.QuestEventViews, quest => Assert.NotNull(quest.Bundle));
-    }
-
-    [Fact]
-    public void APowerUpWithoutAnIndexIsServedAtIndexOne()
-    {
-        Assert.Contains(new GameCatalogQuestEnemyView("powupArmor", 1, 1), Quest("astarEradicator").Battles[8].Enemies);
+        Assert.Equal([(1, "Common", 1), (2, "Common", 2), (3, "Mythic", 1)], quest.Battles.Select(battle => (battle.Number, battle.Tier, battle.TierPosition)));
+        Assert.Equal(new GameCatalogQuestLootView("upgArmC002", 3, 4), quest.Battles[0].Loot);
     }
 
     [Fact]
     public void ANumericHitTargetIsServedAsAString()
     {
-        var target = JsonDocument.Parse("3").RootElement;
+        Assert.Equal("3", GameCatalogDenormalizer.QuestObjectiveTarget(JsonDocument.Parse("3").RootElement));
+        Assert.Equal(
+            [new GameCatalogQuestObjectiveView("MaxHits", "3", 100), new GameCatalogQuestObjectiveView("UseNoSummons", null, 100)],
+            Build(new GameCatalogRawQuestTier(0, [RawBattle("1", new GameCatalogRawQuestEnemy("blackNpc", 1))])).Battles[0].Objectives);
+    }
 
-        Assert.Equal("3", GameCatalogDenormalizer.QuestObjectiveTarget(target));
-        Assert.Contains(new GameCatalogQuestObjectiveView("MaxHits", "3", 100), Quest("astarEradicator").Battles[6].Objectives);
+    [Fact]
+    public void EveryShippedQuestServesItsBundle()
+    {
+        Assert.All(Snapshot.QuestEventViews, quest =>
+        {
+            var bundle = Assert.IsType<GameCatalogQuestBundle>(quest.Bundle);
+            Assert.True(bundle.PriceCents > 0 && bundle.ShardsPerMedal > 0, quest.FeaturedCharacterId);
+            Assert.StartsWith("heroAscensionOrb", bundle.Rewards[0].Type, StringComparison.Ordinal);
+        });
     }
 
     [Fact]

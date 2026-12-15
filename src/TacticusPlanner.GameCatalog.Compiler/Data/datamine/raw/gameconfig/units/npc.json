@@ -12256,6 +12256,47 @@
       }
     ]
   },
+  "adeptBossCanonessSurv": {
+    "name": "Roswitha",
+    "visualId": "adeptCanoness",
+    "FactionId": "Sisterhood",
+    "GrandAllianceId": "Imperial",
+    "powerMultiplier": 128,
+    "Movement": 3,
+    "weapons": [
+      {
+        "hits": 3,
+        "DamageProfile": "Chain"
+      },
+      {
+        "hits": 2,
+        "DamageProfile": "Bolter",
+        "Range": 2
+      }
+    ],
+    "traits": [
+      "Hero",
+      "ActOfFaith"
+    ],
+    "activeAbilities": [
+      "BrazierOfHolyFire"
+    ],
+    "passiveAbilities": [
+      "CondemnorStake"
+    ],
+    "stats": [
+      {
+        "Damage": 935,
+        "FixedArmor": 530,
+        "BaseRarity": "Legendary",
+        "Rank": 12,
+        "StarLevel": 11,
+        "AbilityLevel": 35,
+        "ProgressionIndex": 15,
+        "Health": 2648
+      }
+    ]
+  },
   "adeptBossCelestine": {
     "name": "Celestine",
     "visualId": "adeptCelestine",
@@ -15250,6 +15291,17 @@
         "AbilityLevel": 38,
         "ProgressionIndex": 15,
         "Health": 3705
+      },
+      {
+        "Damage": 4721,
+        "FixedArmor": 5508,
+        "BaseRarity": "Mythic",
+        "Rank": 19,
+        "StarLevel": 12,
+        "AbilityLevel": 60,
+        "RelicAbilityLevel": 7,
+        "ProgressionIndex": 17,
+        "Health": 14950
       }
     ]
   },
@@ -15599,6 +15651,16 @@
         "AbilityLevel": 38,
         "ProgressionIndex": 14,
         "Health": 2225
+      },
+      {
+        "Damage": 4721,
+        "FixedArmor": 2675,
+        "BaseRarity": "Mythic",
+        "Rank": 19,
+        "StarLevel": 12,
+        "AbilityLevel": 60,
+        "ProgressionIndex": 17,
+        "Health": 11802
       }
     ]
   },
@@ -16163,6 +16225,17 @@
         "AbilityLevel": 17,
         "ProgressionIndex": 5,
         "Health": 539
+      },
+      {
+        "Damage": 4406,
+        "FixedArmor": 2675,
+        "BaseRarity": "Mythic",
+        "Rank": 19,
+        "StarLevel": 12,
+        "AbilityLevel": 60,
+        "RelicAbilityLevel": 7,
+        "ProgressionIndex": 17,
+        "Health": 15736
       }
     ]
   },
@@ -19369,15 +19442,14 @@
     ],
     "stats": [
       {
-        "Damage": 7884,
-        "FixedArmor": 3154,
-        "BaseRarity": "Mythic",
-        "Rank": 18,
-        "StarLevel": 13,
-        "AbilityLevel": 55,
-        "RelicAbilityLevel": 3,
-        "ProgressionIndex": 18,
-        "Health": 12483
+        "Damage": 2340,
+        "FixedArmor": 936,
+        "BaseRarity": "Legendary",
+        "Rank": 13,
+        "StarLevel": 11,
+        "AbilityLevel": 38,
+        "ProgressionIndex": 15,
+        "Health": 3705
       }
     ]
   },
@@ -19830,14 +19902,14 @@
     ],
     "stats": [
       {
-        "Damage": 4336,
-        "FixedArmor": 2891,
-        "BaseRarity": "Mythic",
-        "Rank": 18,
-        "StarLevel": 13,
-        "AbilityLevel": 55,
-        "ProgressionIndex": 18,
-        "Health": 13140
+        "Damage": 1921,
+        "FixedArmor": 1281,
+        "BaseRarity": "Legendary",
+        "Rank": 15,
+        "StarLevel": 10,
+        "AbilityLevel": 44,
+        "ProgressionIndex": 14,
+        "Health": 5822
       }
     ]
   },
@@ -19992,14 +20064,14 @@
     ],
     "stats": [
       {
-        "Damage": 3285,
-        "FixedArmor": 3285,
+        "Damage": 3142,
+        "FixedArmor": 3142,
         "BaseRarity": "Mythic",
         "Rank": 18,
-        "StarLevel": 13,
+        "StarLevel": 12,
         "AbilityLevel": 55,
-        "ProgressionIndex": 18,
-        "Health": 14454
+        "ProgressionIndex": 17,
+        "Health": 13826
       }
     ]
   },
@@ -20186,14 +20258,14 @@
     ],
     "stats": [
       {
-        "Damage": 1971,
-        "FixedArmor": 2891,
+        "Damage": 3224,
+        "FixedArmor": 4728,
         "BaseRarity": "Mythic",
-        "Rank": 18,
-        "StarLevel": 13,
-        "AbilityLevel": 55,
-        "ProgressionIndex": 18,
-        "Health": 12483
+        "Rank": 20,
+        "StarLevel": 14,
+        "AbilityLevel": 65,
+        "ProgressionIndex": 19,
+        "Health": 20418
       }
     ]
   },
@@ -23363,9 +23435,6 @@
     ],
     "passiveAbilities": [
       "InescapableAccuracy"
-    ],
-    "relicAbilities": [
-      "Maugetar"
     ],
     "stats": [
       {
@@ -34432,6 +34501,15 @@
         "Health": 3599
       },
       {
+        "Damage": 573,
+        "FixedArmor": 663,
+        "Rank": 15,
+        "StarLevel": 9,
+        "AbilityLevel": 44,
+        "ProgressionIndex": 13,
+        "Health": 3567
+      },
+      {
         "Damage": 603,
         "FixedArmor": 698,
         "Rank": 15,
@@ -34439,6 +34517,24 @@
         "AbilityLevel": 44,
         "ProgressionIndex": 14,
         "Health": 3755
+      },
+      {
+        "Damage": 633,
+        "FixedArmor": 733,
+        "Rank": 15,
+        "StarLevel": 11,
+        "AbilityLevel": 44,
+        "ProgressionIndex": 15,
+        "Health": 3943
+      },
+      {
+        "Damage": 663,
+        "FixedArmor": 768,
+        "Rank": 15,
+        "StarLevel": 12,
+        "AbilityLevel": 44,
+        "ProgressionIndex": 17,
+        "Health": 4131
       }
     ],
     "loot": [
@@ -34627,8 +34723,20 @@
         "dust:12"
       ],
       [
+        "gold:4080",
+        "dust:12"
+      ],
+      [
         "gold:4340",
         "dust:13"
+      ],
+      [
+        "gold:4600",
+        "dust:13"
+      ],
+      [
+        "gold:4860",
+        "dust:14"
       ]
     ]
   },
@@ -35087,6 +35195,24 @@
         "AbilityLevel": 41,
         "ProgressionIndex": 19,
         "Health": 2788
+      },
+      {
+        "Damage": 572,
+        "FixedArmor": 663,
+        "Rank": 15,
+        "StarLevel": 9,
+        "AbilityLevel": 44,
+        "ProgressionIndex": 13,
+        "Health": 2762
+      },
+      {
+        "Damage": 602,
+        "FixedArmor": 698,
+        "Rank": 15,
+        "StarLevel": 10,
+        "AbilityLevel": 44,
+        "ProgressionIndex": 14,
+        "Health": 2908
       }
     ],
     "loot": [
@@ -35233,6 +35359,12 @@
       ],
       [
         "gold:7200"
+      ],
+      [
+        "gold:7130"
+      ],
+      [
+        "gold:7580"
       ]
     ]
   },
@@ -37425,6 +37557,27 @@
         "AbilityLevel": 41,
         "ProgressionIndex": 15,
         "Health": 2942
+      },
+      {
+        "Rank": 14,
+        "StarLevel": 12,
+        "AbilityLevel": 41,
+        "ProgressionIndex": 17,
+        "Health": 3083
+      },
+      {
+        "Rank": 14,
+        "StarLevel": 13,
+        "AbilityLevel": 41,
+        "ProgressionIndex": 18,
+        "Health": 3222
+      },
+      {
+        "Rank": 14,
+        "StarLevel": 14,
+        "AbilityLevel": 41,
+        "ProgressionIndex": 19,
+        "Health": 3362
       }
     ],
     "loot": [
@@ -37615,6 +37768,18 @@
       [
         "gold:2910",
         "dust:295"
+      ],
+      [
+        "gold:3070",
+        "dust:310"
+      ],
+      [
+        "gold:3240",
+        "dust:320"
+      ],
+      [
+        "gold:3410",
+        "dust:335"
       ]
     ]
   },
@@ -37955,6 +38120,27 @@
         "AbilityLevel": 41,
         "ProgressionIndex": 15,
         "Health": 1716
+      },
+      {
+        "Rank": 14,
+        "StarLevel": 12,
+        "AbilityLevel": 41,
+        "ProgressionIndex": 17,
+        "Health": 1798
+      },
+      {
+        "Rank": 14,
+        "StarLevel": 13,
+        "AbilityLevel": 41,
+        "ProgressionIndex": 18,
+        "Health": 1880
+      },
+      {
+        "Rank": 14,
+        "StarLevel": 14,
+        "AbilityLevel": 41,
+        "ProgressionIndex": 19,
+        "Health": 1962
       }
     ],
     "loot": [
@@ -38098,6 +38284,15 @@
       ],
       [
         "gold:860"
+      ],
+      [
+        "gold:900"
+      ],
+      [
+        "gold:940"
+      ],
+      [
+        "gold:980"
       ]
     ]
   },
@@ -38440,6 +38635,27 @@
         "AbilityLevel": 41,
         "ProgressionIndex": 15,
         "Health": 1494
+      },
+      {
+        "Rank": 14,
+        "StarLevel": 12,
+        "AbilityLevel": 41,
+        "ProgressionIndex": 17,
+        "Health": 1565
+      },
+      {
+        "Rank": 14,
+        "StarLevel": 13,
+        "AbilityLevel": 41,
+        "ProgressionIndex": 18,
+        "Health": 1636
+      },
+      {
+        "Rank": 14,
+        "StarLevel": 14,
+        "AbilityLevel": 41,
+        "ProgressionIndex": 19,
+        "Health": 1707
       }
     ]
   },
@@ -38873,6 +39089,33 @@
         "AbilityLevel": 41,
         "ProgressionIndex": 15,
         "Health": 2696
+      },
+      {
+        "Damage": 0,
+        "FixedArmor": 529,
+        "Rank": 14,
+        "StarLevel": 12,
+        "AbilityLevel": 41,
+        "ProgressionIndex": 17,
+        "Health": 2824
+      },
+      {
+        "Damage": 0,
+        "FixedArmor": 553,
+        "Rank": 14,
+        "StarLevel": 13,
+        "AbilityLevel": 41,
+        "ProgressionIndex": 18,
+        "Health": 2952
+      },
+      {
+        "Damage": 0,
+        "FixedArmor": 577,
+        "Rank": 14,
+        "StarLevel": 14,
+        "AbilityLevel": 41,
+        "ProgressionIndex": 19,
+        "Health": 3080
       }
     ],
     "loot": [
@@ -39103,6 +39346,21 @@
       ],
       [
         "itemsXenosRareToLegendary",
+        "itemAscensionResources_UncommonToMythic",
+        "machinesOfWarToken_Xenos:2"
+      ],
+      [
+        "itemsXenosEpicToMythic",
+        "itemAscensionResources_UncommonToMythic",
+        "machinesOfWarToken_Xenos:2"
+      ],
+      [
+        "itemsXenosEpicToMythic",
+        "itemAscensionResources_UncommonToMythic",
+        "machinesOfWarToken_Xenos:2"
+      ],
+      [
+        "itemsXenosEpicToMythic",
         "itemAscensionResources_UncommonToMythic",
         "machinesOfWarToken_Xenos:2"
       ],
@@ -40776,6 +41034,33 @@
         "AbilityLevel": 41,
         "ProgressionIndex": 15,
         "Health": 5405
+      },
+      {
+        "Damage": 0,
+        "FixedArmor": 1038,
+        "Rank": 14,
+        "StarLevel": 12,
+        "AbilityLevel": 41,
+        "ProgressionIndex": 17,
+        "Health": 5662
+      },
+      {
+        "Damage": 0,
+        "FixedArmor": 1085,
+        "Rank": 14,
+        "StarLevel": 13,
+        "AbilityLevel": 41,
+        "ProgressionIndex": 18,
+        "Health": 5919
+      },
+      {
+        "Damage": 0,
+        "FixedArmor": 1132,
+        "Rank": 14,
+        "StarLevel": 14,
+        "AbilityLevel": 41,
+        "ProgressionIndex": 19,
+        "Health": 6176
       }
     ],
     "loot": [
@@ -40965,6 +41250,18 @@
       ],
       [
         "gold:22990",
+        "itemsXenosRare"
+      ],
+      [
+        "gold:24480",
+        "itemsXenosRare"
+      ],
+      [
+        "gold:25990",
+        "itemsXenosRare"
+      ],
+      [
+        "gold:27520",
         "itemsXenosRare"
       ]
     ]
@@ -41390,6 +41687,42 @@
         "AbilityLevel": 41,
         "ProgressionIndex": 14,
         "Health": 9068
+      },
+      {
+        "Damage": 0,
+        "FixedArmor": 1114,
+        "Rank": 14,
+        "StarLevel": 11,
+        "AbilityLevel": 41,
+        "ProgressionIndex": 15,
+        "Health": 9521
+      },
+      {
+        "Damage": 0,
+        "FixedArmor": 1167,
+        "Rank": 14,
+        "StarLevel": 12,
+        "AbilityLevel": 41,
+        "ProgressionIndex": 17,
+        "Health": 9974
+      },
+      {
+        "Damage": 0,
+        "FixedArmor": 1220,
+        "Rank": 14,
+        "StarLevel": 13,
+        "AbilityLevel": 41,
+        "ProgressionIndex": 18,
+        "Health": 10427
+      },
+      {
+        "Damage": 0,
+        "FixedArmor": 1273,
+        "Rank": 14,
+        "StarLevel": 14,
+        "AbilityLevel": 41,
+        "ProgressionIndex": 19,
+        "Health": 10880
       }
     ],
     "loot": [
@@ -41575,6 +41908,22 @@
       ],
       [
         "gold:46220",
+        "itemsXenosEpic"
+      ],
+      [
+        "gold:49370",
+        "itemsXenosEpic"
+      ],
+      [
+        "gold:52560",
+        "itemsXenosEpic"
+      ],
+      [
+        "gold:55810",
+        "itemsXenosEpic"
+      ],
+      [
+        "gold:59110",
         "itemsXenosEpic"
       ]
     ]
@@ -42009,6 +42358,33 @@
         "AbilityLevel": 41,
         "ProgressionIndex": 15,
         "Health": 10997
+      },
+      {
+        "Damage": 0,
+        "FixedArmor": 1237,
+        "Rank": 14,
+        "StarLevel": 12,
+        "AbilityLevel": 41,
+        "ProgressionIndex": 17,
+        "Health": 11521
+      },
+      {
+        "Damage": 0,
+        "FixedArmor": 1293,
+        "Rank": 14,
+        "StarLevel": 13,
+        "AbilityLevel": 41,
+        "ProgressionIndex": 18,
+        "Health": 12045
+      },
+      {
+        "Damage": 0,
+        "FixedArmor": 1349,
+        "Rank": 14,
+        "StarLevel": 14,
+        "AbilityLevel": 41,
+        "ProgressionIndex": 19,
+        "Health": 12569
       }
     ],
     "loot": [
@@ -42198,6 +42574,18 @@
       ],
       [
         "gold:59970",
+        "itemsXenosLegendary"
+      ],
+      [
+        "gold:63860",
+        "itemsXenosLegendary"
+      ],
+      [
+        "gold:67810",
+        "itemsXenosLegendary"
+      ],
+      [
+        "gold:71820",
         "itemsXenosLegendary"
       ]
     ]
@@ -43150,6 +43538,27 @@
         "AbilityLevel": 41,
         "ProgressionIndex": 15,
         "Health": 9736
+      },
+      {
+        "Rank": 14,
+        "StarLevel": 12,
+        "AbilityLevel": 41,
+        "ProgressionIndex": 17,
+        "Health": 10200
+      },
+      {
+        "Rank": 14,
+        "StarLevel": 13,
+        "AbilityLevel": 41,
+        "ProgressionIndex": 18,
+        "Health": 10664
+      },
+      {
+        "Rank": 14,
+        "StarLevel": 14,
+        "AbilityLevel": 41,
+        "ProgressionIndex": 19,
+        "Health": 11128
       }
     ],
     "loot": [
@@ -43385,6 +43794,21 @@
       ],
       [
         "gold:50880",
+        "shards_orksRuntherd:2",
+        "gems:5"
+      ],
+      [
+        "gold:54180",
+        "shards_orksRuntherd:2",
+        "gems:5"
+      ],
+      [
+        "gold:57530",
+        "shards_orksRuntherd:2",
+        "gems:5"
+      ],
+      [
+        "gold:60940",
         "shards_orksRuntherd:2",
         "gems:5"
       ]
@@ -43820,6 +44244,33 @@
         "AbilityLevel": 41,
         "ProgressionIndex": 15,
         "Health": 2696
+      },
+      {
+        "Damage": 0,
+        "FixedArmor": 529,
+        "Rank": 14,
+        "StarLevel": 12,
+        "AbilityLevel": 41,
+        "ProgressionIndex": 17,
+        "Health": 2824
+      },
+      {
+        "Damage": 0,
+        "FixedArmor": 553,
+        "Rank": 14,
+        "StarLevel": 13,
+        "AbilityLevel": 41,
+        "ProgressionIndex": 18,
+        "Health": 2952
+      },
+      {
+        "Damage": 0,
+        "FixedArmor": 577,
+        "Rank": 14,
+        "StarLevel": 14,
+        "AbilityLevel": 41,
+        "ProgressionIndex": 19,
+        "Health": 3080
       }
     ],
     "loot": [
@@ -44050,6 +44501,21 @@
       ],
       [
         "itemsChaosRareToLegendary",
+        "itemAscensionResources_UncommonToMythic",
+        "machinesOfWarToken_Chaos:2"
+      ],
+      [
+        "itemsChaosEpicToMythic",
+        "itemAscensionResources_UncommonToMythic",
+        "machinesOfWarToken_Chaos:2"
+      ],
+      [
+        "itemsChaosEpicToMythic",
+        "itemAscensionResources_UncommonToMythic",
+        "machinesOfWarToken_Chaos:2"
+      ],
+      [
+        "itemsChaosEpicToMythic",
         "itemAscensionResources_UncommonToMythic",
         "machinesOfWarToken_Chaos:2"
       ],
@@ -45723,6 +46189,33 @@
         "AbilityLevel": 41,
         "ProgressionIndex": 15,
         "Health": 5405
+      },
+      {
+        "Damage": 0,
+        "FixedArmor": 1038,
+        "Rank": 14,
+        "StarLevel": 12,
+        "AbilityLevel": 41,
+        "ProgressionIndex": 17,
+        "Health": 5662
+      },
+      {
+        "Damage": 0,
+        "FixedArmor": 1085,
+        "Rank": 14,
+        "StarLevel": 13,
+        "AbilityLevel": 41,
+        "ProgressionIndex": 18,
+        "Health": 5919
+      },
+      {
+        "Damage": 0,
+        "FixedArmor": 1132,
+        "Rank": 14,
+        "StarLevel": 14,
+        "AbilityLevel": 41,
+        "ProgressionIndex": 19,
+        "Health": 6176
       }
     ],
     "loot": [
@@ -45912,6 +46405,18 @@
       ],
       [
         "gold:22990",
+        "itemsChaosRare"
+      ],
+      [
+        "gold:24480",
+        "itemsChaosRare"
+      ],
+      [
+        "gold:25990",
+        "itemsChaosRare"
+      ],
+      [
+        "gold:27520",
         "itemsChaosRare"
       ]
     ]
@@ -46337,6 +46842,42 @@
         "AbilityLevel": 41,
         "ProgressionIndex": 14,
         "Health": 9068
+      },
+      {
+        "Damage": 0,
+        "FixedArmor": 1114,
+        "Rank": 14,
+        "StarLevel": 11,
+        "AbilityLevel": 41,
+        "ProgressionIndex": 15,
+        "Health": 9521
+      },
+      {
+        "Damage": 0,
+        "FixedArmor": 1167,
+        "Rank": 14,
+        "StarLevel": 12,
+        "AbilityLevel": 41,
+        "ProgressionIndex": 17,
+        "Health": 9974
+      },
+      {
+        "Damage": 0,
+        "FixedArmor": 1220,
+        "Rank": 14,
+        "StarLevel": 13,
+        "AbilityLevel": 41,
+        "ProgressionIndex": 18,
+        "Health": 10427
+      },
+      {
+        "Damage": 0,
+        "FixedArmor": 1273,
+        "Rank": 14,
+        "StarLevel": 14,
+        "AbilityLevel": 41,
+        "ProgressionIndex": 19,
+        "Health": 10880
       }
     ],
     "loot": [
@@ -46522,6 +47063,22 @@
       ],
       [
         "gold:46220",
+        "itemsChaosEpic"
+      ],
+      [
+        "gold:49370",
+        "itemsChaosEpic"
+      ],
+      [
+        "gold:52560",
+        "itemsChaosEpic"
+      ],
+      [
+        "gold:55810",
+        "itemsChaosEpic"
+      ],
+      [
+        "gold:59110",
         "itemsChaosEpic"
       ]
     ]
@@ -46956,6 +47513,33 @@
         "AbilityLevel": 41,
         "ProgressionIndex": 15,
         "Health": 10997
+      },
+      {
+        "Damage": 0,
+        "FixedArmor": 1237,
+        "Rank": 14,
+        "StarLevel": 12,
+        "AbilityLevel": 41,
+        "ProgressionIndex": 17,
+        "Health": 11521
+      },
+      {
+        "Damage": 0,
+        "FixedArmor": 1293,
+        "Rank": 14,
+        "StarLevel": 13,
+        "AbilityLevel": 41,
+        "ProgressionIndex": 18,
+        "Health": 12045
+      },
+      {
+        "Damage": 0,
+        "FixedArmor": 1349,
+        "Rank": 14,
+        "StarLevel": 14,
+        "AbilityLevel": 41,
+        "ProgressionIndex": 19,
+        "Health": 12569
       }
     ],
     "loot": [
@@ -47145,6 +47729,18 @@
       ],
       [
         "gold:59970",
+        "itemsChaosLegendary"
+      ],
+      [
+        "gold:63860",
+        "itemsChaosLegendary"
+      ],
+      [
+        "gold:67810",
+        "itemsChaosLegendary"
+      ],
+      [
+        "gold:71820",
         "itemsChaosLegendary"
       ]
     ]
@@ -48097,6 +48693,27 @@
         "AbilityLevel": 41,
         "ProgressionIndex": 15,
         "Health": 9736
+      },
+      {
+        "Rank": 14,
+        "StarLevel": 12,
+        "AbilityLevel": 41,
+        "ProgressionIndex": 17,
+        "Health": 10200
+      },
+      {
+        "Rank": 14,
+        "StarLevel": 13,
+        "AbilityLevel": 41,
+        "ProgressionIndex": 18,
+        "Health": 10664
+      },
+      {
+        "Rank": 14,
+        "StarLevel": 14,
+        "AbilityLevel": 41,
+        "ProgressionIndex": 19,
+        "Health": 11128
       }
     ],
     "loot": [
@@ -48332,6 +48949,21 @@
       ],
       [
         "gold:50880",
+        "shards_orksRuntherd:2",
+        "gems:5"
+      ],
+      [
+        "gold:54180",
+        "shards_orksRuntherd:2",
+        "gems:5"
+      ],
+      [
+        "gold:57530",
+        "shards_orksRuntherd:2",
+        "gems:5"
+      ],
+      [
+        "gold:60940",
         "shards_orksRuntherd:2",
         "gems:5"
       ]
@@ -48767,6 +49399,33 @@
         "AbilityLevel": 41,
         "ProgressionIndex": 15,
         "Health": 2696
+      },
+      {
+        "Damage": 0,
+        "FixedArmor": 529,
+        "Rank": 14,
+        "StarLevel": 12,
+        "AbilityLevel": 41,
+        "ProgressionIndex": 17,
+        "Health": 2824
+      },
+      {
+        "Damage": 0,
+        "FixedArmor": 553,
+        "Rank": 14,
+        "StarLevel": 13,
+        "AbilityLevel": 41,
+        "ProgressionIndex": 18,
+        "Health": 2952
+      },
+      {
+        "Damage": 0,
+        "FixedArmor": 577,
+        "Rank": 14,
+        "StarLevel": 14,
+        "AbilityLevel": 41,
+        "ProgressionIndex": 19,
+        "Health": 3080
       }
     ],
     "loot": [
@@ -48997,6 +49656,21 @@
       ],
       [
         "itemsImperialRareToLegendary",
+        "itemAscensionResources_UncommonToMythic",
+        "machinesOfWarToken_Imperial:2"
+      ],
+      [
+        "itemsImperialEpicToMythic",
+        "itemAscensionResources_UncommonToMythic",
+        "machinesOfWarToken_Imperial:2"
+      ],
+      [
+        "itemsImperialEpicToMythic",
+        "itemAscensionResources_UncommonToMythic",
+        "machinesOfWarToken_Imperial:2"
+      ],
+      [
+        "itemsImperialEpicToMythic",
         "itemAscensionResources_UncommonToMythic",
         "machinesOfWarToken_Imperial:2"
       ],
@@ -50670,6 +51344,33 @@
         "AbilityLevel": 41,
         "ProgressionIndex": 15,
         "Health": 5405
+      },
+      {
+        "Damage": 0,
+        "FixedArmor": 1038,
+        "Rank": 14,
+        "StarLevel": 12,
+        "AbilityLevel": 41,
+        "ProgressionIndex": 17,
+        "Health": 5662
+      },
+      {
+        "Damage": 0,
+        "FixedArmor": 1085,
+        "Rank": 14,
+        "StarLevel": 13,
+        "AbilityLevel": 41,
+        "ProgressionIndex": 18,
+        "Health": 5919
+      },
+      {
+        "Damage": 0,
+        "FixedArmor": 1132,
+        "Rank": 14,
+        "StarLevel": 14,
+        "AbilityLevel": 41,
+        "ProgressionIndex": 19,
+        "Health": 6176
       }
     ],
     "loot": [
@@ -50859,6 +51560,18 @@
       ],
       [
         "gold:22990",
+        "itemsImperialRare"
+      ],
+      [
+        "gold:24480",
+        "itemsImperialRare"
+      ],
+      [
+        "gold:25990",
+        "itemsImperialRare"
+      ],
+      [
+        "gold:27520",
         "itemsImperialRare"
       ]
     ]
@@ -51284,6 +51997,42 @@
         "AbilityLevel": 41,
         "ProgressionIndex": 14,
         "Health": 9068
+      },
+      {
+        "Damage": 0,
+        "FixedArmor": 1114,
+        "Rank": 14,
+        "StarLevel": 11,
+        "AbilityLevel": 41,
+        "ProgressionIndex": 15,
+        "Health": 9521
+      },
+      {
+        "Damage": 0,
+        "FixedArmor": 1167,
+        "Rank": 14,
+        "StarLevel": 12,
+        "AbilityLevel": 41,
+        "ProgressionIndex": 17,
+        "Health": 9974
+      },
+      {
+        "Damage": 0,
+        "FixedArmor": 1220,
+        "Rank": 14,
+        "StarLevel": 13,
+        "AbilityLevel": 41,
+        "ProgressionIndex": 18,
+        "Health": 10427
+      },
+      {
+        "Damage": 0,
+        "FixedArmor": 1273,
+        "Rank": 14,
+        "StarLevel": 14,
+        "AbilityLevel": 41,
+        "ProgressionIndex": 19,
+        "Health": 10880
       }
     ],
     "loot": [
@@ -51469,6 +52218,22 @@
       ],
       [
         "gold:46220",
+        "itemsImperialEpic"
+      ],
+      [
+        "gold:49370",
+        "itemsImperialEpic"
+      ],
+      [
+        "gold:52560",
+        "itemsImperialEpic"
+      ],
+      [
+        "gold:55810",
+        "itemsImperialEpic"
+      ],
+      [
+        "gold:59110",
         "itemsImperialEpic"
       ]
     ]
@@ -51903,6 +52668,33 @@
         "AbilityLevel": 41,
         "ProgressionIndex": 15,
         "Health": 10997
+      },
+      {
+        "Damage": 0,
+        "FixedArmor": 1237,
+        "Rank": 14,
+        "StarLevel": 12,
+        "AbilityLevel": 41,
+        "ProgressionIndex": 17,
+        "Health": 11521
+      },
+      {
+        "Damage": 0,
+        "FixedArmor": 1293,
+        "Rank": 14,
+        "StarLevel": 13,
+        "AbilityLevel": 41,
+        "ProgressionIndex": 18,
+        "Health": 12045
+      },
+      {
+        "Damage": 0,
+        "FixedArmor": 1349,
+        "Rank": 14,
+        "StarLevel": 14,
+        "AbilityLevel": 41,
+        "ProgressionIndex": 19,
+        "Health": 12569
       }
     ],
     "loot": [
@@ -52092,6 +52884,18 @@
       ],
       [
         "gold:59970",
+        "itemsImperialLegendary"
+      ],
+      [
+        "gold:63860",
+        "itemsImperialLegendary"
+      ],
+      [
+        "gold:67810",
+        "itemsImperialLegendary"
+      ],
+      [
+        "gold:71820",
         "itemsImperialLegendary"
       ]
     ]
@@ -53044,6 +53848,27 @@
         "AbilityLevel": 41,
         "ProgressionIndex": 15,
         "Health": 9736
+      },
+      {
+        "Rank": 14,
+        "StarLevel": 12,
+        "AbilityLevel": 41,
+        "ProgressionIndex": 17,
+        "Health": 10200
+      },
+      {
+        "Rank": 14,
+        "StarLevel": 13,
+        "AbilityLevel": 41,
+        "ProgressionIndex": 18,
+        "Health": 10664
+      },
+      {
+        "Rank": 14,
+        "StarLevel": 14,
+        "AbilityLevel": 41,
+        "ProgressionIndex": 19,
+        "Health": 11128
       }
     ],
     "loot": [
@@ -53279,6 +54104,21 @@
       ],
       [
         "gold:50880",
+        "shards_orksRuntherd:2",
+        "gems:5"
+      ],
+      [
+        "gold:54180",
+        "shards_orksRuntherd:2",
+        "gems:5"
+      ],
+      [
+        "gold:57530",
+        "shards_orksRuntherd:2",
+        "gems:5"
+      ],
+      [
+        "gold:60940",
         "shards_orksRuntherd:2",
         "gems:5"
       ]
@@ -53714,6 +54554,33 @@
         "AbilityLevel": 41,
         "ProgressionIndex": 15,
         "Health": 2439
+      },
+      {
+        "Damage": 0,
+        "FixedArmor": 1565,
+        "Rank": 14,
+        "StarLevel": 12,
+        "AbilityLevel": 41,
+        "ProgressionIndex": 17,
+        "Health": 2555
+      },
+      {
+        "Damage": 0,
+        "FixedArmor": 1636,
+        "Rank": 14,
+        "StarLevel": 13,
+        "AbilityLevel": 41,
+        "ProgressionIndex": 18,
+        "Health": 2671
+      },
+      {
+        "Damage": 0,
+        "FixedArmor": 1707,
+        "Rank": 14,
+        "StarLevel": 14,
+        "AbilityLevel": 41,
+        "ProgressionIndex": 19,
+        "Health": 2787
       }
     ],
     "loot": [
@@ -53903,6 +54770,18 @@
       ],
       [
         "gold:2990",
+        "gems:1-2"
+      ],
+      [
+        "gold:3130",
+        "gems:1-2"
+      ],
+      [
+        "gold:3270",
+        "gems:1-2"
+      ],
+      [
+        "gold:3410",
         "gems:1-2"
       ]
     ]
@@ -54197,6 +55076,24 @@
         "StarLevel": 11,
         "AbilityLevel": 41,
         "ProgressionIndex": 15
+      },
+      {
+        "Rank": 14,
+        "StarLevel": 12,
+        "AbilityLevel": 41,
+        "ProgressionIndex": 17
+      },
+      {
+        "Rank": 14,
+        "StarLevel": 13,
+        "AbilityLevel": 41,
+        "ProgressionIndex": 18
+      },
+      {
+        "Rank": 14,
+        "StarLevel": 14,
+        "AbilityLevel": 41,
+        "ProgressionIndex": 19
       }
     ],
     "loot": [
@@ -54331,6 +55228,15 @@
       ],
       [
         "gold:566"
+      ],
+      [
+        "gold:600"
+      ],
+      [
+        "gold:600"
+      ],
+      [
+        "gold:600"
       ],
       [
         "gold:600"
@@ -60375,7 +61281,8 @@
     "weapons": [],
     "traits": [
       "Immune",
-      "PermaDeath"
+      "PermaDeath",
+      "NonAttacking"
     ],
     "activeAbilities": [],
     "passiveAbilities": [
@@ -63301,44 +64208,42 @@
       }
     ]
   },
-  "votanChampion_LHE": {
-    "name": "Kimm",
-    "visualId": "votanChampion",
-    "FactionId": "LeaguesOfVotann",
-    "GrandAllianceId": "Xenos",
-    "powerMultiplier": 94,
-    "Movement": 2,
+  "astarLibrarian_LHE": {
+    "name": "Reszan",
+    "visualId": "astarLibrarian",
+    "FactionId": "AdeptusAstartes",
+    "GrandAllianceId": "Imperial",
+    "powerMultiplier": 73,
+    "Movement": 4,
     "weapons": [
       {
-        "hits": 2,
-        "DamageProfile": "Eviscerate"
+        "hits": 3,
+        "DamageProfile": "Psychic"
       },
       {
         "hits": 2,
-        "DamageProfile": "Bolter",
+        "DamageProfile": "Psychic",
         "Range": 2
       }
     ],
     "traits": [
       "Hero",
-      "PrioritisedEfficiency",
-      "RapidAssault",
-      "Unstoppable"
+      "Psyker",
+      "Infiltrate",
+      "Camouflage"
     ],
     "activeAbilities": [
-      "MassDriverAccelerator"
+      "EnvelopingDarkness"
     ],
     "passiveAbilities": [
-      "ModifiedExoarmour"
+      "Shrouding"
     ],
     "stats": [
       {
-        "Damage": 91,
-        "FixedArmor": 79,
+        "Damage": 29,
+        "FixedArmor": 50,
         "CritChance": 20,
-        "CritDamage": 91,
-        "BlockChance": 20,
-        "BlockDamage": 56,
+        "CritDamage": 29,
         "BaseRarity": "Common",
         "Rank": 3,
         "StarLevel": 2,
@@ -63347,112 +64252,106 @@
         "Health": 282
       },
       {
-        "Damage": 207,
-        "FixedArmor": 181,
+        "Damage": 66,
+        "FixedArmor": 116,
         "CritChance": 20,
-        "CritDamage": 207,
-        "BlockChance": 20,
-        "BlockDamage": 129,
+        "CritDamage": 66,
         "BaseRarity": "Uncommon",
         "Rank": 6,
         "StarLevel": 4,
         "AbilityLevel": 17,
         "ProgressionIndex": 5,
-        "Health": 647
+        "Health": 656
       },
       {
-        "Damage": 465,
-        "FixedArmor": 407,
+        "Damage": 146,
+        "FixedArmor": 261,
         "CritChance": 20,
-        "CritDamage": 465,
-        "BlockChance": 20,
-        "BlockDamage": 290,
+        "CritDamage": 146,
         "BaseRarity": "Rare",
         "Rank": 9,
         "StarLevel": 6,
         "AbilityLevel": 26,
         "ProgressionIndex": 8,
-        "Health": 1452
+        "Health": 1434
       },
       {
-        "Damage": 1026,
-        "FixedArmor": 896,
+        "Damage": 320,
+        "FixedArmor": 577,
         "CritChance": 20,
-        "CritDamage": 1026,
-        "BlockChance": 20,
-        "BlockDamage": 641,
+        "CritDamage": 320,
         "BaseRarity": "Epic",
         "Rank": 12,
         "StarLevel": 8,
         "AbilityLevel": 35,
         "ProgressionIndex": 11,
-        "Health": 3203
+        "Health": 3195
       },
       {
-        "Damage": 3679,
-        "FixedArmor": 3221,
+        "Damage": 1149,
+        "FixedArmor": 2069,
         "CritChance": 20,
-        "CritDamage": 3679,
-        "BlockChance": 20,
-        "BlockDamage": 2300,
+        "CritDamage": 1149,
         "BaseRarity": "Legendary",
         "Rank": 17,
         "StarLevel": 11,
         "AbilityLevel": 50,
         "ProgressionIndex": 15,
-        "Health": 11499
+        "Health": 11357
       },
       {
-        "Damage": 5587,
-        "FixedArmor": 4890,
+        "Damage": 1745,
+        "FixedArmor": 3142,
         "CritChance": 20,
-        "CritDamage": 5587,
-        "BlockChance": 20,
-        "BlockDamage": 3492,
+        "CritDamage": 1745,
         "BaseRarity": "Mythic",
         "Rank": 20,
         "StarLevel": 14,
         "AbilityLevel": 65,
         "ProgressionIndex": 19,
-        "Health": 17461
+        "Health": 17242
       }
     ]
   },
-  "astarEradicator_LHE": {
-    "name": "Nubari",
-    "visualId": "astarEradicator",
-    "FactionId": "AdeptusAstartes",
-    "GrandAllianceId": "Imperial",
-    "powerMultiplier": 87,
-    "Movement": 2,
+  "necroOverlord_LHE": {
+    "name": "Anuphet",
+    "visualId": "necroOverlord",
+    "FactionId": "Necrons",
+    "GrandAllianceId": "Xenos",
+    "powerMultiplier": 70,
+    "Movement": 3,
     "weapons": [
       {
-        "hits": 2,
-        "DamageProfile": "Melta"
+        "hits": 4,
+        "DamageProfile": "Energy"
       },
       {
-        "hits": 2,
-        "DamageProfile": "Melta",
+        "hits": 3,
+        "DamageProfile": "Energy",
         "Range": 2
       }
     ],
     "traits": [
       "Hero",
-      "MkXGravis",
-      "HeavyWeapon"
+      "LivingMetal",
+      "Mechanical",
+      "Resilient"
     ],
     "activeAbilities": [
-      "TotalObliteration"
+      "ResurrectionOrb"
     ],
     "passiveAbilities": [
-      "CrucibleOfBattle"
+      "MyWillBeDoneOverlord"
+    ],
+    "relicAbilities": [
+      "PhasalSubjugator"
     ],
     "stats": [
       {
-        "Damage": 68,
-        "FixedArmor": 50,
+        "Damage": 71,
+        "FixedArmor": 59,
         "CritChance": 20,
-        "CritDamage": 68,
+        "CritDamage": 71,
         "BaseRarity": "Common",
         "Rank": 3,
         "StarLevel": 2,
@@ -63461,10 +64360,10 @@
         "Health": 311
       },
       {
-        "Damage": 155,
-        "FixedArmor": 116,
+        "Damage": 161,
+        "FixedArmor": 136,
         "CritChance": 20,
-        "CritDamage": 155,
+        "CritDamage": 161,
         "BaseRarity": "Uncommon",
         "Rank": 6,
         "StarLevel": 4,
@@ -63473,10 +64372,10 @@
         "Health": 721
       },
       {
-        "Damage": 348,
-        "FixedArmor": 261,
+        "Damage": 363,
+        "FixedArmor": 305,
         "CritChance": 20,
-        "CritDamage": 348,
+        "CritDamage": 363,
         "BaseRarity": "Rare",
         "Rank": 9,
         "StarLevel": 6,
@@ -63485,10 +64384,10 @@
         "Health": 1578
       },
       {
-        "Damage": 769,
-        "FixedArmor": 577,
+        "Damage": 801,
+        "FixedArmor": 674,
         "CritChance": 20,
-        "CritDamage": 769,
+        "CritDamage": 801,
         "BaseRarity": "Epic",
         "Rank": 12,
         "StarLevel": 8,
@@ -63497,10 +64396,10 @@
         "Health": 3515
       },
       {
-        "Damage": 2759,
-        "FixedArmor": 2069,
+        "Damage": 2875,
+        "FixedArmor": 2414,
         "CritChance": 20,
-        "CritDamage": 2759,
+        "CritDamage": 2875,
         "BaseRarity": "Legendary",
         "Rank": 17,
         "StarLevel": 11,
@@ -63509,14 +64408,15 @@
         "Health": 12506
       },
       {
-        "Damage": 4190,
-        "FixedArmor": 3142,
+        "Damage": 4366,
+        "FixedArmor": 3666,
         "CritChance": 20,
-        "CritDamage": 4190,
+        "CritDamage": 4366,
         "BaseRarity": "Mythic",
         "Rank": 20,
         "StarLevel": 14,
         "AbilityLevel": 65,
+        "RelicAbilityLevel": 10,
         "ProgressionIndex": 19,
         "Health": 18987
       }
@@ -78356,14 +79256,25 @@
     ],
     "stats": [
       {
-        "Damage": 71,
-        "FixedArmor": 40,
-        "BaseRarity": "Common",
-        "Rank": 3,
-        "StarLevel": 2,
-        "AbilityLevel": 8,
-        "ProgressionIndex": 2,
-        "Health": 188
+        "Damage": 162,
+        "FixedArmor": 92,
+        "BaseRarity": "Uncommon",
+        "Rank": 6,
+        "StarLevel": 4,
+        "AbilityLevel": 17,
+        "ProgressionIndex": 5,
+        "Health": 431
+      },
+      {
+        "Damage": 3942,
+        "FixedArmor": 2234,
+        "BaseRarity": "Mythic",
+        "Rank": 18,
+        "StarLevel": 13,
+        "AbilityLevel": 55,
+        "RelicAbilityLevel": 3,
+        "ProgressionIndex": 18,
+        "Health": 10512
       }
     ]
   },
@@ -78573,14 +79484,14 @@
     ],
     "stats": [
       {
-        "Damage": 423,
-        "FixedArmor": 193,
-        "BaseRarity": "Rare",
-        "Rank": 9,
-        "StarLevel": 6,
-        "AbilityLevel": 26,
-        "ProgressionIndex": 8,
-        "Health": 1028
+        "Damage": 82,
+        "FixedArmor": 38,
+        "BaseRarity": "Common",
+        "Rank": 3,
+        "StarLevel": 2,
+        "AbilityLevel": 8,
+        "ProgressionIndex": 2,
+        "Health": 200
       }
     ]
   },
@@ -78736,14 +79647,14 @@
     ],
     "stats": [
       {
-        "Damage": 630,
-        "FixedArmor": 479,
-        "BaseRarity": "Epic",
-        "Rank": 12,
-        "StarLevel": 7,
-        "AbilityLevel": 35,
-        "ProgressionIndex": 10,
-        "Health": 2396
+        "Damage": 302,
+        "FixedArmor": 230,
+        "BaseRarity": "Rare",
+        "Rank": 9,
+        "StarLevel": 6,
+        "AbilityLevel": 26,
+        "ProgressionIndex": 8,
+        "Health": 1149
       }
     ]
   },
@@ -78878,14 +79789,34 @@
     ],
     "stats": [
       {
-        "Damage": 3057,
-        "FixedArmor": 1100,
+        "Damage": 2325,
+        "FixedArmor": 837,
         "BaseRarity": "Legendary",
-        "Rank": 15,
+        "Rank": 14,
+        "StarLevel": 10,
+        "AbilityLevel": 41,
+        "ProgressionIndex": 14,
+        "Health": 4185
+      },
+      {
+        "Damage": 4791,
+        "FixedArmor": 1725,
+        "BaseRarity": "Legendary",
+        "Rank": 17,
         "StarLevel": 11,
-        "AbilityLevel": 44,
+        "AbilityLevel": 50,
         "ProgressionIndex": 15,
-        "Health": 5502
+        "Health": 8625
+      },
+      {
+        "Damage": 6570,
+        "FixedArmor": 2365,
+        "BaseRarity": "Mythic",
+        "Rank": 18,
+        "StarLevel": 13,
+        "AbilityLevel": 55,
+        "ProgressionIndex": 18,
+        "Health": 11826
       }
     ]
   },
@@ -79043,14 +79974,14 @@
     ],
     "stats": [
       {
-        "Damage": 135,
-        "FixedArmor": 92,
-        "BaseRarity": "Uncommon",
-        "Rank": 6,
-        "StarLevel": 4,
-        "AbilityLevel": 17,
-        "ProgressionIndex": 5,
-        "Health": 512
+        "Damage": 533,
+        "FixedArmor": 363,
+        "BaseRarity": "Epic",
+        "Rank": 11,
+        "StarLevel": 8,
+        "AbilityLevel": 32,
+        "ProgressionIndex": 11,
+        "Health": 2026
       }
     ]
   },
@@ -89387,6 +90318,17 @@
         "AbilityLevel": 44,
         "ProgressionIndex": 14,
         "Health": 4949
+      },
+      {
+        "Damage": 1708,
+        "FixedArmor": 2102,
+        "BaseRarity": "Mythic",
+        "Rank": 18,
+        "StarLevel": 13,
+        "AbilityLevel": 55,
+        "RelicAbilityLevel": 3,
+        "ProgressionIndex": 18,
+        "Health": 11169
       }
     ]
   },
@@ -90123,6 +91065,16 @@
         "AbilityLevel": 50,
         "ProgressionIndex": 15,
         "Health": 6229
+      },
+      {
+        "Damage": 1068,
+        "FixedArmor": 427,
+        "BaseRarity": "Epic",
+        "Rank": 12,
+        "StarLevel": 8,
+        "AbilityLevel": 35,
+        "ProgressionIndex": 11,
+        "Health": 1736
       }
     ]
   },
@@ -91234,6 +92186,16 @@
         "RelicAbilityLevel": 3,
         "ProgressionIndex": 18,
         "Health": 13140
+      },
+      {
+        "Damage": 242,
+        "FixedArmor": 242,
+        "BaseRarity": "Rare",
+        "Rank": 9,
+        "StarLevel": 6,
+        "AbilityLevel": 26,
+        "ProgressionIndex": 8,
+        "Health": 1209
       }
     ]
   },
@@ -94839,6 +95801,9 @@
     "passiveAbilities": [
       "SpiritualLeader"
     ],
+    "relicAbilities": [
+      "TheUnwillingOrb"
+    ],
     "stats": [
       {
         "Damage": 21,
@@ -95734,6 +96699,9 @@
     "passiveAbilities": [
       "SpiritualLeader"
     ],
+    "relicAbilities": [
+      "TheUnwillingOrb"
+    ],
     "stats": [
       {
         "Damage": 21,
@@ -95774,6 +96742,9 @@
     ],
     "passiveAbilities": [
       "SpiritualLeader"
+    ],
+    "relicAbilities": [
+      "TheUnwillingOrb"
     ],
     "stats": [
       {
@@ -95817,6 +96788,9 @@
     "passiveAbilities": [
       "SpiritualLeader"
     ],
+    "relicAbilities": [
+      "TheUnwillingOrb"
+    ],
     "stats": [
       {
         "Damage": 2575,
@@ -95825,6 +96799,7 @@
         "Rank": 19,
         "StarLevel": 14,
         "AbilityLevel": 60,
+        "RelicAbilityLevel": 7,
         "ProgressionIndex": 19,
         "Health": 9442
       }
@@ -97110,407 +98085,497 @@
       {
         "Damage": 20,
         "FixedArmor": 25,
+        "BlockChance": 15,
+        "BlockDamage": 5,
         "Rank": 0,
         "StarLevel": 0,
         "AbilityLevel": 1,
         "ProgressionIndex": 0,
-        "Health": 95
+        "Health": 90
       },
       {
         "Damage": 25,
         "FixedArmor": 31,
+        "BlockChance": 15,
+        "BlockDamage": 6,
         "Rank": 1,
         "StarLevel": 0,
         "AbilityLevel": 3,
         "ProgressionIndex": 0,
-        "Health": 119
+        "Health": 113
       },
       {
         "Damage": 28,
         "FixedArmor": 34,
+        "BlockChance": 15,
+        "BlockDamage": 7,
         "Rank": 1,
         "StarLevel": 1,
         "AbilityLevel": 3,
         "ProgressionIndex": 1,
-        "Health": 131
+        "Health": 124
       },
       {
         "Damage": 35,
         "FixedArmor": 43,
+        "BlockChance": 15,
+        "BlockDamage": 9,
         "Rank": 2,
         "StarLevel": 1,
         "AbilityLevel": 5,
         "ProgressionIndex": 1,
-        "Health": 164
+        "Health": 155
       },
       {
         "Damage": 44,
         "FixedArmor": 54,
+        "BlockChance": 15,
+        "BlockDamage": 11,
         "Rank": 3,
         "StarLevel": 1,
         "AbilityLevel": 8,
         "ProgressionIndex": 1,
-        "Health": 205
+        "Health": 194
       },
       {
         "Damage": 48,
         "FixedArmor": 59,
+        "BlockChance": 15,
+        "BlockDamage": 12,
         "Rank": 3,
         "StarLevel": 2,
         "AbilityLevel": 8,
         "ProgressionIndex": 2,
-        "Health": 224
+        "Health": 212
       },
       {
         "Damage": 60,
         "FixedArmor": 74,
+        "BlockChance": 15,
+        "BlockDamage": 15,
         "Rank": 4,
         "StarLevel": 2,
         "AbilityLevel": 11,
         "ProgressionIndex": 3,
-        "Health": 280
+        "Health": 265
       },
       {
         "Damage": 75,
         "FixedArmor": 93,
+        "BlockChance": 15,
+        "BlockDamage": 19,
         "Rank": 5,
         "StarLevel": 2,
         "AbilityLevel": 14,
         "ProgressionIndex": 3,
-        "Health": 351
+        "Health": 332
       },
       {
         "Damage": 81,
         "FixedArmor": 101,
+        "BlockChance": 15,
+        "BlockDamage": 21,
         "Rank": 5,
         "StarLevel": 3,
         "AbilityLevel": 14,
         "ProgressionIndex": 4,
-        "Health": 380
+        "Health": 360
       },
       {
         "Damage": 101,
         "FixedArmor": 126,
+        "BlockChance": 15,
+        "BlockDamage": 26,
         "Rank": 6,
         "StarLevel": 3,
         "AbilityLevel": 17,
         "ProgressionIndex": 4,
-        "Health": 476
+        "Health": 451
       },
       {
         "Damage": 124,
         "FixedArmor": 155,
+        "BlockChance": 15,
+        "BlockDamage": 32,
         "Rank": 6,
         "StarLevel": 6,
         "AbilityLevel": 17,
         "ProgressionIndex": 8,
-        "Health": 586
+        "Health": 555
       },
       {
         "Damage": 155,
         "FixedArmor": 194,
+        "BlockChance": 15,
+        "BlockDamage": 40,
         "Rank": 7,
         "StarLevel": 6,
         "AbilityLevel": 20,
         "ProgressionIndex": 8,
-        "Health": 734
+        "Health": 695
       },
       {
         "Damage": 182,
         "FixedArmor": 228,
+        "BlockChance": 15,
+        "BlockDamage": 47,
         "Rank": 8,
         "StarLevel": 5,
         "AbilityLevel": 23,
         "ProgressionIndex": 7,
-        "Health": 862
+        "Health": 816
       },
       {
         "Damage": 206,
         "FixedArmor": 258,
+        "BlockChance": 15,
+        "BlockDamage": 53,
         "Rank": 8,
         "StarLevel": 7,
         "AbilityLevel": 23,
         "ProgressionIndex": 10,
-        "Health": 977
+        "Health": 925
       },
       {
         "Damage": 230,
         "FixedArmor": 288,
+        "BlockChance": 15,
+        "BlockDamage": 59,
         "Rank": 8,
         "StarLevel": 9,
         "AbilityLevel": 23,
         "ProgressionIndex": 13,
-        "Health": 1092
+        "Health": 1034
       },
       {
         "Damage": 258,
         "FixedArmor": 323,
+        "BlockChance": 15,
+        "BlockDamage": 66,
         "Rank": 9,
         "StarLevel": 7,
         "AbilityLevel": 26,
         "ProgressionIndex": 10,
-        "Health": 1223
+        "Health": 1158
       },
       {
         "Damage": 288,
         "FixedArmor": 361,
+        "BlockChance": 15,
+        "BlockDamage": 74,
         "Rank": 9,
         "StarLevel": 9,
         "AbilityLevel": 26,
         "ProgressionIndex": 13,
-        "Health": 1367
+        "Health": 1294
       },
       {
         "Damage": 342,
         "FixedArmor": 428,
+        "BlockChance": 15,
+        "BlockDamage": 88,
         "Rank": 10,
         "StarLevel": 8,
         "AbilityLevel": 29,
         "ProgressionIndex": 11,
-        "Health": 1621
+        "Health": 1535
       },
       {
         "Damage": 361,
         "FixedArmor": 452,
+        "BlockChance": 15,
+        "BlockDamage": 93,
         "Rank": 10,
         "StarLevel": 9,
         "AbilityLevel": 29,
         "ProgressionIndex": 13,
-        "Health": 1711
+        "Health": 1620
       },
       {
         "Damage": 428,
         "FixedArmor": 536,
+        "BlockChance": 15,
+        "BlockDamage": 110,
         "Rank": 11,
         "StarLevel": 8,
         "AbilityLevel": 32,
         "ProgressionIndex": 11,
-        "Health": 2029
+        "Health": 1921
       },
       {
         "Damage": 476,
         "FixedArmor": 596,
+        "BlockChance": 15,
+        "BlockDamage": 122,
         "Rank": 11,
         "StarLevel": 10,
         "AbilityLevel": 32,
         "ProgressionIndex": 14,
-        "Health": 2254
+        "Health": 2134
       },
       {
         "Damage": 596,
         "FixedArmor": 746,
+        "BlockChance": 15,
+        "BlockDamage": 153,
         "Rank": 12,
         "StarLevel": 10,
         "AbilityLevel": 35,
         "ProgressionIndex": 14,
-        "Health": 2822
+        "Health": 2672
       },
       {
         "Damage": 626,
         "FixedArmor": 783,
+        "BlockChance": 15,
+        "BlockDamage": 161,
         "Rank": 12,
         "StarLevel": 11,
         "AbilityLevel": 35,
         "ProgressionIndex": 15,
-        "Health": 2963
+        "Health": 2806
       },
       {
         "Damage": 746,
         "FixedArmor": 934,
+        "BlockChance": 15,
+        "BlockDamage": 192,
         "Rank": 13,
         "StarLevel": 10,
         "AbilityLevel": 38,
         "ProgressionIndex": 14,
-        "Health": 3533
+        "Health": 3346
       },
       {
         "Damage": 783,
         "FixedArmor": 981,
+        "BlockChance": 15,
+        "BlockDamage": 202,
         "Rank": 13,
         "StarLevel": 11,
         "AbilityLevel": 38,
         "ProgressionIndex": 15,
-        "Health": 3710
+        "Health": 3513
       },
       {
         "Damage": 934,
         "FixedArmor": 1170,
+        "BlockChance": 15,
+        "BlockDamage": 241,
         "Rank": 14,
         "StarLevel": 10,
         "AbilityLevel": 41,
         "ProgressionIndex": 14,
-        "Health": 4424
+        "Health": 4189
       },
       {
         "Damage": 981,
         "FixedArmor": 1229,
+        "BlockChance": 15,
+        "BlockDamage": 253,
         "Rank": 14,
         "StarLevel": 11,
         "AbilityLevel": 41,
         "ProgressionIndex": 15,
-        "Health": 4645
+        "Health": 4398
       },
       {
         "Damage": 1170,
         "FixedArmor": 1465,
+        "BlockChance": 15,
+        "BlockDamage": 302,
         "Rank": 15,
         "StarLevel": 10,
         "AbilityLevel": 44,
         "ProgressionIndex": 14,
-        "Health": 5539
+        "Health": 5244
       },
       {
         "Damage": 1229,
         "FixedArmor": 1538,
+        "BlockChance": 15,
+        "BlockDamage": 317,
         "Rank": 15,
         "StarLevel": 11,
         "AbilityLevel": 44,
         "ProgressionIndex": 15,
-        "Health": 5816
+        "Health": 5506
       },
       {
         "Damage": 1465,
         "FixedArmor": 1834,
+        "BlockChance": 15,
+        "BlockDamage": 378,
         "Rank": 16,
         "StarLevel": 10,
         "AbilityLevel": 47,
         "ProgressionIndex": 14,
-        "Health": 6935
+        "Health": 6565
       },
       {
         "Damage": 1538,
         "FixedArmor": 1926,
+        "BlockChance": 15,
+        "BlockDamage": 397,
         "Rank": 16,
         "StarLevel": 11,
         "AbilityLevel": 47,
         "ProgressionIndex": 15,
-        "Health": 7282
+        "Health": 6893
       },
       {
         "Damage": 1834,
         "FixedArmor": 2297,
+        "BlockChance": 15,
+        "BlockDamage": 473,
         "Rank": 17,
         "StarLevel": 10,
         "AbilityLevel": 50,
         "ProgressionIndex": 14,
-        "Health": 8683
+        "Health": 8219
       },
       {
         "Damage": 1926,
         "FixedArmor": 2412,
+        "BlockChance": 15,
+        "BlockDamage": 497,
         "Rank": 17,
         "StarLevel": 11,
         "AbilityLevel": 50,
         "ProgressionIndex": 15,
-        "Health": 9117
+        "Health": 8630
       },
       {
         "Damage": 2411,
         "FixedArmor": 3020,
+        "BlockChance": 15,
+        "BlockDamage": 622,
         "Rank": 18,
         "StarLevel": 11,
         "AbilityLevel": 52,
         "ProgressionIndex": 16,
-        "Health": 11414
+        "Health": 10805
       },
       {
         "Damage": 2526,
         "FixedArmor": 3164,
+        "BlockChance": 15,
+        "BlockDamage": 652,
         "Rank": 18,
         "StarLevel": 12,
         "AbilityLevel": 53,
         "ProgressionIndex": 17,
-        "Health": 11958
+        "Health": 11320
       },
       {
         "Damage": 2641,
         "FixedArmor": 3308,
+        "BlockChance": 15,
+        "BlockDamage": 682,
         "Rank": 18,
         "StarLevel": 13,
         "AbilityLevel": 54,
         "ProgressionIndex": 18,
-        "Health": 12502
+        "Health": 11835
       },
       {
         "Damage": 2756,
         "FixedArmor": 3452,
+        "BlockChance": 15,
+        "BlockDamage": 712,
         "Rank": 18,
         "StarLevel": 14,
         "AbilityLevel": 55,
         "ProgressionIndex": 19,
-        "Health": 13046
+        "Health": 12350
       },
       {
         "Damage": 3019,
         "FixedArmor": 3782,
+        "BlockChance": 15,
+        "BlockDamage": 780,
         "Rank": 19,
         "StarLevel": 11,
         "AbilityLevel": 57,
         "ProgressionIndex": 16,
-        "Health": 14292
+        "Health": 13529
       },
       {
         "Damage": 3163,
         "FixedArmor": 3962,
+        "BlockChance": 15,
+        "BlockDamage": 817,
         "Rank": 19,
         "StarLevel": 12,
         "AbilityLevel": 58,
         "ProgressionIndex": 17,
-        "Health": 14973
+        "Health": 14173
       },
       {
         "Damage": 3307,
         "FixedArmor": 4142,
+        "BlockChance": 15,
+        "BlockDamage": 854,
         "Rank": 19,
         "StarLevel": 13,
         "AbilityLevel": 59,
         "ProgressionIndex": 18,
-        "Health": 15654
+        "Health": 14817
       },
       {
         "Damage": 3451,
         "FixedArmor": 4322,
+        "BlockChance": 15,
+        "BlockDamage": 891,
         "Rank": 19,
         "StarLevel": 14,
         "AbilityLevel": 60,
         "ProgressionIndex": 19,
-        "Health": 16335
+        "Health": 15461
       },
       {
         "Damage": 3781,
         "FixedArmor": 4735,
+        "BlockChance": 15,
+        "BlockDamage": 976,
         "Rank": 20,
         "StarLevel": 11,
         "AbilityLevel": 62,
         "ProgressionIndex": 16,
-        "Health": 17895
+        "Health": 16938
       },
       {
         "Damage": 3961,
         "FixedArmor": 4960,
+        "BlockChance": 15,
+        "BlockDamage": 1022,
         "Rank": 20,
         "StarLevel": 12,
         "AbilityLevel": 63,
         "ProgressionIndex": 17,
-        "Health": 18747
+        "Health": 17745
       },
       {
         "Damage": 4141,
         "FixedArmor": 5185,
+        "BlockChance": 15,
+        "BlockDamage": 1068,
         "Rank": 20,
         "StarLevel": 13,
         "AbilityLevel": 64,
         "ProgressionIndex": 18,
-        "Health": 19599
+        "Health": 18552
       },
       {
         "Damage": 4321,
         "FixedArmor": 5410,
+        "BlockChance": 15,
+        "BlockDamage": 1114,
         "Rank": 20,
         "StarLevel": 14,
         "AbilityLevel": 65,
         "ProgressionIndex": 19,
-        "Health": 20451
+        "Health": 19359
       }
     ]
   },
@@ -99723,38 +100788,42 @@
     ]
   },
   "astarNpcEradiccator": {
-    "name": "Nubari",
-    "visualId": "astarEradicator",
-    "FactionId": "AdeptusAstartes",
-    "GrandAllianceId": "Imperial",
-    "powerMultiplier": 87,
-    "Movement": 2,
+    "name": "Anuphet",
+    "visualId": "necroOverlord",
+    "FactionId": "Necrons",
+    "GrandAllianceId": "Xenos",
+    "powerMultiplier": 70,
+    "Movement": 3,
     "weapons": [
       {
-        "hits": 2,
-        "DamageProfile": "Melta"
+        "hits": 4,
+        "DamageProfile": "Energy"
       },
       {
-        "hits": 2,
-        "DamageProfile": "Melta",
+        "hits": 3,
+        "DamageProfile": "Energy",
         "Range": 2
       }
     ],
     "traits": [
       "Hero",
-      "MkXGravis",
-      "HeavyWeapon"
+      "LivingMetal",
+      "Mechanical",
+      "Resilient"
     ],
     "activeAbilities": [
-      "TotalObliteration"
+      "ResurrectionOrb"
     ],
     "passiveAbilities": [
-      "CrucibleOfBattle"
+      "MyWillBeDoneOverlord"
+    ],
+    "relicAbilities": [
+      "PhasalSubjugator"
     ],
     "stats": [
       {
-        "Damage": 33,
-        "FixedArmor": 25,
+        "Damage": 34,
+        "FixedArmor": 29,
         "BaseRarity": "Common",
         "Rank": 1,
         "StarLevel": 1,
@@ -99763,8 +100832,8 @@
         "Health": 124
       },
       {
-        "Damage": 41,
-        "FixedArmor": 31,
+        "Damage": 43,
+        "FixedArmor": 36,
         "BaseRarity": "Common",
         "Rank": 2,
         "StarLevel": 1,
@@ -99773,8 +100842,8 @@
         "Health": 155
       },
       {
-        "Damage": 57,
-        "FixedArmor": 42,
+        "Damage": 59,
+        "FixedArmor": 49,
         "BaseRarity": "Common",
         "Rank": 3,
         "StarLevel": 2,
@@ -99783,8 +100852,8 @@
         "Health": 212
       },
       {
-        "Damage": 61,
-        "FixedArmor": 46,
+        "Damage": 64,
+        "FixedArmor": 54,
         "BaseRarity": "Uncommon",
         "Rank": 3,
         "StarLevel": 3,
@@ -99793,8 +100862,8 @@
         "Health": 230
       },
       {
-        "Damage": 77,
-        "FixedArmor": 57,
+        "Damage": 80,
+        "FixedArmor": 67,
         "BaseRarity": "Uncommon",
         "Rank": 4,
         "StarLevel": 3,
@@ -99803,8 +100872,8 @@
         "Health": 287
       },
       {
-        "Damage": 83,
-        "FixedArmor": 62,
+        "Damage": 86,
+        "FixedArmor": 72,
         "BaseRarity": "Uncommon",
         "Rank": 4,
         "StarLevel": 4,
@@ -99813,8 +100882,8 @@
         "Health": 310
       },
       {
-        "Damage": 103,
-        "FixedArmor": 78,
+        "Damage": 108,
+        "FixedArmor": 90,
         "BaseRarity": "Rare",
         "Rank": 5,
         "StarLevel": 4,
@@ -99823,8 +100892,8 @@
         "Health": 388
       },
       {
-        "Damage": 139,
-        "FixedArmor": 104,
+        "Damage": 144,
+        "FixedArmor": 121,
         "BaseRarity": "Rare",
         "Rank": 6,
         "StarLevel": 5,
@@ -99833,8 +100902,8 @@
         "Health": 520
       },
       {
-        "Damage": 185,
-        "FixedArmor": 139,
+        "Damage": 193,
+        "FixedArmor": 162,
         "BaseRarity": "Rare",
         "Rank": 7,
         "StarLevel": 6,
@@ -99843,8 +100912,8 @@
         "Health": 694
       },
       {
-        "Damage": 232,
-        "FixedArmor": 174,
+        "Damage": 241,
+        "FixedArmor": 203,
         "BaseRarity": "Epic",
         "Rank": 8,
         "StarLevel": 6,
@@ -99853,8 +100922,8 @@
         "Health": 869
       },
       {
-        "Damage": 308,
-        "FixedArmor": 231,
+        "Damage": 321,
+        "FixedArmor": 270,
         "BaseRarity": "Epic",
         "Rank": 9,
         "StarLevel": 7,
@@ -99863,8 +100932,8 @@
         "Health": 1156
       },
       {
-        "Damage": 409,
-        "FixedArmor": 307,
+        "Damage": 426,
+        "FixedArmor": 358,
         "BaseRarity": "Epic",
         "Rank": 10,
         "StarLevel": 8,
@@ -99873,8 +100942,8 @@
         "Health": 1533
       },
       {
-        "Damage": 540,
-        "FixedArmor": 405,
+        "Damage": 563,
+        "FixedArmor": 473,
         "BaseRarity": "Legendary",
         "Rank": 11,
         "StarLevel": 9,
@@ -99883,8 +100952,8 @@
         "Health": 2026
       },
       {
-        "Damage": 676,
-        "FixedArmor": 507,
+        "Damage": 705,
+        "FixedArmor": 592,
         "BaseRarity": "Legendary",
         "Rank": 12,
         "StarLevel": 9,
@@ -99893,8 +100962,8 @@
         "Health": 2537
       },
       {
-        "Damage": 847,
-        "FixedArmor": 635,
+        "Damage": 882,
+        "FixedArmor": 741,
         "BaseRarity": "Legendary",
         "Rank": 13,
         "StarLevel": 9,
@@ -99903,8 +100972,8 @@
         "Health": 3176
       },
       {
-        "Damage": 1116,
-        "FixedArmor": 837,
+        "Damage": 1163,
+        "FixedArmor": 977,
         "BaseRarity": "Legendary",
         "Rank": 14,
         "StarLevel": 10,
@@ -99913,8 +100982,8 @@
         "Health": 4185
       },
       {
-        "Damage": 1397,
-        "FixedArmor": 1048,
+        "Damage": 1456,
+        "FixedArmor": 1223,
         "BaseRarity": "Legendary",
         "Rank": 15,
         "StarLevel": 10,
@@ -99923,8 +100992,8 @@
         "Health": 5240
       },
       {
-        "Damage": 2300,
-        "FixedArmor": 1725,
+        "Damage": 2396,
+        "FixedArmor": 2012,
         "BaseRarity": "Legendary",
         "Rank": 17,
         "StarLevel": 11,
@@ -99933,22 +101002,24 @@
         "Health": 8625
       },
       {
-        "Damage": 3017,
-        "FixedArmor": 2262,
+        "Damage": 3142,
+        "FixedArmor": 2639,
         "BaseRarity": "Mythic",
         "Rank": 18,
         "StarLevel": 12,
         "AbilityLevel": 55,
+        "RelicAbilityLevel": 3,
         "ProgressionIndex": 17,
         "Health": 11312
       },
       {
-        "Damage": 3777,
-        "FixedArmor": 2833,
+        "Damage": 3934,
+        "FixedArmor": 3305,
         "BaseRarity": "Mythic",
         "Rank": 19,
         "StarLevel": 12,
         "AbilityLevel": 60,
+        "RelicAbilityLevel": 7,
         "ProgressionIndex": 17,
         "Health": 14163
       }

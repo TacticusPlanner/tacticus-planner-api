@@ -248,7 +248,8 @@ public sealed class NpcEncounterDenormalizerTests
     [Fact]
     public void AQuestEventBattleIsServedByNumber()
     {
-        var record = Record("blackNpc3TraitorGuardsman", NpcEncounterSources.QuestEvent, "astarEradicator");
+        var quest = Snapshot.QuestEventViews[0];
+        var record = Record(quest.Battles[0].Enemies[0].Id, NpcEncounterSources.QuestEvent, quest.FeaturedCharacterId);
 
         var first = record.Battles[0];
         Assert.Equal(1, first.Number);

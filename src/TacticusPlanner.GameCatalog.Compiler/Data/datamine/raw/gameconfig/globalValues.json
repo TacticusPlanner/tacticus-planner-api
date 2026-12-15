@@ -89,6 +89,36 @@
     1107,
     1109
   ],
+  "screenOpenTrackingGuiIds": [
+    "GuildScreen",
+    "BattlePreviewPopup",
+    "CampaignEventBattlePreviewPopup",
+    "GameModes",
+    "GuildBossBriefingPopup",
+    "GuildBossSupportingBattleBriefingPopup",
+    "GuildWarsBattlePreviewPopup",
+    "GuildWarsBattlefieldSelectionPopup",
+    "GuildWarsEndOfSeasonRewardPopup",
+    "GuildWarsEndOfWarRewardPopup",
+    "GuildWarsLeagueChangedPopup",
+    "GuildWarsWarStatusPopup",
+    "GuildWarsWelcomePopup",
+    "GuildWarsWipeOutPopup",
+    "HeroCollection",
+    "HeroDetails",
+    "Home",
+    "HomeScreenEventRewardInspectionPopup",
+    "LegendaryEventBattlePreviewPopup",
+    "NotEnoughResourcesPopup",
+    "OutOfStaminaPopup",
+    "PvpBattlePreviewPopup",
+    "QuestScreen",
+    "Shop",
+    "SummoningPortalRewardInspectionPopup",
+    "TreasureBeachBattlePreview",
+    "WavesBattlePreviewPopup",
+    "WhereToFindResourcesPopup"
+  ],
   "traitVariables": {
     "livingMetalHp": 10,
     "heavyWeaponExtraDmg": 25,
@@ -381,8 +411,9 @@
     "frameCrusade",
     "frameSeptember2026",
     "frameOctober2026",
+    "frameNovember2026",
     "frameDecember2026",
-    "frameNovember2026"
+    "frameJanuary2027"
   ],
   "androidApplicationQuitBehavior": 2,
   "maxQuestLevelBeforeDownloadingDLC": 3,
@@ -559,7 +590,10 @@
     "disableGameObjectsNotCanvases2": true,
     "unloadMenuPrefabs": false,
     "deleteBattleBoardMeshesAfterMerging": true,
-    "preloadAllAbilityIcons": false
+    "preloadAllAbilityIcons": false,
+    "pointOfInterestCarouselFillItemsOverFrames": true,
+    "headlinesFillItemsOverFrames": true,
+    "improvementWidgetsUpdateOnePerFrame": true
   },
   "featuredHeroes": {
     "pvp": "orksKillaKan",
@@ -660,7 +694,8 @@
     "genesPatriarch",
     "bloodDante",
     "custoTrajann",
-    "emperLucius"
+    "emperLucius",
+    "tauFarsight"
   ],
   "guildProjectFirstTimeTutorialId": "tutorialGuildProjectMeta",
   "featureUnlockDates": {
@@ -678,8 +713,9 @@
   },
   "showLeaderboardEntriesUnderThreshold": true,
   "enableCrashReplayUpload": true,
-  "enableTacticiansClubLockId": "pl7",
+  "enableTacticiansClubLockId": "lock_loyalty_club_unlock",
   "gamepadControllerEnabled": true,
+  "shopTabsEnabled": false,
   "supportedUnits": [
     "ultraTigurius",
     "ultraEliminatorSgt",
@@ -732,6 +768,7 @@
     "templAncient",
     "templChampion",
     "templHelbrecht",
+    "templGrimaldus",
     "eldarRanger",
     "eldarAutarch",
     "eldarFarseer",
@@ -812,6 +849,7 @@
     "astarLysander",
     "astarEradicator",
     "astarTerminator",
+    "astarLibrarian",
     "lostaFearmonger",
     "lostaBile"
   ]

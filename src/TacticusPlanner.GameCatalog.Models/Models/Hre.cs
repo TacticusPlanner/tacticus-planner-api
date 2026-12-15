@@ -69,7 +69,7 @@ public sealed record GameCatalogHrePhase(int? EndOffsetDays, IReadOnlyList<GameC
 
 public sealed record GameCatalogHrePhaseChest(int Position, string ChestId, int Currency, int Shards);
 
-// One chest of the event chest shop, in purchase order: its currency cost and shard range.
+// One chest of the event chest shop, in purchase order: its currency cost and shard range (0-0 for a chest with no shards).
 public sealed record GameCatalogHreChest(string ChestId, int Cost, int MinShards, int MaxShards);
 
 
@@ -83,8 +83,12 @@ public sealed record DatamineHeroReleaseEvent(
     DatamineHreUnlockableHero? UnlockableHero,
     DatamineHreScorePoints? ScorePoints,
     string? QuestId,
-    GameCatalogOhSoCloseOffer? OhSoCloseOffer
+    GameCatalogOhSoCloseOffer? OhSoCloseOffer,
+    IReadOnlyList<DatamineHreQuestGroupRef>? QuestGroups = null
 );
+
+// One entry of an event's questGroups (1.45 format): a quests/groups.json group the event's missions come from.
+public sealed record DatamineHreQuestGroupRef(string GroupName, string? Category);
 
 public sealed record DatamineHreUnlockableHero(string? HeroId, string? BaseRarity, string? MaxRarity);
 

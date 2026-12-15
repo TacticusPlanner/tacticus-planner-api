@@ -332,6 +332,21 @@
   "HeavyBoltPistol": {
     "baseMultiplier": 65
   },
+  "PsalmOfRemorselessPersecution": {
+    "baseMultiplier": 100
+  },
+  "LitaniesOfTheDevout": {
+    "baseMultiplier": 100
+  },
+  "BannerOfTheEmperorVictorious": {
+    "baseMultiplier": 100
+  },
+  "WaterFromTheStoupOfElucidation": {
+    "baseMultiplier": 100
+  },
+  "ColumnFromTheMajorAltar": {
+    "baseMultiplier": 100
+  },
   "Waaagh": {
     "baseMultiplier": 130
   },
@@ -652,6 +667,9 @@
   },
   "EnvCapturePointShield": {
     "baseMultiplier": 80
+  },
+  "EnvWaveBombardment": {
+    "baseMultiplier": 100
   },
   "HellfireShells": {
     "baseMultiplier": 110
@@ -1223,6 +1241,15 @@
   "EnvSquigSmash": {
     "baseMultiplier": 100
   },
+  "EnvSpawnEnemies:orksGrot": {
+    "baseMultiplier": 100
+  },
+  "EnvSpawnEnemies:orksSquig": {
+    "baseMultiplier": 100
+  },
+  "EnvExtraCharacter:orksRedGobbo": {
+    "baseMultiplier": 100
+  },
   "BlightGrenades": {
     "baseMultiplier": 100
   },
@@ -1643,6 +1670,15 @@
   "Thrydderghyre": {
     "baseMultiplier": 100
   },
+  "TempleRelics": {
+    "baseMultiplier": 100
+  },
+  "BladeOfTheLaer": {
+    "baseMultiplier": 100
+  },
+  "TheUnwillingOrb": {
+    "baseMultiplier": 100
+  },
   "BlightedLand": {
     "baseMultiplier": 100
   },
@@ -1782,6 +1818,12 @@
     "baseMultiplier": 100
   },
   "FeastOfTheUltimateWarrior": {
+    "baseMultiplier": 100
+  },
+  "EnvelopingDarkness": {
+    "baseMultiplier": 100
+  },
+  "Shrouding": {
     "baseMultiplier": 100
   },
   "PrimeTestSubject": {

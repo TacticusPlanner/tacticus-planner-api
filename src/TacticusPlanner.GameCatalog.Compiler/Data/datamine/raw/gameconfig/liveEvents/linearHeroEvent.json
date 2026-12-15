@@ -1957,11 +1957,20 @@
               "chanceOf": "upgHpR008%3/4"
             },
             "enemies": [
-              "astraNpc1Guardsman:1"
+              "ultraNpc1Inceptor:13",
+              "ultraNpc1Inceptor:13",
+              "ultraNpc1Inceptor:13",
+              "ultraNpc1Inceptor:13",
+              "astraNpc3Voxcaster:13",
+              "astraNpc3Voxcaster:13",
+              "astraNpc1Guardsman:13",
+              "astraNpc1Guardsman:13",
+              "astraNpc1Guardsman:13"
             ],
             "Objectives": [
               {
-                "ObjectiveType": "NoDamageTakenByAnyHero",
+                "ObjectiveType": "NotTrait",
+                "ObjectiveTarget": "Infiltrate",
                 "Score": 100
               }
             ]
@@ -1973,7 +1982,7 @@
             "spawnpoints": 5,
             "difficultyMultiplier": 100,
             "deployedUnit": "lostaFearmonger_LHE:3",
-            "lightningVictory": 3,
+            "lightningVictory": 4,
             "loot": {
               "base": [
                 "gold:60-75",
@@ -1985,11 +1994,22 @@
               "chanceOf": "upgArmR015%3/4"
             },
             "enemies": [
-              "astraBossYarrickLHE:1"
+              "astraBossYarrickLHE:1",
+              "ultraNpc1Inceptor:13",
+              "ultraNpc1Inceptor:13",
+              "ultraNpc1Inceptor:13",
+              "astraNpc3Voxcaster:13",
+              "astraNpc1Guardsman:13",
+              "astraNpc1Guardsman:13",
+              "astraNpc1Guardsman:13",
+              "astraNpc1Guardsman:13",
+              "astraNpc1Guardsman:13",
+              "astraNpc1Guardsman:13"
             ],
             "Objectives": [
               {
-                "ObjectiveType": "NoDamageTakenByAnyHero",
+                "ObjectiveType": "NotDamageType",
+                "ObjectiveTarget": "Piercing",
                 "Score": 100
               }
             ]
@@ -2006,7 +2026,7 @@
             "spawnpoints": 3,
             "difficultyMultiplier": 100,
             "deployedUnit": "lostaFearmonger_LHE:4",
-            "lightningVictory": 3,
+            "lightningVictory": 2,
             "loot": {
               "base": [
                 "gold:90-115",
@@ -2018,11 +2038,21 @@
               "chanceOf": "upgDmgE004%3/4"
             },
             "enemies": [
-              "astraNpc1Guardsman:1"
+              "astraNpc5DeathRider:20",
+              "astraNpc5DeathRider:20",
+              "astraNpc2Lascannon:20",
+              "astraNpc1Guardsman:20",
+              "astraNpc1Guardsman:20",
+              "astraNpc1Guardsman:20",
+              "astraNpc1Guardsman:20",
+              "astraNpc1Guardsman:20",
+              "astraNpc1Guardsman:20",
+              "powupHealing"
             ],
             "Objectives": [
               {
-                "ObjectiveType": "NoDamageTakenByAnyHero",
+                "ObjectiveType": "NotFaction",
+                "ObjectiveTarget": "BlackLegion",
                 "Score": 100
               }
             ]
@@ -2046,11 +2076,21 @@
               "chanceOf": "upgDmgE011%3/4"
             },
             "enemies": [
-              "astraNpc1Guardsman:1"
+              "astraNpc2Lascannon:22",
+              "astraNpc2Lascannon:22",
+              "astraNpc2Lascannon:22",
+              "astraNpc3Voxcaster:22",
+              "astraNpc1Guardsman:22",
+              "astraNpc1Guardsman:22",
+              "astraNpc1Guardsman:22",
+              "astraNpc1Guardsman:22",
+              "Debris_OilDrum:21",
+              "powupHealing"
             ],
             "Objectives": [
               {
-                "ObjectiveType": "NoDamageTakenByAnyHero",
+                "ObjectiveType": "NotFaction",
+                "ObjectiveTarget": "DeathGuard",
                 "Score": 100
               }
             ]
@@ -2074,11 +2114,22 @@
               "chanceOf": "upgDmgE010%3/4"
             },
             "enemies": [
-              "astraBossOrdnanceLHE:1"
+              "astraBossOrdnanceLHE:1",
+              "ultraNpc1Inceptor:21",
+              "ultraNpc1Inceptor:21",
+              "astraNpc2Lascannon:22",
+              "astraNpc2Lascannon:22",
+              "astraNpc2Lascannon:22",
+              "astraNpc1Guardsman:22",
+              "astraNpc1Guardsman:22",
+              "astraNpc1Guardsman:22",
+              "astraNpc1Guardsman:22",
+              "astraNpc1Guardsman:22"
             ],
             "Objectives": [
               {
-                "ObjectiveType": "NoDamageTakenByAnyHero",
+                "ObjectiveType": "NotFaction",
+                "ObjectiveTarget": "WorldEaters",
                 "Score": 100
               }
             ]
@@ -2107,11 +2158,21 @@
               "chanceOf": "upgHpL103%3/4"
             },
             "enemies": [
-              "astraNpc1Guardsman:1"
+              "ultraNpc4HeavyIntercessor:24",
+              "ultraNpc4HeavyIntercessor:24",
+              "ultraNpc1Inceptor:24",
+              "ultraNpc1Inceptor:24",
+              "astraNpc2Lascannon:24",
+              "astraNpc1Guardsman:24",
+              "astraNpc1Guardsman:24",
+              "astraNpc1Guardsman:24",
+              "astraNpc1Guardsman:24",
+              "astraNpc1Guardsman:24"
             ],
             "Objectives": [
               {
-                "ObjectiveType": "NoDamageTakenByAnyHero",
+                "ObjectiveType": "NotFaction",
+                "ObjectiveTarget": "ThousandSons",
                 "Score": 100
               }
             ]
@@ -2135,11 +2196,23 @@
               "chanceOf": "upgDmgL001%3/4"
             },
             "enemies": [
-              "astraBossCreedLHE:1"
+              "astraBossCreedLHE:1",
+              "ultraNpc4HeavyIntercessor:30",
+              "ultraNpc4HeavyIntercessor:30",
+              "astraNpc2Lascannon:30",
+              "astraNpc1Guardsman:30",
+              "astraNpc1Guardsman:30",
+              "astraNpc1Guardsman:30",
+              "astraNpc1Guardsman:30",
+              "astraNpc1Guardsman:30",
+              "astraNpc1Guardsman:30",
+              "astraNpc1Guardsman:30",
+              "astraNpc1Guardsman:30"
             ],
             "Objectives": [
               {
-                "ObjectiveType": "NoDamageTakenByAnyHero",
+                "ObjectiveType": "NotTrait",
+                "ObjectiveTarget": "SuppressiveFire",
                 "Score": 100
               }
             ]
@@ -2156,7 +2229,7 @@
             "spawnpoints": 5,
             "difficultyMultiplier": 100,
             "deployedUnit": "lostaFearmonger_LHE:6",
-            "lightningVictory": 3,
+            "lightningVictory": 4,
             "loot": {
               "base": [
                 "gold:225-290",
@@ -2168,11 +2241,23 @@
               "chanceOf": "upgHpM002%1/6"
             },
             "enemies": [
-              "astraNpc1Guardsman:1"
+              "astraBossYarrickLHE:3",
+              "astraBossBullgrynLHE:3",
+              "astraBossDreirLHE:3",
+              "ultraNpc4HeavyIntercessor:34",
+              "astraNpc5DeathRider:34",
+              "astraNpc2Lascannon:34",
+              "astraNpc2Lascannon:34",
+              "astraNpc1Guardsman:34",
+              "astraNpc1Guardsman:34",
+              "astraNpc1Guardsman:34",
+              "astraNpc1Guardsman:34",
+              "astraNpc1Guardsman:34"
             ],
             "Objectives": [
               {
-                "ObjectiveType": "NoDamageTakenByAnyHero",
+                "ObjectiveType": "NotTrait",
+                "ObjectiveTarget": "Psyker",
                 "Score": 100
               }
             ]
@@ -2273,18 +2358,18 @@
     "eventName": "linear_hero_event_4",
     "subtitleLocaKey": "",
     "titleLocaKey": "",
-    "trackingAdditionalData": "{\"enemyFaction\":\"BlackLegion\"}",
-    "trackingEventNumber": 89,
-    "trackingFeaturedFaction": "AdeptusAstartes",
+    "trackingAdditionalData": "{\"enemyFaction\":\"AdeptusMechanicus\"}",
+    "trackingEventNumber": 94,
+    "trackingFeaturedFaction": "Necrons",
     "previewTitleLocaKey": "",
     "visualId": "generic",
-    "trackingFeaturedHero": "astarEradicator",
+    "trackingFeaturedHero": "necroOverlord",
     "offerId": "",
     "shortDescriptionLocaKey": "",
     "longDescriptionLocaKey": "",
     "removalDelayAfterPurchase": "",
     "previewSubtitleLocaKey": "",
-    "unitId": "astarEradicator",
+    "unitId": "necroOverlord",
     "maxStamina": 6,
     "staminaRegenerationTime": 7200,
     "staminaRegenerationAmount": 1,
@@ -2295,30 +2380,29 @@
         "battles": [
           {
             "battleNr": "1",
-            "BoardId": "EC2_04",
-            "SpawnPointsSet": 3,
+            "BoardId": "C5_07",
+            "SpawnPointsSet": 6,
             "spawnpoints": 3,
             "difficultyMultiplier": 100,
-            "deployedUnit": "astarEradicator_LHE:1",
+            "deployedUnit": "necroOverlord_LHE:1",
             "lightningVictory": 2,
             "loot": {
               "base": [
                 "gold:25-30",
                 "goldOrUpgradesCommon"
               ],
-              "star1": "shards_astarEradicator",
+              "star1": "shards_necroOverlord",
               "star2": "xpCommon",
-              "star3": "abilityTokenCommon_Imperial",
-              "chanceOf": "upgArmC002%3/4"
+              "star3": "abilityTokenCommon_Xenos",
+              "chanceOf": "upgDmgC009%3/4"
             },
             "enemies": [
-              "blackBossHaarkenLHE:1",
-              "blackNpc3TraitorGuardsman:3",
-              "blackNpc3TraitorGuardsman:3",
-              "blackNpc3TraitorGuardsman:3",
-              "blackNpc3TraitorGuardsman:3",
-              "blackNpc3TraitorGuardsman:3",
-              "blackNpc3TraitorGuardsman:3"
+              "admecNpc1Vanguard:1",
+              "admecNpc1Vanguard:1",
+              "admecNpc1Vanguard:1",
+              "admecNpc1Vanguard:1",
+              "admecNpc1Vanguard:1",
+              "admecNpc1Vanguard:1"
             ],
             "Objectives": [
               {
@@ -2326,39 +2410,37 @@
                 "Score": 100
               },
               {
-                "ObjectiveType": "UseNoSummons",
+                "ObjectiveType": "NotDamageType",
+                "ObjectiveTarget": "Plasma",
                 "Score": 100
               }
             ]
           },
           {
             "battleNr": "2",
-            "BoardId": "EC2_02",
+            "BoardId": "C5_01",
             "SpawnPointsSet": 9,
-            "spawnpoints": 4,
+            "spawnpoints": 3,
             "difficultyMultiplier": 100,
-            "deployedUnit": "astarEradicator_LHE:1",
-            "lightningVictory": 2,
+            "deployedUnit": "necroOverlord_LHE:1",
+            "lightningVictory": 3,
             "loot": {
               "base": [
                 "gold:25-30",
                 "goldOrUpgradesCommon"
               ],
-              "star1": "shards_astarEradicator",
+              "star1": "shards_necroOverlord",
               "star2": "xpCommon",
-              "star3": "abilityTokenCommon_Imperial",
-              "chanceOf": "upgDmgC003%3/4"
+              "star3": "abilityTokenCommon_Xenos",
+              "chanceOf": "upgArmC011%3/4"
             },
             "enemies": [
-              "blackBossHaarkenLHE:1",
-              "blackNpc3TraitorGuardsman:8",
-              "blackNpc3TraitorGuardsman:4",
-              "blackNpc3TraitorGuardsman:4",
-              "blackNpc3TraitorGuardsman:4",
-              "blackNpc3TraitorGuardsman:4",
-              "blackNpc3TraitorGuardsman:4",
-              "blackNpc3TraitorGuardsman:4",
-              "blackNpc3TraitorGuardsman:4"
+              "admecNpc1Vanguard:2",
+              "admecNpc1Vanguard:2",
+              "admecNpc1Vanguard:2",
+              "admecNpc1Vanguard:2",
+              "admecNpc1Vanguard:2",
+              "admecNpc1Vanguard:2"
             ],
             "Objectives": [
               {
@@ -2369,34 +2451,29 @@
           },
           {
             "battleNr": "3",
-            "BoardId": "LE2_07",
-            "SpawnPointsSet": 1,
-            "spawnpoints": 5,
+            "BoardId": "C5_06",
+            "SpawnPointsSet": 8,
+            "spawnpoints": 3,
             "difficultyMultiplier": 100,
-            "deployedUnit": "astarEradicator_LHE:1",
-            "lightningVictory": 2,
+            "deployedUnit": "necroOverlord_LHE:1",
+            "lightningVictory": 3,
             "loot": {
               "base": [
                 "gold:25-30",
                 "goldOrUpgradesCommon"
               ],
-              "star1": "shards_astarEradicator",
+              "star1": "shards_necroOverlord",
               "star2": "xpCommon",
-              "star3": "abilityTokenCommon_Imperial",
-              "chanceOf": "upgArmC001%3/4"
+              "star3": "abilityTokenCommon_Xenos",
+              "chanceOf": "upgDmgC008%3/4"
             },
             "enemies": [
-              "blackBossHaarkenLHE:2",
-              "blackNpc3TraitorGuardsman:8",
-              "blackNpc3TraitorGuardsman:5",
-              "blackNpc3TraitorGuardsman:5",
-              "blackNpc3TraitorGuardsman:5",
-              "blackNpc3TraitorGuardsman:5",
-              "blackNpc3TraitorGuardsman:5",
-              "blackNpc3TraitorGuardsman:5",
-              "blackNpc3TraitorGuardsman:5",
-              "blackNpc3TraitorGuardsman:5",
-              "blackNpc3TraitorGuardsman:5"
+              "admecBossMarshallLHE:1",
+              "admecNpc1Vanguard:2",
+              "admecNpc1Vanguard:2",
+              "admecNpc1Vanguard:2",
+              "admecNpc1Vanguard:2",
+              "admecNpc1Vanguard:2"
             ],
             "Objectives": [
               {
@@ -2412,116 +2489,109 @@
         "battles": [
           {
             "battleNr": "4",
-            "BoardId": "MC2_01",
-            "SpawnPointsSet": 8,
+            "BoardId": "C5_03",
+            "SpawnPointsSet": 11,
             "spawnpoints": 3,
             "difficultyMultiplier": 100,
-            "deployedUnit": "astarEradicator_LHE:2",
+            "deployedUnit": "necroOverlord_LHE:2",
             "lightningVictory": 2,
             "loot": {
               "base": [
                 "gold:40-50",
                 "goldOrUpgradesCommonToUncommon"
               ],
-              "star1": "shards_astarEradicator",
+              "star1": "shards_necroOverlord",
               "star2": "xpUncommon",
-              "star3": "abilityTokenUncommon_Imperial",
-              "chanceOf": "upgArmU002%3/4"
+              "star3": "abilityTokenUncommon_Xenos",
+              "chanceOf": "upgArmU006%3/4"
             },
             "enemies": [
-              "blackNpc2Terminator:7",
-              "blackNpc1Bloodletter:7",
-              "blackNpc1Bloodletter:7",
-              "blackNpc1Bloodletter:7",
-              "blackNpc3TraitorGuardsman:7",
-              "blackNpc3TraitorGuardsman:7"
+              "admecNpc2Techpriest:8",
+              "admecNpc1Vanguard:6",
+              "admecNpc1Vanguard:6",
+              "admecNpc1Vanguard:6",
+              "admecNpc1Vanguard:6",
+              "admecNpc1Vanguard:6"
             ],
             "Objectives": [
               {
                 "ObjectiveType": "NotTrait",
-                "ObjectiveTarget": "RapidAssault",
+                "ObjectiveTarget": "Overwatch",
                 "Score": 100
               },
               {
-                "ObjectiveType": "NotDamageType",
-                "ObjectiveTarget": "Blast",
+                "ObjectiveType": "NotTrait",
+                "ObjectiveTarget": "SuppressiveFire",
                 "Score": 100
               }
             ]
           },
           {
             "battleNr": "5",
-            "BoardId": "SyncPvp_Temperate_04",
-            "SpawnPointsSet": 2,
-            "spawnpoints": 4,
+            "BoardId": "C5_08",
+            "SpawnPointsSet": 8,
+            "spawnpoints": 3,
             "difficultyMultiplier": 100,
-            "deployedUnit": "astarEradicator_LHE:2",
-            "lightningVictory": 2,
-            "loot": {
-              "base": [
-                "gold:40-50",
-                "goldOrUpgradesCommonToUncommon"
-              ],
-              "star1": "shards_astarEradicator",
-              "star2": "xpUncommon",
-              "star3": "abilityTokenUncommon_Imperial",
-              "chanceOf": "upgArmU001%3/4"
-            },
-            "enemies": [
-              "blackNpc2Terminator:8",
-              "blackNpc1Bloodletter:8",
-              "blackNpc1Bloodletter:8",
-              "blackNpc1Bloodletter:8",
-              "blackNpc3TraitorGuardsman:8",
-              "blackNpc3TraitorGuardsman:8",
-              "blackNpc3TraitorGuardsman:8",
-              "blackNpc3TraitorGuardsman:8",
-              "blackNpc3TraitorGuardsman:8",
-              "blackNpc3TraitorGuardsman:8",
-              "blackNpc3TraitorGuardsman:8"
-            ],
-            "Objectives": [
-              {
-                "ObjectiveType": "NotTrait",
-                "ObjectiveTarget": "FinalJustice",
-                "Score": 100
-              }
-            ]
-          },
-          {
-            "battleNr": "6",
-            "BoardId": "SyncPvp_Temperate_01",
-            "SpawnPointsSet": 5,
-            "spawnpoints": 5,
-            "difficultyMultiplier": 100,
-            "deployedUnit": "astarEradicator_LHE:2",
+            "deployedUnit": "necroOverlord_LHE:2",
             "lightningVictory": 3,
             "loot": {
               "base": [
                 "gold:40-50",
                 "goldOrUpgradesCommonToUncommon"
               ],
-              "star1": "shards_astarEradicator",
+              "star1": "shards_necroOverlord",
               "star2": "xpUncommon",
-              "star3": "abilityTokenUncommon_Imperial",
-              "chanceOf": "upgDmgU003%3/4"
+              "star3": "abilityTokenUncommon_Xenos",
+              "chanceOf": "upgDmgU010%3/4"
             },
             "enemies": [
-              "blackBossPossessionLHE:2",
-              "blackNpc2Terminator:9",
-              "blackNpc1Bloodletter:8",
-              "blackNpc1Bloodletter:8",
-              "blackNpc1Bloodletter:8",
-              "blackNpc3TraitorGuardsman:8",
-              "blackNpc3TraitorGuardsman:8",
-              "blackNpc3TraitorGuardsman:8",
-              "blackNpc3TraitorGuardsman:8",
-              "blackNpc3TraitorGuardsman:8"
+              "admecNpc2Techpriest:8",
+              "admecNpc2Techpriest:8",
+              "admecNpc1Vanguard:6",
+              "admecNpc1Vanguard:6",
+              "admecNpc1Vanguard:6",
+              "admecNpc1Vanguard:6",
+              "admecNpc1Vanguard:6"
             ],
             "Objectives": [
               {
                 "ObjectiveType": "NotDamageType",
-                "ObjectiveTarget": "Flame",
+                "ObjectiveTarget": "Physical",
+                "Score": 100
+              }
+            ]
+          },
+          {
+            "battleNr": "6",
+            "BoardId": "C5_26",
+            "SpawnPointsSet": 11,
+            "spawnpoints": 3,
+            "difficultyMultiplier": 100,
+            "deployedUnit": "necroOverlord_LHE:2",
+            "lightningVictory": 3,
+            "loot": {
+              "base": [
+                "gold:40-50",
+                "goldOrUpgradesCommonToUncommon"
+              ],
+              "star1": "shards_necroOverlord",
+              "star2": "xpUncommon",
+              "star3": "abilityTokenUncommon_Xenos",
+              "chanceOf": "upgHpU014%3/4"
+            },
+            "enemies": [
+              "admecBossRuststalkerLHE:1",
+              "admecNpc2Techpriest:8",
+              "admecNpc1Vanguard:7",
+              "admecNpc1Vanguard:7",
+              "admecNpc1Vanguard:7",
+              "admecNpc1Vanguard:7",
+              "admecNpc1Vanguard:7"
+            ],
+            "Objectives": [
+              {
+                "ObjectiveType": "NotTrait",
+                "ObjectiveTarget": "SuppressiveFire",
                 "Score": 100
               }
             ]
@@ -2533,194 +2603,190 @@
         "battles": [
           {
             "battleNr": "7",
-            "BoardId": "EMC2_05",
-            "SpawnPointsSet": 6,
+            "BoardId": "C5_05",
+            "SpawnPointsSet": 13,
             "spawnpoints": 3,
             "difficultyMultiplier": 100,
-            "deployedUnit": "astarEradicator_LHE:3",
-            "lightningVictory": 3,
+            "deployedUnit": "necroOverlord_LHE:3",
+            "lightningVictory": 4,
             "loot": {
               "base": [
                 "gold:60-75",
                 "goldOrUpgradesCommonToRare"
               ],
-              "star1": "shards_astarEradicator",
+              "star1": "shards_necroOverlord",
               "star2": "xpRare",
-              "star3": "abilityTokenRare_Imperial",
-              "chanceOf": "upgDmgR007%3/4"
+              "star3": "abilityTokenRare_Xenos",
+              "chanceOf": "upgHpR011%3/4"
             },
             "enemies": [
-              "blackNpc2Terminator:11",
-              "thousNpc1PinkHorror:11",
-              "thousNpc1PinkHorror:11",
-              "thousNpc1PinkHorror:11",
-              "blackNpc3TraitorGuardsman:11",
-              "blackNpc3TraitorGuardsman:11",
-              "blackNpc3TraitorGuardsman:11",
-              "blackNpc3TraitorGuardsman:11",
-              "blackNpc3TraitorGuardsman:11"
+              "admecNpc3Electropriest:11",
+              "admecNpc3Electropriest:11",
+              "admecNpc3Electropriest:11",
+              "admecNpc3Electropriest:11",
+              "admecNpc1Vanguard:11",
+              "admecNpc1Vanguard:11",
+              "admecNpc1Vanguard:11",
+              "admecNpc1Vanguard:11",
+              "admecNpc1Vanguard:11"
             ],
             "Objectives": [
               {
-                "ObjectiveType": "MaxHits",
-                "ObjectiveTarget": 3,
+                "ObjectiveType": "NotTrait",
+                "ObjectiveTarget": "Explodes",
                 "Score": 100
               },
               {
-                "ObjectiveType": "NotTrait",
-                "ObjectiveTarget": "TerminatorArmour",
+                "ObjectiveType": "NotDamageType",
+                "ObjectiveTarget": "Plasma",
                 "Score": 100
               }
             ]
           },
           {
             "battleNr": "8",
-            "BoardId": "EC2_06",
-            "SpawnPointsSet": 8,
+            "BoardId": "C5_09",
+            "SpawnPointsSet": 11,
             "spawnpoints": 3,
             "difficultyMultiplier": 100,
-            "deployedUnit": "astarEradicator_LHE:3",
-            "lightningVictory": 2,
+            "deployedUnit": "necroOverlord_LHE:3",
+            "lightningVictory": 3,
             "loot": {
               "base": [
                 "gold:60-75",
                 "goldOrUpgradesCommonToRare"
               ],
-              "star1": "shards_astarEradicator",
+              "star1": "shards_necroOverlord",
               "star2": "xpRare",
-              "star3": "abilityTokenRare_Imperial",
-              "chanceOf": "upgArmR005%3/4"
+              "star3": "abilityTokenRare_Xenos",
+              "chanceOf": "upgHpR014%3/4"
             },
             "enemies": [
-              "blackNpc2Terminator:11",
-              "blackNpc2Terminator:11",
-              "thousNpc1PinkHorror:11",
-              "thousNpc1PinkHorror:11",
-              "blackNpc3TraitorGuardsman:11",
-              "blackNpc3TraitorGuardsman:11",
-              "blackNpc3TraitorGuardsman:11",
-              "blackNpc3TraitorGuardsman:11",
-              "blackNpc3TraitorGuardsman:11",
-              "blackNpc3TraitorGuardsman:11",
-              "blackNpc3TraitorGuardsman:11"
+              "admecNpc2Techpriest:12",
+              "admecNpc3Electropriest:11",
+              "admecNpc3Electropriest:11",
+              "admecNpc3Electropriest:11",
+              "admecNpc3Electropriest:11",
+              "admecNpc1Vanguard:11",
+              "admecNpc1Vanguard:11",
+              "admecNpc1Vanguard:11",
+              "admecNpc1Vanguard:11"
             ],
             "Objectives": [
               {
-                "ObjectiveType": "NotTrait",
-                "ObjectiveTarget": "Healer",
+                "ObjectiveType": "NotDamageType",
+                "ObjectiveTarget": "Gauss",
                 "Score": 100
               }
             ]
           },
           {
             "battleNr": "9",
-            "BoardId": "MC2_45",
+            "BoardId": "C5_12",
             "SpawnPointsSet": 10,
             "spawnpoints": 3,
             "difficultyMultiplier": 100,
-            "deployedUnit": "astarEradicator_LHE:3",
+            "deployedUnit": "necroOverlord_LHE:3",
             "lightningVictory": 3,
             "loot": {
               "base": [
                 "gold:60-75",
                 "goldOrUpgradesCommonToRare"
               ],
-              "star1": "shards_astarEradicator",
+              "star1": "shards_necroOverlord",
               "star2": "xpRare",
-              "star3": "abilityTokenRare_Imperial",
-              "chanceOf": "upgHpR021%3/4"
+              "star3": "abilityTokenRare_Xenos",
+              "chanceOf": "upgArmR006%3/4"
             },
             "enemies": [
-              "blackBossObliteratorLHE:1",
-              "thousNpc1PinkHorror:13",
-              "blackNpc3TraitorGuardsman:13",
-              "blackNpc3TraitorGuardsman:13",
-              "blackNpc3TraitorGuardsman:13",
-              "blackNpc3TraitorGuardsman:13",
-              "blackNpc3TraitorGuardsman:13",
-              "blackNpc3TraitorGuardsman:13",
-              "powupArmor"
+              "admecNpc2Techpriest:13",
+              "admecNpc3Electropriest:12",
+              "admecNpc3Electropriest:12",
+              "admecNpc3Electropriest:12",
+              "admecNpc1Vanguard:11",
+              "admecNpc1Vanguard:11",
+              "admecNpc1Vanguard:11"
             ],
             "Objectives": [
               {
-                "ObjectiveType": "NotDamageType",
-                "ObjectiveTarget": "Chain",
+                "ObjectiveType": "NotTrait",
+                "ObjectiveTarget": "Flying",
                 "Score": 100
               }
             ]
           },
           {
             "battleNr": "10",
-            "BoardId": "survival_12",
-            "SpawnPointsSet": 2,
-            "spawnpoints": 4,
+            "BoardId": "C5_13",
+            "SpawnPointsSet": 8,
+            "spawnpoints": 3,
             "difficultyMultiplier": 100,
-            "deployedUnit": "astarEradicator_LHE:3",
+            "deployedUnit": "necroOverlord_LHE:3",
             "lightningVictory": 3,
             "loot": {
               "base": [
                 "gold:60-75",
                 "goldOrUpgradesCommonToRare"
               ],
-              "star1": "shards_astarEradicator",
+              "star1": "shards_necroOverlord",
               "star2": "xpRare",
-              "star3": "abilityTokenRare_Imperial",
-              "chanceOf": "upgArmR006%3/4"
+              "star3": "abilityTokenRare_Xenos",
+              "chanceOf": "upgDmgR005%3/4"
             },
             "enemies": [
-              "blackBossObliteratorLHE:1",
-              "thousNpc1PinkHorror:13",
-              "thousNpc1PinkHorror:13",
-              "thousNpc1PinkHorror:13",
-              "blackNpc3TraitorGuardsman:13",
-              "blackNpc3TraitorGuardsman:13",
-              "blackNpc3TraitorGuardsman:13",
-              "blackNpc3TraitorGuardsman:13",
-              "blackNpc3TraitorGuardsman:13",
-              "blackNpc3TraitorGuardsman:13"
+              "admecNpc2Techpriest:13",
+              "admecNpc3Electropriest:12",
+              "admecNpc3Electropriest:12",
+              "admecNpc1Vanguard:11",
+              "admecNpc1Vanguard:11",
+              "admecNpc1Vanguard:11",
+              "admecNpc1Vanguard:11",
+              "admecNpc1Vanguard:11",
+              "admecNpc1Vanguard:11",
+              "admecNpc1Vanguard:11"
             ],
             "Objectives": [
               {
-                "ObjectiveType": "NotTrait",
-                "ObjectiveTarget": "Terrifying",
+                "ObjectiveType": "MinHits",
+                "ObjectiveTarget": 3,
                 "Score": 100
               }
             ]
           },
           {
             "battleNr": "11",
-            "BoardId": "survival_07",
-            "SpawnPointsSet": 5,
-            "spawnpoints": 5,
+            "BoardId": "C5_17",
+            "SpawnPointsSet": 8,
+            "spawnpoints": 3,
             "difficultyMultiplier": 100,
-            "deployedUnit": "astarEradicator_LHE:3",
+            "deployedUnit": "necroOverlord_LHE:3",
             "lightningVictory": 3,
             "loot": {
               "base": [
                 "gold:60-75",
                 "goldOrUpgradesCommonToRare"
               ],
-              "star1": "shards_astarEradicator",
+              "star1": "shards_necroOverlord",
               "star2": "xpRare",
-              "star3": "abilityTokenRare_Imperial",
-              "chanceOf": "upgArmR015%3/4"
+              "star3": "abilityTokenRare_Xenos",
+              "chanceOf": "upgDmgR006%3/4"
             },
             "enemies": [
-              "blackBossObliteratorLHE:2",
-              "blackNpc2Terminator:13",
-              "thousNpc1PinkHorror:13",
-              "thousNpc1PinkHorror:13",
-              "thousNpc1PinkHorror:13",
-              "blackNpc3TraitorGuardsman:12",
-              "blackNpc3TraitorGuardsman:12",
-              "blackNpc3TraitorGuardsman:12",
-              "blackNpc3TraitorGuardsman:12",
-              "blackNpc3TraitorGuardsman:12"
+              "admecBossManipulusLHE:1",
+              "admecNpc2Techpriest:11",
+              "admecNpc3Electropriest:11",
+              "admecNpc3Electropriest:11",
+              "admecNpc3Electropriest:11",
+              "admecNpc1Vanguard:11",
+              "admecNpc1Vanguard:11",
+              "admecNpc1Vanguard:11",
+              "admecNpc1Vanguard:11",
+              "admecNpc1Vanguard:11"
             ],
             "Objectives": [
               {
                 "ObjectiveType": "NotTrait",
-                "ObjectiveTarget": "Psyker",
+                "ObjectiveTarget": "SuppressiveFire",
                 "Score": 100
               }
             ]
@@ -2732,116 +2798,109 @@
         "battles": [
           {
             "battleNr": "12",
-            "BoardId": "LE2_04",
-            "SpawnPointsSet": 1,
+            "BoardId": "C5_16",
+            "SpawnPointsSet": 7,
             "spawnpoints": 3,
             "difficultyMultiplier": 100,
-            "deployedUnit": "astarEradicator_LHE:4",
-            "lightningVictory": 3,
-            "loot": {
-              "base": [
-                "gold:90-115",
-                "goldOrUpgradesCommonToRare"
-              ],
-              "star1": "shards_astarEradicator",
-              "star2": "xpEpic",
-              "star3": "abilityTokenEpic_Imperial",
-              "chanceOf": "upgHpE003%3/4"
-            },
-            "enemies": [
-              "blackNpc4Havoc:15",
-              "blackNpc2Terminator:16",
-              "blackNpc2Terminator:16",
-              "blackNpc3TraitorGuardsman:16",
-              "blackNpc3TraitorGuardsman:16",
-              "blackNpc3TraitorGuardsman:16",
-              "blackNpc3TraitorGuardsman:16",
-              "blackNpc3TraitorGuardsman:16",
-              "blackNpc3TraitorGuardsman:16",
-              "blackNpc3TraitorGuardsman:16"
-            ],
-            "Objectives": [
-              {
-                "ObjectiveType": "NotDamageType",
-                "ObjectiveTarget": "Power",
-                "Score": 100
-              }
-            ]
-          },
-          {
-            "battleNr": "13",
-            "BoardId": "SyncPvp_Temperate_07",
-            "SpawnPointsSet": 4,
-            "spawnpoints": 4,
-            "difficultyMultiplier": 100,
-            "deployedUnit": "astarEradicator_LHE:4",
-            "lightningVictory": 3,
-            "loot": {
-              "base": [
-                "gold:90-115",
-                "goldOrUpgradesCommonToRare"
-              ],
-              "star1": "shards_astarEradicator",
-              "star2": "xpEpic",
-              "star3": "abilityTokenEpic_Imperial",
-              "chanceOf": "upgArmE013%3/4"
-            },
-            "enemies": [
-              "blackNpc4Havoc:17",
-              "blackNpc4Havoc:17",
-              "blackNpc2Terminator:17",
-              "blackNpc2Terminator:17",
-              "blackNpc3TraitorGuardsman:17",
-              "blackNpc3TraitorGuardsman:17",
-              "blackNpc3TraitorGuardsman:17",
-              "blackNpc3TraitorGuardsman:17",
-              "blackNpc3TraitorGuardsman:17",
-              "blackNpc3TraitorGuardsman:17",
-              "blackNpc3TraitorGuardsman:17",
-              "blackNpc3TraitorGuardsman:17"
-            ],
-            "Objectives": [
-              {
-                "ObjectiveType": "NotFaction",
-                "ObjectiveTarget": "Ultramarines",
-                "Score": 100
-              }
-            ]
-          },
-          {
-            "battleNr": "14",
-            "BoardId": "C2_02",
-            "SpawnPointsSet": 12,
-            "spawnpoints": 5,
-            "difficultyMultiplier": 100,
-            "deployedUnit": "astarEradicator_LHE:4",
+            "deployedUnit": "necroOverlord_LHE:4",
             "lightningVictory": 2,
             "loot": {
               "base": [
                 "gold:90-115",
                 "goldOrUpgradesCommonToRare"
               ],
-              "star1": "shards_astarEradicator",
+              "star1": "shards_necroOverlord",
               "star2": "xpEpic",
-              "star3": "abilityTokenEpic_Imperial",
-              "chanceOf": "upgDmgE011%3/4"
+              "star3": "abilityTokenEpic_Xenos",
+              "chanceOf": "upgArmE008%3/4"
             },
             "enemies": [
-              "blackBossTerminatorLHE:4",
-              "blackNpc4Havoc:20",
-              "blackNpc4Havoc:20",
-              "blackNpc3TraitorGuardsman:20",
-              "blackNpc3TraitorGuardsman:20",
-              "blackNpc3TraitorGuardsman:20",
-              "blackNpc3TraitorGuardsman:20",
-              "blackNpc3TraitorGuardsman:20",
-              "blackNpc3TraitorGuardsman:20",
-              "blackNpc3TraitorGuardsman:20"
+              "admecNpc3Electropriest:18",
+              "admecNpc3Electropriest:18",
+              "admecNpc3Electropriest:18",
+              "admecNpc3Electropriest:18",
+              "admecNpc3Electropriest:18"
             ],
             "Objectives": [
               {
                 "ObjectiveType": "MaxHits",
-                "ObjectiveTarget": 4,
+                "ObjectiveTarget": 3,
+                "Score": 100
+              }
+            ]
+          },
+          {
+            "battleNr": "13",
+            "BoardId": "C5_23",
+            "SpawnPointsSet": 11,
+            "spawnpoints": 3,
+            "difficultyMultiplier": 100,
+            "deployedUnit": "necroOverlord_LHE:4",
+            "lightningVictory": 3,
+            "loot": {
+              "base": [
+                "gold:90-115",
+                "goldOrUpgradesCommonToRare"
+              ],
+              "star1": "shards_necroOverlord",
+              "star2": "xpEpic",
+              "star3": "abilityTokenEpic_Xenos",
+              "chanceOf": "upgArmE010%3/4"
+            },
+            "enemies": [
+              "admecNpc2Techpriest:19",
+              "admecNpc2Techpriest:19",
+              "admecNpc3Electropriest:18",
+              "admecNpc1Vanguard:18",
+              "admecNpc1Vanguard:18",
+              "admecNpc1Vanguard:18",
+              "admecNpc1Vanguard:18",
+              "admecNpc1Vanguard:18",
+              "admecNpc1Vanguard:18",
+              "admecNpc1Vanguard:18",
+              "admecNpc1Vanguard:18"
+            ],
+            "Objectives": [
+              {
+                "ObjectiveType": "NotDamageType",
+                "ObjectiveTarget": "Plasma",
+                "Score": 100
+              }
+            ]
+          },
+          {
+            "battleNr": "14",
+            "BoardId": "LE5_04",
+            "SpawnPointsSet": 3,
+            "spawnpoints": 3,
+            "difficultyMultiplier": 100,
+            "deployedUnit": "necroOverlord_LHE:4",
+            "lightningVictory": 4,
+            "loot": {
+              "base": [
+                "gold:90-115",
+                "goldOrUpgradesCommonToRare"
+              ],
+              "star1": "shards_necroOverlord",
+              "star2": "xpEpic",
+              "star3": "abilityTokenEpic_Xenos",
+              "chanceOf": "upgHpE012%3/4"
+            },
+            "enemies": [
+              "admecBossDestroyerLHE:1",
+              "admecNpc2Techpriest:18",
+              "admecNpc2Techpriest:18",
+              "admecNpc3Electropriest:18",
+              "admecNpc3Electropriest:18",
+              "admecNpc1Vanguard:18",
+              "admecNpc1Vanguard:18",
+              "admecNpc1Vanguard:18",
+              "admecNpc1Vanguard:18"
+            ],
+            "Objectives": [
+              {
+                "ObjectiveType": "NotDamageType",
+                "ObjectiveTarget": "Gauss",
                 "Score": 100
               }
             ]
@@ -2853,80 +2912,74 @@
         "battles": [
           {
             "battleNr": "15",
-            "BoardId": "survival_01",
-            "SpawnPointsSet": 2,
-            "spawnpoints": 5,
+            "BoardId": "C5_18",
+            "SpawnPointsSet": 12,
+            "spawnpoints": 3,
             "difficultyMultiplier": 100,
-            "deployedUnit": "astarEradicator_LHE:5",
+            "deployedUnit": "necroOverlord_LHE:5",
             "lightningVictory": 3,
             "loot": {
               "base": [
                 "gold:150-175",
                 "goldOrUpgradesCommonToRare"
               ],
-              "star1": "shards_astarEradicator",
+              "star1": "shards_necroOverlord",
               "star2": "xpLegendary",
-              "star3": "abilityTokenLegendary_Imperial",
-              "chanceOf": "upgHpL100%3/4"
+              "star3": "abilityTokenLegendary_Xenos",
+              "chanceOf": "upgHpL010%3/4"
             },
             "enemies": [
-              "blackNpc4Havoc:26",
-              "blackNpc4Havoc:26",
-              "blackNpc2Terminator:25",
-              "blackNpc2Terminator:25",
-              "blackNpc1Bloodletter:25",
-              "blackNpc1Bloodletter:25",
-              "blackNpc1Bloodletter:25",
-              "blackNpc1Bloodletter:25",
-              "blackNpc3TraitorGuardsman:25",
-              "blackNpc3TraitorGuardsman:25",
-              "blackNpc3TraitorGuardsman:25",
-              "blackNpc3TraitorGuardsman:25"
+              "admecBossDominusLHE:1",
+              "admecNpc3Electropriest:24",
+              "admecNpc3Electropriest:24",
+              "admecNpc1Vanguard:24",
+              "admecNpc1Vanguard:24",
+              "admecNpc1Vanguard:24",
+              "admecNpc1Vanguard:24",
+              "admecNpc1Vanguard:24",
+              "admecNpc1Vanguard:24"
             ],
             "Objectives": [
               {
                 "ObjectiveType": "NotDamageType",
-                "ObjectiveTarget": "Piercing",
+                "ObjectiveTarget": "Particle",
                 "Score": 100
               }
             ]
           },
           {
             "battleNr": "16",
-            "BoardId": "C2_15",
-            "SpawnPointsSet": 12,
-            "spawnpoints": 5,
+            "BoardId": "C5_15",
+            "SpawnPointsSet": 7,
+            "spawnpoints": 3,
             "difficultyMultiplier": 100,
-            "deployedUnit": "astarEradicator_LHE:5",
+            "deployedUnit": "necroOverlord_LHE:5",
             "lightningVictory": 3,
             "loot": {
               "base": [
                 "gold:150-175",
                 "goldOrUpgradesCommonToRare"
               ],
-              "star1": "shards_astarEradicator",
+              "star1": "shards_necroOverlord",
               "star2": "xpLegendary",
-              "star3": "abilityTokenLegendary_Imperial",
-              "chanceOf": "upgArmL001%3/4"
+              "star3": "abilityTokenLegendary_Xenos",
+              "chanceOf": "upgDmgL204%3/4"
             },
             "enemies": [
-              "blackBossAbaddonLHE:1",
-              "blackNpc4Havoc:31",
-              "blackNpc4Havoc:31",
-              "blackNpc1Bloodletter:31",
-              "blackNpc1Bloodletter:31",
-              "blackNpc1Bloodletter:31",
-              "blackNpc3TraitorGuardsman:31",
-              "blackNpc3TraitorGuardsman:31",
-              "blackNpc3TraitorGuardsman:31",
-              "blackNpc3TraitorGuardsman:31",
-              "blackNpc3TraitorGuardsman:31",
-              "blackNpc3TraitorGuardsman:31"
+              "admecBossDominusLHE:2",
+              "admecNpc2Techpriest:30",
+              "admecNpc3Electropriest:29",
+              "admecNpc3Electropriest:29",
+              "admecNpc1Vanguard:28",
+              "admecNpc1Vanguard:28",
+              "admecNpc1Vanguard:28",
+              "admecNpc1Vanguard:28",
+              "admecNpc1Vanguard:28"
             ],
             "Objectives": [
               {
-                "ObjectiveType": "NotDamageType",
-                "ObjectiveTarget": "Physical",
+                "ObjectiveType": "NotTrait",
+                "ObjectiveTarget": "Overwatch",
                 "Score": 100
               }
             ]
@@ -2938,40 +2991,38 @@
         "battles": [
           {
             "battleNr": "17",
-            "BoardId": "C2_47",
-            "SpawnPointsSet": 13,
-            "spawnpoints": 5,
+            "BoardId": "PVP_redsands_02",
+            "SpawnPointsSet": 6,
+            "spawnpoints": 3,
             "difficultyMultiplier": 100,
-            "deployedUnit": "astarEradicator_LHE:6",
-            "lightningVictory": 3,
+            "deployedUnit": "necroOverlord_LHE:6",
+            "lightningVictory": 4,
             "loot": {
               "base": [
                 "gold:225-290",
                 "goldOrUpgradesCommonToRare"
               ],
-              "star1": "shards_astarEradicator",
+              "star1": "shards_necroOverlord",
               "star2": "xpMythic",
-              "star3": "abilityTokenMythic_Imperial",
+              "star3": "abilityTokenMythic_Xenos",
               "chanceOf": "upgHpM004%1/6"
             },
             "enemies": [
-              "blackBossAbaddonLHE:2",
-              "blackBossTerminatorLHE:6",
-              "blackNpc4Havoc:34",
-              "blackNpc4Havoc:34",
-              "thousNpc1PinkHorror:34",
-              "thousNpc1PinkHorror:34",
-              "blackNpc3TraitorGuardsman:34",
-              "blackNpc3TraitorGuardsman:34",
-              "blackNpc3TraitorGuardsman:34",
-              "blackNpc3TraitorGuardsman:34",
-              "blackNpc3TraitorGuardsman:34",
-              "blackNpc3TraitorGuardsman:34"
+              "admecBossDominusLHE:3",
+              "admecBossRuststalkerLHE:2",
+              "admecNpc3Electropriest:32",
+              "admecNpc3Electropriest:32",
+              "admecNpc1Vanguard:31",
+              "admecNpc1Vanguard:31",
+              "admecNpc1Vanguard:31",
+              "admecNpc1Vanguard:31",
+              "admecNpc1Vanguard:31",
+              "admecNpc1Vanguard:31"
             ],
             "Objectives": [
               {
-                "ObjectiveType": "NotTrait",
-                "ObjectiveTarget": "Flying",
+                "ObjectiveType": "NotDamageType",
+                "ObjectiveTarget": "Plasma",
                 "Score": 100
               }
             ]
@@ -3052,14 +3103,11 @@
     "offerBundleBonus": {
       "guaranteedRewards": [],
       "rewardsPerStar": [
-        "shards_astarEradicator:2"
+        "shards_necroOverlord:2"
       ]
     },
     "allowedFactions": [
-      "AdeptusAstartes",
-      "Ultramarines",
-      "Sisterhood",
-      "BloodAngels"
+      "Necrons"
     ],
     "scorePoints": {
       "pointsPerStar": 100,
@@ -3071,18 +3119,18 @@
     "eventName": "linear_hero_event_5",
     "subtitleLocaKey": "",
     "titleLocaKey": "",
-    "trackingAdditionalData": "{\"enemyFaction\":\"Orks\"}",
-    "trackingEventNumber": 90,
-    "trackingFeaturedFaction": "LeaguesOfVotann",
+    "trackingAdditionalData": "{\"enemyFaction\":\"Tau\"}",
+    "trackingEventNumber": 95,
+    "trackingFeaturedFaction": "AdeptusAstartes",
     "previewTitleLocaKey": "",
     "visualId": "generic",
-    "trackingFeaturedHero": "votanChampion",
+    "trackingFeaturedHero": "astarLibrarian",
     "offerId": "",
     "shortDescriptionLocaKey": "",
     "longDescriptionLocaKey": "",
     "removalDelayAfterPurchase": "",
     "previewSubtitleLocaKey": "",
-    "unitId": "votanChampion",
+    "unitId": "astarLibrarian",
     "maxStamina": 6,
     "staminaRegenerationTime": 7200,
     "staminaRegenerationAmount": 1,
@@ -3093,31 +3141,27 @@
         "battles": [
           {
             "battleNr": "1",
-            "BoardId": "SR_09",
-            "SpawnPointsSet": 5,
+            "BoardId": "C1_t_01",
+            "SpawnPointsSet": 1,
             "spawnpoints": 3,
             "difficultyMultiplier": 100,
-            "deployedUnit": "votanChampion_LHE:1",
+            "deployedUnit": "astarLibrarian_LHE:1",
             "lightningVictory": 2,
             "loot": {
               "base": [
                 "gold:25-30",
                 "goldOrUpgradesCommon"
               ],
-              "star1": "shards_votanChampion",
+              "star1": "shards_astarLibrarian",
               "star2": "xpCommon",
-              "star3": "abilityTokenCommon_Xenos",
-              "chanceOf": "upgDmgC007%3/4"
+              "star3": "abilityTokenCommon_Imperial",
+              "chanceOf": "upgArmC006%3/4"
             },
             "enemies": [
-              "orksNpc2OrkBoy:2",
-              "orksNpc2OrkBoy:2",
-              "orksNpc1Grot:2",
-              "orksNpc1Grot:2",
-              "orksNpc1Grot:2",
-              "orksNpc1Grot:2",
-              "orksNpc1Grot:2",
-              "orksNpc1Grot:2"
+              "tauNpc1FireWarrior:3",
+              "tauNpc1FireWarrior:3",
+              "tauNpc1FireWarrior:1",
+              "tauNpc1FireWarrior:1"
             ],
             "Objectives": [
               {
@@ -3125,43 +3169,37 @@
                 "Score": 100
               },
               {
-                "ObjectiveType": "NotDamageType",
-                "ObjectiveTarget": "Pulse",
+                "ObjectiveType": "NotTrait",
+                "ObjectiveTarget": "Resilient",
                 "Score": 100
               }
             ]
           },
           {
             "battleNr": "2",
-            "BoardId": "SR_04",
-            "SpawnPointsSet": 5,
+            "BoardId": "C1_49",
+            "SpawnPointsSet": 11,
             "spawnpoints": 4,
             "difficultyMultiplier": 100,
-            "deployedUnit": "votanChampion_LHE:1",
+            "deployedUnit": "astarLibrarian_LHE:1",
             "lightningVictory": 2,
             "loot": {
               "base": [
                 "gold:25-30",
                 "goldOrUpgradesCommon"
               ],
-              "star1": "shards_votanChampion",
+              "star1": "shards_astarLibrarian",
               "star2": "xpCommon",
-              "star3": "abilityTokenCommon_Xenos",
-              "chanceOf": "upgArmC012%3/4"
+              "star3": "abilityTokenCommon_Imperial",
+              "chanceOf": "upgArmC002%3/4"
             },
             "enemies": [
-              "orksNpc2OrkBoy:6",
-              "orksNpc2OrkBoy:6",
-              "orksNpc1Grot:3",
-              "orksNpc1Grot:3",
-              "orksNpc1Grot:3",
-              "orksNpc1Grot:3",
-              "orksNpc1Grot:3",
-              "orksNpc1Grot:3",
-              "orksNpc1Grot:3",
-              "orksNpc1Grot:3",
-              "orksNpc1Grot:3",
-              "orksNpc1Grot:3"
+              "tauNpc1FireWarrior:3",
+              "tauNpc1FireWarrior:3",
+              "tauNpc1FireWarrior:3",
+              "tauNpc1FireWarrior:3",
+              "tauNpc1FireWarrior:3",
+              "tauNpc1FireWarrior:3"
             ],
             "Objectives": [
               {
@@ -3172,33 +3210,29 @@
           },
           {
             "battleNr": "3",
-            "BoardId": "SR_15",
-            "SpawnPointsSet": 5,
+            "BoardId": "CE2_06",
+            "SpawnPointsSet": 4,
             "spawnpoints": 5,
             "difficultyMultiplier": 100,
-            "deployedUnit": "votanChampion_LHE:1",
+            "deployedUnit": "astarLibrarian_LHE:1",
             "lightningVictory": 3,
             "loot": {
               "base": [
                 "gold:25-30",
                 "goldOrUpgradesCommon"
               ],
-              "star1": "shards_votanChampion",
+              "star1": "shards_astarLibrarian",
               "star2": "xpCommon",
-              "star3": "abilityTokenCommon_Xenos",
-              "chanceOf": "upgDmgC015%3/4"
+              "star3": "abilityTokenCommon_Imperial",
+              "chanceOf": "upgArmC001%3/4"
             },
             "enemies": [
-              "orksBossRuntherdLHE:1",
-              "orksNpc2OrkBoy:4",
-              "orksNpc2OrkBoy:4",
-              "orksNpc2OrkBoy:4",
-              "orksNpc1Grot:5",
-              "orksNpc1Grot:5",
-              "orksNpc1Grot:5",
-              "orksNpc1Grot:5",
-              "orksNpc1Grot:5",
-              "orksNpc1Grot:5"
+              "tauBossDarkstrider:2",
+              "tauNpc1FireWarrior:4",
+              "tauNpc1FireWarrior:4",
+              "tauNpc1FireWarrior:4",
+              "tauNpc1FireWarrior:4",
+              "tauNpc1FireWarrior:4"
             ],
             "Objectives": [
               {
@@ -3214,152 +3248,28 @@
         "battles": [
           {
             "battleNr": "4",
-            "BoardId": "C1_06",
-            "SpawnPointsSet": 6,
+            "BoardId": "C1_21",
+            "SpawnPointsSet": 7,
             "spawnpoints": 3,
             "difficultyMultiplier": 100,
-            "deployedUnit": "votanChampion_LHE:2",
-            "lightningVictory": 3,
-            "loot": {
-              "base": [
-                "gold:40-50",
-                "goldOrUpgradesCommonToUncommon"
-              ],
-              "star1": "shards_votanChampion",
-              "star2": "xpUncommon",
-              "star3": "abilityTokenUncommon_Xenos",
-              "chanceOf": "upgArmU002%3/4"
-            },
-            "enemies": [
-              "orksNpc7Squig:8",
-              "orksNpc7Squig:8",
-              "orksNpc2OrkBoy:7",
-              "orksNpc2OrkBoy:7",
-              "orksNpc1Grot:7",
-              "orksNpc1Grot:7",
-              "orksNpc1Grot:7",
-              "orksNpc1Grot:7"
-            ],
-            "Objectives": [
-              {
-                "ObjectiveType": "MaxHits",
-                "ObjectiveTarget": 2,
-                "Score": 100
-              },
-              {
-                "ObjectiveType": "UseNoSummons",
-                "Score": 100
-              }
-            ]
-          },
-          {
-            "battleNr": "5",
-            "BoardId": "LE1_24",
-            "SpawnPointsSet": 1,
-            "spawnpoints": 3,
-            "difficultyMultiplier": 100,
-            "deployedUnit": "votanChampion_LHE:2",
-            "lightningVictory": 3,
-            "loot": {
-              "base": [
-                "gold:40-50",
-                "goldOrUpgradesCommonToUncommon"
-              ],
-              "star1": "shards_votanChampion",
-              "star2": "xpUncommon",
-              "star3": "abilityTokenUncommon_Xenos",
-              "chanceOf": "upgArmU009%3/4"
-            },
-            "enemies": [
-              "orksNpc7Squig:9",
-              "orksNpc7Squig:9",
-              "orksNpc7Squig:9",
-              "orksNpc2OrkBoy:9",
-              "orksNpc2OrkBoy:9",
-              "orksNpc1Grot:9",
-              "orksNpc1Grot:9",
-              "orksNpc1Grot:9"
-            ],
-            "Objectives": [
-              {
-                "ObjectiveType": "NotTrait",
-                "ObjectiveTarget": "Flying",
-                "Score": 100
-              }
-            ]
-          },
-          {
-            "battleNr": "6",
-            "BoardId": "LE1_21",
-            "SpawnPointsSet": 1,
-            "spawnpoints": 5,
-            "difficultyMultiplier": 100,
-            "deployedUnit": "votanChampion_LHE:2",
-            "lightningVictory": 3,
-            "loot": {
-              "base": [
-                "gold:40-50",
-                "goldOrUpgradesCommonToUncommon"
-              ],
-              "star1": "shards_votanChampion",
-              "star2": "xpUncommon",
-              "star3": "abilityTokenUncommon_Xenos",
-              "chanceOf": "upgDmgU004%3/4"
-            },
-            "enemies": [
-              "orksBossNobLHE:1",
-              "orksNpc7Squig:9",
-              "orksNpc7Squig:9",
-              "orksNpc2OrkBoy:9",
-              "orksNpc2OrkBoy:9",
-              "orksNpc1Grot:9",
-              "orksNpc1Grot:9",
-              "orksNpc1Grot:9",
-              "orksNpc1Grot:9",
-              "orksNpc1Grot:9",
-              "orksNpc1Grot:9"
-            ],
-            "Objectives": [
-              {
-                "ObjectiveType": "NotDamageType",
-                "ObjectiveTarget": "Power",
-                "Score": 100
-              }
-            ]
-          }
-        ]
-      },
-      {
-        "index": 2,
-        "battles": [
-          {
-            "battleNr": "7",
-            "BoardId": "LE1_10",
-            "SpawnPointsSet": 1,
-            "spawnpoints": 3,
-            "difficultyMultiplier": 100,
-            "deployedUnit": "votanChampion_LHE:3",
+            "deployedUnit": "astarLibrarian_LHE:2",
             "lightningVictory": 2,
             "loot": {
               "base": [
-                "gold:60-75",
-                "goldOrUpgradesCommonToRare"
+                "gold:40-50",
+                "goldOrUpgradesCommonToUncommon"
               ],
-              "star1": "shards_votanChampion",
-              "star2": "xpRare",
-              "star3": "abilityTokenRare_Xenos",
-              "chanceOf": "upgHpR040%3/4"
+              "star1": "shards_astarLibrarian",
+              "star2": "xpUncommon",
+              "star3": "abilityTokenUncommon_Imperial",
+              "chanceOf": "upgArmU013%3/4"
             },
             "enemies": [
-              "orksNpc2OrkBoy:15",
-              "orksNpc2OrkBoy:15",
-              "orksNpc2OrkBoy:15",
-              "orksNpc2OrkBoy:15",
-              "orksNpc1Grot:15",
-              "orksNpc1Grot:15",
-              "orksNpc1Grot:15",
-              "orksNpc1Grot:15",
-              "powupArmor"
+              "tauNpc3DroneShield:7",
+              "tauNpc3DroneShield:7",
+              "tauNpc1FireWarrior:7",
+              "tauNpc1FireWarrior:7",
+              "tauNpc1FireWarrior:7"
             ],
             "Objectives": [
               {
@@ -3368,155 +3278,73 @@
                 "Score": 100
               },
               {
-                "ObjectiveType": "NotTrait",
-                "ObjectiveTarget": "Mechanical",
+                "ObjectiveType": "NotDamageType",
+                "ObjectiveTarget": "Piercing",
                 "Score": 100
               }
             ]
           },
           {
-            "battleNr": "8",
-            "BoardId": "LE1_14",
-            "SpawnPointsSet": 1,
-            "spawnpoints": 3,
-            "difficultyMultiplier": 100,
-            "deployedUnit": "votanChampion_LHE:3",
-            "lightningVictory": 2,
-            "loot": {
-              "base": [
-                "gold:60-75",
-                "goldOrUpgradesCommonToRare"
-              ],
-              "star1": "shards_votanChampion",
-              "star2": "xpRare",
-              "star3": "abilityTokenRare_Xenos",
-              "chanceOf": "upgDmgR040%3/4"
-            },
-            "enemies": [
-              "orksNpc3GrotTank:14",
-              "orksNpc3GrotTank:14",
-              "orksNpc2OrkBoy:14",
-              "orksNpc2OrkBoy:14",
-              "orksNpc2OrkBoy:14",
-              "orksNpc1Grot:14",
-              "orksNpc1Grot:14",
-              "orksNpc1Grot:14",
-              "orksNpc1Grot:14"
-            ],
-            "Objectives": [
-              {
-                "ObjectiveType": "NotFaction",
-                "ObjectiveTarget": "Ultramarines",
-                "Score": 100
-              }
-            ]
-          },
-          {
-            "battleNr": "9",
-            "BoardId": "EMC1_06",
-            "SpawnPointsSet": 8,
-            "spawnpoints": 3,
-            "difficultyMultiplier": 100,
-            "deployedUnit": "votanChampion_LHE:3",
-            "lightningVictory": 3,
-            "loot": {
-              "base": [
-                "gold:60-75",
-                "goldOrUpgradesCommonToRare"
-              ],
-              "star1": "shards_votanChampion",
-              "star2": "xpRare",
-              "star3": "abilityTokenRare_Xenos",
-              "chanceOf": "upgArmR040%3/4"
-            },
-            "enemies": [
-              "orksNpc3GrotTank:15",
-              "orksNpc3GrotTank:15",
-              "orksNpc3GrotTank:15",
-              "orksNpc2OrkBoy:14",
-              "orksNpc2OrkBoy:14",
-              "orksNpc1Grot:14",
-              "orksNpc1Grot:14",
-              "orksNpc1Grot:14",
-              "orksNpc1Grot:14",
-              "powupHealing"
-            ],
-            "Objectives": [
-              {
-                "ObjectiveType": "NotTrait",
-                "ObjectiveTarget": "Infiltrate",
-                "Score": 100
-              }
-            ]
-          },
-          {
-            "battleNr": "10",
-            "BoardId": "LE1_15",
-            "SpawnPointsSet": 1,
+            "battleNr": "5",
+            "BoardId": "C1_12",
+            "SpawnPointsSet": 9,
             "spawnpoints": 4,
             "difficultyMultiplier": 100,
-            "deployedUnit": "votanChampion_LHE:3",
+            "deployedUnit": "astarLibrarian_LHE:2",
             "lightningVictory": 2,
             "loot": {
               "base": [
-                "gold:60-75",
-                "goldOrUpgradesCommonToRare"
+                "gold:40-50",
+                "goldOrUpgradesCommonToUncommon"
               ],
-              "star1": "shards_votanChampion",
-              "star2": "xpRare",
-              "star3": "abilityTokenRare_Xenos",
-              "chanceOf": "upgHpR014%3/4"
+              "star1": "shards_astarLibrarian",
+              "star2": "xpUncommon",
+              "star3": "abilityTokenUncommon_Imperial",
+              "chanceOf": "upgArmU001%3/4"
             },
             "enemies": [
-              "orksNpc3GrotTank:17",
-              "orksNpc3GrotTank:17",
-              "orksNpc3GrotTank:17",
-              "orksNpc2OrkBoy:17",
-              "orksNpc2OrkBoy:17",
-              "orksNpc2OrkBoy:17",
-              "orksNpc1Grot:16",
-              "orksNpc1Grot:16",
-              "orksNpc1Grot:16",
-              "orksNpc1Grot:16",
-              "orksNpc1Grot:16"
+              "tauNpc3DroneShield:8",
+              "tauNpc3DroneShield:8",
+              "tauNpc3DroneShield:8",
+              "tauNpc1FireWarrior:8",
+              "tauNpc1FireWarrior:8",
+              "tauNpc1FireWarrior:8",
+              "tauNpc1FireWarrior:8"
             ],
             "Objectives": [
               {
-                "ObjectiveType": "NotFaction",
-                "ObjectiveTarget": "Ultramarines",
+                "ObjectiveType": "NotTrait",
+                "ObjectiveTarget": "Parry",
                 "Score": 100
               }
             ]
           },
           {
-            "battleNr": "11",
-            "BoardId": "LE1_04",
+            "battleNr": "6",
+            "BoardId": "LE1_02",
             "SpawnPointsSet": 1,
             "spawnpoints": 5,
             "difficultyMultiplier": 100,
-            "deployedUnit": "votanChampion_LHE:3",
+            "deployedUnit": "astarLibrarian_LHE:2",
             "lightningVictory": 3,
             "loot": {
               "base": [
-                "gold:60-75",
-                "goldOrUpgradesCommonToRare"
+                "gold:40-50",
+                "goldOrUpgradesCommonToUncommon"
               ],
-              "star1": "shards_votanChampion",
-              "star2": "xpRare",
-              "star3": "abilityTokenRare_Xenos",
-              "chanceOf": "upgArmR006%3/4"
+              "star1": "shards_astarLibrarian",
+              "star2": "xpUncommon",
+              "star3": "abilityTokenUncommon_Imperial",
+              "chanceOf": "upgDmgU003%3/4"
             },
             "enemies": [
-              "orksBossBigMekLHE:2",
-              "orksNpc3GrotTank:17",
-              "orksNpc3GrotTank:17",
-              "orksNpc2OrkBoy:17",
-              "orksNpc2OrkBoy:17",
-              "orksNpc1Grot:17",
-              "orksNpc1Grot:17",
-              "orksNpc1Grot:17",
-              "orksNpc1Grot:17",
-              "orksNpc1Grot:17"
+              "tauBossCrisisLHE:3",
+              "tauNpc3DroneShield:8",
+              "tauNpc3DroneShield:8",
+              "tauNpc1FireWarrior:8",
+              "tauNpc1FireWarrior:8",
+              "tauNpc1FireWarrior:8",
+              "tauNpc1FireWarrior:8"
             ],
             "Objectives": [
               {
@@ -3529,123 +3357,302 @@
         ]
       },
       {
+        "index": 2,
+        "battles": [
+          {
+            "battleNr": "7",
+            "BoardId": "C1_06",
+            "SpawnPointsSet": 7,
+            "spawnpoints": 3,
+            "difficultyMultiplier": 100,
+            "deployedUnit": "astarLibrarian_LHE:3",
+            "lightningVictory": 2,
+            "loot": {
+              "base": [
+                "gold:60-75",
+                "goldOrUpgradesCommonToRare"
+              ],
+              "star1": "shards_astarLibrarian",
+              "star2": "xpRare",
+              "star3": "abilityTokenRare_Imperial",
+              "chanceOf": "upgArmR005%3/4"
+            },
+            "enemies": [
+              "tauNpc6Carnivore:12",
+              "tauNpc6Carnivore:12",
+              "tauNpc6Carnivore:12",
+              "tauNpc1FireWarrior:12",
+              "tauNpc1FireWarrior:12"
+            ],
+            "Objectives": [
+              {
+                "ObjectiveType": "NotDamageType",
+                "ObjectiveTarget": "Power",
+                "Score": 100
+              },
+              {
+                "ObjectiveType": "UseNoSummons",
+                "Score": 100
+              }
+            ]
+          },
+          {
+            "battleNr": "8",
+            "BoardId": "C1_69",
+            "SpawnPointsSet": 7,
+            "spawnpoints": 3,
+            "difficultyMultiplier": 100,
+            "deployedUnit": "astarLibrarian_LHE:3",
+            "lightningVictory": 2,
+            "loot": {
+              "base": [
+                "gold:60-75",
+                "goldOrUpgradesCommonToRare"
+              ],
+              "star1": "shards_astarLibrarian",
+              "star2": "xpRare",
+              "star3": "abilityTokenRare_Imperial",
+              "chanceOf": "upgHpR043%3/4"
+            },
+            "enemies": [
+              "tauNpc6Carnivore:12",
+              "tauNpc6Carnivore:12",
+              "tauNpc6Carnivore:12",
+              "tauNpc6Carnivore:12",
+              "tauNpc1FireWarrior:12",
+              "tauNpc1FireWarrior:12"
+            ],
+            "Objectives": [
+              {
+                "ObjectiveType": "NotDamageType",
+                "ObjectiveTarget": "Bolter",
+                "Score": 100
+              }
+            ]
+          },
+          {
+            "battleNr": "9",
+            "BoardId": "C1_25",
+            "SpawnPointsSet": 7,
+            "spawnpoints": 3,
+            "difficultyMultiplier": 100,
+            "deployedUnit": "astarLibrarian_LHE:3",
+            "lightningVictory": 2,
+            "loot": {
+              "base": [
+                "gold:60-75",
+                "goldOrUpgradesCommonToRare"
+              ],
+              "star1": "shards_astarLibrarian",
+              "star2": "xpRare",
+              "star3": "abilityTokenRare_Imperial",
+              "chanceOf": "upgDmgR007%3/4"
+            },
+            "enemies": [
+              "tauNpc6Carnivore:12",
+              "tauNpc6Carnivore:12",
+              "tauNpc6Carnivore:12",
+              "tauNpc6Carnivore:12",
+              "tauNpc6Carnivore:12",
+              "tauNpc6Carnivore:12",
+              "tauNpc6Carnivore:12",
+              "tauNpc1FireWarrior:12"
+            ],
+            "Objectives": [
+              {
+                "ObjectiveType": "NotTrait",
+                "ObjectiveTarget": "MkXGravis",
+                "Score": 100
+              }
+            ]
+          },
+          {
+            "battleNr": "10",
+            "BoardId": "LHE_Desert_05",
+            "SpawnPointsSet": 2,
+            "spawnpoints": 4,
+            "difficultyMultiplier": 100,
+            "deployedUnit": "astarLibrarian_LHE:3",
+            "lightningVictory": 3,
+            "loot": {
+              "base": [
+                "gold:60-75",
+                "goldOrUpgradesCommonToRare"
+              ],
+              "star1": "shards_astarLibrarian",
+              "star2": "xpRare",
+              "star3": "abilityTokenRare_Imperial",
+              "chanceOf": "upgArmR015%3/4"
+            },
+            "enemies": [
+              "tauNpc6Carnivore:13",
+              "tauNpc6Carnivore:13",
+              "tauNpc6Carnivore:13",
+              "tauNpc6Carnivore:13",
+              "tauNpc6Carnivore:13",
+              "tauNpc6Carnivore:13",
+              "tauNpc3DroneShield:13",
+              "tauNpc3DroneShield:13",
+              "tauNpc1FireWarrior:13"
+            ],
+            "Objectives": [
+              {
+                "ObjectiveType": "NotTrait",
+                "ObjectiveTarget": "Unstoppable",
+                "Score": 100
+              }
+            ]
+          },
+          {
+            "battleNr": "11",
+            "BoardId": "LHE_Desert_03",
+            "SpawnPointsSet": 5,
+            "spawnpoints": 5,
+            "difficultyMultiplier": 100,
+            "deployedUnit": "astarLibrarian_LHE:3",
+            "lightningVictory": 3,
+            "loot": {
+              "base": [
+                "gold:60-75",
+                "goldOrUpgradesCommonToRare"
+              ],
+              "star1": "shards_astarLibrarian",
+              "star2": "xpRare",
+              "star3": "abilityTokenRare_Imperial",
+              "chanceOf": "upgHpR005%3/4"
+            },
+            "enemies": [
+              "tauBossFarsightLHE:3",
+              "tauNpc6Carnivore:13",
+              "tauNpc6Carnivore:13",
+              "tauNpc6Carnivore:13",
+              "tauNpc6Carnivore:13",
+              "tauNpc6Carnivore:13",
+              "tauNpc3DroneShield:13",
+              "tauNpc3DroneShield:13",
+              "tauNpc1FireWarrior:13",
+              "tauNpc1FireWarrior:13"
+            ],
+            "Objectives": [
+              {
+                "ObjectiveType": "NotDamageType",
+                "ObjectiveTarget": "Piercing",
+                "Score": 100
+              }
+            ]
+          }
+        ]
+      },
+      {
         "index": 3,
         "battles": [
           {
             "battleNr": "12",
-            "BoardId": "C1_07",
-            "SpawnPointsSet": 5,
+            "BoardId": "C1_62",
+            "SpawnPointsSet": 6,
             "spawnpoints": 3,
             "difficultyMultiplier": 100,
-            "deployedUnit": "votanChampion_LHE:4",
+            "deployedUnit": "astarLibrarian_LHE:4",
             "lightningVictory": 2,
             "loot": {
               "base": [
                 "gold:90-115",
                 "goldOrUpgradesCommonToRare"
               ],
-              "star1": "shards_votanChampion",
+              "star1": "shards_astarLibrarian",
               "star2": "xpEpic",
-              "star3": "abilityTokenEpic_Xenos",
-              "chanceOf": "upgArmE010%3/4"
+              "star3": "abilityTokenEpic_Imperial",
+              "chanceOf": "upgHpE003%3/4"
             },
             "enemies": [
-              "orksNpc6Stormboy:20",
-              "orksNpc6Stormboy:20",
-              "orksNpc6Stormboy:20",
-              "orksNpc6Stormboy:20",
-              "orksNpc2OrkBoy:20",
-              "orksNpc2OrkBoy:20",
-              "orksNpc2OrkBoy:20",
-              "orksNpc1Grot:20",
-              "orksNpc1Grot:20",
-              "orksNpc1Grot:20",
-              "orksNpc1Grot:20",
-              "orksNpc1Grot:20"
+              "tauNpc2DroneSniper:19",
+              "tauNpc2DroneSniper:19",
+              "tauNpc1FireWarrior:17",
+              "tauNpc1FireWarrior:17",
+              "tauNpc6Carnivore:17",
+              "tauNpc6Carnivore:17"
             ],
             "Objectives": [
               {
-                "ObjectiveType": "NotFaction",
-                "ObjectiveTarget": "Ultramarines",
+                "ObjectiveType": "NotTrait",
+                "ObjectiveTarget": "SuppressiveFire",
                 "Score": 100
               }
             ]
           },
           {
             "battleNr": "13",
-            "BoardId": "EC1_09",
-            "SpawnPointsSet": 8,
+            "BoardId": "PVP_desert_08",
+            "SpawnPointsSet": 6,
             "spawnpoints": 4,
             "difficultyMultiplier": 100,
-            "deployedUnit": "votanChampion_LHE:4",
-            "lightningVictory": 2,
-            "loot": {
-              "base": [
-                "gold:90-115",
-                "goldOrUpgradesCommonToRare"
-              ],
-              "star1": "shards_votanChampion",
-              "star2": "xpEpic",
-              "star3": "abilityTokenEpic_Xenos",
-              "chanceOf": "upgDmgE001%3/4"
-            },
-            "enemies": [
-              "orksNpc6Stormboy:24",
-              "orksNpc6Stormboy:24",
-              "orksNpc6Stormboy:24",
-              "orksNpc3GrotTank:24",
-              "orksNpc3GrotTank:24",
-              "orksNpc3GrotTank:24",
-              "orksNpc2OrkBoy:24",
-              "orksNpc2OrkBoy:24",
-              "orksNpc2OrkBoy:24",
-              "orksNpc1Grot:24",
-              "orksNpc1Grot:24",
-              "powupHealing"
-            ],
-            "Objectives": [
-              {
-                "ObjectiveType": "NotTrait",
-                "ObjectiveTarget": "BeastSlayer",
-                "Score": 100
-              }
-            ]
-          },
-          {
-            "battleNr": "14",
-            "BoardId": "LE1_28",
-            "SpawnPointsSet": 1,
-            "spawnpoints": 5,
-            "difficultyMultiplier": 100,
-            "deployedUnit": "votanChampion_LHE:4",
+            "deployedUnit": "astarLibrarian_LHE:4",
             "lightningVictory": 3,
             "loot": {
               "base": [
                 "gold:90-115",
                 "goldOrUpgradesCommonToRare"
               ],
-              "star1": "shards_votanChampion",
+              "star1": "shards_astarLibrarian",
               "star2": "xpEpic",
-              "star3": "abilityTokenEpic_Xenos",
-              "chanceOf": "upgHpE012%3/4"
+              "star3": "abilityTokenEpic_Imperial",
+              "chanceOf": "upgArmE013%3/4"
             },
             "enemies": [
-              "orksBossKillaKanLHE:2",
-              "orksNpc6Stormboy:27",
-              "orksNpc6Stormboy:27",
-              "orksNpc6Stormboy:27",
-              "orksNpc6Stormboy:27",
-              "orksNpc3GrotTank:27",
-              "orksNpc2OrkBoy:27",
-              "orksNpc2OrkBoy:27",
-              "orksNpc2OrkBoy:27",
-              "orksNpc1Grot:27",
-              "orksNpc1Grot:27",
-              "orksNpc1Grot:27"
+              "tauNpc2DroneSniper:19",
+              "tauNpc2DroneSniper:19",
+              "tauNpc2DroneSniper:19",
+              "tauNpc1FireWarrior:18",
+              "tauNpc1FireWarrior:18",
+              "tauNpc6Carnivore:18",
+              "tauNpc6Carnivore:18",
+              "tauNpc6Carnivore:18",
+              "tauNpc6Carnivore:18",
+              "tauNpc6Carnivore:18"
             ],
             "Objectives": [
               {
-                "ObjectiveType": "UseNoSummons",
+                "ObjectiveType": "NotDamageType",
+                "ObjectiveTarget": "Piercing",
+                "Score": 100
+              }
+            ]
+          },
+          {
+            "battleNr": "14",
+            "BoardId": "C1_70",
+            "SpawnPointsSet": 9,
+            "spawnpoints": 5,
+            "difficultyMultiplier": 100,
+            "deployedUnit": "astarLibrarian_LHE:4",
+            "lightningVictory": 3,
+            "loot": {
+              "base": [
+                "gold:90-115",
+                "goldOrUpgradesCommonToRare"
+              ],
+              "star1": "shards_astarLibrarian",
+              "star2": "xpEpic",
+              "star3": "abilityTokenEpic_Imperial",
+              "chanceOf": "upgDmgE011%3/4"
+            },
+            "enemies": [
+              "tauBossMarksmanLHE:7",
+              "tauNpc2DroneSniper:20",
+              "tauNpc2DroneSniper:20",
+              "tauNpc2DroneSniper:20",
+              "tauNpc3DroneShield:20",
+              "tauNpc1FireWarrior:20",
+              "tauNpc1FireWarrior:20",
+              "tauNpc6Carnivore:20",
+              "tauNpc6Carnivore:20",
+              "tauNpc6Carnivore:20",
+              "tauNpc6Carnivore:20"
+            ],
+            "Objectives": [
+              {
+                "ObjectiveType": "NotTrait",
+                "ObjectiveTarget": "HeavyWeapon",
                 "Score": 100
               }
             ]
@@ -3657,80 +3664,77 @@
         "battles": [
           {
             "battleNr": "15",
-            "BoardId": "MC1_15",
-            "SpawnPointsSet": 4,
+            "BoardId": "SyncPvp_Desert_03",
+            "SpawnPointsSet": 7,
             "spawnpoints": 5,
             "difficultyMultiplier": 100,
-            "deployedUnit": "votanChampion_LHE:5",
-            "lightningVictory": 2,
+            "deployedUnit": "astarLibrarian_LHE:5",
+            "lightningVictory": 3,
             "loot": {
               "base": [
                 "gold:150-175",
                 "goldOrUpgradesCommonToRare"
               ],
-              "star1": "shards_votanChampion",
+              "star1": "shards_astarLibrarian",
               "star2": "xpLegendary",
-              "star3": "abilityTokenLegendary_Xenos",
-              "chanceOf": "upgHpL099%3/4"
+              "star3": "abilityTokenLegendary_Imperial",
+              "chanceOf": "upgHpL100%3/4"
             },
             "enemies": [
-              "orksNpc3GrotTank:38",
-              "orksNpc3GrotTank:38",
-              "orksNpc2OrkBoy:38",
-              "orksNpc2OrkBoy:38",
-              "orksNpc2OrkBoy:38",
-              "orksNpc2OrkBoy:38",
-              "orksNpc1Grot:38",
-              "orksNpc1Grot:38",
-              "orksNpc1Grot:38",
-              "orksNpc1Grot:38",
-              "orksNpc1Grot:38",
-              "orksNpc1Grot:38"
+              "tauNpc5StealthSuit:24",
+              "tauNpc5StealthSuit:24",
+              "tauNpc3DroneShield:24",
+              "tauNpc3DroneShield:24",
+              "tauNpc1FireWarrior:24",
+              "tauNpc1FireWarrior:24",
+              "tauNpc1FireWarrior:24",
+              "tauNpc6Carnivore:24",
+              "tauNpc6Carnivore:24",
+              "tauNpc6Carnivore:24"
             ],
             "Objectives": [
               {
-                "ObjectiveType": "NotFaction",
-                "ObjectiveTarget": "Ultramarines",
+                "ObjectiveType": "MaxHits",
+                "ObjectiveTarget": 2,
                 "Score": 100
               }
             ]
           },
           {
             "battleNr": "16",
-            "BoardId": "LE1_30",
-            "SpawnPointsSet": 1,
+            "BoardId": "PVP_desert_06",
+            "SpawnPointsSet": 7,
             "spawnpoints": 5,
             "difficultyMultiplier": 100,
-            "deployedUnit": "votanChampion_LHE:5",
-            "lightningVictory": 4,
+            "deployedUnit": "astarLibrarian_LHE:5",
+            "lightningVictory": 3,
             "loot": {
               "base": [
                 "gold:150-175",
                 "goldOrUpgradesCommonToRare"
               ],
-              "star1": "shards_votanChampion",
+              "star1": "shards_astarLibrarian",
               "star2": "xpLegendary",
-              "star3": "abilityTokenLegendary_Xenos",
-              "chanceOf": "upgDmgL204%3/4"
+              "star3": "abilityTokenLegendary_Imperial",
+              "chanceOf": "upgArmL001%3/4"
             },
             "enemies": [
-              "orksBossWarbossLHE:2",
-              "orksNpc3GrotTank:42",
-              "orksNpc3GrotTank:42",
-              "orksNpc3GrotTank:42",
-              "orksNpc2OrkBoy:42",
-              "orksNpc2OrkBoy:42",
-              "orksNpc2OrkBoy:42",
-              "orksNpc2OrkBoy:42",
-              "orksNpc1Grot:42",
-              "orksNpc1Grot:42",
-              "orksNpc1Grot:42",
-              "orksNpc1Grot:42"
+              "tauBossShadowsunLHE:1",
+              "tauNpc5StealthSuit:30",
+              "tauNpc5StealthSuit:30",
+              "tauNpc3DroneShield:28",
+              "tauNpc3DroneShield:28",
+              "tauNpc1FireWarrior:28",
+              "tauNpc1FireWarrior:28",
+              "tauNpc6Carnivore:28",
+              "tauNpc6Carnivore:28",
+              "tauNpc6Carnivore:28",
+              "tauNpc6Carnivore:28"
             ],
             "Objectives": [
               {
-                "ObjectiveType": "NotTrait",
-                "ObjectiveTarget": "MkXGravis",
+                "ObjectiveType": "MinHits",
+                "ObjectiveTarget": 2,
                 "Score": 100
               }
             ]
@@ -3742,40 +3746,40 @@
         "battles": [
           {
             "battleNr": "17",
-            "BoardId": "EMC1_08",
-            "SpawnPointsSet": 6,
+            "BoardId": "EMC1_06",
+            "SpawnPointsSet": 9,
             "spawnpoints": 5,
             "difficultyMultiplier": 100,
-            "deployedUnit": "votanChampion_LHE:6",
-            "lightningVictory": 3,
+            "deployedUnit": "astarLibrarian_LHE:6",
+            "lightningVictory": 4,
             "loot": {
               "base": [
                 "gold:225-290",
                 "goldOrUpgradesCommonToRare"
               ],
-              "star1": "shards_votanChampion",
+              "star1": "shards_astarLibrarian",
               "star2": "xpMythic",
-              "star3": "abilityTokenMythic_Xenos",
-              "chanceOf": "upgHpM001%1/6"
+              "star3": "abilityTokenMythic_Imperial",
+              "chanceOf": "upgHpM003%1/6"
             },
             "enemies": [
-              "orksBossWarbossLHE:4",
-              "orksBossKillaKanLHE:4",
-              "orksNpc3GrotTank:47",
-              "orksNpc3GrotTank:47",
-              "orksNpc2OrkBoy:47",
-              "orksNpc2OrkBoy:47",
-              "orksNpc2OrkBoy:47",
-              "orksNpc2OrkBoy:47",
-              "orksNpc1Grot:47",
-              "orksNpc1Grot:47",
-              "orksNpc1Grot:47",
-              "orksNpc1Grot:47"
+              "tauBossAunShiLHE:5",
+              "tauBossCrisisLHE:2",
+              "tauBossFarsightLHE:2",
+              "tauNpc5StealthSuit:33",
+              "tauNpc2DroneSniper:33",
+              "tauNpc3DroneShield:33",
+              "tauNpc3DroneShield:33",
+              "tauNpc1FireWarrior:33",
+              "tauNpc1FireWarrior:33",
+              "tauNpc6Carnivore:33",
+              "tauNpc6Carnivore:33",
+              "tauNpc6Carnivore:33"
             ],
             "Objectives": [
               {
-                "ObjectiveType": "NotFaction",
-                "ObjectiveTarget": "Ultramarines",
+                "ObjectiveType": "NotTrait",
+                "ObjectiveTarget": "Unstoppable",
                 "Score": 100
               }
             ]
@@ -3856,13 +3860,14 @@
     "offerBundleBonus": {
       "guaranteedRewards": [],
       "rewardsPerStar": [
-        "shards_votanChampion:2"
+        "shards_astarLibrarian:2"
       ]
     },
     "allowedFactions": [
-      "LeaguesOfVotann",
+      "AdeptusAstartes",
       "Ultramarines",
-      "Tau"
+      "AstraMilitarum",
+      "Custodes"
     ],
     "scorePoints": {
       "pointsPerStar": 100,

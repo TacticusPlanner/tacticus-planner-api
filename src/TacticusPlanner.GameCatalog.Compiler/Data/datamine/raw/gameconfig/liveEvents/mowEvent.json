@@ -4,7 +4,7 @@
     "eventName": "mow_event",
     "subtitleLocaKey": "",
     "titleLocaKey": "UI/MoW_Event_Interstitial_Popup_Title",
-    "trackingAdditionalData": "{\"mows\":[\"custoDreadnought\",\"tauBroadside\",\"necroReanimator\",\"astraOrdnanceBattery\",\"darkaStormSpeeder\",\"thousDaemonPrince\",\"orksRukkatrukk\",\"blackForgefiend\",\"ultraDreadnought\",\"adeptExorcist\",\"tyranBiovore\",\"deathCrawler\"],\"new\":[\"custoDreadnought\"]}",
+    "trackingAdditionalData": "{\"mows\":[\"custoDreadnought\",\"tauBroadside\",\"necroReanimator\",\"astraOrdnanceBattery\",\"darkaStormSpeeder\",\"thousDaemonPrince\",\"orksRukkatrukk\",\"blackForgefiend\",\"ultraDreadnought\",\"adeptExorcist\",\"tyranBiovore\",\"deathCrawler\"],\"new\":[]}",
     "previewTitleLocaKey": "",
     "visualId": "mow_event",
     "offerId": "",
@@ -22,7 +22,7 @@
     "completeLocationAllowedAfterEndThresholdMinutes": 15,
     "mows": [
       {
-        "new": true,
+        "new": false,
         "updated": false,
         "availableFrom": 1796630400000,
         "unitId": "custoDreadnought",
@@ -84971,10 +84971,7 @@
                   "orksNpc3GrotTank:47",
                   "orksNpc2OrkBoy:48",
                   "orksNpc1Grot:48",
-                  "orksNpc1Grot:48",
-                  "orksNpc3GrotTank:47",
-                  "orksNpc3GrotTank:47",
-                  "orksNpc3GrotTank:47"
+                  "orksNpc1Grot:48"
                 ]
               },
               {

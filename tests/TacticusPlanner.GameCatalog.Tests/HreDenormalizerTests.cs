@@ -14,12 +14,10 @@ public sealed class HreDenormalizerTests
 
     private static readonly JsonSerializerOptions Options = new(JsonSerializerDefaults.Web);
 
-    private static GameCatalogHre Weirdboy => Snapshot.HreViews.Single(hre => hre.Id == "hero_release_event_1");
-
     private static Dictionary<string, JsonElement> Json(string json) =>
         JsonSerializer.Deserialize<Dictionary<string, JsonElement>>(json)!;
 
-    private static DatamineHeroReleaseEvent Event(string name = "hero_release_event_1", string questId = "hre1_q1") =>
+    private static DatamineHeroReleaseEvent Event(string name = "hero_release_event_1", string? questId = "hre1_q1") =>
         new(
             name,
             "Orks",
@@ -46,75 +44,57 @@ public sealed class HreDenormalizerTests
             Json(chests),
             Json(products));
 
+    // The game swaps the featured heroes every update, so shipped-data tests check what holds for every event and
+    // the reader's rules run on made-up sources below.
     [Fact]
-    public void TheShippedEventsAreTheGames()
+    public void TheShippedEventsAreNumberedFromOneWithTheirLeaderboards()
     {
-        Assert.Equal(["hero_release_event_1", "hero_release_event_2"], Snapshot.HreViews.Select(hre => hre.Id));
-        Assert.Equal(("orksWeirdboy", "Rare", "Legendary", "Orks"), (Weirdboy.HeroId, Weirdboy.BaseRarity, Weirdboy.MaxRarity, Weirdboy.FeaturedFaction));
-        Assert.Equal(3, Weirdboy.ScorePoints.CampaignScorePointsStaminaMultiplier);
-        Assert.Equal([1, 4, 7, 11, 15, 20], Weirdboy.ScorePoints.GuildBossScorePointsDamageTableByRarity["Common"]);
-        Assert.Equal(new GameCatalogOhSoCloseOffer(new(450, 100), new(100, 100)), Weirdboy.OhSoCloseOffer);
+        var hres = Snapshot.HreViews;
+
+        Assert.NotEmpty(hres);
+        Assert.Equal(Enumerable.Range(1, hres.Count).Select(n => $"hero_release_event_{n}"), hres.Select(hre => hre.Id));
+        Assert.Equal(
+            Enumerable.Range(1, hres.Count).Select(n => n == 1 ? "heroReleaseLeaderboard" : $"heroReleaseLeaderboard_{n}"),
+            hres.Select(hre => hre.Leaderboard.Id));
+        Assert.All(hres, hre =>
+        {
+            Assert.False(string.IsNullOrEmpty(hre.HeroId));
+            Assert.NotEmpty(hre.Leaderboard.Phases);
+            Assert.NotEmpty(hre.Leaderboard.DailyRewards);
+        });
     }
 
     [Fact]
-    public void TheShippedMilestonesMatchTheWikiLadder()
+    public void TheShippedMilestonesClimbAndPayCurrency()
     {
-        Assert.Equal(36, Weirdboy.Milestones.Count);
-        Assert.Equal(new GameCatalogHreMilestone(100, 55), Weirdboy.Milestones[0]);
-        Assert.Equal(new GameCatalogHreMilestone(1_000_000, 265), Weirdboy.Milestones[^1]);
-        Assert.Equal(6090, Weirdboy.Milestones.Sum(milestone => milestone.Currency));
+        Assert.All(Snapshot.HreViews, hre =>
+        {
+            Assert.NotEmpty(hre.Milestones);
+            Assert.Equal(hre.Milestones.Select(milestone => milestone.ScorePoints).Order(), hre.Milestones.Select(milestone => milestone.ScorePoints));
+            Assert.All(hre.Milestones, milestone => Assert.True(milestone.Currency > 0, hre.Id));
+        });
     }
 
     [Fact]
-    public void TheShippedMissionsFollowTheChainEndingInTheBonus()
+    public void TheShippedMissionsAreIndexedWithOnlyTheLastABonus()
     {
-        var missions = Weirdboy.Missions;
-
-        Assert.Equal(21, missions.Count);
-        Assert.Equal(Enumerable.Range(1, 21), missions.Select(mission => mission.Index));
-        Assert.Equal("hre1_q1", missions[0].Id);
-        Assert.Equal(2000, missions.Sum(mission => mission.Currency));
-        Assert.Equal(("hre1_bonus", true, 0), (missions[^1].Id, missions[^1].Bonus, missions[^1].Currency));
-        Assert.DoesNotContain(missions.SkipLast(1), mission => mission.Bonus);
-        var task = missions[1].Tasks[1];
-        Assert.Equal(("SlayEnemiesWithFactionTrait", 10, "Xenos"), (task.Name, task.Target, task.Parameters["factionTrait"]));
+        Assert.All(Snapshot.HreViews.Where(hre => hre.Missions.Count > 0), hre =>
+        {
+            Assert.Equal(Enumerable.Range(1, hre.Missions.Count), hre.Missions.Select(mission => mission.Index));
+            Assert.DoesNotContain(hre.Missions.SkipLast(1), mission => mission.Bonus);
+            Assert.All(hre.Missions.SelectMany(mission => mission.Tasks), task => Assert.False(string.IsNullOrEmpty(task.LocaKey)));
+        });
     }
 
     [Fact]
-    public void TheShippedTasksCarryTheirHintKeys()
+    public void TheShippedChestShopsArePricedInCurrencyWithShardRanges()
     {
-        var tasks = Snapshot.HreViews.SelectMany(hre => hre.Missions).SelectMany(mission => mission.Tasks).ToArray();
-
-        Assert.All(tasks, task => Assert.False(string.IsNullOrEmpty(task.LocaKey)));
-        Assert.Equal("SlayEnemiesWithFactionTrait_description", Weirdboy.Missions[1].Tasks[1].LocaKey);
-        // The key tells variants of one task name apart; the name alone would pick the generic hint.
-        var psychic = Weirdboy.Missions[8].Tasks.Single(task => task.Name == "DealDamageOfProfileType");
-        Assert.Equal("DealDamageOfProfileType_Psychic_description", psychic.LocaKey);
-    }
-
-    [Fact]
-    public void TheShippedLeaderboardMatchesTheWikiBrackets()
-    {
-        var leaderboard = Weirdboy.Leaderboard;
-
-        Assert.Equal("heroReleaseLeaderboard", leaderboard.Id);
-        Assert.Equal("heroReleaseLeaderboard_2", Snapshot.HreViews[1].Leaderboard.Id);
-        Assert.Equal(25, leaderboard.DailyRewards.Count);
-        Assert.Equal(new GameCatalogHreDailyReward(0, 100), leaderboard.DailyRewards[0]);
-        Assert.Equal(new GameCatalogHreDailyReward(200_000, 20), leaderboard.DailyRewards[^1]);
-        Assert.Equal([7, (int?)null], leaderboard.Phases.Select(phase => phase.EndOffsetDays));
-        Assert.Equal(new GameCatalogHrePhaseChest(0, "hre_phase_chest_1_00", 550, 33), leaderboard.Phases[0].Tiers[0]);
-        Assert.Equal(new GameCatalogHrePhaseChest(200_000, "hre_phase_chest_2_240", 220, 6), leaderboard.Phases[1].Tiers[^1]);
-    }
-
-    [Fact]
-    public void TheShippedChestShopMatchesTheWikiChests()
-    {
-        var shop = Weirdboy.ChestShop;
-
-        Assert.Equal(28, shop.Count);
-        Assert.Equal(new GameCatalogHreChest("hre_progress_chest_01", 100, 10, 11), shop[0]);
-        Assert.Equal(new GameCatalogHreChest("hre_progress_chest_28", 5000, 40, 41), shop[^1]);
+        Assert.Contains(Snapshot.HreViews, hre => hre.ChestShop.Count > 0);
+        Assert.All(Snapshot.HreViews.SelectMany(hre => hre.ChestShop), chest =>
+        {
+            Assert.True(chest.Cost > 0, chest.ChestId);
+            Assert.InRange(chest.MinShards, 0, chest.MaxShards);
+        });
     }
 
     [Fact]
@@ -129,6 +109,41 @@ public sealed class HreDenormalizerTests
         Assert.Equal([new GameCatalogHreChest("hre_progress_chest_01", 100, 10, 11)], hre.ChestShop);
     }
 
+    [Fact]
+    public void AnEventWithQuestGroupsInsteadOfAQuestIdHasNoMissionsYet()
+    {
+        var hre = Assert.Single(GameCatalogDenormalizer.ReadDatamineHres(
+            Sources(Event(questId: null) with { QuestGroups = [new DatamineHreQuestGroupRef("hre_free_chain", "Free")] }),
+            Options));
+
+        Assert.Empty(hre.Missions);
+    }
+
+    [Fact]
+    public void NumberedChestsBelongToTheirOwnEvent()
+    {
+        var hre = Assert.Single(GameCatalogDenormalizer.ReadDatamineHres(
+            Sources(
+                chests: """{ "hre_phase_chest_1_00": [{ "rewards": ["hreShards:33"] }], "hre_progress_chest_1_01": [{ "rewards": ["hreShards:11"] }], "hre_progress_chest_1_02": [{ "rewards": ["xpMythic:3"] }], "hre_progress_chest_2_01": [{ "rewards": ["hreShards:5"] }] }""",
+                products: """{ "a": { "chestId": "hre_progress_chest_1_01", "cost": { "type": "hreCurrency", "amount": 100 } }, "b": { "chestId": "hre_progress_chest_1_02", "cost": { "type": "hreCurrency", "amount": 1000 } }, "c": { "chestId": "hre_progress_chest_2_01", "cost": { "type": "hreCurrency", "amount": 100 } } }"""),
+            Options));
+
+        // A chest with no shards (the last 1.45 chests pay Mythic XP) is served at 0-0.
+        Assert.Equal([new GameCatalogHreChest("hre_progress_chest_1_01", 100, 11, 11), new GameCatalogHreChest("hre_progress_chest_1_02", 1000, 0, 0)], hre.ChestShop);
+    }
+
+    [Fact]
+    public void AnEventWhoseChestsAllCostNothingHasNoShop()
+    {
+        var hre = Assert.Single(GameCatalogDenormalizer.ReadDatamineHres(
+            Sources(
+                chests: """{ "hre_phase_chest_1_00": [{ "rewards": ["hreShards:33"] }], "hre_progress_chest_1_01": [{ "rewards": ["hreShards:11"] }] }""",
+                products: """{ "a": { "chestId": "hre_progress_chest_1_01", "cost": { "type": "hreCurrency", "amount": 0 } } }"""),
+            Options));
+
+        Assert.Empty(hre.ChestShop);
+    }
+
     public static TheoryData<string, DatamineHreSources> InvalidSources() => new()
     {
         { "event name must be hero_release_event_N", Sources(Event(name: "hre")) },
@@ -136,6 +151,8 @@ public sealed class HreDenormalizerTests
         { "quest 'hre1_q2' is missing", Sources(quests: """{ "hre1": { "quests": [{ "name": "hre1_q1", "successorQuests": ["hre1_q2"], "tasks": [{ "name": "RaidBattles", "target": 5 }] }] } }""") },
         { "leaderboard 'heroReleaseLeaderboard_2' is missing", Sources(Event(name: "hero_release_event_2")) },
         { "chest 'hre_phase_chest_1_00' is missing", Sources(chests: """{ "hre_progress_chest_01": [{ "rewards": ["hreShards:10-11"] }] }""") },
+        { "chest 'hre_progress_chest_1_01' must cost a positive hreCurrency amount", Sources(chests: """{ "hre_phase_chest_1_00": [{ "rewards": ["hreShards:33"] }], "hre_progress_chest_1_01": [{ "rewards": ["hreShards:11"] }], "hre_progress_chest_1_02": [{ "rewards": ["hreShards:12"] }] }""", products: """{ "a": { "chestId": "hre_progress_chest_1_01", "cost": { "type": "hreCurrency", "amount": 0 } }, "b": { "chestId": "hre_progress_chest_1_02", "cost": { "type": "hreCurrency", "amount": 100 } } }""") },
+        { "has no hre_progress_chest_1_* chests", Sources(products: """{ "p1": { "chestId": "hre_progress_chest_2_01", "cost": { "type": "hreCurrency", "amount": 100 } } }""") },
         { "must cost a positive hreCurrency amount", Sources(products: """{ "p1": { "chestId": "hre_progress_chest_01", "cost": { "type": "gems", "amount": 100 } } }""") },
         { "reward 'hreShards:x' is not hreShards:N", Sources(chests: """{ "hre_phase_chest_1_00": [{ "rewards": ["hreShards:x"] }], "hre_progress_chest_01": [{ "rewards": ["hreShards:10"] }] }""") },
         { "milestone reward 'gold:5' is not hreCurrency:N", Sources(Event() with { ScorePoints = Event().ScorePoints! with { Rewards = [new DatamineHreMilestone(100, "gold:5")] } }) },
@@ -165,10 +182,10 @@ public sealed class HreDenormalizerTests
     public void UnknownReferencesFailValidation()
     {
         var task = new GameCatalogHreMissionTask("SlayEnemiesOfFaction", 1, new Dictionary<string, string> { ["factionId"] = "Squats" }, null);
-        var hre = Weirdboy with
+        var hre = Snapshot.HreViews[0] with
         {
             HeroId = "nobody",
-            Missions = [Weirdboy.Missions[0] with { Tasks = [task] }],
+            Missions = [new GameCatalogHreMission(1, "hre1_q1", false, 100, [], [task])],
         };
         var errors = new List<GameCatalogValidationError>();
 

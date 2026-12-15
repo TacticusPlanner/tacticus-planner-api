@@ -10,7 +10,8 @@ namespace TacticusPlanner.GameCatalog.Tests;
 public sealed class QuestEventsValidationTests
 {
     private static readonly GameCatalogCompilation Snapshot = GameCatalogCompiler.Compile();
-    private static readonly GameCatalogRawQuestEvent Nubari = Snapshot.QuestEvents.Single(quest => quest.UnitId == "astarEradicator");
+    // Any shipped quest: the game rotates quests, so the tests don't name one.
+    private static readonly GameCatalogRawQuestEvent Quest = Snapshot.QuestEvents[0];
 
     private static List<GameCatalogValidationError> Validate(
         GameCatalogRawQuestEvent quest, IReadOnlyList<GameCatalogQuestCrate>? crates = null)
@@ -19,8 +20,8 @@ public sealed class QuestEventsValidationTests
         GameCatalogValidator.ValidateQuestEvents(
             [quest],
             crates ?? Snapshot.QuestCrates,
-            new HashSet<string>(StringComparer.Ordinal) { "astarEradicator" },
-            new HashSet<string>(StringComparer.Ordinal) { "AdeptusAstartes", "Ultramarines", "Sisterhood", "BloodAngels", "BlackLegion" },
+            new HashSet<string>(StringComparer.Ordinal) { Quest.UnitId },
+            new HashSet<string>(Quest.AllowedFactions.Concat(Quest.EnemyFactions), StringComparer.Ordinal),
             new HashSet<string>(Snapshot.Npcs.Select(npc => npc.Id), StringComparer.Ordinal),
             new HashSet<string>(Snapshot.Upgrades.Select(upgrade => upgrade.Id), StringComparer.Ordinal),
             errors);
@@ -28,9 +29,9 @@ public sealed class QuestEventsValidationTests
     }
 
     private static GameCatalogRawQuestEvent WithBattle(int number, Func<GameCatalogRawQuestBattle, GameCatalogRawQuestBattle> change) =>
-        Nubari with
+        Quest with
         {
-            Tiers = Nubari.Tiers
+            Tiers = Quest.Tiers
                 .Select(tier => tier with { Battles = tier.Battles.Select(battle => battle.BattleNr == number.ToString(CultureInfo.InvariantCulture) ? change(battle) : battle).ToArray() })
                 .ToArray(),
         };
@@ -42,13 +43,13 @@ public sealed class QuestEventsValidationTests
     }
 
     [Fact]
-    public void ShippedDataLoads() => Assert.Empty(Validate(Nubari));
+    public void ShippedDataLoads() => Assert.Empty(Validate(Quest));
 
     [Fact]
     public void AWrongTierSplitFails()
     {
-        var rare = Nubari.Tiers[2];
-        var broken = Nubari with { Tiers = [.. Nubari.Tiers.Take(2), rare with { Battles = rare.Battles.Take(4).ToArray() }, .. Nubari.Tiers.Skip(3)] };
+        var rare = Quest.Tiers[2];
+        var broken = Quest with { Tiers = [.. Quest.Tiers.Take(2), rare with { Battles = rare.Battles.Take(4).ToArray() }, .. Quest.Tiers.Skip(3)] };
 
         var errors = Validate(broken);
 
@@ -58,11 +59,13 @@ public sealed class QuestEventsValidationTests
     [Fact]
     public void AScoreTotalThatMissesTheLastCrateFails()
     {
+        var battleOne = Quest.Tiers.SelectMany(tier => tier.Battles).Single(battle => battle.BattleNr == "1");
         var broken = WithBattle(1, battle => battle with { Objectives = battle.Objectives.Take(1).ToArray() });
 
         var error = Assert.Single(Validate(broken));
         Assert.Equal("InvalidQuestScore", error.Code);
-        Assert.Contains("8700", error.Message, StringComparison.Ordinal);
+        var total = 8800 - battleOne.Objectives.Skip(1).Sum(objective => objective.Score);
+        Assert.Contains($"totals {total} points", error.Message, StringComparison.Ordinal);
     }
 
     [Fact]
@@ -100,14 +103,14 @@ public sealed class QuestEventsValidationTests
 
     [Fact]
     public void AnUnknownFactionFails() =>
-        AssertSingleError(Validate(Nubari with { EnemyFactions = ["Nobody"] }), "MissingReference");
+        AssertSingleError(Validate(Quest with { EnemyFactions = ["Nobody"] }), "MissingReference");
 
     [Fact]
     public void CratesOutOfOrderFail()
     {
         var crates = Snapshot.QuestCrates.Select(crate => crate.Number == 5 ? crate with { Points = 100 } : crate).ToArray();
 
-        Assert.Contains(Validate(Nubari, crates), error => error.Code == "InvalidCrates" && error.Dataset == GameCatalogDatasets.QuestCrates);
+        Assert.Contains(Validate(Quest, crates), error => error.Code == "InvalidCrates" && error.Dataset == GameCatalogDatasets.QuestCrates);
     }
 
     [Fact]
@@ -117,11 +120,11 @@ public sealed class QuestEventsValidationTests
             .Select(crate => crate.Number == 1 ? crate with { Rewards = [new GameCatalogQuestCrateReward("Shards", 1, 1, null, null)] } : crate)
             .ToArray();
 
-        AssertSingleError(Validate(Nubari, crates), "InvalidCrateReward");
+        AssertSingleError(Validate(Quest, crates), "InvalidCrateReward");
     }
     [Fact]
     public void ABlankFactionFails() =>
-        AssertSingleError(Validate(Nubari with { AllowedFactions = [.. Nubari.AllowedFactions, " "] }), "RequiredField");
+        AssertSingleError(Validate(Quest with { AllowedFactions = [.. Quest.AllowedFactions, " "] }), "RequiredField");
 
     [Fact]
     public void ABlankEnemyFails() =>
@@ -161,8 +164,9 @@ public sealed class QuestEventsValidationTests
     [Fact]
     public void ALastCrateOtherThan8800Fails()
     {
-        // Crate 17 and the quest's objectives both drop by 200, so the per-quest score check still passes.
-        var crates = Snapshot.QuestCrates.Select(crate => crate.Number == 17 ? crate with { Points = 8600 } : crate).ToArray();
+        // Crate 17 and the quest's objectives drop by the same amount, so the per-quest score check still passes.
+        var dropped = Quest.Tiers.SelectMany(tier => tier.Battles).Single(battle => battle.BattleNr == "1").Objectives.Sum(objective => objective.Score);
+        var crates = Snapshot.QuestCrates.Select(crate => crate.Number == 17 ? crate with { Points = 8800 - dropped } : crate).ToArray();
         var quest = WithBattle(1, battle => battle with { Objectives = [] });
 
         var error = Assert.Single(Validate(quest, crates));
@@ -180,6 +184,6 @@ public sealed class QuestEventsValidationTests
             .Select(crate => crate.Number == 1 ? crate with { Rewards = [new GameCatalogQuestCrateReward("AbilityBadge", 1, 1, rarity, maxRarity)] } : crate)
             .ToArray();
 
-        AssertSingleError(Validate(Nubari, crates), "InvalidCrateReward");
+        AssertSingleError(Validate(Quest, crates), "InvalidCrateReward");
     }
 }

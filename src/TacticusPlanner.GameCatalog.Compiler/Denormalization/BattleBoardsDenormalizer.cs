@@ -46,12 +46,13 @@ internal static partial class GameCatalogDenormalizer
     /// <summary>
     /// Builds one battle-boards record per distinct board of <paramref name="uses"/>, ordered by id, per the
     /// battle-boards-dataset spec. <paramref name="loadBoard"/> reads <c>boards/{boardId}.json</c> and throws when the
-    /// board is not embedded.
+    /// board is not embedded. With <paramref name="boardsMayLag"/> (an Android datamine, whose boards are the last PC
+    /// extraction) a battle may name a spawn point set its board doesn't have yet; the board is served as it is.
     /// </summary>
     /// <exception cref="InvalidOperationException">A board is not embedded or does not hold together, or a battle's
     /// spawn set is not one of its board's.</exception>
     public static IReadOnlyList<GameCatalogBattleBoard> BuildBattleBoards(
-        IReadOnlyList<BattleBoardUse> uses, Func<string, DatamineBoard> loadBoard)
+        IReadOnlyList<BattleBoardUse> uses, Func<string, DatamineBoard> loadBoard, bool boardsMayLag = false)
     {
         var boards = new List<GameCatalogBattleBoard>();
         foreach (var group in uses.GroupBy(use => use.BoardId, StringComparer.Ordinal).OrderBy(group => group.Key, StringComparer.Ordinal))
@@ -76,7 +77,7 @@ internal static partial class GameCatalogDenormalizer
             var board = ReadBattleBoard(group.Key, source, message => InvalidBattleBoards($"{where}: {message}"));
             foreach (var use in group)
             {
-                if (use.SpawnPointsSet < 0 || use.SpawnPointsSet >= board.SpawnPointSets.Count)
+                if (use.SpawnPointsSet < 0 || (use.SpawnPointsSet >= board.SpawnPointSets.Count && !boardsMayLag))
                 {
                     throw InvalidBattleBoards(
                         $"board '{use.BoardId}': {use.Dataset} '{use.Battle}' uses spawnPointsSet {use.SpawnPointsSet}, "

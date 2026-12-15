@@ -4,7 +4,7 @@
     "eventName": "rarity_training_rush_tier_high",
     "subtitleLocaKey": "",
     "titleLocaKey": "",
-    "previewTitleLocaKey": "HomeScreenEvents/HomeScreenEvent_mythic_training_rush_Interstitial_Header",
+    "previewTitleLocaKey": "HomeScreenEvents/HomeScreenEvent_training_rush_Interstitial_Header",
     "visualId": "homescreenevent_training_rush",
     "offerId": "",
     "shortDescriptionLocaKey": "",
@@ -132,7 +132,7 @@
     "eventName": "rarity_training_rush_tier_mid",
     "subtitleLocaKey": "",
     "titleLocaKey": "",
-    "previewTitleLocaKey": "HomeScreenEvents/HomeScreenEvent_mythic_training_rush_Interstitial_Header",
+    "previewTitleLocaKey": "HomeScreenEvents/HomeScreenEvent_training_rush_Interstitial_Header",
     "visualId": "homescreenevent_training_rush",
     "offerId": "",
     "shortDescriptionLocaKey": "",
@@ -260,7 +260,7 @@
     "eventName": "rarity_training_rush_tier_low",
     "subtitleLocaKey": "",
     "titleLocaKey": "",
-    "previewTitleLocaKey": "HomeScreenEvents/HomeScreenEvent_mythic_training_rush_Interstitial_Header",
+    "previewTitleLocaKey": "HomeScreenEvents/HomeScreenEvent_training_rush_Interstitial_Header",
     "visualId": "homescreenevent_training_rush",
     "offerId": "",
     "shortDescriptionLocaKey": "",
@@ -1078,6 +1078,260 @@
   },
   {
     "eventType": "homeScreenEvent",
+    "eventName": "squig_smash",
+    "subtitleLocaKey": "",
+    "titleLocaKey": "",
+    "previewTitleLocaKey": "HomeScreenEvents/HomeScreenEvent_squig_smash_Interstitial_Header",
+    "visualId": "homescreenevent_squig_smash",
+    "offerId": "",
+    "shortDescriptionLocaKey": "",
+    "longDescriptionLocaKey": "",
+    "removalDelayAfterPurchase": "",
+    "previewSubtitleLocaKey": "HomeScreenEvents/HomeScreenEvent_squig_smash_Interstitial_Description",
+    "eventId": "squig_smash",
+    "rewardProgressId": "hse_squig_smash",
+    "theme": "squig_smash",
+    "tradeInResourceCurrency": "gold",
+    "tradeInResourceAmountPerPoint": 35,
+    "endRewardTitle": "Inbox/SeasonalEvent_UnclaimedRewards_Title",
+    "endRewardBody": "Inbox/SeasonalEvent_UnclaimedRewards_Body",
+    "endRewardSender": "Inbox/Sender_Tacticus",
+    "endRewardValidFor": {
+      "seconds": 0,
+      "minutes": 0,
+      "hours": 0,
+      "days": 1
+    },
+    "initialOfferIds": [
+      "offer_homescreen_event_squig_smash_bundle",
+      "offer_homescreen_event_squig_smash_playmore",
+      "offer_homescreen_event_squig_smash_booster"
+    ],
+    "modifiers": [
+      {
+        "type": "battleEnvironmentAbility",
+        "abilityId": "EnvSquigSmash",
+        "locaKey": "HomeScreenEvents/Modifier_battleEnvironmentAbility_squig_smash_Description_2",
+        "gameModeRestrictions": {
+          "allowed": [
+            "PvP",
+            "TreasureBeach",
+            "Waves"
+          ]
+        }
+      }
+    ],
+    "trackers": [
+      {
+        "type": "killUnits",
+        "scope": "personal",
+        "points": 1,
+        "unitId": "orksNpc7Squig",
+        "locaKey": "HomeScreenEvents/Tracker_killunits_squig_smash_Description_2",
+        "gameModeRestrictions": {
+          "allowed": [
+            "PvP",
+            "TreasureBeach",
+            "Waves",
+            "SyncPVP",
+            "MachinesOfWarEvent",
+            "GuildWars",
+            "LinearHeroEvent",
+            "Survival",
+            "LegendaryEvent"
+          ]
+        }
+      }
+    ],
+    "unlockRequirements": {
+      "PowerLevel": 7
+    }
+  },
+  {
+    "eventType": "homeScreenEvent",
+    "eventName": "da_red_gobbo",
+    "subtitleLocaKey": "",
+    "titleLocaKey": "",
+    "previewTitleLocaKey": "HomeScreenEvents/HomeScreenEvent_da_red_gobbo_Interstitial_Header",
+    "visualId": "homescreenevent_da_red_gobbo",
+    "offerId": "",
+    "shortDescriptionLocaKey": "",
+    "longDescriptionLocaKey": "",
+    "removalDelayAfterPurchase": "",
+    "previewSubtitleLocaKey": "HomeScreenEvents/HomeScreenEvent_da_red_gobbo_Interstitial_Description",
+    "eventId": "da_red_gobbo",
+    "rewardProgressId": "hse_da_red_gobbo",
+    "theme": "da_red_gobbo",
+    "tradeInResourceCurrency": "gold",
+    "tradeInResourceAmountPerPoint": 35,
+    "endRewardTitle": "Inbox/SeasonalEvent_UnclaimedRewards_Title",
+    "endRewardBody": "Inbox/SeasonalEvent_UnclaimedRewards_Body",
+    "endRewardSender": "Inbox/Sender_Tacticus",
+    "endRewardValidFor": {
+      "seconds": 0,
+      "minutes": 0,
+      "hours": 0,
+      "days": 1
+    },
+    "initialOfferIds": [
+      "offer_homescreen_event_da_red_gobbo_bundle",
+      "offer_homescreen_event_da_red_gobbo_playmore",
+      "offer_homescreen_event_da_red_gobbo_booster"
+    ],
+    "modifiers": [
+      {
+        "type": "battleEnvironmentAbility",
+        "abilityId": "EnvSpawnEnemies:orksGrot",
+        "locaKey": "HomeScreenEvents/Modifier_battleEnvironmentAbility_da_red_gobbo_Description",
+        "gameModeRestrictions": {
+          "allowed": [
+            "PvP",
+            "TreasureBeach",
+            "Waves"
+          ]
+        }
+      },
+      {
+        "type": "battleEnvironmentAbility",
+        "abilityId": "EnvExtraCharacter:orksRedGobbo",
+        "locaKey": "HomeScreenEvents/Modifier_battleEnvironmentAbility_da_red_gobbo_Description_2",
+        "gameModeRestrictions": {
+          "allowed": [
+            "PvP",
+            "TreasureBeach",
+            "Waves"
+          ]
+        }
+      }
+    ],
+    "trackers": [
+      {
+        "type": "killUnits",
+        "scope": "personal",
+        "points": 1,
+        "locaKey": "HomeScreenEvents/Tracker_killunits_da_red_gobbo_Description",
+        "gameModeRestrictions": {
+          "allowed": [
+            "PvP",
+            "TreasureBeach",
+            "Waves"
+          ]
+        },
+        "traitRestrictions": {
+          "disallowed": [
+            "Summon",
+            "Steppable"
+          ]
+        }
+      },
+      {
+        "type": "killUnits",
+        "scope": "personal",
+        "points": 1,
+        "unitId": "orksNpc1Grot",
+        "locaKey": "HomeScreenEvents/Tracker_killunits_da_red_gobbo_Description_2",
+        "gameModeRestrictions": {
+          "allowed": [
+            "PvP",
+            "TreasureBeach",
+            "Waves"
+          ]
+        },
+        "traitRestrictions": {
+          "disallowed": [
+            "Summon",
+            "Steppable"
+          ]
+        }
+      },
+      {
+        "type": "killUnits",
+        "scope": "personal",
+        "points": 1,
+        "locaKey": "HomeScreenEvents/Tracker_killunits_da_red_gobbo_Description_3",
+        "gameModeRestrictions": {
+          "allowed": [
+            "PvP",
+            "TreasureBeach",
+            "Waves"
+          ]
+        },
+        "traitRestrictions": {
+          "disallowed": [
+            "Summon",
+            "Steppable"
+          ]
+        },
+        "playerUnitRestrictions": {
+          "allowed": [
+            "orksRedGobbo"
+          ]
+        }
+      },
+      {
+        "type": "killUnits",
+        "scope": "personal",
+        "points": 1,
+        "unitId": "orksNpc3GrotTank",
+        "gameModeRestrictions": {
+          "allowed": [
+            "PvP",
+            "TreasureBeach",
+            "Waves"
+          ]
+        },
+        "traitRestrictions": {
+          "disallowed": [
+            "Summon",
+            "Steppable"
+          ]
+        }
+      },
+      {
+        "type": "killUnits",
+        "scope": "personal",
+        "points": 1,
+        "unitId": "orksNpc4AmmoGrot",
+        "gameModeRestrictions": {
+          "allowed": [
+            "PvP",
+            "TreasureBeach",
+            "Waves"
+          ]
+        },
+        "traitRestrictions": {
+          "disallowed": [
+            "Summon",
+            "Steppable"
+          ]
+        }
+      },
+      {
+        "type": "killUnits",
+        "scope": "personal",
+        "points": 1,
+        "unitId": "orksNpc5LootGrotTeam",
+        "gameModeRestrictions": {
+          "allowed": [
+            "PvP",
+            "TreasureBeach",
+            "Waves"
+          ]
+        },
+        "traitRestrictions": {
+          "disallowed": [
+            "Summon",
+            "Steppable"
+          ]
+        }
+      }
+    ],
+    "unlockRequirements": {
+      "PowerLevel": 7
+    }
+  },
+  {
+    "eventType": "homeScreenEvent",
     "eventName": "defeat_waves_tier_high",
     "subtitleLocaKey": "",
     "titleLocaKey": "",
@@ -1174,56 +1428,6 @@
     ],
     "unlockRequirements": {
       "PowerLevel": 20
-    }
-  },
-  {
-    "eventType": "homeScreenEvent",
-    "eventName": "defeat_waves_tier_low",
-    "subtitleLocaKey": "",
-    "titleLocaKey": "",
-    "previewTitleLocaKey": "HomeScreenEvents/HomeScreenEvent_defeat_waves_2_Interstitial_Header",
-    "visualId": "homescreenevent_defeat_waves_2",
-    "offerId": "",
-    "shortDescriptionLocaKey": "",
-    "longDescriptionLocaKey": "",
-    "removalDelayAfterPurchase": "",
-    "previewSubtitleLocaKey": "HomeScreenEvents/HomeScreenEvent_defeat_waves_2_Interstitial_Description",
-    "eventId": "defeat_waves_tier_low",
-    "rewardProgressId": "hse_defeat_waves_tier_low",
-    "theme": "defeat_waves_2",
-    "tradeInResourceCurrency": "gold",
-    "tradeInResourceAmountPerPoint": 50,
-    "endRewardTitle": "Inbox/SeasonalEvent_UnclaimedRewards_Title",
-    "endRewardBody": "Inbox/SeasonalEvent_UnclaimedRewards_Body",
-    "endRewardSender": "Inbox/Sender_Tacticus",
-    "endRewardValidFor": {
-      "seconds": 0,
-      "minutes": 0,
-      "hours": 0,
-      "days": 1
-    },
-    "initialOfferIds": [
-      "offer_homescreen_event_defeat_waves_tier_low_bundle",
-      "offer_homescreen_event_defeat_waves_tier_low_playmore",
-      "offer_homescreen_event_defeat_waves_tier_low_booster"
-    ],
-    "trackers": [
-      {
-        "type": "defeatWaves",
-        "scope": "personal",
-        "points": 1,
-        "locaKey": "HomeScreenEvents/Tracker_defeatWaves_defeat_waves_Description",
-        "gameModeRestrictions": {
-          "allowed": [
-            "TreasureBeach",
-            "Waves",
-            "Survival"
-          ]
-        }
-      }
-    ],
-    "unlockRequirements": {
-      "PowerLevel": 7
     }
   },
   {

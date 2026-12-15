@@ -80,8 +80,9 @@ public sealed class EquipmentDenormalizerTests
     {
         var views = GameCatalogCompiler.Compile().EquipmentViews;
 
-        // 217 items at v1.44.88.3089, less the 12 unnamed placeholders.
-        Assert.Equal(205, views.Count);
+        // The game's unnamed placeholder items are not served.
+        Assert.NotEmpty(views);
+        Assert.All(views, item => Assert.False(string.IsNullOrWhiteSpace(item.Name), item.Id));
         Assert.Equal(
             views.OrderBy(item => item.Type, StringComparer.Ordinal).ThenBy(item => item.Id, StringComparer.Ordinal).Select(item => item.Id),
             views.Select(item => item.Id));
