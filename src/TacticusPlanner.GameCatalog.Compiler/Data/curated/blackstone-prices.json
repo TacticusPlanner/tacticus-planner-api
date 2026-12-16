@@ -471,6 +471,12 @@
         "source": "HRE crates: 22.7 currency per shard at 35 BS"
       },
       {
+        "pattern": "stamina_lhe",
+        "bs": 50,
+        "basis": "market",
+        "source": "Quest event token refill: 6 for 300 BS (staminaRefillGemsCost 50 per token)"
+      },
+      {
         "pattern": "stamina_.+",
         "bs": null,
         "basis": "unpriced",
