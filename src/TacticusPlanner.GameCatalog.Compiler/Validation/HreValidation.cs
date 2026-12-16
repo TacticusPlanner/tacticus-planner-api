@@ -8,7 +8,7 @@ public static partial class GameCatalogValidator
         ValidateHres(snapshot.HreViews, snapshot.CharacterViews, snapshot.FactionViews, snapshot.DamageTypeViews, errors);
 
     /// <summary>
-    /// Each Hero Release Event's hero (and any mission task's <c>heroId</c>) is a served character, its rarities are
+    /// Each Hero Release Event's hero (and any mission or chain task's <c>heroId</c>) is a served character, its rarities are
     /// known, its featured faction (and any task's <c>factionId</c>) a served faction, any task's <c>factionTrait</c> an
     /// alliance and any task's <c>damageProfileType</c> a served damage type. Each failure is an <c>InvalidHre</c> error.
     /// </summary>
@@ -45,7 +45,7 @@ public static partial class GameCatalogValidator
                 Fail(hre, $"features faction '{hre.FeaturedFaction}', which is not a served faction.");
             }
 
-            foreach (var (mission, task) in hre.Missions.SelectMany(mission => mission.Tasks.Select(task => (mission, task))))
+            foreach (var (mission, task) in hre.Missions.Concat(hre.Chains.SelectMany(chain => chain.Missions)).SelectMany(mission => mission.Tasks.Select(task => (mission, task))))
             {
                 foreach (var (key, value) in task.Parameters)
                 {

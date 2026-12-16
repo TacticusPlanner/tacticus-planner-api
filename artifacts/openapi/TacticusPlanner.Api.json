@@ -15979,7 +15979,10 @@
           "missions",
           "leaderboard",
           "chestShop",
-          "ohSoCloseOffer"
+          "ohSoCloseOffer",
+          "trackingEventNumber",
+          "chains",
+          "battlePass"
         ],
         "type": "object",
         "properties": {
@@ -16018,6 +16021,62 @@
           },
           "ohSoCloseOffer": {
             "$ref": "#/components/schemas/GameCatalogOhSoCloseOffer"
+          },
+          "trackingEventNumber": {
+            "type": [
+              "null",
+              "integer"
+            ],
+            "format": "int32"
+          },
+          "chains": {
+            "$ref": "#/components/schemas/IReadOnlyListOfGameCatalogHreChain"
+          },
+          "battlePass": {
+            "$ref": "#/components/schemas/GameCatalogHreBattlePass"
+          }
+        }
+      },
+      "GameCatalogHreBattlePass": {
+        "required": [
+          "dailyCurrency",
+          "weeklyPremiumCurrency"
+        ],
+        "type": "object",
+        "properties": {
+          "dailyCurrency": {
+            "$ref": "#/components/schemas/IReadOnlyListOfInt32"
+          },
+          "weeklyPremiumCurrency": {
+            "type": "integer",
+            "format": "int32"
+          }
+        }
+      },
+      "GameCatalogHreChain": {
+        "required": [
+          "id",
+          "group",
+          "category",
+          "premium",
+          "missions"
+        ],
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string"
+          },
+          "group": {
+            "type": "string"
+          },
+          "category": {
+            "type": "string"
+          },
+          "premium": {
+            "type": "boolean"
+          },
+          "missions": {
+            "$ref": "#/components/schemas/IReadOnlyListOfGameCatalogHreMission"
           }
         }
       },
@@ -16026,7 +16085,8 @@
           "chestId",
           "cost",
           "minShards",
-          "maxShards"
+          "maxShards",
+          "rewards"
         ],
         "type": "object",
         "properties": {
@@ -16044,6 +16104,9 @@
           "maxShards": {
             "type": "integer",
             "format": "int32"
+          },
+          "rewards": {
+            "$ref": "#/components/schemas/IReadOnlyListOfString"
           }
         }
       },
@@ -22481,6 +22544,12 @@
         "type": "array",
         "items": {
           "$ref": "#/components/schemas/GameCatalogHordeModeTier"
+        }
+      },
+      "IReadOnlyListOfGameCatalogHreChain": {
+        "type": "array",
+        "items": {
+          "$ref": "#/components/schemas/GameCatalogHreChain"
         }
       },
       "IReadOnlyListOfGameCatalogHreChest": {
