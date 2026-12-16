@@ -501,10 +501,22 @@
         "source": "EcBonus rewards: what they pay is not in the datamine"
       },
       {
+        "pattern": "legEcPerObjective",
+        "bs": null,
+        "basis": "unpriced",
+        "source": "Extra Legendary Event currency per objective cleared; what it pays depends on the run"
+      },
+      {
+        "pattern": "sharedInGuild_.+",
+        "bs": null,
+        "basis": "unpriced",
+        "source": "Paid to the buyer's guild members, not to the buyer"
+      },
+      {
         "pattern": "subscription_.+",
         "bs": null,
         "basis": "unpriced",
-        "source": "Daily payouts of a subscription; not priced yet"
+        "source": "A subscription missing from subscriptions.json; its daily payouts are unknown"
       },
       {
         "pattern": "quest_leg_.+|hrePremium_.+|seasonalPremium|battlePassPremiumStarter",

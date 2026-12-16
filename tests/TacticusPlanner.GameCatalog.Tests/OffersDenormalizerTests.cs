@@ -77,7 +77,26 @@ public sealed class OffersDenormalizerTests
         Assert.All(Shipped.Value.SelectMany(offer => offer.Rewards).Where(reward => bonuses.Contains(reward.Type)),
             reward => Assert.Null(reward.Bs));
         Assert.All(Shipped.Value.SelectMany(offer => offer.Rewards).Where(reward => reward.Via is not null),
-            reward => Assert.Contains(reward.Via, bonuses));
+            reward => Assert.True(bonuses.Contains(reward.Via) || reward.Via!.StartsWith("subscription_", StringComparison.Ordinal),
+                $"'{reward.Type}' names an unexpected via '{reward.Via}'"));
+    }
+
+    [Fact]
+    public void EverySubscriptionIsExpandedIntoItsDailyDeliveriesOverItsDays()
+    {
+        Assert.DoesNotContain(Shipped.Value.SelectMany(offer => offer.Rewards),
+            reward => reward.Type.StartsWith("subscription_", StringComparison.Ordinal));
+        var daily = Shipped.Value.SelectMany(offer => offer.Rewards)
+            .Where(reward => reward.Via?.StartsWith("subscription_", StringComparison.Ordinal) == true)
+            .ToArray();
+        Assert.NotEmpty(daily);
+        Assert.All(daily, reward =>
+        {
+            Assert.True(reward.Days > 0);
+            Assert.Equal(0, reward.Min % reward.Days!.Value);
+        });
+        Assert.All(Shipped.Value.SelectMany(offer => offer.Rewards).Where(reward => reward.Days is not null),
+            reward => Assert.StartsWith("subscription_", reward.Via));
     }
 
     [Fact]
@@ -228,6 +247,52 @@ public sealed class OffersDenormalizerTests
     [Fact]
     public void AnUnparseableRewardFailsTheBuild() =>
         Assert.Throws<InvalidOperationException>(() => Single("gems:ten"));
+
+    [Fact]
+    public void ASubscriptionPaysItsDailyDeliveryEveryDayItRuns()
+    {
+        var subscriptions = new Dictionary<string, JsonElement>(StringComparer.Ordinal)
+        {
+            ["subscription_gems001"] = Json("""{ "duration": "30", "rewards": ["gems:60", "stamina_waves:1"] }"""),
+        };
+        var offer = Assert.Single(GameCatalogDenormalizer.BuildOffers(new DatamineOfferSources(
+            Products(("offer", "Blackstone Subscription", ["gems:200", "subscription_gems001:1", "subscription_unknown:1"])),
+            new GameCatalogBlackstonePrices([.. DefaultRules, Rule("subscription_.+", null, GameCatalogOfferPriceBasis.Unpriced)]),
+            new Dictionary<string, JsonElement>(StringComparer.Ordinal),
+            new Dictionary<string, JsonElement>(StringComparer.Ordinal),
+            new Dictionary<string, string>(StringComparer.Ordinal),
+            [],
+            [],
+            [],
+            new Dictionary<string, List<DatamineTieredProgressReward>>(StringComparer.Ordinal),
+            Subscriptions: subscriptions)));
+
+        Assert.Equal(
+            [("gems", 200, (int?)null, (string?)null), ("gems", 1800, 30, "subscription_gems001"),
+                ("stamina_waves", 30, 30, "subscription_gems001"), ("subscription_unknown", 1, null, null)],
+            offer.Rewards.Select(reward => (reward.Type, reward.Min, reward.Days, reward.Via)));
+        Assert.Equal(2000, offer.ValueBs);
+    }
+
+    [Fact]
+    public void ASubscriptionWithoutADurationFailsTheBuild()
+    {
+        var subscriptions = new Dictionary<string, JsonElement>(StringComparer.Ordinal)
+        {
+            ["subscription_x"] = Json("""{ "rewards": ["gems:60"] }"""),
+        };
+        Assert.Throws<InvalidOperationException>(() => GameCatalogDenormalizer.BuildOffers(new DatamineOfferSources(
+            Products(("offer", "Bundles", ["subscription_x:1"])),
+            new GameCatalogBlackstonePrices(DefaultRules),
+            new Dictionary<string, JsonElement>(StringComparer.Ordinal),
+            new Dictionary<string, JsonElement>(StringComparer.Ordinal),
+            new Dictionary<string, string>(StringComparer.Ordinal),
+            [],
+            [],
+            [],
+            new Dictionary<string, List<DatamineTieredProgressReward>>(StringComparer.Ordinal),
+            Subscriptions: subscriptions)));
+    }
 
     // ---- made-up inputs: chests and drop tables -----------------------------------------------------
 

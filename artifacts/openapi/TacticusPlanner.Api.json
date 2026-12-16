@@ -17790,6 +17790,13 @@
               "null",
               "string"
             ]
+          },
+          "days": {
+            "type": [
+              "null",
+              "integer"
+            ],
+            "format": "int32"
           }
         }
       },

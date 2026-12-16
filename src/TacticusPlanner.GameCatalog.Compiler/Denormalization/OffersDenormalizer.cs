@@ -17,7 +17,8 @@ internal sealed record DatamineOfferSources(
     IReadOnlyList<JsonElement> BattlePasses,
     IReadOnlyDictionary<string, List<DatamineTieredProgressReward>> TieredProgressRewards,
     IReadOnlyDictionary<string, JsonElement>? ShopProducts = null,
-    IReadOnlyDictionary<int, int>? HreEventNumbers = null);
+    IReadOnlyDictionary<int, int>? HreEventNumbers = null,
+    IReadOnlyDictionary<string, JsonElement>? Subscriptions = null);
 
 /// <summary>
 /// Builds the served <c>offers</c> dataset: every real-money product of the datamine, every <c>shop/products.json</c>
@@ -25,12 +26,15 @@ internal sealed record DatamineOfferSources(
 /// free track, with their rewards priced in Blackstone by <see cref="OfferPricing"/>. A Quest Bundle's
 /// <c>lhe_bundle_bonus</c> and a battle pass's tracks are expanded into the rewards they pay, and a shop chest with one
 /// variant into that variant's rewards. <see cref="DatamineOfferSources.HreEventNumbers"/> maps a Hero Release Event's
-/// config index (<c>hero_release_event_&lt;index&gt;</c>) to its <c>trackingEventNumber</c>, for its crates.
+/// config index (<c>hero_release_event_&lt;index&gt;</c>) to its <c>trackingEventNumber</c>, for its crates. A
+/// <c>subscription_*</c> reward found in <see cref="DatamineOfferSources.Subscriptions"/> is expanded into its daily
+/// delivery times its duration, every day it runs.
 /// </summary>
 internal static partial class GameCatalogDenormalizer
 {
     public const string DatamineBattlePassPath = "gameconfig/liveEvents/battlePass.json";
     public const string DatamineDropTablesPath = "gameconfig/loot/dropTables.json";
+    public const string DatamineSubscriptionsPath = "gameconfig/subscriptions.json";
 
     private const string QuestBundleBonus = "lhe_bundle_bonus";
     private const string BattlePassPremium = "battlePassPremium";
@@ -51,7 +55,7 @@ internal static partial class GameCatalogDenormalizer
         var passTracksByNumber = ReadBattlePassTracks(sources.BattlePasses);
 
         var realMoney = sources.RealMoneyProducts
-            .Select(entry => BuildOffer(entry.Key, entry.Value, pricing, questsByNumber, passTracksByNumber, sources.TieredProgressRewards))
+            .Select(entry => BuildOffer(entry.Key, entry.Value, pricing, questsByNumber, passTracksByNumber, sources))
             .ToArray();
         var freeTracks = realMoney
             .Where(offer => offer.EventKind == GameCatalogOfferEventKinds.BattlePass)
@@ -83,8 +87,9 @@ internal static partial class GameCatalogDenormalizer
         OfferPricing pricing,
         Dictionary<int, DatamineLinearHeroEvent> questsByNumber,
         Dictionary<int, (string? Free, string? Premium, string? ExtraPremium)> passTracksByNumber,
-        IReadOnlyDictionary<string, List<DatamineTieredProgressReward>> tieredProgressRewards)
+        DatamineOfferSources sources)
     {
+        var tieredProgressRewards = sources.TieredProgressRewards;
         InvalidOperationException Invalid(string message) =>
             new($"GameCatalog dataset '{GameCatalogDatasets.Offers}': product '{id}' {message}.");
 
@@ -106,6 +111,17 @@ internal static partial class GameCatalogDenormalizer
             if (!ShopNormalization.TryParseRewardRange(raw, out var type, out var min, out var max))
             {
                 throw Invalid($"has an unparseable reward '{raw}'");
+            }
+
+            if (sources.Subscriptions is not null && sources.Subscriptions.TryGetValue(type, out var subscription))
+            {
+                var (days, daily) = ReadSubscription(type, subscription, Invalid);
+                foreach (var reward in daily)
+                {
+                    var total = PricedReward(pricing, reward.Type, reward.Min * days * min, reward.Max * days * max, via: type);
+                    rewards.Add(total with { Days = days });
+                }
+                continue;
             }
 
             var expanded = type switch
@@ -296,6 +312,32 @@ internal static partial class GameCatalogDenormalizer
                 ? new GameCatalogRewardRangeView(type, min * QuestMedalsPerBattle * battles, max * QuestMedalsPerBattle * battles)
                 : throw new InvalidOperationException(
                     $"GameCatalog dataset '{GameCatalogDatasets.Offers}': quest '{quest.UnitId}' has an unparseable bundle bonus '{reward}'."))];
+    }
+
+    /// <summary>A subscription's duration in days and the rewards it delivers each day.</summary>
+    private static (int Days, GameCatalogRewardRangeView[] Daily) ReadSubscription(
+        string id,
+        JsonElement subscription,
+        Func<string, InvalidOperationException> invalid)
+    {
+        var duration = subscription.TryGetProperty("duration", out var value) ? value : default;
+        var days = duration.ValueKind switch
+        {
+            JsonValueKind.Number => duration.GetInt32(),
+            JsonValueKind.String when int.TryParse(duration.GetString(), NumberStyles.None, CultureInfo.InvariantCulture, out var parsed) => parsed,
+            _ => 0,
+        };
+        if (days <= 0)
+        {
+            throw invalid($"names subscription '{id}', which has no duration");
+        }
+
+        var daily = subscription.TryGetProperty("rewards", out var list) && list.ValueKind == JsonValueKind.Array
+            ? list.EnumerateArray().Select(reward => reward.GetString() ?? string.Empty).ToArray()
+            : [];
+        return (days, [.. daily.Select(raw => ShopNormalization.TryParseRewardRange(raw, out var type, out var min, out var max)
+            ? new GameCatalogRewardRangeView(type, min, max)
+            : throw invalid($"has an unparseable daily reward '{raw}' in subscription '{id}'"))]);
     }
 
     /// <summary>A battle pass track's rewards, summed per type in first-seen order (empty stages skipped).</summary>

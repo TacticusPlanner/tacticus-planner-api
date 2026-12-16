@@ -648,6 +648,7 @@ gameconfig/shop/products.json                                # lres (chest costs
 gameconfig/shop/realMoneyProducts.json                       # survival-events (offer prices and rewards)
 gameconfig/shop/segments.json                                # lres (chest ladder)
 gameconfig/shop/staminaShopTiers.json                        # global-values (energy shop)
+gameconfig/subscriptions.json                                # offers (subscription daily rewards)
 gameconfig/units/abilities.json                              # characters, mows, npcs (damage profiles, MoW recipes), HSE stat boosts
 gameconfig/units/abilityPowerCurve.json                      # unit-power
 gameconfig/units/abilityPowerModifiers.json                  # unit-power

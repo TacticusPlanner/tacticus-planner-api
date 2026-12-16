@@ -81,8 +81,10 @@ public sealed record GameCatalogOfferCost(string Type, int Amount, double? Bs)
 /// One reward of an offer: <see cref="Type"/> as the game names it, its amount range, its Blackstone price per unit
 /// (<see cref="Bs"/>, null when unpriced) and the <see cref="Basis"/> of that price. <see cref="Via"/> names the bonus
 /// reward this one was expanded from (<c>lhe_bundle_bonus</c>, <c>battlePassPremium</c>,
-/// <c>battlePassExtraPremium</c>), else null. <see cref="Icon"/> is the game's icon for a reward that is a drop table
-/// (its <c>icon</c> in <c>loot/dropTables.json</c>, a sprite under the datamine's <c>droptables/</c>), else null.
+/// <c>battlePassExtraPremium</c>, battlePassFree, or a <c>subscription_*</c> id), else null. <see cref="Icon"/> is the
+/// game's icon for a reward that is a drop table (its <c>icon</c> in <c>loot/dropTables.json</c>, a sprite under the
+/// datamine's <c>droptables/</c>), else null. <see cref="Days"/> is set on a subscription's daily delivery: the amount is
+/// the total over all <see cref="Days"/> days, so one day pays <see cref="Min"/> / <see cref="Days"/>.
 /// </summary>
 public sealed record GameCatalogOfferReward(
     string Type,
@@ -91,4 +93,5 @@ public sealed record GameCatalogOfferReward(
     double? Bs,
     string Basis,
     string? Via,
-    string? Icon);
+    string? Icon,
+    int? Days = null);
