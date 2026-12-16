@@ -15,12 +15,17 @@ internal sealed record DatamineOfferSources(
     IReadOnlyList<GameCatalogUnlockShardCost> UnlockShardCosts,
     IReadOnlyList<DatamineLinearHeroEvent> QuestEvents,
     IReadOnlyList<JsonElement> BattlePasses,
-    IReadOnlyDictionary<string, List<DatamineTieredProgressReward>> TieredProgressRewards);
+    IReadOnlyDictionary<string, List<DatamineTieredProgressReward>> TieredProgressRewards,
+    IReadOnlyDictionary<string, JsonElement>? ShopProducts = null,
+    IReadOnlyDictionary<int, int>? HreEventNumbers = null);
 
 /// <summary>
-/// Builds the served <c>offers</c> dataset: every real-money product of the datamine with its rewards priced in
-/// Blackstone by <see cref="OfferPricing"/>. A Quest Bundle's <c>lhe_bundle_bonus</c> and a battle pass's premium
-/// tracks are expanded into the rewards they pay.
+/// Builds the served <c>offers</c> dataset: every real-money product of the datamine, every <c>shop/products.json</c>
+/// product with a reward (bought with Blackstone, an event currency or loyalty currency, or free) and each battle pass's
+/// free track, with their rewards priced in Blackstone by <see cref="OfferPricing"/>. A Quest Bundle's
+/// <c>lhe_bundle_bonus</c> and a battle pass's tracks are expanded into the rewards they pay, and a shop chest with one
+/// variant into that variant's rewards. <see cref="DatamineOfferSources.HreEventNumbers"/> maps a Hero Release Event's
+/// config index (<c>hero_release_event_&lt;index&gt;</c>) to its <c>trackingEventNumber</c>, for its crates.
 /// </summary>
 internal static partial class GameCatalogDenormalizer
 {
@@ -45,10 +50,29 @@ internal static partial class GameCatalogDenormalizer
             .ToDictionary(group => group.Key, group => group.First());
         var passTracksByNumber = ReadBattlePassTracks(sources.BattlePasses);
 
-        IReadOnlyList<GameCatalogOffer> offers = [.. sources.RealMoneyProducts
+        var realMoney = sources.RealMoneyProducts
             .Select(entry => BuildOffer(entry.Key, entry.Value, pricing, questsByNumber, passTracksByNumber, sources.TieredProgressRewards))
+            .ToArray();
+        var freeTracks = realMoney
+            .Where(offer => offer.EventKind == GameCatalogOfferEventKinds.BattlePass)
+            .Select(offer => offer.EventNumber!.Value)
+            .Distinct()
+            .Where(number => passTracksByNumber.TryGetValue(number, out var tracks) && tracks.Free is not null)
+            .Select(number => BuildFreeTrackOffer(number, passTracksByNumber[number].Free!, pricing, sources.TieredProgressRewards));
+        var shop = (sources.ShopProducts ?? new Dictionary<string, JsonElement>())
+            .Select(entry => BuildShopOffer(entry.Key, entry.Value, pricing, sources))
+            .OfType<GameCatalogOffer>();
+
+        IReadOnlyList<GameCatalogOffer> offers = [.. realMoney.Concat(freeTracks).Concat(shop)
             .OrderBy(offer => offer.Category, StringComparer.Ordinal)
             .ThenBy(offer => offer.Id, StringComparer.Ordinal)];
+        var duplicate = offers.GroupBy(offer => offer.Id, StringComparer.Ordinal).FirstOrDefault(group => group.Count() > 1);
+        if (duplicate is not null)
+        {
+            throw new InvalidOperationException(
+                $"GameCatalog dataset '{GameCatalogDatasets.Offers}': offer id '{duplicate.Key}' is both a real-money and a shop product.");
+        }
+
         unknownRewardTypes = [.. pricing.UnknownTypes];
         return offers;
     }
@@ -58,7 +82,7 @@ internal static partial class GameCatalogDenormalizer
         JsonElement product,
         OfferPricing pricing,
         Dictionary<int, DatamineLinearHeroEvent> questsByNumber,
-        Dictionary<int, (string? Premium, string? ExtraPremium)> passTracksByNumber,
+        Dictionary<int, (string? Free, string? Premium, string? ExtraPremium)> passTracksByNumber,
         IReadOnlyDictionary<string, List<DatamineTieredProgressReward>> tieredProgressRewards)
     {
         InvalidOperationException Invalid(string message) =>
@@ -108,9 +132,129 @@ internal static partial class GameCatalogDenormalizer
             rewards.AddRange(expanded.Select(reward => PricedReward(pricing, reward.Type, reward.Min, reward.Max, via: type)));
         }
 
-        var value = rewards.Where(reward => reward.Bs is not null).Sum(reward => reward.Bs!.Value * (reward.Min + reward.Max) / 2.0);
-        return new GameCatalogOffer(id, category, price, eventKind, eventNumber, eventWeek, rewards, Math.Round(value, 2));
+        return new GameCatalogOffer(id, category, price, eventKind, eventNumber, eventWeek, rewards, OfferValue(rewards));
     }
+
+    private static double OfferValue(IEnumerable<GameCatalogOfferReward> rewards) =>
+        Math.Round(rewards.Where(reward => reward.Bs is not null).Sum(reward => reward.Bs!.Value * (reward.Min + reward.Max) / 2.0), 2);
+
+    private const string FreeTrackSuffix = "_free";
+
+    /// <summary>A battle pass's free track as an offer of its own, free, next to the pass's premium offers.</summary>
+    private static GameCatalogOffer BuildFreeTrackOffer(
+        int number,
+        string trackId,
+        OfferPricing pricing,
+        IReadOnlyDictionary<string, List<DatamineTieredProgressReward>> tieredProgressRewards)
+    {
+        var id = $"product_bp_{number.ToString(CultureInfo.InvariantCulture)}{FreeTrackSuffix}";
+        GameCatalogOfferReward[] rewards = [.. ExpandTrack(trackId, tieredProgressRewards,
+                message => new InvalidOperationException($"GameCatalog dataset '{GameCatalogDatasets.Offers}': battle pass {number} {message}."))
+            .Select(reward => PricedReward(pricing, reward.Type, reward.Min, reward.Max, via: BattlePassFree))];
+        return new GameCatalogOffer(id, BattlePassCategory, 0, GameCatalogOfferEventKinds.BattlePass, number, null, rewards, OfferValue(rewards),
+            new GameCatalogOfferCost(GameCatalogOfferCost.Free, 0, 0));
+    }
+
+    private const string BattlePassCategory = "Battle Pass";
+    private const string BattlePassFree = "battlePassFree";
+
+    /// <summary>
+    /// A <c>shop/products.json</c> product as an offer: its rewards (a chest with one variant pays that variant's rewards,
+    /// one with several stays a chest, priced at its average), its cost in the game currency and that cost in Blackstone,
+    /// and a category from its cost (<see cref="ShopCategory"/>). A product with no reward (an empty placeholder, the
+    /// arena's opponent refresh) is left out.
+    /// </summary>
+    private static GameCatalogOffer? BuildShopOffer(string id, JsonElement product, OfferPricing pricing, DatamineOfferSources sources)
+    {
+        InvalidOperationException Invalid(string message) =>
+            new($"GameCatalog dataset '{GameCatalogDatasets.Offers}': shop product '{id}' {message}.");
+
+        if (!product.TryGetProperty("cost", out var cost) || cost.ValueKind != JsonValueKind.Object
+            || !cost.TryGetProperty("type", out var costType) || costType.GetString() is not { Length: > 0 } currency
+            || !cost.TryGetProperty("amount", out var costAmount) || costAmount.ValueKind != JsonValueKind.Number)
+        {
+            throw Invalid("has no cost");
+        }
+
+        var amount = costAmount.GetInt32();
+        var rawRewards = new List<string>();
+        if (product.TryGetProperty("rewards", out var list) && list.ValueKind == JsonValueKind.Array)
+        {
+            rawRewards.AddRange(list.EnumerateArray().Select(reward => reward.GetString() ?? string.Empty));
+        }
+
+        if (product.TryGetProperty("chestId", out var chestId) && chestId.GetString() is { Length: > 0 } chest)
+        {
+            rawRewards.AddRange(sources.Chests.TryGetValue(chest, out var variants) && variants.ValueKind == JsonValueKind.Array
+                && variants.GetArrayLength() == 1
+                && variants[0].TryGetProperty("rewards", out var chestRewards) && chestRewards.ValueKind == JsonValueKind.Array
+                    ? chestRewards.EnumerateArray().Select(reward => reward.GetString() ?? string.Empty)
+                    : [$"{chest}:1"]);
+        }
+
+        var rewards = new List<GameCatalogOfferReward>();
+        foreach (var raw in rawRewards.Where(raw => raw.Length > 0 && !raw.EndsWith(":0", StringComparison.Ordinal)))
+        {
+            // A product reward with no amount ("summoningToken") pays one.
+            var withAmount = raw.Contains(':', StringComparison.Ordinal) ? raw : $"{raw}:1";
+            if (!ShopNormalization.TryParseRewardRange(withAmount, out var type, out var min, out var max))
+            {
+                throw Invalid($"has an unparseable reward '{raw}'");
+            }
+
+            rewards.Add(PricedReward(pricing, type, min, max, via: null));
+        }
+
+        if (rewards.Count == 0)
+        {
+            return null;
+        }
+
+        var currencyBs = amount == 0 ? 0 : pricing.Price(currency).Bs;
+        var (eventKind, eventNumber) = HreCrateEvent(id, sources.HreEventNumbers);
+        return new GameCatalogOffer(id, ShopCategory(id, currency, amount, product), 0, eventKind, eventNumber, null, rewards,
+            OfferValue(rewards), new GameCatalogOfferCost(currency, amount, currencyBs is null ? null : Math.Round(currencyBs.Value * amount, 2)));
+    }
+
+    /// <summary>
+    /// A shop product's category: Blackstone Week's calendar, free gifts (0 Blackstone), Blackstone chests and the rest of
+    /// the Blackstone shop, then by the event currency it costs (an event's free chests stay with its other chests).
+    /// </summary>
+    private static string ShopCategory(string id, string currency, int amount, JsonElement product)
+    {
+        if (id.Contains("calendar_blackstone_week", StringComparison.Ordinal))
+        {
+            return "Blackstone Week";
+        }
+
+        var isChest = product.TryGetProperty("productType", out var productType) && productType.GetString() == "chest";
+        return currency switch
+        {
+            "gems" when amount == 0 => "Free Gifts",
+            "gems" => isChest ? "Blackstone Chests" : "Blackstone Shop",
+            "hreCurrency" => "HRE Crates",
+            "legendaryEventCurrency" => "LE Chests",
+            "loyaltyCurrency" => "Loyalty Shop",
+            _ when currency.StartsWith("seasonalEventCurrency", StringComparison.Ordinal) => "Seasonal Event Chests",
+            _ => "Currency Shop",
+        };
+    }
+
+    /// <summary>Each Hero Release Event's <c>trackingEventNumber</c> by the index in its id (<c>hero_release_event_&lt;index&gt;</c>).</summary>
+    public static IReadOnlyDictionary<int, int> HreEventNumbersByIndex(IEnumerable<GameCatalogHre> hres) =>
+        hres.Select(hre => (Match: HreIdPattern().Match(hre.Id), hre.TrackingEventNumber))
+            .Where(entry => entry.Match.Success && entry.TrackingEventNumber is not null)
+            .ToDictionary(
+                entry => int.Parse(entry.Match.Groups["index"].Value, NumberStyles.None, CultureInfo.InvariantCulture),
+                entry => entry.TrackingEventNumber!.Value);
+
+    /// <summary>An HRE crate (<c>product_hre_progress_chest_&lt;index&gt;_&lt;n&gt;</c>) belongs to its event's number.</summary>
+    private static (string? Kind, int? Number) HreCrateEvent(string id, IReadOnlyDictionary<int, int>? hreEventNumbers) =>
+        HreCratePattern().Match(id) is { Success: true } crate
+        && hreEventNumbers is not null
+        && hreEventNumbers.TryGetValue(int.Parse(crate.Groups["index"].Value, NumberStyles.None, CultureInfo.InvariantCulture), out var number)
+            ? (GameCatalogOfferEventKinds.HeroReleaseEvent, number)
+            : (null, null);
 
     private static GameCatalogOfferReward PricedReward(OfferPricing pricing, string type, int min, int max, string? via)
     {
@@ -187,10 +331,10 @@ internal static partial class GameCatalogDenormalizer
         return [.. totals.Select(total => new GameCatalogRewardRangeView(total.Type, total.Min, total.Max))];
     }
 
-    /// <summary>Each numbered battle pass's premium and extra premium track ids, by <c>trackingEventNumber</c>.</summary>
-    private static Dictionary<int, (string? Premium, string? ExtraPremium)> ReadBattlePassTracks(IReadOnlyList<JsonElement> passes)
+    /// <summary>Each numbered battle pass's free, premium and extra premium track ids, by <c>trackingEventNumber</c>.</summary>
+    private static Dictionary<int, (string? Free, string? Premium, string? ExtraPremium)> ReadBattlePassTracks(IReadOnlyList<JsonElement> passes)
     {
-        var tracks = new Dictionary<int, (string? Premium, string? ExtraPremium)>();
+        var tracks = new Dictionary<int, (string? Free, string? Premium, string? ExtraPremium)>();
         foreach (var pass in passes)
         {
             if (!pass.TryGetProperty("trackingEventNumber", out var number) || number.ValueKind != JsonValueKind.Number
@@ -204,6 +348,7 @@ internal static partial class GameCatalogDenormalizer
                 .OfType<string>()
                 .ToArray();
             tracks[number.GetInt32()] = (
+                ids.FirstOrDefault(id => id.EndsWith(FreeTrackSuffix, StringComparison.Ordinal)),
                 ids.FirstOrDefault(id => id.EndsWith("_premium", StringComparison.Ordinal) && !id.EndsWith("_extra_premium", StringComparison.Ordinal)),
                 ids.FirstOrDefault(id => id.EndsWith("_extra_premium", StringComparison.Ordinal)));
         }
@@ -219,6 +364,12 @@ internal static partial class GameCatalogDenormalizer
 
     [GeneratedRegex(@"^product_bp_(?<number>\d+)(?:_[A-Za-z_]+)?$")]
     private static partial Regex BattlePassOfferPattern();
+
+    [GeneratedRegex(@"^product_hre_progress_chest_(?<index>\d+)_\d+$")]
+    private static partial Regex HreCratePattern();
+
+    [GeneratedRegex(@"^hero_release_event_(?<index>\d+)$")]
+    private static partial Regex HreIdPattern();
 }
 
 /// <summary>

@@ -28,5 +28,10 @@ public sealed class GameCatalogOffersEndpointTests(GameCatalogApiFactory factory
         Assert.False(string.IsNullOrEmpty(reward["basis"]!.GetValue<string>()));
         Assert.True(reward["min"]!.GetValue<int>() <= reward["max"]!.GetValue<int>());
         Assert.Contains(offers, node => node!["eventKind"]?.GetValue<string>() == "heroReleaseEvent" && node["eventWeek"] is not null);
+        // Offers not sold for real money carry their cost; a real-money offer has none.
+        var shop = offers.First(node => node!["cost"] is JsonObject)!;
+        Assert.False(string.IsNullOrEmpty(shop["cost"]!["type"]!.GetValue<string>()));
+        Assert.True(shop["cost"]!["amount"]!.GetValue<int>() >= 0);
+        Assert.Contains(offers, node => node!["cost"] is null && node["priceUsdCents"]!.GetValue<int>() > 0);
     }
 }

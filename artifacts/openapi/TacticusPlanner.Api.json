@@ -17709,6 +17709,40 @@
           "valueBs": {
             "type": "number",
             "format": "double"
+          },
+          "cost": {
+            "oneOf": [
+              {
+                "type": "null"
+              },
+              {
+                "$ref": "#/components/schemas/GameCatalogOfferCost"
+              }
+            ]
+          }
+        }
+      },
+      "GameCatalogOfferCost": {
+        "required": [
+          "type",
+          "amount",
+          "bs"
+        ],
+        "type": "object",
+        "properties": {
+          "type": {
+            "type": "string"
+          },
+          "amount": {
+            "type": "integer",
+            "format": "int32"
+          },
+          "bs": {
+            "type": [
+              "null",
+              "number"
+            ],
+            "format": "double"
           }
         }
       },
