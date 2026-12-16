@@ -1,6 +1,6 @@
 ﻿{
-  version: 1.45.61.3235+fe6453c0baa7,
-  schemaHash: 7fe63f8502534aeaf01018b1d8167d7e857906ab4511de42b765c807e4e00f33,
+  version: 1.45.61.3235+87322e33f21c,
+  schemaHash: ce233e564bbc660201d384597e64ba9673846f9f8932f89b6cbcce42ff3002a0,
   gameVersion: 1.45.61.3235,
   sourceHash: {time-dependent},
   datasets: [
@@ -136,7 +136,7 @@
     },
     {
       key: offers,
-      hash: 5baf1bcf368a7e43f6635dacd23c1053ab7f73a517a3cfc12e9e0af3c2b21106,
+      hash: f787e8ef18ff242447b0d32933f1e9ffcc3197524dd712588fc5ba54133ef1fb,
       url: /api/v1/game-catalog/offers/{envelopeHash}
     },
     {
