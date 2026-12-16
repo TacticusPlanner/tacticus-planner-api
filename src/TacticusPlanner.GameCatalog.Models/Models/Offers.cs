@@ -47,10 +47,13 @@ public static class GameCatalogOfferEventKinds
 // ---- served shape ----------------------------------------------------------------------------------
 
 /// <summary>
-/// One real-money product of the datamine <c>shop/realMoneyProducts.json</c>, its rewards priced in Blackstone.
-/// <see cref="EventNumber"/> is the event's <c>trackingEventNumber</c> when the product id names one
-/// (<see cref="EventKind"/>), <see cref="EventWeek"/> the week of a Hero Release Event offer.
-/// <see cref="ValueBs"/> sums the priced rewards at the midpoint of their amount.
+/// One offer, its rewards priced in Blackstone: a real-money product of the datamine
+/// <c>shop/realMoneyProducts.json</c> (<see cref="Cost"/> null), a product of <c>shop/products.json</c> bought with
+/// Blackstone, an event currency or loyalty currency, or given free (<see cref="Cost"/> set,
+/// <see cref="PriceUsdCents"/> 0), or a battle pass's free track (<c>product_bp_&lt;number&gt;_free</c>, cost
+/// <see cref="GameCatalogOfferCost.Free"/>). <see cref="EventNumber"/> is the event's <c>trackingEventNumber</c>
+/// when the product id names one (<see cref="EventKind"/>), <see cref="EventWeek"/> the week of a Hero Release
+/// Event offer. <see cref="ValueBs"/> sums the priced rewards at the midpoint of their amount.
 /// </summary>
 public sealed record GameCatalogOffer(
     string Id,
@@ -60,14 +63,28 @@ public sealed record GameCatalogOffer(
     int? EventNumber,
     int? EventWeek,
     IReadOnlyList<GameCatalogOfferReward> Rewards,
-    double ValueBs);
+    double ValueBs,
+    GameCatalogOfferCost? Cost = null);
+
+/// <summary>
+/// What an offer that is not sold for real money costs: <see cref="Amount"/> of the game currency
+/// <see cref="Type"/> (<c>gems</c> is Blackstone), and that cost in Blackstone (<see cref="Bs"/>, null when the
+/// currency has no price). An amount of 0 is a free offer; <see cref="Free"/> names an offer with no currency at all.
+/// </summary>
+public sealed record GameCatalogOfferCost(string Type, int Amount, double? Bs)
+{
+    /// <summary>The <see cref="Type"/> of an offer given with no currency (a battle pass's free track).</summary>
+    public const string Free = "free";
+}
 
 /// <summary>
 /// One reward of an offer: <see cref="Type"/> as the game names it, its amount range, its Blackstone price per unit
 /// (<see cref="Bs"/>, null when unpriced) and the <see cref="Basis"/> of that price. <see cref="Via"/> names the bonus
 /// reward this one was expanded from (<c>lhe_bundle_bonus</c>, <c>battlePassPremium</c>,
-/// <c>battlePassExtraPremium</c>), else null. <see cref="Icon"/> is the game's icon for a reward that is a drop table
-/// (its <c>icon</c> in <c>loot/dropTables.json</c>, a sprite under the datamine's <c>droptables/</c>), else null.
+/// <c>battlePassExtraPremium</c>, battlePassFree, or a <c>subscription_*</c> id), else null. <see cref="Icon"/> is the
+/// game's icon for a reward that is a drop table (its <c>icon</c> in <c>loot/dropTables.json</c>, a sprite under the
+/// datamine's <c>droptables/</c>), else null. <see cref="Days"/> is set on a subscription's daily delivery: the amount is
+/// the total over all <see cref="Days"/> days, so one day pays <see cref="Min"/> / <see cref="Days"/>.
 /// </summary>
 public sealed record GameCatalogOfferReward(
     string Type,
@@ -76,4 +93,5 @@ public sealed record GameCatalogOfferReward(
     double? Bs,
     string Basis,
     string? Via,
-    string? Icon);
+    string? Icon,
+    int? Days = null);

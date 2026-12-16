@@ -14,6 +14,12 @@
         "source": "Daily Deals slot 3: 10 shards for 350; every shard shop lands on 35"
       },
       {
+        "pattern": "hreShards|legendaryEventShards",
+        "bs": 35,
+        "basis": "projected",
+        "source": "Shards of the event's featured hero (HRE crates, LE chests) at the shard list price"
+      },
+      {
         "pattern": "mythicShards_.+",
         "bs": 175,
         "basis": "projected",
@@ -495,10 +501,22 @@
         "source": "EcBonus rewards: what they pay is not in the datamine"
       },
       {
+        "pattern": "legEcPerObjective",
+        "bs": null,
+        "basis": "unpriced",
+        "source": "Extra Legendary Event currency per objective cleared; what it pays depends on the run"
+      },
+      {
+        "pattern": "sharedInGuild_.+",
+        "bs": null,
+        "basis": "unpriced",
+        "source": "Paid to the buyer's guild members, not to the buyer"
+      },
+      {
         "pattern": "subscription_.+",
         "bs": null,
         "basis": "unpriced",
-        "source": "Daily payouts of a subscription; not priced yet"
+        "source": "A subscription missing from subscriptions.json; its daily payouts are unknown"
       },
       {
         "pattern": "quest_leg_.+|hrePremium_.+|seasonalPremium|battlePassPremiumStarter",
@@ -525,13 +543,19 @@
         "source": "No Blackstone price"
       },
       {
+        "pattern": "xp_battlepass|xp_crusadePoints|redemption_token",
+        "bs": null,
+        "basis": "unpriced",
+        "source": "Event points (battle pass XP, Crusade points) and the redemption token have no Blackstone price"
+      },
+      {
         "pattern": "guildWarCurrencyBonus",
         "bs": null,
         "basis": "unpriced",
         "source": "No Blackstone price"
       },
       {
-        "pattern": "avatar.*|playerProfileOrnament_.+",
+        "pattern": "avatar.*|playerProfileOrnament_.+|playerProfileTheme_.+",
         "bs": null,
         "basis": "unpriced",
         "source": "Cosmetic"

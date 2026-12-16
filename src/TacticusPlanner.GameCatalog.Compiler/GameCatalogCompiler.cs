@@ -236,7 +236,10 @@ public static class GameCatalogCompiler
             unlockShardCosts,
             linearHeroEvents,
             LoadDatamine<List<JsonElement>>(GameCatalogDenormalizer.DatamineBattlePassPath),
-            tieredProgressRewards),
+            tieredProgressRewards,
+            shopProducts,
+            GameCatalogDenormalizer.HreEventNumbersByIndex(hreViews),
+            LoadDatamine<Dictionary<string, JsonElement>>(GameCatalogDenormalizer.DatamineSubscriptionsPath)),
             out var offerUnknownRewardTypes);
 
         // Served dataset hashes are computed over the canonical JSON of each denormalized payload; the payload
