@@ -12,7 +12,11 @@ public static class DependencyInjection
         services.AddScoped<GuildPlayerRegistry>();
         services.AddScoped<GuildRaidStatusService>();
         services.AddSingleton<GuildRaidRefreshCoordinator>();
+        services.AddScoped<GuildRaidPastSeasonReader>();
         services.AddScoped<GuildRaidEndedSeasonService>();
+        services.AddScoped<GuildRaidSeasonSummarizer>();
+        services.AddScoped<GuildRaidSeasonLoader>();
+        services.AddSingleton<GuildRaidSeasonLoadCoordinator>();
         services.AddScoped<GuildRosterRefreshService>();
         services.AddScoped<PlayerData.IPlayerDataSyncDefaultStep, GuildClaimSyncStep>();
 

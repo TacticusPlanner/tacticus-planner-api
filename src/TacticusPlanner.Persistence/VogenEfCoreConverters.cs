@@ -25,6 +25,7 @@ namespace TacticusPlanner.Persistence;
 [EfCoreConverter<GuildPlayerId>]
 [EfCoreConverter<GuildRaidSeasonId>]
 [EfCoreConverter<GuildRaidAttackId>]
+[EfCoreConverter<GuildRaidSeasonSummaryRowId>]
 [EfCoreConverter<TacticusUserId>]
 [EfCoreConverter<TacticusGuildId>]
 [EfCoreConverter<CampaignId>]

@@ -2,6 +2,7 @@ using System.Net;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.DependencyInjection;
 using TacticusPlanner.Api.Features.Guilds;
+using TacticusPlanner.Domain.GuildRaids.Enums;
 using TacticusPlanner.Persistence;
 using TacticusPlanner.TacticusApi.Models.GuildRaid;
 using Hit = TacticusPlanner.Api.IntegrationTests.GuildRaidScenario.Hit;
@@ -172,6 +173,45 @@ public sealed class GuildRaidTokensTests(PlannerApiFactory factory) : IClassFixt
     /// <summary>A Leader, a confirmed Officer, a confirmed Member and a pending Member. Season 113 (final): the Leader's
     /// 3 battle hits (one a killing blow) and a bomb, and a former member's 2. Season 114 (live): the Leader's 2 and
     /// the confirmed Member's 1. The Officer and the pending Member never hit.</summary>
+    [Fact]
+    public async Task ASummarisedSeasonKeepsItsCells()
+    {
+        var guild = await GuildRaidScenario.CreateAsync(factory);
+        var leader = guild.Leader.TacticusUserId;
+        await guild.SeedSeasonAsync(112, [
+            .. Enumerable.Range(0, 27).Select(index => new Hit(leader, 100 + index, RemainingHp: index == 0 ? 0 : 1)),
+            .. Enumerable.Range(0, 4).Select(_ => new Hit(leader, 500, DamageType: DamageType.Bomb)),
+        ], final: true);
+        await guild.SeedSeasonAsync(113, [new Hit(leader, 100)], final: true);
+        await guild.SeedSeasonAsync(114, [new Hit(leader, 100)]);
+        var before = await guild.Leader.Client.GetStringAsync(Url, Ct);
+
+        await using (var scope = factory.Services.CreateAsyncScope())
+        {
+            var db = scope.ServiceProvider.GetRequiredService<PlannerDbContext>();
+            var guildId = await db.Guilds.Where(entity => entity.Tag == guild.Tag).Select(entity => entity.Id).SingleAsync(Ct);
+            await scope.ServiceProvider.GetRequiredService<GuildRaidSeasonSummarizer>().RunIfDueAsync(guildId, Ct);
+            Assert.Equal(
+                GuildRaidSeasonDetail.Summary,
+                await db.GuildRaidSeasons.Where(season => season.GuildId == guildId && season.SeasonNumber == 112)
+                    .Select(season => season.Detail).SingleAsync(Ct));
+        }
+
+        var tokens = await ReadAsync(guild.Leader.Client);
+        Assert.Equal(new GuildRaidTokensCell(27, 4), Assert.Single(tokens.Players).Cells[0]);
+        Assert.Equal(before, await guild.Leader.Client.GetStringAsync(Url, Ct));
+    }
+
+    [Fact]
+    public async Task ALoadableSeasonIsNotAColumn()
+    {
+        var guild = await GuildRaidScenario.CreateAsync(factory);
+        await guild.SeedSeasonAsync(114, [new Hit(guild.Leader.TacticusUserId, 100)], final: true);
+        await guild.SeedSeasonAsync(115, [new Hit(guild.Leader.TacticusUserId, 100)]);
+
+        Assert.Equal([114, 115], (await ReadAsync(guild.Leader.Client)).Seasons.Select(season => season.Season));
+    }
+
     private async Task<(GuildRaidScenario Guild, Guid Former)> SeededAsync()
     {
         var guild = await GuildRaidScenario.CreateAsync(factory, UpstreamRole.OFFICER, UpstreamRole.MEMBER, UpstreamRole.MEMBER);

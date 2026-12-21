@@ -32,10 +32,13 @@ public sealed class GuildRaidSummaryTests(PlannerApiFactory factory) : IClassFix
         // Dates come from the catalog's season calendar: season 112 starts 2026-10-21T10:00Z, every 14 days, 13 play days.
         Assert.Equal(
             [
-                new GuildRaidSeasonRef(114, false, Utc(2026, 11, 18), Utc(2026, 12, 1)),
-                new GuildRaidSeasonRef(113, true, Utc(2026, 11, 4), Utc(2026, 11, 17)),
+                new GuildRaidSeasonRef(114, false, GuildRaidSeasonDetail.Full, Utc(2026, 11, 18), Utc(2026, 12, 1)),
+                new GuildRaidSeasonRef(113, true, GuildRaidSeasonDetail.Full, Utc(2026, 11, 4), Utc(2026, 11, 17)),
+                new GuildRaidSeasonRef(112, true, GuildRaidSeasonDetail.NotLoaded, Utc(2026, 10, 21), Utc(2026, 11, 3)),
             ],
-            summary.Seasons);
+            summary.Seasons.Take(3));
+        // Without a recorded list, the 11 seasons below the newest can be loaded.
+        Assert.Equal([.. Enumerable.Range(103, 10).Reverse()], summary.Seasons.Skip(2).Select(season => season.Season));
         GuildRaidBossPick[] automatic =
         [
             new("guildBossAvatarMortarion", GuildRaidDifficulty.Legendary),
@@ -266,7 +269,7 @@ public sealed class GuildRaidSummaryTests(PlannerApiFactory factory) : IClassFix
         var hits = (await client.GetFromJsonAsync<GuildRaidHitsResponse>("/api/v1/guild/raid/seasons/latest/hits", Ct))!;
 
         Assert.Equal((114, 114), (summary.Season, hits.Season));
-        Assert.Equal([115, 114, 113], summary.Seasons.Select(season => season.Season));
+        Assert.Equal([115, 114, 113], summary.Seasons.Where(season => season.Detail != GuildRaidSeasonDetail.NotLoaded).Select(season => season.Season));
     }
 
     [Fact]
@@ -279,7 +282,7 @@ public sealed class GuildRaidSummaryTests(PlannerApiFactory factory) : IClassFix
         var hits = (await client.GetFromJsonAsync<GuildRaidHitsResponse>("/api/v1/guild/raid/seasons/LATEST/hits", Ct))!;
 
         Assert.Equal((114, 114), (summary.Season, hits.Season));
-        Assert.Equal([114, 113], summary.Seasons.Select(season => season.Season));
+        Assert.Equal([114, 113], summary.Seasons.Where(season => season.Detail != GuildRaidSeasonDetail.NotLoaded).Select(season => season.Season));
         foreach (var read in new[] { "summary", "hits" })
         {
             var response = await client.GetAsync($"/api/v1/guild/raid/seasons/newest/{read}", Ct);

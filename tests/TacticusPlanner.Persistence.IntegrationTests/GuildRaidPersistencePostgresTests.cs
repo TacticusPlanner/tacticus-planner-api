@@ -61,7 +61,9 @@ public sealed class GuildRaidPersistencePostgresTests
             .AddScoped(_ => new PlannerDbContext(options, new PassthroughEncryption(), new NoProfile()))
             .AddScoped<GuildRaidStatusService>()
             .AddSingleton<GuildRaidRefreshCoordinator>()
+            .AddScoped<GuildRaidPastSeasonReader>()
             .AddScoped<GuildRaidEndedSeasonService>()
+            .AddScoped<GuildRaidSeasonSummarizer>()
             .AddScoped<GuildPlayerRegistry>()
             .AddScoped<GuildClaimEvaluator>()
             .AddScoped<GuildSyncService>()
@@ -196,6 +198,83 @@ public sealed class GuildRaidPersistencePostgresTests
         await db.Guilds.Where(guild => guild.Id == guildId).ExecuteDeleteAsync(ct);
         Assert.Equal(0, await db.GuildRaidAttacks.CountAsync(ct) + await db.GuildRaidSeasons.CountAsync(ct));
     }
+
+    [Fact]
+    public async Task SeasonHistoryMigrationDefaultsExistingSeasonsAndSummariesCascadeWithTheGuild()
+    {
+        var ct = TestContext.Current.CancellationToken;
+        await using var postgres = new PostgreSqlBuilder("postgres:18-alpine").Build();
+        await postgres.StartAsync(ct);
+        var options = new DbContextOptionsBuilder<PlannerDbContext>()
+            .UseNpgsql(postgres.GetConnectionString())
+            .UseSnakeCaseNamingConvention()
+            .Options;
+        await using var db = new PlannerDbContext(options, new PassthroughEncryption(), new NoProfile());
+        await db.GetService<IMigrator>().MigrateAsync("AddUserGuildRaidTokensView", ct);
+
+        // Raw SQL: the model already has the columns this migration adds.
+        await db.Database.ExecuteSqlRawAsync(
+            """
+            INSERT INTO guilds (id, tacticus_guild_id, tag, name, level, revision, created_at, updated_at)
+            VALUES ('00000000-0000-0000-0000-000000000011', 'guild', 'HIST', 'Guild', 1, 0, now(), now());
+            INSERT INTO guild_raid_seasons (id, guild_id, season_number, season_config_id, observed_at, created_at, updated_at)
+            VALUES ('00000000-0000-0000-0000-000000000012', '00000000-0000-0000-0000-000000000011', 110, 'config', now(), now(), now());
+            """,
+            ct);
+        await db.Database.MigrateAsync(ct);
+
+        var seasonId = GuildRaidSeasonId.From(Guid.Parse("00000000-0000-0000-0000-000000000012"));
+        var existing = await db.GuildRaidSeasons.SingleAsync(ct);
+        Assert.Equal(GuildRaidSeasonDetail.Full, existing.Detail);
+        Assert.Equal(GuildRaidSeasonSource.Observed, existing.Source);
+
+        var guild = await db.Guilds.SingleAsync(ct);
+        guild.RaidSeasonsServed = [108, 109, 110];
+        existing.Detail = GuildRaidSeasonDetail.Summary;
+        GuildRaidSeasonLoop loop = new(
+            1, "bossMortarion", GuildRaidDifficulty.Legendary, 2, 5, 3, 0, GuildRaidLoopOutcome.Killed,
+            GuildRaidLoopOutcome.Alive, GuildRaidLoopOutcome.Skipped, 1, 4, 0, 1_000_000,
+            new DateTimeOffset(2026, 12, 1, 10, 0, 0, TimeSpan.Zero), new DateTimeOffset(2026, 12, 1, 12, 0, 0, TimeSpan.Zero));
+        existing.SummaryLoops = [loop];
+        var hash = TacticusUserIdHash.From(Enumerable.Repeat((byte)2, 32).ToArray());
+        db.GuildRaidSeasonSummaryRows.Add(SummaryRow(seasonId, hash, isKill: false));
+        db.GuildRaidSeasonSummaryRows.Add(SummaryRow(seasonId, hash, isKill: true));
+        await db.SaveChangesAsync(ct);
+        db.ChangeTracker.Clear();
+
+        var served = (await db.Guilds.AsNoTracking().SingleAsync(ct)).RaidSeasonsServed;
+        Assert.Equal("108,109,110", string.Join(',', served ?? []));
+        var rows = await db.GuildRaidSeasonSummaryRows.AsNoTracking().OrderBy(row => row.IsKill).ToListAsync(ct);
+        Assert.Equal(2, rows.Count);
+        Assert.Equal(("3bc4", 2, 200L, 120), (rows[0].TacticusUserIdSuffix, rows[0].Hits, rows[0].Damage, rows[0].MaxDamage));
+        Assert.Equal("h0:10:h1,m0:20:mow1", rows[0].BestTeam);
+        var reread = await db.GuildRaidSeasons.AsNoTracking().SingleAsync(ct);
+        Assert.Equal(GuildRaidSeasonDetail.Summary, reread.Detail);
+        Assert.Equal([loop], reread.SummaryLoops!);
+
+        await db.Guilds.ExecuteDeleteAsync(ct);
+        Assert.Equal(0, await db.GuildRaidSeasonSummaryRows.CountAsync(ct) + await db.GuildRaidSeasons.CountAsync(ct));
+    }
+
+    private static GuildRaidSeasonSummaryRow SummaryRow(GuildRaidSeasonId seasonId, TacticusUserIdHash hash, bool isKill) => new()
+    {
+        Id = GuildRaidSeasonSummaryRowId.From(Guid.NewGuid()),
+        GuildRaidSeasonId = seasonId,
+        TacticusUserIdHash = hash,
+        TacticusUserIdSuffix = "3bc4",
+        BestTeam = "h0:10:h1,m0:20:mow1",
+        Difficulty = GuildRaidDifficulty.Legendary,
+        Set = 2,
+        EncounterIndex = 0,
+        EncounterType = GuildRaidEncounterType.Boss,
+        UnitSetId = "guildBossAvatarMortarion",
+        BossId = "guildBossAvatarMortarion",
+        DamageType = GuildRaidDamageType.Battle,
+        IsKill = isKill,
+        Hits = isKill ? 1 : 2,
+        Damage = isKill ? 300 : 200,
+        MaxDamage = isKill ? 300 : 120,
+    };
 
     private static GuildRaidAttack Attack(
         GuildRaidSeasonId seasonId,
