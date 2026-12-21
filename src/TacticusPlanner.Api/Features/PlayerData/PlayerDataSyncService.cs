@@ -247,7 +247,7 @@ public sealed partial class PlayerDataSyncService(
             }
 
             await transaction.CommitAsync(ct);
-            return new PlayerDataSyncResult.Success(snapshot);
+            return new PlayerDataSyncResult.Success(snapshot, IsFirst: stored is null);
         });
     }
 
@@ -400,7 +400,8 @@ internal sealed record StoredSnapshot(
 
 public abstract record PlayerDataSyncResult
 {
-    public sealed record Success(PlayerDataSnapshotEntity Snapshot) : PlayerDataSyncResult;
+    /// <param name="IsFirst">The profile had no stored snapshot before this sync.</param>
+    public sealed record Success(PlayerDataSnapshotEntity Snapshot, bool IsFirst = false) : PlayerDataSyncResult;
 
     /// <summary>The Tacticus API rejected the request; <paramref name="KeyForbidden"/> when it refused the key itself
     /// (upstream 401/403: revoked, replaced or missing the Player scope).</summary>

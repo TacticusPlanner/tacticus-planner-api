@@ -228,7 +228,7 @@
         "heroAscensionOrbLegendary": 15
       },
       "ascensionCosts": {
-        "hreShards": 200
+        "hreShards": 115
       }
     },
     {
@@ -244,7 +244,7 @@
         "heroAscensionOrbLegendary": 20
       },
       "ascensionCosts": {
-        "hreShards": 400
+        "hreShards": 125
       }
     },
     {
@@ -256,7 +256,8 @@
       "abilityStatMultiplierPct": 200,
       "abilityPowerMultiplier": 9,
       "costs": {
-        "mythicShards": 20
+        "mythicShards": 20,
+        "heroAscensionOrbMythic": 10
       }
     },
     {
@@ -268,7 +269,8 @@
       "abilityStatMultiplierPct": 200,
       "abilityPowerMultiplier": 9,
       "costs": {
-        "mythicShards": 30
+        "mythicShards": 30,
+        "heroAscensionOrbMythic": 10
       }
     },
     {
@@ -280,7 +282,8 @@
       "abilityStatMultiplierPct": 200,
       "abilityPowerMultiplier": 9,
       "costs": {
-        "mythicShards": 50
+        "mythicShards": 50,
+        "heroAscensionOrbMythic": 15
       }
     },
     {
@@ -292,7 +295,8 @@
       "abilityStatMultiplierPct": 200,
       "abilityPowerMultiplier": 9,
       "costs": {
-        "mythicShards": 100
+        "mythicShards": 100,
+        "heroAscensionOrbMythic": 25
       }
     }
   ],

@@ -154,6 +154,7 @@ internal static partial class GameCatalogDenormalizer
             ["kill_tyranids"] = ("hse-purge-order", "default", "Personal"),
             ["hse_deathwatch_vigil"] = ("hse-deathwatch-vigil", "default", "Personal"),
             ["hse_xenos_hunt"] = ("hse-xenos-hunt", "default", "Personal"),
+            ["da_red_gobbo"] = ("hse-da-red-gobbo", "default", "Personal"),
         };
 
     private static readonly string[] HseTierOrder = ["high", "mid", "low", "default"];
@@ -210,6 +211,13 @@ internal static partial class GameCatalogDenormalizer
             {
                 throw HseError(name, $"defines tier '{tier}' twice");
             }
+        }
+
+        // 1.45 re-adds Squig Smash as an untiered event (the Spoils of Grotmas run, paying Stikkbombs) next to its
+        // tiered one under the same name. An untiered entry beside tiered ones is that other run, not a tier: drop it.
+        foreach (var tiers in tiersByEvent.Values.Where(tiers => tiers.Count > 1))
+        {
+            tiers.Remove("default");
         }
 
         var missing = HseSources.Keys.Where(name => !tiersByEvent.ContainsKey(name)).ToArray();
@@ -423,13 +431,16 @@ internal static partial class GameCatalogDenormalizer
     /// the <c>"npcId:progressionIndex"</c> strings, and the token bank and score points of the event. With
     /// <paramref name="loadBoard"/>, a battle's deploy slots are capped at its board's player deploy hexes: the
     /// datamine's <c>spawnpoints</c> can name more slots than the board has hexes (Parasite of Mortrex battle 15: 5
-    /// slots, 4 hexes), and no more units can deploy than there are hexes.
+    /// slots, 4 hexes), and no more units can deploy than there are hexes. With <paramref name="boardsMayLag"/> (an
+    /// Android datamine, whose boards are the last PC extraction), a spawn point set the board doesn't have yet keeps
+    /// the datamine's <c>spawnpoints</c> instead of failing.
     /// </summary>
     /// <exception cref="InvalidOperationException">A battle, the token bank or the score points cannot be read.</exception>
     public static IReadOnlyList<GameCatalogRawQuestEvent> ReadDatamineQuestEvents(
         IReadOnlyList<DatamineLinearHeroEvent> events,
         IReadOnlyDictionary<string, JsonElement>? realMoneyProducts = null,
-        Func<string, DatamineBoard>? loadBoard = null) =>
+        Func<string, DatamineBoard>? loadBoard = null,
+        bool boardsMayLag = false) =>
         events.Select(quest => new GameCatalogRawQuestEvent(
             quest.UnitId,
             quest.AllowedFactions,
@@ -437,7 +448,7 @@ internal static partial class GameCatalogDenormalizer
             quest.Tiers
                 .Select(tier => new GameCatalogRawQuestTier(
                     tier.Index,
-                    tier.Battles.Select(battle => ReadQuestBattle(quest.UnitId, battle, loadBoard)).ToArray()))
+                    tier.Battles.Select(battle => ReadQuestBattle(quest.UnitId, battle, loadBoard, boardsMayLag)).ToArray()))
                 .ToArray(),
             ReadQuestTokens(quest),
             quest.ScorePoints is { PointsPerStar: > 0, MaxPointsForLightningVictory: >= 0 } scorePoints
@@ -498,7 +509,7 @@ internal static partial class GameCatalogDenormalizer
     }
 
     private static GameCatalogRawQuestBattle ReadQuestBattle(
-        string unitId, DatamineLinearHeroBattle battle, Func<string, DatamineBoard>? loadBoard)
+        string unitId, DatamineLinearHeroBattle battle, Func<string, DatamineBoard>? loadBoard, bool boardsMayLag)
     {
         var drop = QuestChanceOfRegex().Match(battle.Loot.ChanceOf ?? string.Empty);
         if (!drop.Success)
@@ -517,7 +528,7 @@ internal static partial class GameCatalogDenormalizer
             battle.SpawnPointsSet,
             loadBoard is null
                 ? battle.Spawnpoints
-                : Math.Min(battle.Spawnpoints, QuestDeployHexes(unitId, battle, loadBoard(battle.BoardId))),
+                : Math.Min(battle.Spawnpoints, QuestDeployHexes(unitId, battle, loadBoard(battle.BoardId), boardsMayLag)),
             battle.LightningVictory,
             new GameCatalogRawQuestLoot(new GameCatalogRawQuestLootReward(
                 drop.Groups[1].Value,
@@ -538,9 +549,14 @@ internal static partial class GameCatalogDenormalizer
     }
 
     // The player's (team 0) spawn points in the battle's spawn point set.
-    private static int QuestDeployHexes(string unitId, DatamineLinearHeroBattle battle, DatamineBoard board)
+    private static int QuestDeployHexes(string unitId, DatamineLinearHeroBattle battle, DatamineBoard board, bool boardsMayLag)
     {
         var sets = board.Board?.SpawnPointSets;
+        if (boardsMayLag && sets is not null && battle.SpawnPointsSet >= sets.Count)
+        {
+            return battle.Spawnpoints;
+        }
+
         if (sets is null || battle.SpawnPointsSet < 0 || battle.SpawnPointsSet >= sets.Count)
         {
             throw QuestError(unitId, $"battle {battle.BattleNr} spawn point set {battle.SpawnPointsSet} is not on board '{battle.BoardId}'");

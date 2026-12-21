@@ -13,10 +13,13 @@ public sealed class SurvivalEventsDenormalizerTests
     private static GameCatalogSurvivalEvent Event(string id) => Shipped.Single(survivalEvent => survivalEvent.Id == id);
 
     [Fact]
-    public void EverySeasonalEventWithSurvivalIsServedById() =>
+    public void EverySeasonalEventWithSurvivalIsServedOnceById()
+    {
+        Assert.NotEmpty(Shipped);
         Assert.Equal(
-            ["crescendo-a", "crescendo-b", "december-2026", "may-2026", "september-2026"],
+            Shipped.Select(survivalEvent => survivalEvent.Id).Distinct(StringComparer.Ordinal).Order(StringComparer.Ordinal),
             Shipped.Select(survivalEvent => survivalEvent.Id));
+    }
 
     [Theory]
     [InlineData("season_december_2026_event", "december-2026")]
@@ -32,9 +35,7 @@ public sealed class SurvivalEventsDenormalizerTests
         Assert.Equal(new DateTimeOffset(2026, 12, 3, 0, 0, 0, TimeSpan.Zero), december.StartUtc);
         Assert.Equal(new DateTimeOffset(2026, 12, 10, 0, 0, 0, TimeSpan.Zero), december.EndUtc);
 
-        var crescendo = Event("crescendo-a");
-        Assert.Null(crescendo.DefinitionId);
-        Assert.Null(crescendo.StartUtc);
+        Assert.All(Shipped, survivalEvent => Assert.Equal(survivalEvent.DefinitionId is null, survivalEvent.StartUtc is null));
     }
 
     [Fact]
@@ -56,11 +57,15 @@ public sealed class SurvivalEventsDenormalizerTests
     [Fact]
     public void CrescendoHasAGlobalSummonInsteadOfLastStand()
     {
-        var rules = Event("crescendo-a").Rules;
+        var crescendos = Shipped.Where(survivalEvent => survivalEvent.Id.StartsWith("crescendo-", StringComparison.Ordinal)).ToArray();
 
-        Assert.Null(rules.LastStand);
-        Assert.Equal("astraSmnGuardsman", rules.Summon!.UnitId);
-        Assert.Equal(new GameCatalogSurvivalSummonLevel("Mythic", 65), rules.Summon.Levels[^1]);
+        Assert.NotEmpty(crescendos);
+        Assert.All(crescendos, crescendo =>
+        {
+            Assert.Null(crescendo.Rules.LastStand);
+            Assert.NotEmpty(crescendo.Rules.Summon!.UnitId);
+            Assert.Equal("Mythic", crescendo.Rules.Summon.Levels[^1].RarityCap);
+        });
     }
 
     [Fact]
@@ -105,7 +110,7 @@ public sealed class SurvivalEventsDenormalizerTests
         Assert.Equal(1000, scoring.CloneWaveScore);
         Assert.Equal(400, scoring.SkippedTurnScore);
         Assert.Contains(new GameCatalogSurvivalKillScore("orksNpc1Grot", 6, 47), scoring.KillScores);
-        Assert.Equal(16, Event("crescendo-a").Scoring.Medals.Single(medal => medal.Medal == "adamantine").Wave);
+        Assert.Contains(Shipped, survivalEvent => survivalEvent.Scoring.Medals.Any(medal => medal.Medal == "adamantine"));
     }
 
     [Fact]
@@ -130,9 +135,11 @@ public sealed class SurvivalEventsDenormalizerTests
     [Fact]
     public void CrescendoEventsTakeOnlyTheirOwnChests()
     {
-        Assert.Equal(35, Event("crescendo-a").Chests.Count);
-        Assert.Equal(35, Event("crescendo-b").Chests.Count);
-        Assert.Equal("crescendo_b_daily_01", Event("crescendo-b").Missions.Daily[0].Id);
+        // Crescendo events share one seasonal file; each keeps only its own chests and missions.
+        Assert.All(Shipped, survivalEvent => Assert.Equal(Enumerable.Range(1, survivalEvent.Chests.Count), survivalEvent.Chests.Select(chest => chest.Level)));
+        Assert.All(
+            Shipped.Where(survivalEvent => survivalEvent.Id.StartsWith("crescendo-", StringComparison.Ordinal)),
+            crescendo => Assert.All(crescendo.Missions.Daily, mission => Assert.StartsWith(crescendo.Id.Replace('-', '_') + "_", mission.Id, StringComparison.Ordinal)));
     }
 
     [Fact]

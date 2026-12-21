@@ -43,6 +43,7 @@ public static class ServedDatasets
             [GameCatalogDatasets.GlobalValues] = snapshot => snapshot.GlobalValuesViews,
             [GameCatalogDatasets.GuildWar] = snapshot => snapshot.GuildWarViews,
             [GameCatalogDatasets.BattleBoards] = snapshot => snapshot.BattleBoardViews,
+            [GameCatalogDatasets.Offers] = snapshot => snapshot.OfferViews,
             [GameCatalogDatasets.SurvivalEvents] = snapshot => snapshot.SurvivalEventViews,
             [GameCatalogDatasets.ProgressionRules] = snapshot => snapshot.ProgressionRulesViews,
             [GameCatalogDatasets.Hre] = snapshot => snapshot.HreViews,

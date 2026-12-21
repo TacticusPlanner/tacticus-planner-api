@@ -16,13 +16,13 @@ public sealed class GameCatalogSurvivalEventsEndpointTests(GameCatalogApiFactory
         Assert.Equal(HttpStatusCode.OK, response.StatusCode);
         var envelope = JsonNode.Parse(await response.Content.ReadAsStringAsync(TestContext.Current.CancellationToken))!;
         var events = envelope["data"]!.AsArray();
-        Assert.Equal(
-            ["crescendo-a", "crescendo-b", "december-2026", "may-2026", "september-2026"],
-            events.Select(node => node!["id"]!.GetValue<string>()));
-        var december = events.Single(node => node!["id"]!.GetValue<string>() == "december-2026")!;
-        Assert.Equal("admecManipulus", december["featuredCharacterId"]!.GetValue<string>());
-        Assert.Equal(10, december["rules"]!["maxCharacters"]!.GetValue<int>());
-        Assert.Equal("2026-12-03T00:00:00+00:00", december["startUtc"]!.GetValue<string>());
-        Assert.Null(events[0]!["startUtc"]);
+        // The events themselves are game data (covered in GameCatalog.Tests); this checks the served shape.
+        var ids = events.Select(node => node!["id"]!.GetValue<string>()).ToArray();
+        Assert.NotEmpty(ids);
+        Assert.Equal(ids.Order(StringComparer.Ordinal), ids);
+        var dated = events.First(node => node!["startUtc"] is not null)!;
+        Assert.True(DateTimeOffset.TryParse(dated["startUtc"]!.GetValue<string>(), System.Globalization.CultureInfo.InvariantCulture, out _));
+        Assert.True(dated["rules"]!["maxCharacters"]!.GetValue<int>() > 0);
+        Assert.Contains(events, node => node!["featuredCharacterId"] is not null);
     }
 }

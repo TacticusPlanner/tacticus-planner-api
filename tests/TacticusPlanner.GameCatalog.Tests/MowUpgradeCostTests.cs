@@ -14,11 +14,13 @@ public sealed class MowUpgradeCostTests
     {
         var views = GameCatalogCompiler.Compile().MowUpgradeCostViews;
 
-        Assert.Equal(Enumerable.Range(2, 59), views.Select(view => view.Level));
+        // Levels 2-60 from the game, 61-65 predicted (PredictedMowLevelsTests).
+        Assert.Equal(Enumerable.Range(2, 64), views.Select(view => view.Level));
+        Assert.Equal(Enumerable.Range(2, 59), views.Where(view => view.Predicted is null).Select(view => view.Level));
         // Sampled from the datamine units/abilityUpgradeCostsMoW.json.
         Assert.Equal(new GameCatalogMowUpgradeCostView(2, 15, 5, new("Common", 1), null, 1), views[0]);
         Assert.Equal(new GameCatalogMowUpgradeCostView(9, 300, 0, new("Uncommon", 1), new("Uncommon", 1), 3), views[7]);
-        Assert.Equal(new GameCatalogMowUpgradeCostView(60, 125000, 0, new("Mythic", 5), new("Mythic", 5), 50), views[^1]);
+        Assert.Equal(new GameCatalogMowUpgradeCostView(60, 125000, 0, new("Mythic", 5), new("Mythic", 5), 50), views[58]);
     }
 
     [Fact]

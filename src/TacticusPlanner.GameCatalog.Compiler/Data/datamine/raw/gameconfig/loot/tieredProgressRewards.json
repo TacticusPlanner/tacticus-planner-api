@@ -834,701 +834,6 @@
       "endless": true
     }
   ],
-  "battle_pass_bp_b_free": [
-    {
-      "requiredProgress": 0,
-      "chestRewardId": "stamina:50"
-    },
-    {
-      "requiredProgress": 360,
-      "chestRewardId": "gems:10"
-    },
-    {
-      "requiredProgress": 720,
-      "chestRewardId": "xpRare:5"
-    },
-    {
-      "requiredProgress": 1080,
-      "chestRewardId": "chest_bp_upgrades_basic_alt"
-    },
-    {
-      "requiredProgress": 1440,
-      "chestRewardId": "raidTicket:10"
-    },
-    {
-      "requiredProgress": 1800,
-      "chestRewardId": "shards_votanChampion:2"
-    },
-    {
-      "requiredProgress": 2160,
-      "chestRewardId": "draft_abilityTokensCommon:3"
-    },
-    {
-      "requiredProgress": 2520,
-      "chestRewardId": "itemAscensionResource_Uncommon:2"
-    },
-    {
-      "requiredProgress": 2880,
-      "chestRewardId": "gold:3000"
-    },
-    {
-      "requiredProgress": 3240,
-      "chestRewardId": "xpRare:5"
-    },
-    {
-      "requiredProgress": 3600,
-      "chestRewardId": "shards_votanChampion:2"
-    },
-    {
-      "requiredProgress": 3960,
-      "chestRewardId": "chest_bp_upgrades_basic_faction"
-    },
-    {
-      "requiredProgress": 4320,
-      "chestRewardId": "summoningToken"
-    },
-    {
-      "requiredProgress": 4680,
-      "chestRewardId": "gold:5000"
-    },
-    {
-      "requiredProgress": 5040,
-      "chestRewardId": "raidTicket:10"
-    },
-    {
-      "requiredProgress": 5400,
-      "chestRewardId": "chest_bp_upgrades_basic_unc"
-    },
-    {
-      "requiredProgress": 5760,
-      "chestRewardId": "dust:75"
-    },
-    {
-      "requiredProgress": 6120,
-      "chestRewardId": "itemsUncommon"
-    },
-    {
-      "requiredProgress": 6480,
-      "chestRewardId": "gems:15"
-    },
-    {
-      "requiredProgress": 6840,
-      "chestRewardId": "xpEpic"
-    },
-    {
-      "requiredProgress": 7200,
-      "chestRewardId": "shards_votanChampion:3"
-    },
-    {
-      "requiredProgress": 7560,
-      "chestRewardId": "abilityTokensUncommon"
-    },
-    {
-      "requiredProgress": 7920,
-      "chestRewardId": "chest_bp_upgrades_basic_unc_alt"
-    },
-    {
-      "requiredProgress": 8280,
-      "chestRewardId": "stamina:30"
-    },
-    {
-      "requiredProgress": 8640,
-      "chestRewardId": "raidTicket:10"
-    },
-    {
-      "requiredProgress": 9000,
-      "chestRewardId": "ascensionOrbsUncommon:2"
-    },
-    {
-      "requiredProgress": 9360,
-      "chestRewardId": "upgHpR040"
-    },
-    {
-      "requiredProgress": 9720,
-      "chestRewardId": "xpEpic"
-    },
-    {
-      "requiredProgress": 10080,
-      "chestRewardId": "itemsUncommon"
-    },
-    {
-      "requiredProgress": 10440,
-      "chestRewardId": "abilityTokensRare"
-    },
-    {
-      "requiredProgress": 10800,
-      "chestRewardId": "shards_votanChampion:3"
-    },
-    {
-      "requiredProgress": 11160,
-      "chestRewardId": "upgDmgR040"
-    },
-    {
-      "requiredProgress": 11520,
-      "chestRewardId": "xpEpic:2"
-    },
-    {
-      "requiredProgress": 11880,
-      "chestRewardId": "gems:15"
-    },
-    {
-      "requiredProgress": 12240,
-      "chestRewardId": "raidTicket:10"
-    },
-    {
-      "requiredProgress": 12600,
-      "chestRewardId": "chest_bp_upgrades_basic_unc_faction"
-    },
-    {
-      "requiredProgress": 12960,
-      "chestRewardId": "summoningToken"
-    },
-    {
-      "requiredProgress": 13320,
-      "chestRewardId": "ascensionOrbsRare"
-    },
-    {
-      "requiredProgress": 13680,
-      "chestRewardId": "machinesOfWarAmmo:5"
-    },
-    {
-      "requiredProgress": 14040,
-      "chestRewardId": "gems:20"
-    },
-    {
-      "requiredProgress": 14400,
-      "chestRewardId": "shards_votanChampion:5"
-    },
-    {
-      "requiredProgress": 14760,
-      "chestRewardId": "upgArmR040"
-    },
-    {
-      "requiredProgress": 15120,
-      "chestRewardId": "abilityTokensEpic"
-    },
-    {
-      "requiredProgress": 15480,
-      "chestRewardId": "stamina:50"
-    },
-    {
-      "requiredProgress": 15840,
-      "chestRewardId": "raidTicket:10"
-    },
-    {
-      "requiredProgress": 16200,
-      "chestRewardId": "itemsRare"
-    },
-    {
-      "requiredProgress": 16560,
-      "chestRewardId": "itemAscensionResource_Epic"
-    },
-    {
-      "requiredProgress": 16920,
-      "chestRewardId": "ascensionOrbsEpic"
-    },
-    {
-      "requiredProgress": 17280,
-      "chestRewardId": "xpLegendary"
-    },
-    {
-      "requiredProgress": 17640,
-      "chestRewardId": "abilityTokensEpic"
-    },
-    {
-      "requiredProgress": 18000,
-      "chestRewardId": "summoningToken"
-    },
-    {
-      "requiredProgress": 18360,
-      "chestRewardId": "ascensionOrbsEpic"
-    },
-    {
-      "requiredProgress": 18720,
-      "chestRewardId": "xpLegendary"
-    },
-    {
-      "requiredProgress": 19080,
-      "chestRewardId": "abilityTokensEpic"
-    },
-    {
-      "requiredProgress": 19440,
-      "chestRewardId": "summoningToken"
-    },
-    {
-      "requiredProgress": 19800,
-      "chestRewardId": "shards_votanChampion:10"
-    },
-    {
-      "requiredProgress": 360,
-      "chestRewardId": "gold:4000",
-      "endless": true,
-      "endlessCap": 300
-    }
-  ],
-  "battle_pass_bp_b_premium": [
-    {
-      "requiredProgress": 0,
-      "chestRewardId": "summoningToken"
-    },
-    {
-      "requiredProgress": 360,
-      "chestRewardId": "gems:50"
-    },
-    {
-      "requiredProgress": 720,
-      "chestRewardId": "draft_abilityTokensCommon:4"
-    },
-    {
-      "requiredProgress": 1080,
-      "chestRewardId": "gold:3000"
-    },
-    {
-      "requiredProgress": 1440,
-      "chestRewardId": "draft_abilityTokensCommon:4"
-    },
-    {
-      "requiredProgress": 1800,
-      "chestRewardId": "shards_votanChampion:5"
-    },
-    {
-      "requiredProgress": 2160,
-      "chestRewardId": "dust:50"
-    },
-    {
-      "requiredProgress": 2520,
-      "chestRewardId": "stamina:50"
-    },
-    {
-      "requiredProgress": 2880,
-      "chestRewardId": "summoningToken"
-    },
-    {
-      "requiredProgress": 3240,
-      "chestRewardId": "xpLegendary"
-    },
-    {
-      "requiredProgress": 3600,
-      "chestRewardId": "chest_bp_upgrades_rare_faction"
-    },
-    {
-      "requiredProgress": 3960,
-      "chestRewardId": "draft_abilityTokensUncommon:3"
-    },
-    {
-      "requiredProgress": 4320,
-      "chestRewardId": "itemAscensionResource_Uncommon:2"
-    },
-    {
-      "requiredProgress": 4680,
-      "chestRewardId": "gold:5000"
-    },
-    {
-      "requiredProgress": 5040,
-      "chestRewardId": "draft_ascensionOrbsUncommon:2"
-    },
-    {
-      "requiredProgress": 5400,
-      "chestRewardId": "shards_votanChampion:5"
-    },
-    {
-      "requiredProgress": 5760,
-      "chestRewardId": "summoningToken"
-    },
-    {
-      "requiredProgress": 6120,
-      "chestRewardId": "draft_ascensionOrbsRare:2"
-    },
-    {
-      "requiredProgress": 6480,
-      "chestRewardId": "gems:100"
-    },
-    {
-      "requiredProgress": 6840,
-      "chestRewardId": "itemAscensionResource_Epic"
-    },
-    {
-      "requiredProgress": 7200,
-      "chestRewardId": "draft_abilityTokensRare:2"
-    },
-    {
-      "requiredProgress": 7560,
-      "chestRewardId": "itemAscensionResource_Rare"
-    },
-    {
-      "requiredProgress": 7920,
-      "chestRewardId": "draft_abilityTokensRare:2"
-    },
-    {
-      "requiredProgress": 8280,
-      "chestRewardId": "chest_bp_upgrades_marines_hp"
-    },
-    {
-      "requiredProgress": 8640,
-      "chestRewardId": "summoningToken"
-    },
-    {
-      "requiredProgress": 9000,
-      "chestRewardId": "shards_votanChampion:10"
-    },
-    {
-      "requiredProgress": 9360,
-      "chestRewardId": "chest_bp_upgrades_xenos_hp"
-    },
-    {
-      "requiredProgress": 9720,
-      "chestRewardId": "xpLegendary:2"
-    },
-    {
-      "requiredProgress": 10080,
-      "chestRewardId": "chest_bp_upgrades_chaos_hp"
-    },
-    {
-      "requiredProgress": 10440,
-      "chestRewardId": "itemsEpic"
-    },
-    {
-      "requiredProgress": 10800,
-      "chestRewardId": "chest_bp_upgrades_imperial_hp"
-    },
-    {
-      "requiredProgress": 11160,
-      "chestRewardId": "draft_abilityTokensEpic"
-    },
-    {
-      "requiredProgress": 11520,
-      "chestRewardId": "summoningToken"
-    },
-    {
-      "requiredProgress": 11880,
-      "chestRewardId": "gems:150"
-    },
-    {
-      "requiredProgress": 12240,
-      "chestRewardId": "draft_abilityTokensEpic"
-    },
-    {
-      "requiredProgress": 12600,
-      "chestRewardId": "shards_votanChampion:10"
-    },
-    {
-      "requiredProgress": 12960,
-      "chestRewardId": "xpLegendary:3"
-    },
-    {
-      "requiredProgress": 13320,
-      "chestRewardId": "dust:100"
-    },
-    {
-      "requiredProgress": 13680,
-      "chestRewardId": "draft_ascensionOrbsEpic"
-    },
-    {
-      "requiredProgress": 14040,
-      "chestRewardId": "gems:150"
-    },
-    {
-      "requiredProgress": 14400,
-      "chestRewardId": "summoningToken"
-    },
-    {
-      "requiredProgress": 14760,
-      "chestRewardId": "itemAscensionResource_Epic"
-    },
-    {
-      "requiredProgress": 15120,
-      "chestRewardId": "draft_abilityTokensLegendary"
-    },
-    {
-      "requiredProgress": 15480,
-      "chestRewardId": "upgHpL099"
-    },
-    {
-      "requiredProgress": 15840,
-      "chestRewardId": "itemAscensionResource_Legendary"
-    },
-    {
-      "requiredProgress": 16200,
-      "chestRewardId": "shards_votanChampion:15"
-    },
-    {
-      "requiredProgress": 16560,
-      "chestRewardId": "draft_ascensionOrbsLegendary"
-    },
-    {
-      "requiredProgress": 16920,
-      "chestRewardId": "summoningToken"
-    },
-    {
-      "requiredProgress": 17280,
-      "chestRewardId": "itemsLegendary"
-    },
-    {
-      "requiredProgress": 17640,
-      "chestRewardId": "xpLegendary:5"
-    },
-    {
-      "requiredProgress": 18000,
-      "chestRewardId": "shards_votanChampion:25"
-    },
-    {
-      "requiredProgress": 18360,
-      "chestRewardId": "summoningToken"
-    },
-    {
-      "requiredProgress": 18720,
-      "chestRewardId": "itemsLegendary"
-    },
-    {
-      "requiredProgress": 19080,
-      "chestRewardId": "xpLegendary:5"
-    },
-    {
-      "requiredProgress": 19440,
-      "chestRewardId": "shards_votanChampion:30"
-    },
-    {
-      "requiredProgress": 19800,
-      "chestRewardId": "avatar_votan_champion_01_premium"
-    },
-    {
-      "requiredProgress": 360,
-      "chestRewardId": "xpEpic",
-      "endless": true,
-      "endlessCap": 300
-    }
-  ],
-  "battle_pass_bp_b_extra_premium": [
-    {
-      "requiredProgress": 0,
-      "chestRewardId": ""
-    },
-    {
-      "requiredProgress": 360,
-      "chestRewardId": ""
-    },
-    {
-      "requiredProgress": 720,
-      "chestRewardId": "shards_votanChampion:10"
-    },
-    {
-      "requiredProgress": 1080,
-      "chestRewardId": ""
-    },
-    {
-      "requiredProgress": 1440,
-      "chestRewardId": ""
-    },
-    {
-      "requiredProgress": 1800,
-      "chestRewardId": ""
-    },
-    {
-      "requiredProgress": 2160,
-      "chestRewardId": "summoningToken:5"
-    },
-    {
-      "requiredProgress": 2520,
-      "chestRewardId": ""
-    },
-    {
-      "requiredProgress": 2880,
-      "chestRewardId": ""
-    },
-    {
-      "requiredProgress": 3240,
-      "chestRewardId": ""
-    },
-    {
-      "requiredProgress": 3600,
-      "chestRewardId": "draft_ascensionOrbsRare:10"
-    },
-    {
-      "requiredProgress": 3960,
-      "chestRewardId": ""
-    },
-    {
-      "requiredProgress": 4320,
-      "chestRewardId": ""
-    },
-    {
-      "requiredProgress": 4680,
-      "chestRewardId": ""
-    },
-    {
-      "requiredProgress": 5040,
-      "chestRewardId": "shards_votanChampion:15"
-    },
-    {
-      "requiredProgress": 5400,
-      "chestRewardId": ""
-    },
-    {
-      "requiredProgress": 5760,
-      "chestRewardId": ""
-    },
-    {
-      "requiredProgress": 6120,
-      "chestRewardId": ""
-    },
-    {
-      "requiredProgress": 6480,
-      "chestRewardId": "upgHpE040C"
-    },
-    {
-      "requiredProgress": 6840,
-      "chestRewardId": ""
-    },
-    {
-      "requiredProgress": 7200,
-      "chestRewardId": ""
-    },
-    {
-      "requiredProgress": 7560,
-      "chestRewardId": ""
-    },
-    {
-      "requiredProgress": 7920,
-      "chestRewardId": "itemAscensionResource_Legendary:5"
-    },
-    {
-      "requiredProgress": 8280,
-      "chestRewardId": ""
-    },
-    {
-      "requiredProgress": 8640,
-      "chestRewardId": ""
-    },
-    {
-      "requiredProgress": 9000,
-      "chestRewardId": ""
-    },
-    {
-      "requiredProgress": 9360,
-      "chestRewardId": "upgDmgE040C"
-    },
-    {
-      "requiredProgress": 9720,
-      "chestRewardId": ""
-    },
-    {
-      "requiredProgress": 10080,
-      "chestRewardId": ""
-    },
-    {
-      "requiredProgress": 10440,
-      "chestRewardId": ""
-    },
-    {
-      "requiredProgress": 10800,
-      "chestRewardId": "playerProfileOrnament_votanChampion"
-    },
-    {
-      "requiredProgress": 11160,
-      "chestRewardId": ""
-    },
-    {
-      "requiredProgress": 11520,
-      "chestRewardId": ""
-    },
-    {
-      "requiredProgress": 11880,
-      "chestRewardId": ""
-    },
-    {
-      "requiredProgress": 12240,
-      "chestRewardId": "shards_votanChampion:20"
-    },
-    {
-      "requiredProgress": 12600,
-      "chestRewardId": ""
-    },
-    {
-      "requiredProgress": 12960,
-      "chestRewardId": ""
-    },
-    {
-      "requiredProgress": 13320,
-      "chestRewardId": ""
-    },
-    {
-      "requiredProgress": 13680,
-      "chestRewardId": "upgArmE040C"
-    },
-    {
-      "requiredProgress": 14040,
-      "chestRewardId": ""
-    },
-    {
-      "requiredProgress": 14400,
-      "chestRewardId": ""
-    },
-    {
-      "requiredProgress": 14760,
-      "chestRewardId": ""
-    },
-    {
-      "requiredProgress": 15120,
-      "chestRewardId": "xpLegendary:10"
-    },
-    {
-      "requiredProgress": 15480,
-      "chestRewardId": ""
-    },
-    {
-      "requiredProgress": 15840,
-      "chestRewardId": ""
-    },
-    {
-      "requiredProgress": 16200,
-      "chestRewardId": ""
-    },
-    {
-      "requiredProgress": 16560,
-      "chestRewardId": "shards_votanChampion:30"
-    },
-    {
-      "requiredProgress": 16920,
-      "chestRewardId": ""
-    },
-    {
-      "requiredProgress": 17280,
-      "chestRewardId": ""
-    },
-    {
-      "requiredProgress": 17640,
-      "chestRewardId": ""
-    },
-    {
-      "requiredProgress": 18000,
-      "chestRewardId": "summoningToken:5"
-    },
-    {
-      "requiredProgress": 18360,
-      "chestRewardId": ""
-    },
-    {
-      "requiredProgress": 18720,
-      "chestRewardId": ""
-    },
-    {
-      "requiredProgress": 19080,
-      "chestRewardId": ""
-    },
-    {
-      "requiredProgress": 19440,
-      "chestRewardId": ""
-    },
-    {
-      "requiredProgress": 19800,
-      "chestRewardId": "shards_votanChampion:50"
-    },
-    {
-      "requiredProgress": 360,
-      "chestRewardId": "",
-      "endless": true
-    }
-  ],
   "battle_pass_bp_c_free": [
     {
       "requiredProgress": 0,
@@ -6413,104 +5718,6 @@
       "chestRewardId": "stamina:100"
     }
   ],
-  "seasonal_event_crescendo_a": [
-    {
-      "requiredProgress": 100,
-      "chestRewardId": "seasonalEventCurrencyCrescendo:30"
-    },
-    {
-      "requiredProgress": 205,
-      "chestRewardId": "seasonalEventCurrencyCrescendo:40"
-    },
-    {
-      "requiredProgress": 315,
-      "chestRewardId": "seasonalEventCurrencyCrescendo:55"
-    },
-    {
-      "requiredProgress": 430,
-      "chestRewardId": "seasonalEventCurrencyCrescendo:60"
-    },
-    {
-      "requiredProgress": 550,
-      "chestRewardId": "seasonalEventCurrencyCrescendo:65"
-    },
-    {
-      "requiredProgress": 675,
-      "chestRewardId": "seasonalEventCurrencyCrescendo:70"
-    },
-    {
-      "requiredProgress": 805,
-      "chestRewardId": "seasonalEventCurrencyCrescendo:75"
-    },
-    {
-      "requiredProgress": 940,
-      "chestRewardId": "seasonalEventCurrencyCrescendo:80"
-    },
-    {
-      "requiredProgress": 1080,
-      "chestRewardId": "seasonalEventCurrencyCrescendo:85"
-    },
-    {
-      "requiredProgress": 1225,
-      "chestRewardId": "seasonalEventCurrencyCrescendo:90"
-    },
-    {
-      "requiredProgress": 1375,
-      "chestRewardId": "seasonalEventCurrencyCrescendo:95"
-    },
-    {
-      "requiredProgress": 1530,
-      "chestRewardId": "seasonalEventCurrencyCrescendo:100"
-    },
-    {
-      "requiredProgress": 1690,
-      "chestRewardId": "seasonalEventCurrencyCrescendo:105"
-    },
-    {
-      "requiredProgress": 1860,
-      "chestRewardId": "seasonalEventCurrencyCrescendo:110"
-    },
-    {
-      "requiredProgress": 2040,
-      "chestRewardId": "seasonalEventCurrencyCrescendo:115"
-    },
-    {
-      "requiredProgress": 2240,
-      "chestRewardId": "seasonalEventCurrencyCrescendo:120"
-    },
-    {
-      "requiredProgress": 2465,
-      "chestRewardId": "seasonalEventCurrencyCrescendo:125"
-    },
-    {
-      "requiredProgress": 2715,
-      "chestRewardId": "seasonalEventCurrencyCrescendo:130"
-    },
-    {
-      "requiredProgress": 2990,
-      "chestRewardId": "seasonalEventCurrencyCrescendo:135"
-    },
-    {
-      "requiredProgress": 3290,
-      "chestRewardId": "seasonalEventCurrencyCrescendo:140"
-    },
-    {
-      "requiredProgress": 3620,
-      "chestRewardId": "seasonalEventCurrencyCrescendo:145"
-    },
-    {
-      "requiredProgress": 3980,
-      "chestRewardId": "seasonalEventCurrencyCrescendo:150"
-    },
-    {
-      "requiredProgress": 4400,
-      "chestRewardId": "summoningToken:1"
-    },
-    {
-      "requiredProgress": 5000,
-      "chestRewardId": "stamina:100"
-    }
-  ],
   "seasonal_event_crescendo_b": [
     {
       "requiredProgress": 100,
@@ -7469,6 +6676,318 @@
     {
       "requiredProgress": 3580,
       "chestRewardId": "seasonalEventCurrencyNovember2026:75"
+    },
+    {
+      "requiredProgress": 4020,
+      "chestRewardId": "specialSummoningToken:1"
+    },
+    {
+      "requiredProgress": 4500,
+      "chestRewardId": "stamina:100"
+    }
+  ],
+  "se_progress_chests_holidays_2026_week1": [
+    {
+      "requiredProgress": 30,
+      "chestRewardId": "se_progress_chest_holidays_2026_week1_01"
+    },
+    {
+      "requiredProgress": 65,
+      "chestRewardId": "se_progress_chest_holidays_2026_week1_02"
+    },
+    {
+      "requiredProgress": 105,
+      "chestRewardId": "se_progress_chest_holidays_2026_week1_03"
+    },
+    {
+      "requiredProgress": 150,
+      "chestRewardId": "se_progress_chest_holidays_2026_week1_04"
+    },
+    {
+      "requiredProgress": 200,
+      "chestRewardId": "se_progress_chest_holidays_2026_week1_05"
+    },
+    {
+      "requiredProgress": 255,
+      "chestRewardId": "se_progress_chest_holidays_2026_week1_06"
+    },
+    {
+      "requiredProgress": 315,
+      "chestRewardId": "se_progress_chest_holidays_2026_week1_07"
+    },
+    {
+      "requiredProgress": 380,
+      "chestRewardId": "se_progress_chest_holidays_2026_week1_08"
+    },
+    {
+      "requiredProgress": 450,
+      "chestRewardId": "se_progress_chest_holidays_2026_week1_09"
+    },
+    {
+      "requiredProgress": 525,
+      "chestRewardId": "se_progress_chest_holidays_2026_week1_10"
+    },
+    {
+      "requiredProgress": 605,
+      "chestRewardId": "se_progress_chest_holidays_2026_week1_11"
+    },
+    {
+      "requiredProgress": 690,
+      "chestRewardId": "se_progress_chest_holidays_2026_week1_12"
+    },
+    {
+      "requiredProgress": 780,
+      "chestRewardId": "se_progress_chest_holidays_2026_week1_13"
+    },
+    {
+      "requiredProgress": 875,
+      "chestRewardId": "se_progress_chest_holidays_2026_week1_14"
+    },
+    {
+      "requiredProgress": 975,
+      "chestRewardId": "se_progress_chest_holidays_2026_week1_15"
+    },
+    {
+      "requiredProgress": 1085,
+      "chestRewardId": "se_progress_chest_holidays_2026_week1_16"
+    },
+    {
+      "requiredProgress": 1215,
+      "chestRewardId": "se_progress_chest_holidays_2026_week1_17"
+    },
+    {
+      "requiredProgress": 1375,
+      "chestRewardId": "se_progress_chest_holidays_2026_week1_18"
+    },
+    {
+      "requiredProgress": 1595,
+      "chestRewardId": "se_progress_chest_holidays_2026_week1_19"
+    },
+    {
+      "requiredProgress": 1845,
+      "chestRewardId": "se_progress_chest_holidays_2026_week1_20"
+    }
+  ],
+  "se_progress_chests_holidays_2026_week2": [
+    {
+      "requiredProgress": 30,
+      "chestRewardId": "se_progress_chest_holidays_2026_week2_01"
+    },
+    {
+      "requiredProgress": 65,
+      "chestRewardId": "se_progress_chest_holidays_2026_week2_02"
+    },
+    {
+      "requiredProgress": 105,
+      "chestRewardId": "se_progress_chest_holidays_2026_week2_03"
+    },
+    {
+      "requiredProgress": 150,
+      "chestRewardId": "se_progress_chest_holidays_2026_week2_04"
+    },
+    {
+      "requiredProgress": 200,
+      "chestRewardId": "se_progress_chest_holidays_2026_week2_05"
+    },
+    {
+      "requiredProgress": 255,
+      "chestRewardId": "se_progress_chest_holidays_2026_week2_06"
+    },
+    {
+      "requiredProgress": 315,
+      "chestRewardId": "se_progress_chest_holidays_2026_week2_07"
+    },
+    {
+      "requiredProgress": 380,
+      "chestRewardId": "se_progress_chest_holidays_2026_week2_08"
+    },
+    {
+      "requiredProgress": 450,
+      "chestRewardId": "se_progress_chest_holidays_2026_week2_09"
+    },
+    {
+      "requiredProgress": 525,
+      "chestRewardId": "se_progress_chest_holidays_2026_week2_10"
+    },
+    {
+      "requiredProgress": 605,
+      "chestRewardId": "se_progress_chest_holidays_2026_week2_11"
+    },
+    {
+      "requiredProgress": 690,
+      "chestRewardId": "se_progress_chest_holidays_2026_week2_12"
+    },
+    {
+      "requiredProgress": 780,
+      "chestRewardId": "se_progress_chest_holidays_2026_week2_13"
+    },
+    {
+      "requiredProgress": 875,
+      "chestRewardId": "se_progress_chest_holidays_2026_week2_14"
+    },
+    {
+      "requiredProgress": 975,
+      "chestRewardId": "se_progress_chest_holidays_2026_week2_15"
+    },
+    {
+      "requiredProgress": 1085,
+      "chestRewardId": "se_progress_chest_holidays_2026_week2_16"
+    },
+    {
+      "requiredProgress": 1215,
+      "chestRewardId": "se_progress_chest_holidays_2026_week2_17"
+    },
+    {
+      "requiredProgress": 1375,
+      "chestRewardId": "se_progress_chest_holidays_2026_week2_18"
+    },
+    {
+      "requiredProgress": 1595,
+      "chestRewardId": "se_progress_chest_holidays_2026_week2_19"
+    },
+    {
+      "requiredProgress": 1845,
+      "chestRewardId": "se_progress_chest_holidays_2026_week2_20"
+    }
+  ],
+  "se_milestones_holidays_2026_week1": [
+    {
+      "requiredProgress": 100,
+      "chestRewardId": "seasonalEventCurrencyHolidays2026:15"
+    },
+    {
+      "requiredProgress": 210,
+      "chestRewardId": "seasonalEventCurrencyHolidays2026:15"
+    },
+    {
+      "requiredProgress": 330,
+      "chestRewardId": "seasonalEventCurrencyHolidays2026:15"
+    },
+    {
+      "requiredProgress": 460,
+      "chestRewardId": "seasonalEventCurrencyHolidays2026:15"
+    },
+    {
+      "requiredProgress": 600,
+      "chestRewardId": "seasonalEventCurrencyHolidays2026:15"
+    },
+    {
+      "requiredProgress": 760,
+      "chestRewardId": "seasonalEventCurrencyHolidays2026:15"
+    },
+    {
+      "requiredProgress": 940,
+      "chestRewardId": "seasonalEventCurrencyHolidays2026:20"
+    },
+    {
+      "requiredProgress": 1140,
+      "chestRewardId": "seasonalEventCurrencyHolidays2026:20"
+    },
+    {
+      "requiredProgress": 1360,
+      "chestRewardId": "seasonalEventCurrencyHolidays2026:20"
+    },
+    {
+      "requiredProgress": 1600,
+      "chestRewardId": "seasonalEventCurrencyHolidays2026:25"
+    },
+    {
+      "requiredProgress": 1860,
+      "chestRewardId": "seasonalEventCurrencyHolidays2026:30"
+    },
+    {
+      "requiredProgress": 2140,
+      "chestRewardId": "seasonalEventCurrencyHolidays2026:35"
+    },
+    {
+      "requiredProgress": 2440,
+      "chestRewardId": "seasonalEventCurrencyHolidays2026:40"
+    },
+    {
+      "requiredProgress": 2790,
+      "chestRewardId": "seasonalEventCurrencyHolidays2026:45"
+    },
+    {
+      "requiredProgress": 3170,
+      "chestRewardId": "seasonalEventCurrencyHolidays2026:50"
+    },
+    {
+      "requiredProgress": 3580,
+      "chestRewardId": "seasonalEventCurrencyHolidays2026:75"
+    },
+    {
+      "requiredProgress": 4020,
+      "chestRewardId": "specialSummoningToken:1"
+    },
+    {
+      "requiredProgress": 4500,
+      "chestRewardId": "stamina:100"
+    }
+  ],
+  "se_milestones_holidays_2026_week2": [
+    {
+      "requiredProgress": 100,
+      "chestRewardId": "seasonalEventCurrencyHolidays2026:15"
+    },
+    {
+      "requiredProgress": 210,
+      "chestRewardId": "seasonalEventCurrencyHolidays2026:15"
+    },
+    {
+      "requiredProgress": 330,
+      "chestRewardId": "seasonalEventCurrencyHolidays2026:15"
+    },
+    {
+      "requiredProgress": 460,
+      "chestRewardId": "seasonalEventCurrencyHolidays2026:15"
+    },
+    {
+      "requiredProgress": 600,
+      "chestRewardId": "seasonalEventCurrencyHolidays2026:15"
+    },
+    {
+      "requiredProgress": 760,
+      "chestRewardId": "seasonalEventCurrencyHolidays2026:15"
+    },
+    {
+      "requiredProgress": 940,
+      "chestRewardId": "seasonalEventCurrencyHolidays2026:20"
+    },
+    {
+      "requiredProgress": 1140,
+      "chestRewardId": "seasonalEventCurrencyHolidays2026:20"
+    },
+    {
+      "requiredProgress": 1360,
+      "chestRewardId": "seasonalEventCurrencyHolidays2026:20"
+    },
+    {
+      "requiredProgress": 1600,
+      "chestRewardId": "seasonalEventCurrencyHolidays2026:25"
+    },
+    {
+      "requiredProgress": 1860,
+      "chestRewardId": "seasonalEventCurrencyHolidays2026:30"
+    },
+    {
+      "requiredProgress": 2140,
+      "chestRewardId": "seasonalEventCurrencyHolidays2026:35"
+    },
+    {
+      "requiredProgress": 2440,
+      "chestRewardId": "seasonalEventCurrencyHolidays2026:40"
+    },
+    {
+      "requiredProgress": 2790,
+      "chestRewardId": "seasonalEventCurrencyHolidays2026:45"
+    },
+    {
+      "requiredProgress": 3170,
+      "chestRewardId": "seasonalEventCurrencyHolidays2026:50"
+    },
+    {
+      "requiredProgress": 3580,
+      "chestRewardId": "seasonalEventCurrencyHolidays2026:75"
     },
     {
       "requiredProgress": 4020,
@@ -11257,379 +10776,379 @@
   ],
   "hse_for_the_emperor_tier_high": [
     {
-      "requiredProgress": 30,
+      "requiredProgress": 45,
       "chestRewardId": "abilityTokenLegendary_Imperial:2"
     },
     {
-      "requiredProgress": 60,
+      "requiredProgress": 90,
       "chestRewardId": "ShardsImperial:20"
     },
     {
-      "requiredProgress": 90,
+      "requiredProgress": 135,
       "chestRewardId": "heroAscensionOrbLegendary_Imperial:2"
     },
     {
-      "requiredProgress": 120,
+      "requiredProgress": 180,
       "chestRewardId": "abilityTokenLegendary_Imperial:3"
     },
     {
-      "requiredProgress": 150,
-      "chestRewardId": "ShardsImperial:30"
+      "requiredProgress": 225,
+      "chestRewardId": "ShardsImperial:20"
     },
     {
-      "requiredProgress": 180,
+      "requiredProgress": 270,
       "chestRewardId": "heroAscensionOrbLegendary_Imperial:3"
     },
     {
-      "requiredProgress": 230,
-      "chestRewardId": "specialSummoningToken"
-    },
-    {
-      "requiredProgress": 260,
+      "requiredProgress": 315,
       "chestRewardId": "abilityTokenLegendary_Imperial:5"
     },
     {
-      "requiredProgress": 290,
+      "requiredProgress": 360,
       "chestRewardId": "heroAscensionOrbLegendary_Imperial:5"
     },
     {
-      "requiredProgress": 360,
-      "chestRewardId": "R_Crit_RelicBoltPistol"
-    },
-    {
-      "requiredProgress": 420,
+      "requiredProgress": 405,
       "chestRewardId": "abilityTokenMythic_Imperial:2"
     },
     {
-      "requiredProgress": 500,
+      "requiredProgress": 450,
+      "chestRewardId": "ShardsImperial:20"
+    },
+    {
+      "requiredProgress": 495,
+      "chestRewardId": "R_Crit_RelicBoltPistol"
+    },
+    {
+      "requiredProgress": 540,
       "chestRewardId": "heroAscensionOrbMythic_Imperial:2"
     },
     {
-      "requiredProgress": 600,
-      "chestRewardId": "ShardsImperial:25"
+      "requiredProgress": 585,
+      "chestRewardId": "ShardsChaos:20"
     },
     {
-      "requiredProgress": 725,
+      "requiredProgress": 630,
       "chestRewardId": "heroAscensionOrbMythic_Imperial:3"
     },
     {
       "requiredProgress": 50,
-      "chestRewardId": "abilityTokenMythic_Imperial",
+      "chestRewardId": "ShardsImperial:5",
       "endless": true
     }
   ],
   "hse_for_the_emperor_tier_mid": [
     {
-      "requiredProgress": 25,
+      "requiredProgress": 40,
       "chestRewardId": "abilityTokenRare_Imperial:5"
     },
     {
-      "requiredProgress": 50,
+      "requiredProgress": 80,
       "chestRewardId": "ShardsImperial:20"
     },
     {
-      "requiredProgress": 75,
+      "requiredProgress": 120,
       "chestRewardId": "heroAscensionOrbRare_Imperial:5"
     },
     {
-      "requiredProgress": 100,
+      "requiredProgress": 160,
       "chestRewardId": "abilityTokenEpic_Imperial:10"
     },
     {
-      "requiredProgress": 125,
-      "chestRewardId": "ShardsImperial:25"
+      "requiredProgress": 200,
+      "chestRewardId": "ShardsImperial:20"
     },
     {
-      "requiredProgress": 150,
+      "requiredProgress": 240,
       "chestRewardId": "heroAscensionOrbEpic_Imperial:5"
     },
     {
-      "requiredProgress": 200,
-      "chestRewardId": "summoningToken"
-    },
-    {
-      "requiredProgress": 230,
+      "requiredProgress": 280,
       "chestRewardId": "abilityTokenLegendary_Imperial:5"
     },
     {
-      "requiredProgress": 260,
+      "requiredProgress": 320,
       "chestRewardId": "heroAscensionOrbLegendary_Imperial:5"
     },
     {
-      "requiredProgress": 330,
+      "requiredProgress": 360,
+      "chestRewardId": "ShardsImperial:20"
+    },
+    {
+      "requiredProgress": 400,
+      "chestRewardId": "abilityTokenLegendary_Imperial:5"
+    },
+    {
+      "requiredProgress": 440,
       "chestRewardId": "specialSummoningToken"
     },
     {
-      "requiredProgress": 390,
-      "chestRewardId": "abilityTokenLegendary_Imperial:5"
-    },
-    {
-      "requiredProgress": 470,
+      "requiredProgress": 480,
       "chestRewardId": "heroAscensionOrbLegendary_Imperial:5"
     },
     {
-      "requiredProgress": 570,
-      "chestRewardId": "ShardsImperial:30"
+      "requiredProgress": 520,
+      "chestRewardId": "ShardsImperial:20"
     },
     {
-      "requiredProgress": 695,
+      "requiredProgress": 560,
       "chestRewardId": "heroAscensionOrbLegendary_Imperial:5"
     },
     {
       "requiredProgress": 50,
-      "chestRewardId": "abilityTokenLegendary_Imperial:2",
+      "chestRewardId": "ShardsImperial:5",
       "endless": true
     }
   ],
   "hse_for_the_emperor_tier_low": [
     {
-      "requiredProgress": 20,
+      "requiredProgress": 35,
       "chestRewardId": "abilityTokenCommon_Imperial:5"
     },
     {
-      "requiredProgress": 40,
+      "requiredProgress": 70,
       "chestRewardId": "ShardsImperial:20"
     },
     {
-      "requiredProgress": 60,
+      "requiredProgress": 105,
       "chestRewardId": "heroAscensionOrbUncommon_Imperial:5"
     },
     {
-      "requiredProgress": 80,
-      "chestRewardId": "ShardsImperial:25"
+      "requiredProgress": 140,
+      "chestRewardId": "ShardsImperial:20"
     },
     {
-      "requiredProgress": 100,
+      "requiredProgress": 175,
       "chestRewardId": "abilityTokenUncommon_Imperial:5"
     },
     {
-      "requiredProgress": 120,
-      "chestRewardId": "ShardsImperial:30"
+      "requiredProgress": 210,
+      "chestRewardId": "ShardsImperial:20"
     },
     {
-      "requiredProgress": 160,
-      "chestRewardId": "summoningToken"
-    },
-    {
-      "requiredProgress": 185,
+      "requiredProgress": 245,
       "chestRewardId": "heroAscensionOrbRare_Imperial:5"
     },
     {
-      "requiredProgress": 210,
+      "requiredProgress": 280,
       "chestRewardId": "abilityTokenRare_Imperial:10"
     },
     {
-      "requiredProgress": 260,
-      "chestRewardId": "specialSummoningToken"
+      "requiredProgress": 315,
+      "chestRewardId": "ShardsImperial:20"
     },
     {
-      "requiredProgress": 300,
-      "chestRewardId": "ShardsImperial:35"
+      "requiredProgress": 350,
+      "chestRewardId": "summoningToken"
     },
     {
-      "requiredProgress": 360,
+      "requiredProgress": 385,
+      "chestRewardId": "ShardsImperial:30"
+    },
+    {
+      "requiredProgress": 420,
       "chestRewardId": "heroAscensionOrbEpic_Imperial:5"
     },
     {
-      "requiredProgress": 440,
+      "requiredProgress": 455,
       "chestRewardId": "ShardsImperial:40"
     },
     {
-      "requiredProgress": 540,
+      "requiredProgress": 490,
       "chestRewardId": "abilityTokenEpic_Imperial:10"
     },
     {
       "requiredProgress": 50,
-      "chestRewardId": "ShardsImperial:25",
+      "chestRewardId": "ShardsImperial:5",
       "endless": true
     }
   ],
   "hse_for_the_dark_gods_tier_high": [
     {
-      "requiredProgress": 30,
+      "requiredProgress": 45,
       "chestRewardId": "abilityTokenLegendary_Chaos:2"
     },
     {
-      "requiredProgress": 60,
+      "requiredProgress": 90,
       "chestRewardId": "ShardsChaos:20"
     },
     {
-      "requiredProgress": 90,
+      "requiredProgress": 135,
       "chestRewardId": "heroAscensionOrbLegendary_Chaos:2"
     },
     {
-      "requiredProgress": 120,
+      "requiredProgress": 180,
       "chestRewardId": "abilityTokenLegendary_Chaos:3"
     },
     {
-      "requiredProgress": 150,
-      "chestRewardId": "ShardsChaos:30"
+      "requiredProgress": 225,
+      "chestRewardId": "ShardsChaos:20"
     },
     {
-      "requiredProgress": 180,
+      "requiredProgress": 270,
       "chestRewardId": "heroAscensionOrbLegendary_Chaos:3"
     },
     {
-      "requiredProgress": 230,
-      "chestRewardId": "specialSummoningToken"
-    },
-    {
-      "requiredProgress": 260,
+      "requiredProgress": 315,
       "chestRewardId": "abilityTokenLegendary_Chaos:5"
     },
     {
-      "requiredProgress": 290,
+      "requiredProgress": 360,
       "chestRewardId": "heroAscensionOrbLegendary_Chaos:5"
     },
     {
-      "requiredProgress": 360,
-      "chestRewardId": "R_Booster_Crit_IntoxicatingElixir"
-    },
-    {
-      "requiredProgress": 420,
+      "requiredProgress": 405,
       "chestRewardId": "abilityTokenMythic_Chaos:2"
     },
     {
-      "requiredProgress": 500,
+      "requiredProgress": 450,
+      "chestRewardId": "ShardsChaos:20"
+    },
+    {
+      "requiredProgress": 495,
+      "chestRewardId": "R_Booster_Crit_IntoxicatingElixir"
+    },
+    {
+      "requiredProgress": 540,
       "chestRewardId": "heroAscensionOrbMythic_Chaos:2"
     },
     {
-      "requiredProgress": 600,
-      "chestRewardId": "ShardsChaos:25"
+      "requiredProgress": 585,
+      "chestRewardId": "ShardsChaos:20"
     },
     {
-      "requiredProgress": 725,
+      "requiredProgress": 630,
       "chestRewardId": "heroAscensionOrbMythic_Chaos:3"
     },
     {
       "requiredProgress": 50,
-      "chestRewardId": "abilityTokenMythic_Chaos",
+      "chestRewardId": "ShardsChaos:5",
       "endless": true
     }
   ],
   "hse_for_the_dark_gods_tier_mid": [
     {
-      "requiredProgress": 25,
+      "requiredProgress": 40,
       "chestRewardId": "abilityTokenRare_Chaos:5"
     },
     {
-      "requiredProgress": 50,
+      "requiredProgress": 80,
       "chestRewardId": "ShardsChaos:20"
     },
     {
-      "requiredProgress": 75,
+      "requiredProgress": 120,
       "chestRewardId": "heroAscensionOrbRare_Chaos:5"
     },
     {
-      "requiredProgress": 100,
+      "requiredProgress": 160,
       "chestRewardId": "abilityTokenEpic_Chaos:10"
     },
     {
-      "requiredProgress": 125,
-      "chestRewardId": "ShardsChaos:25"
+      "requiredProgress": 200,
+      "chestRewardId": "ShardsChaos:20"
     },
     {
-      "requiredProgress": 150,
+      "requiredProgress": 240,
       "chestRewardId": "heroAscensionOrbEpic_Chaos:5"
     },
     {
-      "requiredProgress": 200,
-      "chestRewardId": "summoningToken"
-    },
-    {
-      "requiredProgress": 230,
+      "requiredProgress": 280,
       "chestRewardId": "abilityTokenLegendary_Chaos:5"
     },
     {
-      "requiredProgress": 260,
+      "requiredProgress": 320,
       "chestRewardId": "heroAscensionOrbLegendary_Chaos:5"
     },
     {
-      "requiredProgress": 330,
+      "requiredProgress": 360,
+      "chestRewardId": "ShardsChaos:20"
+    },
+    {
+      "requiredProgress": 400,
+      "chestRewardId": "abilityTokenLegendary_Chaos:5"
+    },
+    {
+      "requiredProgress": 440,
       "chestRewardId": "specialSummoningToken"
     },
     {
-      "requiredProgress": 390,
-      "chestRewardId": "abilityTokenLegendary_Chaos:5"
-    },
-    {
-      "requiredProgress": 470,
+      "requiredProgress": 480,
       "chestRewardId": "heroAscensionOrbLegendary_Chaos:5"
     },
     {
-      "requiredProgress": 570,
-      "chestRewardId": "ShardsChaos:30"
+      "requiredProgress": 520,
+      "chestRewardId": "ShardsChaos:20"
     },
     {
-      "requiredProgress": 695,
+      "requiredProgress": 560,
       "chestRewardId": "heroAscensionOrbLegendary_Chaos:5"
     },
     {
       "requiredProgress": 50,
-      "chestRewardId": "abilityTokenLegendary_Chaos:2",
+      "chestRewardId": "ShardsChaos:5",
       "endless": true
     }
   ],
   "hse_for_the_dark_gods_tier_low": [
     {
-      "requiredProgress": 20,
+      "requiredProgress": 35,
       "chestRewardId": "abilityTokenCommon_Chaos:5"
     },
     {
-      "requiredProgress": 40,
+      "requiredProgress": 70,
       "chestRewardId": "ShardsChaos:20"
     },
     {
-      "requiredProgress": 60,
+      "requiredProgress": 105,
       "chestRewardId": "heroAscensionOrbUncommon_Chaos:5"
     },
     {
-      "requiredProgress": 80,
-      "chestRewardId": "ShardsChaos:25"
+      "requiredProgress": 140,
+      "chestRewardId": "ShardsChaos:20"
     },
     {
-      "requiredProgress": 100,
+      "requiredProgress": 175,
       "chestRewardId": "abilityTokenUncommon_Chaos:5"
     },
     {
-      "requiredProgress": 120,
-      "chestRewardId": "ShardsChaos:30"
+      "requiredProgress": 210,
+      "chestRewardId": "ShardsChaos:20"
     },
     {
-      "requiredProgress": 160,
-      "chestRewardId": "summoningToken"
-    },
-    {
-      "requiredProgress": 185,
+      "requiredProgress": 245,
       "chestRewardId": "heroAscensionOrbRare_Chaos:5"
     },
     {
-      "requiredProgress": 210,
+      "requiredProgress": 280,
       "chestRewardId": "abilityTokenRare_Chaos:10"
     },
     {
-      "requiredProgress": 260,
-      "chestRewardId": "specialSummoningToken"
+      "requiredProgress": 315,
+      "chestRewardId": "ShardsChaos:20"
     },
     {
-      "requiredProgress": 300,
-      "chestRewardId": "ShardsChaos:35"
+      "requiredProgress": 350,
+      "chestRewardId": "summoningToken"
     },
     {
-      "requiredProgress": 360,
+      "requiredProgress": 385,
+      "chestRewardId": "ShardsChaos:30"
+    },
+    {
+      "requiredProgress": 420,
       "chestRewardId": "heroAscensionOrbEpic_Chaos:5"
     },
     {
-      "requiredProgress": 440,
+      "requiredProgress": 455,
       "chestRewardId": "ShardsChaos:40"
     },
     {
-      "requiredProgress": 540,
+      "requiredProgress": 490,
       "chestRewardId": "abilityTokenEpic_Chaos:10"
     },
     {
       "requiredProgress": 50,
-      "chestRewardId": "ShardsChaos:25",
+      "chestRewardId": "ShardsChaos:5",
       "endless": true
     }
   ],
@@ -14394,6 +13913,156 @@
     {
       "requiredProgress": 125,
       "chestRewardId": "gold:1500",
+      "endless": true
+    }
+  ],
+  "hse_da_red_gobbo": [
+    {
+      "requiredProgress": 20,
+      "chestRewardId": "seasonalEventCurrencyHolidays2026:5"
+    },
+    {
+      "requiredProgress": 50,
+      "chestRewardId": "seasonalEventCurrencyHolidays2026:5"
+    },
+    {
+      "requiredProgress": 90,
+      "chestRewardId": "seasonalEventCurrencyHolidays2026:5"
+    },
+    {
+      "requiredProgress": 140,
+      "chestRewardId": "seasonalEventCurrencyHolidays2026:5"
+    },
+    {
+      "requiredProgress": 200,
+      "chestRewardId": "seasonalEventCurrencyHolidays2026:10"
+    },
+    {
+      "requiredProgress": 270,
+      "chestRewardId": "seasonalEventCurrencyHolidays2026:10"
+    },
+    {
+      "requiredProgress": 350,
+      "chestRewardId": "seasonalEventCurrencyHolidays2026:10"
+    },
+    {
+      "requiredProgress": 440,
+      "chestRewardId": "seasonalEventCurrencyHolidays2026:10"
+    },
+    {
+      "requiredProgress": 540,
+      "chestRewardId": "seasonalEventCurrencyHolidays2026:15"
+    },
+    {
+      "requiredProgress": 650,
+      "chestRewardId": "seasonalEventCurrencyHolidays2026:15"
+    },
+    {
+      "requiredProgress": 770,
+      "chestRewardId": "seasonalEventCurrencyHolidays2026:20"
+    },
+    {
+      "requiredProgress": 910,
+      "chestRewardId": "seasonalEventCurrencyHolidays2026:25"
+    },
+    {
+      "requiredProgress": 1060,
+      "chestRewardId": "seasonalEventCurrencyHolidays2026:30"
+    },
+    {
+      "requiredProgress": 1235,
+      "chestRewardId": "seasonalEventCurrencyHolidays2026:35"
+    },
+    {
+      "requiredProgress": 1435,
+      "chestRewardId": "seasonalEventCurrencyHolidays2026:40"
+    },
+    {
+      "requiredProgress": 1685,
+      "chestRewardId": "summoningToken"
+    },
+    {
+      "requiredProgress": 2185,
+      "chestRewardId": "seasonalEventCurrencyHolidays2026:50"
+    },
+    {
+      "requiredProgress": 50,
+      "chestRewardId": "gold:3000",
+      "endless": true
+    }
+  ],
+  "hse_squig_smash": [
+    {
+      "requiredProgress": 5,
+      "chestRewardId": "seasonalEventCurrencyHolidays2026:5"
+    },
+    {
+      "requiredProgress": 15,
+      "chestRewardId": "seasonalEventCurrencyHolidays2026:5"
+    },
+    {
+      "requiredProgress": 25,
+      "chestRewardId": "seasonalEventCurrencyHolidays2026:5"
+    },
+    {
+      "requiredProgress": 35,
+      "chestRewardId": "seasonalEventCurrencyHolidays2026:5"
+    },
+    {
+      "requiredProgress": 50,
+      "chestRewardId": "seasonalEventCurrencyHolidays2026:10"
+    },
+    {
+      "requiredProgress": 65,
+      "chestRewardId": "seasonalEventCurrencyHolidays2026:10"
+    },
+    {
+      "requiredProgress": 80,
+      "chestRewardId": "seasonalEventCurrencyHolidays2026:10"
+    },
+    {
+      "requiredProgress": 95,
+      "chestRewardId": "seasonalEventCurrencyHolidays2026:10"
+    },
+    {
+      "requiredProgress": 115,
+      "chestRewardId": "seasonalEventCurrencyHolidays2026:15"
+    },
+    {
+      "requiredProgress": 135,
+      "chestRewardId": "seasonalEventCurrencyHolidays2026:15"
+    },
+    {
+      "requiredProgress": 155,
+      "chestRewardId": "seasonalEventCurrencyHolidays2026:20"
+    },
+    {
+      "requiredProgress": 180,
+      "chestRewardId": "seasonalEventCurrencyHolidays2026:25"
+    },
+    {
+      "requiredProgress": 205,
+      "chestRewardId": "seasonalEventCurrencyHolidays2026:30"
+    },
+    {
+      "requiredProgress": 170,
+      "chestRewardId": "seasonalEventCurrencyHolidays2026:35"
+    },
+    {
+      "requiredProgress": 215,
+      "chestRewardId": "seasonalEventCurrencyHolidays2026:40"
+    },
+    {
+      "requiredProgress": 270,
+      "chestRewardId": "summoningToken"
+    },
+    {
+      "requiredProgress": 335,
+      "chestRewardId": "seasonalEventCurrencyHolidays2026:50"
+    },
+    {
+      "requiredProgress": 50,
+      "chestRewardId": "gold:3000",
       "endless": true
     }
   ]

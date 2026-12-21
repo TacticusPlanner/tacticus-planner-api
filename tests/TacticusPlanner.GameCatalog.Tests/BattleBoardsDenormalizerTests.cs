@@ -31,7 +31,9 @@ public sealed class BattleBoardsDenormalizerTests
             Compiled.RaidBossesView,
             Compiled.GuildWarViews);
 
-        Assert.All(uses, use => Assert.InRange(use.SpawnPointsSet, 0, boards[use.BoardId].SpawnPointSets.Count - 1));
+        // An Android (apk) datamine keeps the last PC build's boards, so a new battle may use a spawn set they don't have yet.
+        var lastSet = (BattleBoardUse use) => GameCatalogSourceRelease.BoardsMayLag ? int.MaxValue : boards[use.BoardId].SpawnPointSets.Count - 1;
+        Assert.All(uses, use => Assert.InRange(use.SpawnPointsSet, 0, lastSet(use)));
         Assert.Equal(
             uses.Select(use => use.BoardId).Distinct(StringComparer.Ordinal).Order(StringComparer.Ordinal),
             boards.Keys.Order(StringComparer.Ordinal));
@@ -123,6 +125,17 @@ public sealed class BattleBoardsDenormalizerTests
 
         Assert.Contains(message, error.Message, StringComparison.Ordinal);
         Assert.Contains("battle-boards", error.Message, StringComparison.Ordinal);
+    }
+
+    [Fact]
+    public void ASpawnSetPastTheBoardIsAllowedOnlyWhileBoardsMayLag()
+    {
+        var board = GameCatalogDenormalizer.BuildBattleBoards(
+            [new BattleBoardUse("quest-events", "q battle 1", "C1_01", 1)],
+            _ => Board("C1_01"),
+            boardsMayLag: true).Single();
+
+        Assert.Single(board.SpawnPointSets);
     }
 
     [Fact]

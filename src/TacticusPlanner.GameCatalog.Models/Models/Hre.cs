@@ -16,8 +16,26 @@ public sealed record GameCatalogHre(
     IReadOnlyList<GameCatalogHreMission> Missions,
     GameCatalogHreLeaderboard Leaderboard,
     IReadOnlyList<GameCatalogHreChest> ChestShop,
-    GameCatalogOhSoCloseOffer OhSoCloseOffer
+    GameCatalogOhSoCloseOffer OhSoCloseOffer,
+    int? TrackingEventNumber,
+    IReadOnlyList<GameCatalogHreChain> Chains,
+    GameCatalogHreBattlePass BattlePass
 );
+
+// One mission chain of a 1.45 event (from a group of its questGroups): Id is the head quest's name without "hre<N>_"
+// and "_q1" (free_chain_1, bonus_chain, premium_chain_week1, ...); Category is the group's category in questGroups
+// (seasonal, weekly); Premium marks a group bought with the event pass. Missions are in chain order, Index 1 first.
+public sealed record GameCatalogHreChain(
+    string Id,
+    string Group,
+    string Category,
+    bool Premium,
+    IReadOnlyList<GameCatalogHreMission> Missions
+);
+
+// The event currency the Battle Pass groups a 1.45 event lists pay: one amount per daily difficulty (smallest first)
+// and the amount of a weekly premium mission (0 when none).
+public sealed record GameCatalogHreBattlePass(IReadOnlyList<int> DailyCurrency, int WeeklyPremiumCurrency);
 
 // How battles score event points, as the game ships it.
 public sealed record GameCatalogHreScorePoints(
@@ -69,8 +87,9 @@ public sealed record GameCatalogHrePhase(int? EndOffsetDays, IReadOnlyList<GameC
 
 public sealed record GameCatalogHrePhaseChest(int Position, string ChestId, int Currency, int Shards);
 
-// One chest of the event chest shop, in purchase order: its currency cost and shard range.
-public sealed record GameCatalogHreChest(string ChestId, int Cost, int MinShards, int MaxShards);
+// One chest of the event chest shop, in purchase order: its currency cost, shard range (0-0 for a chest with no shards)
+// and every reward it holds as the game's "type[:amount]" strings (gold, XP books, Mythic orbs, shards).
+public sealed record GameCatalogHreChest(string ChestId, int Cost, int MinShards, int MaxShards, IReadOnlyList<string> Rewards);
 
 
 // ---- datamine shapes -------------------------------------------------------------------------------------
@@ -83,8 +102,13 @@ public sealed record DatamineHeroReleaseEvent(
     DatamineHreUnlockableHero? UnlockableHero,
     DatamineHreScorePoints? ScorePoints,
     string? QuestId,
-    GameCatalogOhSoCloseOffer? OhSoCloseOffer
+    GameCatalogOhSoCloseOffer? OhSoCloseOffer,
+    IReadOnlyList<DatamineHreQuestGroupRef>? QuestGroups = null,
+    int? TrackingEventNumber = null
 );
+
+// One entry of an event's questGroups (1.45 format): a quests/groups.json group the event's missions come from.
+public sealed record DatamineHreQuestGroupRef(string GroupName, string? Category);
 
 public sealed record DatamineHreUnlockableHero(string? HeroId, string? BaseRarity, string? MaxRarity);
 
@@ -106,7 +130,8 @@ public sealed record DatamineHreQuest(
     string Name,
     IReadOnlyList<string>? Rewards,
     IReadOnlyList<string>? SuccessorQuests,
-    IReadOnlyList<DatamineHreQuestTask>? Tasks
+    IReadOnlyList<DatamineHreQuestTask>? Tasks,
+    int SortPriority = 0
 );
 
 public sealed record DatamineHreQuestTask(

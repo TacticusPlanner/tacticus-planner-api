@@ -30,6 +30,7 @@ public static partial class GameCatalogValidator
         RequireNonEmpty(GameCatalogDatasets.GlobalValues, snapshot.GlobalValuesViews.Count, errors);
         RequireNonEmpty(GameCatalogDatasets.GuildWar, snapshot.GuildWarViews.Count, errors);
         RequireNonEmpty(GameCatalogDatasets.BattleBoards, snapshot.BattleBoardViews.Count, errors);
+        RequireNonEmpty(GameCatalogDatasets.Offers, snapshot.OfferViews.Count, errors);
         RequireNonEmpty(GameCatalogDatasets.SurvivalEvents, snapshot.SurvivalEventViews.Count, errors);
         RequireNonEmpty(GameCatalogDatasets.ProgressionRules, snapshot.ProgressionRulesViews.Count, errors);
         RequireNonEmpty(GameCatalogDatasets.Hre, snapshot.HreViews.Count, errors);

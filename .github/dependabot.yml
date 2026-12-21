@@ -1,5 +1,5 @@
-# Dependabot version updates. Security alerts and security updates are repo settings
-# (Settings → Advanced Security), not configured here.
+# Dependabot version updates. Security alerts and security updates are switched on in repo settings
+# (Settings → Advanced Security); this file only groups their PRs.
 version: 2
 
 # One PR for every ecosystem that names the group.
@@ -30,62 +30,21 @@ updates:
     open-pull-requests-limit: 5
     commit-message:
       prefix: build(deps)
+    # Few, wide groups so a normal week is one NuGet PR with every minor/patch bump (Aspire, the
+    # .NET platform, OpenTelemetry, test packages and the rest). Majors stay out of groups and come
+    # one PR each, so a breaking one can be held without blocking the rest.
     groups:
-      aspire:
-        patterns:
-          - "Aspire.*"
-      # Ships together with each .NET servicing release.
-      # Microsoft.OpenApi rides along: ApiDescription.Server's getdocument tool needs a matching minimum.
-      dotnet-platform:
-        patterns:
-          - "Microsoft.AspNetCore.*"
-          - "Microsoft.EntityFrameworkCore*"
-          - "Microsoft.Extensions.*"
-          - "Npgsql.*"
-          - "EFCore.*"
-          - "Microsoft.OpenApi*"
-      opentelemetry:
-        patterns:
-          - "OpenTelemetry.*"
-          - "Azure.Monitor.OpenTelemetry.*"
-      fastendpoints:
-        patterns:
-          - "FastEndpoints*"
-      refit:
-        patterns:
-          - "Refit*"
-      test:
-        patterns:
-          - "xunit*"
-          - "Microsoft.NET.Test.Sdk"
-          - "coverlet.*"
-          - "Verify.*"
-          - "Testcontainers.*"
-      # Everything else. The exclusions keep packages that have their own group out of this
-      # catch-all; without them Dependabot folded every group into one PR here (#221).
-      minor-patch:
+      nuget-minor-patch:
         patterns:
           - "*"
-        exclude-patterns:
-          - "Aspire.*"
-          - "Microsoft.AspNetCore.*"
-          - "Microsoft.EntityFrameworkCore*"
-          - "Microsoft.Extensions.*"
-          - "Npgsql.*"
-          - "EFCore.*"
-          - "Microsoft.OpenApi*"
-          - "OpenTelemetry.*"
-          - "Azure.Monitor.OpenTelemetry.*"
-          - "FastEndpoints*"
-          - "Refit*"
-          - "xunit*"
-          - "Microsoft.NET.Test.Sdk"
-          - "coverlet.*"
-          - "Verify.*"
-          - "Testcontainers.*"
         update-types:
           - minor
           - patch
+      # Security updates (enabled in repo settings) as one PR instead of one per advisory.
+      nuget-security:
+        applies-to: security-updates
+        patterns:
+          - "*"
     ignore:
       # .NET 10 is the LTS target; a move to the next major is a planned migration.
       - dependency-name: "Microsoft.AspNetCore.*"

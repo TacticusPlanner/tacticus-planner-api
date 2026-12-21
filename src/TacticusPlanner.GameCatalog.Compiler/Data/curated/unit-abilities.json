@@ -192,6 +192,21 @@
       "target": "none"
     }
   },
+  "astarLibrarian": {
+    "EnvelopingDarkness": {
+      "roles": [
+        "support"
+      ],
+      "target": "aoe"
+    },
+    "Shrouding": {
+      "roles": [
+        "support",
+        "damage"
+      ],
+      "target": "aoe"
+    }
+  },
   "astarLysander": {
     "TitanhammerSquad": {
       "roles": [
@@ -1456,6 +1471,21 @@
         "damage"
       ],
       "target": "single"
+    }
+  },
+  "templGrimaldus": {
+    "PsalmOfRemorselessPersecution": {
+      "roles": [
+        "damage",
+        "support"
+      ],
+      "target": "single"
+    },
+    "LitaniesOfTheDevout": {
+      "roles": [
+        "support"
+      ],
+      "target": "aoe"
     }
   },
   "templHelbrecht": {

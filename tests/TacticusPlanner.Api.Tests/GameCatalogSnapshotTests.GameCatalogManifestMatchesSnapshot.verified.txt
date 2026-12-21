@@ -1,7 +1,7 @@
 ﻿{
-  version: 1.44.648.3152+961efdbbeab3,
-  schemaHash: 1f69ecd1ae8aad18597c4a1e48d86e574435039e6d94674fe158d42a5a47e0a0,
-  gameVersion: 1.44.648.3152,
+  version: 1.45.61.3235+87322e33f21c,
+  schemaHash: ce233e564bbc660201d384597e64ba9673846f9f8932f89b6cbcce42ff3002a0,
+  gameVersion: 1.45.61.3235,
   sourceHash: {time-dependent},
   datasets: [
     {
@@ -11,12 +11,12 @@
     },
     {
       key: battle-boards,
-      hash: 98c8248f276430babe0e0f498b8d9d480f900f0860212d6d489b1baac57ac91b,
+      hash: 460b838c03ce1088775e933860226c93e9260d633aa4261f73ffa40436a94129,
       url: /api/v1/game-catalog/battle-boards/{envelopeHash}
     },
     {
       key: campaign-battles,
-      hash: 7624fbfc7e88067e90f60d435df629602a5d558414b7d75e596df56c775a4950,
+      hash: e422ae4f80f96cd0e7a05d706273a8503019cf65f2995b38f123f56a1d9f9b1e,
       url: /api/v1/game-catalog/campaign-battles/{envelopeHash}
     },
     {
@@ -31,7 +31,7 @@
     },
     {
       key: characters,
-      hash: 6fef9958556663dafc5adefce7cb20186124b2e03a05b868c1c353bc9eb61802,
+      hash: 483407fbfd62ebc6026161f0d67b50bcbc8bc78b4fd4be3698deb19e953dae8c,
       url: /api/v1/game-catalog/characters/{envelopeHash}
     },
     {
@@ -41,17 +41,17 @@
     },
     {
       key: equipment,
-      hash: ed33cdfedf731ba5dd77aa5b8deb9095e0a975d2588ba1d193e51135cd125794,
+      hash: 44954d5ac90fc04ff7e2641599e30fe214649e819b93288e93be81e1ad3f3304,
       url: /api/v1/game-catalog/equipment/{envelopeHash}
     },
     {
       key: event-definitions,
-      hash: d8cdb20a0aff7eeaf69ea34d64b891cbd9174e18c8de3e34612147b8c54deff9,
+      hash: e4b1ceea74eb0e16409cea469bf931484ed609852ea532a38409e06abab153fe,
       url: /api/v1/game-catalog/event-definitions/{envelopeHash}
     },
     {
       key: event-shops,
-      hash: 96cc8a47a883c7af7a97f460e36c7b7e32a72d2d31138244b61d8e70108d2ca2,
+      hash: e93ebc32c1eaa8494b9e1338094c6cdbbf1d3adbc20f9c4d79f78b3639de8bdc,
       url: /api/v1/game-catalog/event-shops/{envelopeHash}
     },
     {
@@ -86,12 +86,12 @@
     },
     {
       key: hre,
-      hash: 6fd2d8915e22d3a143aca35ce4d37e1a97145a21a7eb71c97db772857acb1458,
+      hash: c2a35d4a959425bb328942d0311c5e7b1d53e5bd2986545ab660b76f4a002471,
       url: /api/v1/game-catalog/hre/{envelopeHash}
     },
     {
       key: incursions,
-      hash: 83403e96b753b9fccf0e890cb437bc89ab19353b07e1854bd3336e4389ffe33a,
+      hash: 744f94fc60470183d57bf3e5e4d0ee1068d506edf984a3366e5fd827d79f93b4,
       url: /api/v1/game-catalog/incursions/{envelopeHash}
     },
     {
@@ -101,27 +101,27 @@
     },
     {
       key: lres,
-      hash: f5083660e18d1211aa943591cb9606bd59472f42132a2d274077e1ade4bc3b80,
+      hash: c35e0eb3111051c5a44e21b73d402732487ee72de2e181cdf133d593c0cd3901,
       url: /api/v1/game-catalog/lres/{envelopeHash}
     },
     {
       key: mow-upgrade-costs,
-      hash: 5898bc72fd3555d361903509c96b3a37f16c41af66c4b4e18cd8c1b008cf2b89,
+      hash: 21682c7c88cc21a3ec7673546401bfb844c62a8caeea150ab1329e28ec98f352,
       url: /api/v1/game-catalog/mow-upgrade-costs/{envelopeHash}
     },
     {
       key: mows,
-      hash: 47da1193b794712cfaebe5d66c68b9ed87bcbe7eec976a91fef321f01112245a,
+      hash: c9ece47770e85368b8ed3f2cb403d9e492369af63544b4c238f8f237ef2d2cac,
       url: /api/v1/game-catalog/mows/{envelopeHash}
     },
     {
       key: mythic-quests,
-      hash: f0eb344c2d30419bd392239e557520583962e36609751bbad032e87be7b2b88e,
+      hash: 36ee6f5fe8720977e5b562b068182686934473affcba6c73c2e2c2e2a7b778c9,
       url: /api/v1/game-catalog/mythic-quests/{envelopeHash}
     },
     {
       key: npc-encounters,
-      hash: 9fb14d7364fe770a1e3d8a25fc22fcfbe066a7aed1bf735f1257ed091a4b4591,
+      hash: 5761110f3bb2617262526c6c4a3fec0184b83866e005d0f24580b0772918be6c,
       url: /api/v1/game-catalog/npc-encounters/{envelopeHash}
     },
     {
@@ -131,8 +131,13 @@
     },
     {
       key: npcs,
-      hash: 5f3c92041cb63f690009b0a2993a11fee1959feadd3d0214fdd42f203ed0e4e0,
+      hash: f1630fe39a1443842eefbaeb93e06563f97a00a1c6c17d6b9bb2ee2edec4dea5,
       url: /api/v1/game-catalog/npcs/{envelopeHash}
+    },
+    {
+      key: offers,
+      hash: f787e8ef18ff242447b0d32933f1e9ffcc3197524dd712588fc5ba54133ef1fb,
+      url: /api/v1/game-catalog/offers/{envelopeHash}
     },
     {
       key: onslaught-rewards,
@@ -141,7 +146,7 @@
     },
     {
       key: progression-rules,
-      hash: fc7a90bc50694a04c70e2936548e492f53690fb8a6203415ef48dca8aa4b7f63,
+      hash: 55b6c513ea9e6209f95416d365c304292af73a9fe09039ad3b244d684e2915b8,
       url: /api/v1/game-catalog/progression-rules/{envelopeHash}
     },
     {
@@ -151,27 +156,27 @@
     },
     {
       key: quest-events,
-      hash: 10b3106113bac446aff6dda9f74fdf2fae367b90eeb69ee7a150f080b624c0e0,
+      hash: dd6bff446134e58a7f31fd29f9a001f550cce08f515fcd44630299b77885d32a,
       url: /api/v1/game-catalog/quest-events/{envelopeHash}
     },
     {
       key: raid-bosses,
-      hash: b83ef47ecb2456de7b9e43724ab432168cb25dedd97a654aad2be7e8eccabd4b,
+      hash: d9cb305b588f43ee4ace6fa8acfb3404077d6183d967b7f142070bf8b521bf07,
       url: /api/v1/game-catalog/raid-bosses/{envelopeHash}
     },
     {
       key: shops,
-      hash: db47709de4f965f9e68c0c32f2877c90820e8aa073e19befb81baaf51f96f989,
+      hash: 347beef777d6c007dc2c9f219e00d4813740a236a76fefcc0776ad34b5c746c7,
       url: /api/v1/game-catalog/shops/{envelopeHash}
     },
     {
       key: survival-events,
-      hash: 8d6c453e8954975f747717507235bc139f2c863eded993ede1898b430df69a61,
+      hash: d192187317f588c78ee9851d54dc379261b9f8af2fd431a7f792bbc6e90da648,
       url: /api/v1/game-catalog/survival-events/{envelopeHash}
     },
     {
       key: unit-power,
-      hash: 3e7b17590067070f205bd600c8cc747568a6005a33f6423c438a0562387d37f6,
+      hash: 634f705d6a55f3e378b964b252d930f8c416cdc0355278cc29b3dd7221270451,
       url: /api/v1/game-catalog/unit-power/{envelopeHash}
     },
     {

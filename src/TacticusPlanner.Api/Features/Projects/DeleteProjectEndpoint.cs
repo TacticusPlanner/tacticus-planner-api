@@ -1,5 +1,6 @@
 using FastEndpoints;
 using Microsoft.EntityFrameworkCore;
+using TacticusPlanner.Api.Features.Analytics;
 using TacticusPlanner.Api.Features.Auth;
 using TacticusPlanner.Api.Features.Goals;
 using TacticusPlanner.Api.Http;
@@ -76,6 +77,8 @@ public sealed class DeleteProjectEndpoint : Endpoint<DeleteProjectRequest>
                 return;
             }
 
+            var stats = await ProjectEventStats.ReadAsync(db, project, Resolve<TimeProvider>().GetUtcNow(), ct);
+
             // Goals with no membership outside this project would be left in none once it is gone.
             var orphanedGoalIds = await db.ProjectGoals
                 .Where(entity => entity.ProjectId == projectId)
@@ -118,6 +121,8 @@ public sealed class DeleteProjectEndpoint : Endpoint<DeleteProjectRequest>
             db.Projects.Remove(project);
             await order.CompleteAsync(ct);
             await transaction.CommitAsync(ct);
+            Resolve<ProductEventReporter>().Report(
+                profileId, stats.Deleted(hasDeletedGoals: orphanedGoalIds.Count > 0 && req.DeleteGoals == true));
 
             await Send.NoContentAsync(ct);
         }, ct);

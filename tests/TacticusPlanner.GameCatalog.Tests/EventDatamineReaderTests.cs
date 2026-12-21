@@ -20,6 +20,18 @@ public sealed class EventDatamineReaderTests
             [.. HeroRewardSteps.Select(step => new DatamineOnslaughtHeroRewards(
                 1, step, [shards?.Invoke(step) ?? (step >= 15 ? "mythicShards_[heroId]:1-2" : $"shards_[heroId]:{step}-{step + 1}")]))]);
 
+    private static T Datamine<T>(string path)
+    {
+        using var stream = DatamineFiles.Open(path);
+        return JsonSerializer.Deserialize<T>(stream, JsonSerializerOptions.Web)!;
+    }
+
+    private static IReadOnlyList<GameCatalogHseScoring> ReadShippedHseScoring(List<DatamineHomeScreenEvent> events) =>
+        GameCatalogDenormalizer.ReadDatamineHseScoring(
+            events,
+            Datamine<Dictionary<string, List<DatamineTieredProgressReward>>>(GameCatalogDenormalizer.DatamineTieredProgressRewardsPath),
+            Datamine<Dictionary<string, DatamineAbility?>>(GameCatalogDenormalizer.DatamineAbilitiesPath));
+
     [Fact]
     public void AnOnslaughtTierTakesTheTopStepOfEachRarityAndSumsItsRoundBadges()
     {
@@ -94,6 +106,24 @@ public sealed class EventDatamineReaderTests
     }
 
     [Fact]
+    public void AQuestSpawnSetPastTheBoardKeepsItsSpawnpointsOnlyWhileBoardsMayLag()
+    {
+        // An Android datamine keeps the last PC build's boards, which may not have a new battle's spawn set yet.
+        var battle = new DatamineLinearHeroBattle(
+            "1", "C1_01", 1, 4, 3, new DatamineLinearHeroLoot("upgDmgC001%3/4"), ["necroNpc1Warrior:2"], []);
+        var set = new DatamineBoardSpawnPointSet([new DatamineBoardSpawnPointGroup(0, [new DatamineBoardSpawnPoint(0, 0)])]);
+        var board = new DatamineBoard(new DatamineBoardConfiguration("C1_01", 7, 10, [], [set]), null);
+        var quest = new DatamineLinearHeroEvent(
+            "astarCyrus", """{"enemyFaction":"Necrons"}""", ["Ultramarines"], [new DatamineLinearHeroTier(0, [battle])], 6, 7200, 1, 50, new GameCatalogQuestScorePoints(100, 100));
+
+        var lagging = Assert.Single(GameCatalogDenormalizer.ReadDatamineQuestEvents([quest], loadBoard: _ => board, boardsMayLag: true));
+        var error = Assert.Throws<InvalidOperationException>(() => GameCatalogDenormalizer.ReadDatamineQuestEvents([quest], loadBoard: _ => board));
+
+        Assert.Equal(4, lagging.Tiers.Single().Battles.Single().DeploySlots);
+        Assert.Contains("spawn point set 1 is not on board 'C1_01'", error.Message, StringComparison.Ordinal);
+    }
+
+    [Fact]
     public void AQuestBattleWithoutDeploySlotsFails()
     {
         var battle = new DatamineLinearHeroBattle(
@@ -109,12 +139,6 @@ public sealed class EventDatamineReaderTests
     [Fact]
     public void HseTiersWithDifferentTrackersFail()
     {
-        static T Datamine<T>(string path)
-        {
-            using var stream = DatamineFiles.Open(path);
-            return JsonSerializer.Deserialize<T>(stream, JsonSerializerOptions.Web)!;
-        }
-
         var events = Datamine<List<DatamineHomeScreenEvent>>(GameCatalogDenormalizer.DatamineHomeScreenEventsPath);
         var mid = events.FindIndex(hse => hse.EventName == "kill_tyranids_tier_mid");
         var tracker = events[mid].Trackers![0];
@@ -136,6 +160,19 @@ public sealed class EventDatamineReaderTests
 
         Assert.Equal(["High", "Mid"], scoring.Variants.Single(variant => variant.VariantKey == "default").Tiers.Select(tier => tier.Tier));
         Assert.Equal(["High", "Mid", "Low"], scoring.Variants.Single(variant => variant.VariantKey == "run-2").Tiers.Select(tier => tier.Tier));
+    }
+
+    [Fact]
+    public void AnUntieredHseRunBesideTieredOnesIsNotServedAsATier()
+    {
+        // 1.45 ships a holiday Squig Smash (untiered, paying Stikkbombs) under the tiered event's name.
+        var events = Datamine<List<DatamineHomeScreenEvent>>(GameCatalogDenormalizer.DatamineHomeScreenEventsPath);
+        var tiered = events.First(hse => hse.EventName == "kill_tyranids_tier_mid");
+        events.Add(tiered with { EventName = "kill_tyranids" });
+
+        var scoring = ReadShippedHseScoring(events).Single(definition => definition.DefinitionId == "hse-purge-order");
+
+        Assert.DoesNotContain(scoring.Variants.SelectMany(variant => variant.Tiers), tier => tier.Tier == "Default");
     }
 
     [Fact]

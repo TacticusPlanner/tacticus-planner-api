@@ -225,6 +225,12 @@
     "requiredParameters": []
   },
   {
+    "id": "hse-da-red-gobbo",
+    "type": "HomeScreenEvent",
+    "recurrence": { "kind": "None", "intervalDays": null, "durationDays": null, "anchorUtc": null },
+    "requiredParameters": []
+  },
+  {
     "id": "anniversary-event",
     "type": "ShopEvent",
     "recurrence": { "kind": "None", "intervalDays": null, "durationDays": null, "anchorUtc": null },
@@ -238,6 +244,12 @@
   },
   {
     "id": "skull-harvest-shop",
+    "type": "ShopEvent",
+    "recurrence": { "kind": "None", "intervalDays": null, "durationDays": null, "anchorUtc": null },
+    "requiredParameters": ["weekNumber", "eventKey"]
+  },
+  {
+    "id": "spoils-of-grotmas-shop",
     "type": "ShopEvent",
     "recurrence": { "kind": "None", "intervalDays": null, "durationDays": null, "anchorUtc": null },
     "requiredParameters": ["weekNumber", "eventKey"]

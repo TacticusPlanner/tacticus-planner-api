@@ -4,7 +4,7 @@
     "eventName": "campaign_event",
     "subtitleLocaKey": "",
     "titleLocaKey": "CampaignEvents/Ce_Interstitial_Title_NewCampaign",
-    "trackingAdditionalData": "{\"campaign_events\":[\"CE_BloodAngels\",\"CE_DarkAngels\",\"CE_Sororitas\",\"CE_Death\",\"CE_Tau\",\"CE_Tyranids\",\"CE_AdMech\"],\"new\":[\"CE_BloodAngels\"]}",
+    "trackingAdditionalData": "{\"campaign_events\":[\"CE_BloodAngels\",\"CE_DarkAngels\",\"CE_Sororitas\",\"CE_Death\",\"CE_Tau\",\"CE_Tyranids\",\"CE_AdMech\"],\"new\":[]}",
     "previewTitleLocaKey": "",
     "visualId": "campaign_event",
     "offerId": "",
@@ -54,7 +54,7 @@
     "lightningRaidCost": 2,
     "campaigns": [
       {
-        "new": true,
+        "new": false,
         "standardCampaignId": "eventStandard7",
         "extremisCampaignId": "eventExtremis7",
         "eventCampaignId": "eventCampaign7",

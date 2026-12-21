@@ -1,5 +1,6 @@
 # raw/-relative paths copied from tacticus-planner-data-mines by scripts/pull-datamine.cs.
 # List a file only when a denormalizer reads it. Sorted, one per line, no globs.
+SOURCE                                                       # battle-boards: apk = boards may lag the config
 VERSION                                                      # manifest gameVersion
 boards/C1_01.json                                            # battle-boards
 boards/C1_02.json                                            # battle-boards
@@ -357,8 +358,6 @@ boards/GB_Belisarius_support_06.json                         # battle-boards
 boards/GB_Dakka_01.json                                      # battle-boards
 boards/GB_Dakka_02.json                                      # battle-boards
 boards/GB_Dakka_03.json                                      # battle-boards
-boards/GB_Dakka_03_1.json                                    # battle-boards
-boards/GB_Dakka_04.json                                      # battle-boards
 boards/GB_Dakka_05.json                                      # battle-boards
 boards/GB_Dakka_support_01.json                              # battle-boards
 boards/GB_Dakka_support_02.json                              # battle-boards
@@ -370,6 +369,8 @@ boards/GB_Dakka_support_05_1.json                            # battle-boards
 boards/GB_Dakka_support_06.json                              # battle-boards
 boards/GB_Khaine_01.json                                     # battle-boards
 boards/GB_Khaine_02.json                                     # battle-boards
+boards/GB_Khaine_03.json                                     # battle-boards
+boards/GB_Khaine_04.json                                     # battle-boards
 boards/GB_Khaine_05.json                                     # battle-boards
 boards/GB_Khaine_support_01.json                             # battle-boards
 boards/GB_Khaine_support_02.json                             # battle-boards
@@ -386,18 +387,17 @@ boards/GB_Lion_support_03.json                               # battle-boards
 boards/GB_Lion_support_04.json                               # battle-boards
 boards/GB_Magnus_01.json                                     # battle-boards
 boards/GB_Magnus_04.json                                     # battle-boards
+boards/GB_Magnus_support_01.json                             # battle-boards
+boards/GB_Magnus_support_02.json                             # battle-boards
 boards/GB_Magnus_support_05.json                             # battle-boards
 boards/GB_Magnus_support_06.json                             # battle-boards
 boards/GB_Mortarion_01.json                                  # battle-boards
-boards/GB_Mortarion_02.json                                  # battle-boards
-boards/GB_Mortarion_04.json                                  # battle-boards
+boards/GB_Mortarion_03.json                                  # battle-boards
 boards/GB_Mortarion_05.json                                  # battle-boards
 boards/GB_Mortarion_support_01.json                          # battle-boards
 boards/GB_Mortarion_support_02.json                          # battle-boards
-boards/GB_Mortarion_support_03.json                          # battle-boards
 boards/GB_Mortarion_support_04_1.json                        # battle-boards
-boards/GB_Mortarion_support_05_1.json                        # battle-boards
-boards/GB_Mortarion_support_06.json                          # battle-boards
+boards/GB_Mortarion_support_05.json                          # battle-boards
 boards/GB_Riptide_01.json                                    # battle-boards
 boards/GB_Riptide_02.json                                    # battle-boards
 boards/GB_Riptide_03.json                                    # battle-boards
@@ -417,12 +417,9 @@ boards/GB_RogalDorn_support_03.json                          # battle-boards
 boards/GB_RogalDorn_support_04.json                          # battle-boards
 boards/GB_RogalDorn_support_05.json                          # battle-boards
 boards/GB_RogalDorn_support_06.json                          # battle-boards
-boards/GB_SK_01.json                                         # battle-boards
-boards/GB_SK_04.json                                         # battle-boards
-boards/GB_SK_support_05.json                                 # battle-boards
-boards/GB_SK_support_06.json                                 # battle-boards
-boards/GB_SK_support_07.json                                 # battle-boards
-boards/GB_SK_support_08.json                                 # battle-boards
+boards/GB_SK_02.json                                         # battle-boards
+boards/GB_SK_support_01.json                                 # battle-boards
+boards/GB_SK_support_02.json                                 # battle-boards
 boards/GB_Screamer_01.json                                   # battle-boards
 boards/GB_Screamer_03.json                                   # battle-boards
 boards/GB_Screamer_04.json                                   # battle-boards
@@ -455,10 +452,8 @@ boards/LE1_06.json                                           # battle-boards
 boards/LE1_07.json                                           # battle-boards
 boards/LE1_08.json                                           # battle-boards
 boards/LE1_09.json                                           # battle-boards
-boards/LE1_10.json                                           # battle-boards
 boards/LE1_12.json                                           # battle-boards
 boards/LE1_13.json                                           # battle-boards
-boards/LE1_14.json                                           # battle-boards
 boards/LE1_15.json                                           # battle-boards
 boards/LE1_16.json                                           # battle-boards
 boards/LE1_17.json                                           # battle-boards
@@ -599,13 +594,9 @@ boards/PVP_desert_10.json                                    # battle-boards, gu
 boards/PVP_redsands_01.json                                  # battle-boards
 boards/PVP_redsands_02.json                                  # battle-boards
 boards/PVP_temperate_01.json                                 # battle-boards
-boards/SR_04.json                                            # battle-boards
-boards/SR_09.json                                            # battle-boards
-boards/SR_15.json                                            # battle-boards
 boards/SyncPvp_Arctic_05.json                                # battle-boards
 boards/SyncPvp_Desert_03.json                                # battle-boards
 boards/SyncPvp_Temperate_01.json                             # battle-boards
-boards/SyncPvp_Temperate_04.json                             # battle-boards
 boards/SyncPvp_Temperate_07.json                             # battle-boards
 boards/Waves_14.json                                         # battle-boards
 boards/Waves_Imperial_08.json                                # battle-boards
@@ -632,7 +623,6 @@ boards/survival_03.json                                      # battle-boards
 boards/survival_06.json                                      # battle-boards
 boards/survival_07.json                                      # battle-boards
 boards/survival_09.json                                      # battle-boards
-boards/survival_12.json                                      # battle-boards
 gameconfig/battles/battleSets.json                           # lres, lre-battles
 gameconfig/battles/campaigns.json                            # campaign-battles, campaign-definitions
 gameconfig/battles/onslaught.json                            # onslaught-rewards
@@ -640,6 +630,7 @@ gameconfig/consumables.json                                  # progression-rules
 gameconfig/globalValues.json                                 # global-values
 gameconfig/items.json                                        # equipment
 gameconfig/leaderboards.json                                 # hre
+gameconfig/liveEvents/battlePass.json                        # offers (battle pass tracks)
 gameconfig/liveEvents/campaignEvent.json                     # campaign-battles (event milestone rewards)
 gameconfig/liveEvents/heroReleaseEvent.json                  # hre
 gameconfig/liveEvents/homeScreenEvent.json                   # event-definitions (config.hse)
@@ -648,6 +639,7 @@ gameconfig/liveEvents/linearHeroEvent.json                   # quest-events
 gameconfig/liveEvents/mowEvent.json                          # incursions
 gameconfig/liveEvents/seasonalEvent.json                     # survival-events
 gameconfig/loot/chests.json                                  # lres (shards per chest), hre, incursions
+gameconfig/loot/dropTables.json                              # offers (drop-table prices)
 gameconfig/loot/tieredProgressRewards.json                   # event-definitions (config.hse ladders), lres (points ladder)
 gameconfig/quests/groups.json                                # mythic-quests, lres (missions), hre
 gameconfig/shop/merchants.json                               # shops
@@ -656,6 +648,7 @@ gameconfig/shop/products.json                                # lres (chest costs
 gameconfig/shop/realMoneyProducts.json                       # survival-events (offer prices and rewards)
 gameconfig/shop/segments.json                                # lres (chest ladder)
 gameconfig/shop/staminaShopTiers.json                        # global-values (energy shop)
+gameconfig/subscriptions.json                                # offers (subscription daily rewards)
 gameconfig/units/abilities.json                              # characters, mows, npcs (damage profiles, MoW recipes), HSE stat boosts
 gameconfig/units/abilityPowerCurve.json                      # unit-power
 gameconfig/units/abilityPowerModifiers.json                  # unit-power

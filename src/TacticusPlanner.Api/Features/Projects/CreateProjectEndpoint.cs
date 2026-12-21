@@ -2,6 +2,7 @@ using FastEndpoints;
 using FluentValidation;
 using FluentValidation.Results;
 using Microsoft.EntityFrameworkCore;
+using TacticusPlanner.Api.Features.Analytics;
 using TacticusPlanner.Api.Features.Auth;
 using TacticusPlanner.Api.Http;
 using TacticusPlanner.Domain.Projects;
@@ -65,10 +66,12 @@ public sealed class CreateProjectEndpoint : Endpoint<CreateProjectRequest, Proje
                 return;
             }
 
+            var isFirst = !await db.Projects.AnyAsync(p => p.Type == ProjectType.Custom, ct);
             project.SortOrder = await db.NextProjectSortOrderAsync(ct);
             db.Projects.Add(project);
             await db.SaveChangesAsync(ct);
             await transaction.CommitAsync(ct);
+            Resolve<ProductEventReporter>().Report(profileId, new ProjectCreated(project.TargetKind is not null, isFirst));
             await Send.OkAsync(Map.ToSummary(project, []), ct);
         }, ct);
     }

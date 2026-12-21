@@ -81,9 +81,14 @@ public sealed record GameCatalogCompilation(
     IReadOnlyList<GameCatalogNpcEncounter> NpcEncounterViews,
     IReadOnlyList<GameCatalogGuildWarSeason> GuildWarViews,
     IReadOnlyList<GameCatalogSurvivalEvent> SurvivalEventViews,
-    IReadOnlyList<GameCatalogBattleBoard> BattleBoardViews
+    IReadOnlyList<GameCatalogBattleBoard> BattleBoardViews,
+    IReadOnlyList<GameCatalogOffer> OfferViews
 )
 {
+    /// <summary>Reward types the offers reach, nested in a chest or drop table or not, that no Blackstone price rule,
+    /// chest or drop table prices. Not served; the offers tests require it to be empty.</summary>
+    public IReadOnlyList<string> OfferUnknownRewardTypes { get; init; } = [];
+
     /// <summary>The served payloads of this compilation, except the day-dependent calendar.</summary>
     public GameCatalogServedViews ToServedViews() => new(
             CharacterViews,
@@ -120,7 +125,8 @@ public sealed record GameCatalogCompilation(
             NpcEncounterViews,
             GuildWarViews,
             SurvivalEventViews,
-            BattleBoardViews);
+            BattleBoardViews,
+            OfferViews);
 
     /// <summary>The lean runtime snapshot of this compilation: its release metadata, served payloads, calendar and
     /// runtime data. The runtime builds the same snapshot from the compiled catalog.</summary>

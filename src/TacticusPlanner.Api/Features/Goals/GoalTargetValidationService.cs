@@ -53,6 +53,17 @@ public sealed class GoalTargetValidationService(PlannerDbContext db, IGameCatalo
         return RankTargetKey.Slots(rank.End, rank.EndPointFive, rank.EndAppliedUpgrades) > startSlots;
     }
 
+    /// <summary>The ability-level cap at <paramref name="progression"/>. A Mythic Machine of War goes up to the
+    /// catalog's cost ladder, which predicts levels past the game's 60 (they show as unconfirmed); characters and
+    /// lower rarities keep the game's cap.</summary>
+    private int AbilityCap(GoalEntityType entityType, UnitProgression progression)
+    {
+        var cap = ProgressionRules.AbilityCapForProgression(progression);
+        return entityType == GoalEntityType.Mow && ProgressionRules.RarityFor(progression) == "Mythic"
+            ? Math.Max(cap, catalog.Current.MowUpgradeCostViews.Max(rung => rung.Level))
+            : cap;
+    }
+
     private static string? AbilityRangeError(UpgradeRangeRequest? range, int recipeRows) =>
         range is { } r && (r.Start < 1 || r.Start >= r.End || r.End > recipeRows + 1)
             ? $"must satisfy 1 <= start < end <= {recipeRows + 1} for this unit."
@@ -193,7 +204,7 @@ public sealed class GoalTargetValidationService(PlannerDbContext db, IGameCatalo
             // just shows them as capped by rarity until the unit ascends.
             if (againstBaseline)
             {
-                var max = ProgressionRules.AbilityCapForProgression(UnitProgression.MythicMythicWings);
+                var max = AbilityCap(entityType, UnitProgression.MythicMythicWings);
                 if (config.Ability.ActiveEnd > max || config.Ability.PassiveEnd > max)
                     return $"Ability targets cannot exceed the maximum level of {max}.";
             }
@@ -203,7 +214,7 @@ public sealed class GoalTargetValidationService(PlannerDbContext db, IGameCatalo
                 var effectiveProgression = effectiveProgressionFloor is { } floor
                     ? (UnitProgression)Math.Max((int)(liveProgression ?? floor), (int)floor)
                     : liveProgression ?? UnitProgression.MythicMythicWings;
-                var cap = ProgressionRules.AbilityCapForProgression(effectiveProgression);
+                var cap = AbilityCap(entityType, effectiveProgression);
                 if (config.Ability.ActiveEnd > cap || config.Ability.PassiveEnd > cap)
                     return $"Ability targets cannot exceed the current rarity cap of {cap}.";
             }

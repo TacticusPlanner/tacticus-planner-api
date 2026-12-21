@@ -94,7 +94,7 @@
     "visualId": "template_offer",
     "duration": 604800,
     "segment": "hreSpecialOffer",
-    "realMoneyProductId": "realMoneyProduct_hreBundle_w1_45"
+    "realMoneyProductId": "realMoneyProduct_hreBundle_w1_47"
   },
   {
     "offerId": "offer_hre_1_bundle_w2",
@@ -108,7 +108,7 @@
     "visualId": "template_offer",
     "duration": 604800,
     "segment": "hreSpecialOffer",
-    "realMoneyProductId": "realMoneyProduct_hreBundle_w2_45"
+    "realMoneyProductId": "realMoneyProduct_hreBundle_w2_47"
   },
   {
     "offerId": "offer_hre_2_bundle_w1",
@@ -137,6 +137,230 @@
     "duration": 604800,
     "segment": "hreSpecialOffer",
     "realMoneyProductId": "realMoneyProduct_hreBundle_w2_46"
+  },
+  {
+    "offerId": "offer_hre_1_bundle_w1_SHD",
+    "conditions": {
+      "needsAssetBundlesDownloaded": true
+    },
+    "interstitialPriority": 9000,
+    "interstitialInterval": 300,
+    "maxPurchases": 2,
+    "originalPriceMercadoId": "",
+    "visualId": "template_offer",
+    "duration": 604800,
+    "segment": "hreSpecialOffer",
+    "realMoneyProductId": "realMoneyProduct_hreBundle_w1_47_SHD"
+  },
+  {
+    "offerId": "offer_hre_1_bundle_w1_HD",
+    "conditions": {
+      "needsAssetBundlesDownloaded": true
+    },
+    "interstitialPriority": 9000,
+    "interstitialInterval": 300,
+    "maxPurchases": 3,
+    "originalPriceMercadoId": "",
+    "visualId": "template_offer",
+    "duration": 604800,
+    "segment": "hreSpecialOffer",
+    "realMoneyProductId": "realMoneyProduct_hreBundle_w1_47_HD"
+  },
+  {
+    "offerId": "offer_hre_1_bundle_w1_MD",
+    "conditions": {
+      "needsAssetBundlesDownloaded": true
+    },
+    "interstitialPriority": 9000,
+    "interstitialInterval": 300,
+    "maxPurchases": 4,
+    "originalPriceMercadoId": "",
+    "visualId": "template_offer",
+    "duration": 604800,
+    "segment": "hreSpecialOffer",
+    "realMoneyProductId": "realMoneyProduct_hreBundle_w1_47_MD"
+  },
+  {
+    "offerId": "offer_hre_1_bundle_w1_LD",
+    "conditions": {
+      "needsAssetBundlesDownloaded": true
+    },
+    "interstitialPriority": 9000,
+    "interstitialInterval": 300,
+    "maxPurchases": 5,
+    "originalPriceMercadoId": "",
+    "visualId": "template_offer",
+    "duration": 604800,
+    "segment": "hreSpecialOffer",
+    "realMoneyProductId": "realMoneyProduct_hreBundle_w1_47_LD"
+  },
+  {
+    "offerId": "offer_hre_1_bundle_w2_SHD",
+    "conditions": {
+      "needsAssetBundlesDownloaded": true
+    },
+    "interstitialPriority": 9000,
+    "interstitialInterval": 300,
+    "maxPurchases": 2,
+    "originalPriceMercadoId": "",
+    "visualId": "template_offer",
+    "duration": 604800,
+    "segment": "hreSpecialOffer",
+    "realMoneyProductId": "realMoneyProduct_hreBundle_w2_47_SHD"
+  },
+  {
+    "offerId": "offer_hre_1_bundle_w2_HD",
+    "conditions": {
+      "needsAssetBundlesDownloaded": true
+    },
+    "interstitialPriority": 9000,
+    "interstitialInterval": 300,
+    "maxPurchases": 3,
+    "originalPriceMercadoId": "",
+    "visualId": "template_offer",
+    "duration": 604800,
+    "segment": "hreSpecialOffer",
+    "realMoneyProductId": "realMoneyProduct_hreBundle_w2_47_HD"
+  },
+  {
+    "offerId": "offer_hre_1_bundle_w2_MD",
+    "conditions": {
+      "needsAssetBundlesDownloaded": true
+    },
+    "interstitialPriority": 9000,
+    "interstitialInterval": 300,
+    "maxPurchases": 4,
+    "originalPriceMercadoId": "",
+    "visualId": "template_offer",
+    "duration": 604800,
+    "segment": "hreSpecialOffer",
+    "realMoneyProductId": "realMoneyProduct_hreBundle_w2_47_MD"
+  },
+  {
+    "offerId": "offer_hre_1_bundle_w2_LD",
+    "conditions": {
+      "needsAssetBundlesDownloaded": true
+    },
+    "interstitialPriority": 9000,
+    "interstitialInterval": 300,
+    "maxPurchases": 5,
+    "originalPriceMercadoId": "",
+    "visualId": "template_offer",
+    "duration": 604800,
+    "segment": "hreSpecialOffer",
+    "realMoneyProductId": "realMoneyProduct_hreBundle_w2_47_LD"
+  },
+  {
+    "offerId": "offer_hre_2_bundle_w1_SHD",
+    "conditions": {
+      "needsAssetBundlesDownloaded": true
+    },
+    "interstitialPriority": 9000,
+    "interstitialInterval": 300,
+    "maxPurchases": 2,
+    "originalPriceMercadoId": "",
+    "visualId": "template_offer",
+    "duration": 604800,
+    "segment": "hreSpecialOffer",
+    "realMoneyProductId": "realMoneyProduct_hreBundle_w1_46_SHD"
+  },
+  {
+    "offerId": "offer_hre_2_bundle_w1_HD",
+    "conditions": {
+      "needsAssetBundlesDownloaded": true
+    },
+    "interstitialPriority": 9000,
+    "interstitialInterval": 300,
+    "maxPurchases": 3,
+    "originalPriceMercadoId": "",
+    "visualId": "template_offer",
+    "duration": 604800,
+    "segment": "hreSpecialOffer",
+    "realMoneyProductId": "realMoneyProduct_hreBundle_w1_46_HD"
+  },
+  {
+    "offerId": "offer_hre_2_bundle_w1_MD",
+    "conditions": {
+      "needsAssetBundlesDownloaded": true
+    },
+    "interstitialPriority": 9000,
+    "interstitialInterval": 300,
+    "maxPurchases": 4,
+    "originalPriceMercadoId": "",
+    "visualId": "template_offer",
+    "duration": 604800,
+    "segment": "hreSpecialOffer",
+    "realMoneyProductId": "realMoneyProduct_hreBundle_w1_46_MD"
+  },
+  {
+    "offerId": "offer_hre_2_bundle_w1_LD",
+    "conditions": {
+      "needsAssetBundlesDownloaded": true
+    },
+    "interstitialPriority": 9000,
+    "interstitialInterval": 300,
+    "maxPurchases": 5,
+    "originalPriceMercadoId": "",
+    "visualId": "template_offer",
+    "duration": 604800,
+    "segment": "hreSpecialOffer",
+    "realMoneyProductId": "realMoneyProduct_hreBundle_w1_46_LD"
+  },
+  {
+    "offerId": "offer_hre_2_bundle_w2_SHD",
+    "conditions": {
+      "needsAssetBundlesDownloaded": true
+    },
+    "interstitialPriority": 9000,
+    "interstitialInterval": 300,
+    "maxPurchases": 2,
+    "originalPriceMercadoId": "",
+    "visualId": "template_offer",
+    "duration": 604800,
+    "segment": "hreSpecialOffer",
+    "realMoneyProductId": "realMoneyProduct_hreBundle_w2_46_SHD"
+  },
+  {
+    "offerId": "offer_hre_2_bundle_w2_HD",
+    "conditions": {
+      "needsAssetBundlesDownloaded": true
+    },
+    "interstitialPriority": 9000,
+    "interstitialInterval": 300,
+    "maxPurchases": 3,
+    "originalPriceMercadoId": "",
+    "visualId": "template_offer",
+    "duration": 604800,
+    "segment": "hreSpecialOffer",
+    "realMoneyProductId": "realMoneyProduct_hreBundle_w2_46_HD"
+  },
+  {
+    "offerId": "offer_hre_2_bundle_w2_MD",
+    "conditions": {
+      "needsAssetBundlesDownloaded": true
+    },
+    "interstitialPriority": 9000,
+    "interstitialInterval": 300,
+    "maxPurchases": 4,
+    "originalPriceMercadoId": "",
+    "visualId": "template_offer",
+    "duration": 604800,
+    "segment": "hreSpecialOffer",
+    "realMoneyProductId": "realMoneyProduct_hreBundle_w2_46_MD"
+  },
+  {
+    "offerId": "offer_hre_2_bundle_w2_LD",
+    "conditions": {
+      "needsAssetBundlesDownloaded": true
+    },
+    "interstitialPriority": 9000,
+    "interstitialInterval": 300,
+    "maxPurchases": 5,
+    "originalPriceMercadoId": "",
+    "visualId": "template_offer",
+    "duration": 604800,
+    "segment": "hreSpecialOffer",
+    "realMoneyProductId": "realMoneyProduct_hreBundle_w2_46_LD"
   },
   {
     "offerId": "offer_hre_ec_bonus_001",
@@ -178,7 +402,7 @@
     "visualId": "template_offer",
     "duration": 691200,
     "segment": "hreSpecialOffer",
-    "realMoneyProductId": "realMoneyProduct_hreEcBonus_w1_45"
+    "realMoneyProductId": "realMoneyProduct_hreEcBonus_w1_47_standard"
   },
   {
     "offerId": "offer_hre_1_ec_bonus_w2",
@@ -192,7 +416,7 @@
     "visualId": "template_offer",
     "duration": 604800,
     "segment": "hreSpecialOffer",
-    "realMoneyProductId": "realMoneyProduct_hreEcBonus_w2_45"
+    "realMoneyProductId": "realMoneyProduct_hreEcBonus_w2_47_standard"
   },
   {
     "offerId": "offer_hre_2_ec_bonus_w1",
@@ -223,6 +447,62 @@
     "realMoneyProductId": "realMoneyProduct_hreEcBonus_w2_46"
   },
   {
+    "offerId": "offer_hre_1_premium_pass_w1",
+    "conditions": {
+      "needsAssetBundlesDownloaded": true
+    },
+    "interstitialPriority": 6300,
+    "interstitialInterval": 300,
+    "maxPurchases": 1,
+    "originalPriceMercadoId": "",
+    "visualId": "template_offer",
+    "duration": 691200,
+    "segment": "hreSpecialOffer",
+    "realMoneyProductId": "realMoneyProduct_hreEventWeeklyPass_w1_47"
+  },
+  {
+    "offerId": "offer_hre_1_premium_pass_w2",
+    "conditions": {
+      "needsAssetBundlesDownloaded": true
+    },
+    "interstitialPriority": 6300,
+    "interstitialInterval": 300,
+    "maxPurchases": 1,
+    "originalPriceMercadoId": "",
+    "visualId": "template_offer",
+    "duration": 604800,
+    "segment": "hreSpecialOffer",
+    "realMoneyProductId": "realMoneyProduct_hreEventWeeklyPass_w2_47"
+  },
+  {
+    "offerId": "offer_hre_2_premium_pass_w1",
+    "conditions": {
+      "needsAssetBundlesDownloaded": true
+    },
+    "interstitialPriority": 6300,
+    "interstitialInterval": 300,
+    "maxPurchases": 1,
+    "originalPriceMercadoId": "",
+    "visualId": "template_offer",
+    "duration": 691200,
+    "segment": "hreSpecialOffer",
+    "realMoneyProductId": "realMoneyProduct_hreEventWeeklyPass_w1_46"
+  },
+  {
+    "offerId": "offer_hre_2_premium_pass_w2",
+    "conditions": {
+      "needsAssetBundlesDownloaded": true
+    },
+    "interstitialPriority": 6300,
+    "interstitialInterval": 300,
+    "maxPurchases": 1,
+    "originalPriceMercadoId": "",
+    "visualId": "template_offer",
+    "duration": 604800,
+    "segment": "hreSpecialOffer",
+    "realMoneyProductId": "realMoneyProduct_hreEventWeeklyPass_w2_46"
+  },
+  {
     "offerId": "offer_hre_oh_so_close_001",
     "conditions": {
       "needsAssetBundlesDownloaded": true
@@ -247,6 +527,454 @@
     "visualId": "template_offer",
     "duration": 86400,
     "segment": "hreSpecialOffer"
+  },
+  {
+    "offerId": "offer_hre_1_daily_ecFocus_SHD",
+    "conditions": {
+      "needsAssetBundlesDownloaded": true
+    },
+    "interstitialPriority": 6300,
+    "interstitialInterval": 300,
+    "maxPurchases": 1,
+    "originalPriceMercadoId": "",
+    "visualId": "template_offer",
+    "duration": 86400,
+    "segment": "hreSpecialOffer",
+    "realMoneyProductId": "realMoneyProduct_hreDaily_ecFocus_SHD"
+  },
+  {
+    "offerId": "offer_hre_1_daily_ecFocus_HD",
+    "conditions": {
+      "needsAssetBundlesDownloaded": true
+    },
+    "interstitialPriority": 6300,
+    "interstitialInterval": 300,
+    "maxPurchases": 1,
+    "originalPriceMercadoId": "",
+    "visualId": "template_offer",
+    "duration": 86400,
+    "segment": "hreSpecialOffer",
+    "realMoneyProductId": "realMoneyProduct_hreDaily_ecFocus_HD"
+  },
+  {
+    "offerId": "offer_hre_1_daily_ecFocus_MD",
+    "conditions": {
+      "needsAssetBundlesDownloaded": true
+    },
+    "interstitialPriority": 6300,
+    "interstitialInterval": 300,
+    "maxPurchases": 1,
+    "originalPriceMercadoId": "",
+    "visualId": "template_offer",
+    "duration": 86400,
+    "segment": "hreSpecialOffer",
+    "realMoneyProductId": "realMoneyProduct_hreDaily_ecFocus_MD"
+  },
+  {
+    "offerId": "offer_hre_1_daily_ecFocus_LD",
+    "conditions": {
+      "needsAssetBundlesDownloaded": true
+    },
+    "interstitialPriority": 6300,
+    "interstitialInterval": 300,
+    "maxPurchases": 1,
+    "originalPriceMercadoId": "",
+    "visualId": "template_offer",
+    "duration": 86400,
+    "segment": "hreSpecialOffer",
+    "realMoneyProductId": "realMoneyProduct_hreDaily_ecFocus_LD"
+  },
+  {
+    "offerId": "offer_hre_1_daily_staminaFocus_SHD",
+    "conditions": {
+      "needsAssetBundlesDownloaded": true
+    },
+    "interstitialPriority": 6300,
+    "interstitialInterval": 300,
+    "maxPurchases": 1,
+    "originalPriceMercadoId": "",
+    "visualId": "template_offer",
+    "duration": 86400,
+    "segment": "hreSpecialOffer",
+    "realMoneyProductId": "realMoneyProduct_hreDaily_staminaFocus_SHD"
+  },
+  {
+    "offerId": "offer_hre_1_daily_staminaFocus_HD",
+    "conditions": {
+      "needsAssetBundlesDownloaded": true
+    },
+    "interstitialPriority": 6300,
+    "interstitialInterval": 300,
+    "maxPurchases": 1,
+    "originalPriceMercadoId": "",
+    "visualId": "template_offer",
+    "duration": 86400,
+    "segment": "hreSpecialOffer",
+    "realMoneyProductId": "realMoneyProduct_hreDaily_staminaFocus_HD"
+  },
+  {
+    "offerId": "offer_hre_1_daily_staminaFocus_MD",
+    "conditions": {
+      "needsAssetBundlesDownloaded": true
+    },
+    "interstitialPriority": 6300,
+    "interstitialInterval": 300,
+    "maxPurchases": 1,
+    "originalPriceMercadoId": "",
+    "visualId": "template_offer",
+    "duration": 86400,
+    "segment": "hreSpecialOffer",
+    "realMoneyProductId": "realMoneyProduct_hreDaily_staminaFocus_MD"
+  },
+  {
+    "offerId": "offer_hre_1_daily_staminaFocus_LD",
+    "conditions": {
+      "needsAssetBundlesDownloaded": true
+    },
+    "interstitialPriority": 6300,
+    "interstitialInterval": 300,
+    "maxPurchases": 1,
+    "originalPriceMercadoId": "",
+    "visualId": "template_offer",
+    "duration": 86400,
+    "segment": "hreSpecialOffer",
+    "realMoneyProductId": "realMoneyProduct_hreDaily_staminaFocus_LD"
+  },
+  {
+    "offerId": "offer_hre_1_daily_ecMixHigh_SHD",
+    "conditions": {
+      "needsAssetBundlesDownloaded": true
+    },
+    "interstitialPriority": 6300,
+    "interstitialInterval": 300,
+    "maxPurchases": 1,
+    "originalPriceMercadoId": "",
+    "visualId": "template_offer",
+    "duration": 86400,
+    "segment": "hreSpecialOffer",
+    "realMoneyProductId": "realMoneyProduct_hreDaily_ecMixHigh_SHD"
+  },
+  {
+    "offerId": "offer_hre_1_daily_ecMixHigh_HD",
+    "conditions": {
+      "needsAssetBundlesDownloaded": true
+    },
+    "interstitialPriority": 6300,
+    "interstitialInterval": 300,
+    "maxPurchases": 1,
+    "originalPriceMercadoId": "",
+    "visualId": "template_offer",
+    "duration": 86400,
+    "segment": "hreSpecialOffer",
+    "realMoneyProductId": "realMoneyProduct_hreDaily_ecMixHigh_HD"
+  },
+  {
+    "offerId": "offer_hre_1_daily_ecMixHigh_MD",
+    "conditions": {
+      "needsAssetBundlesDownloaded": true
+    },
+    "interstitialPriority": 6300,
+    "interstitialInterval": 300,
+    "maxPurchases": 1,
+    "originalPriceMercadoId": "",
+    "visualId": "template_offer",
+    "duration": 86400,
+    "segment": "hreSpecialOffer",
+    "realMoneyProductId": "realMoneyProduct_hreDaily_ecMixHigh_MD"
+  },
+  {
+    "offerId": "offer_hre_1_daily_ecMixHigh_LD",
+    "conditions": {
+      "needsAssetBundlesDownloaded": true
+    },
+    "interstitialPriority": 6300,
+    "interstitialInterval": 300,
+    "maxPurchases": 1,
+    "originalPriceMercadoId": "",
+    "visualId": "template_offer",
+    "duration": 86400,
+    "segment": "hreSpecialOffer",
+    "realMoneyProductId": "realMoneyProduct_hreDaily_ecMixHigh_LD"
+  },
+  {
+    "offerId": "offer_hre_1_daily_ecMixLow_SHD",
+    "conditions": {
+      "needsAssetBundlesDownloaded": true
+    },
+    "interstitialPriority": 6300,
+    "interstitialInterval": 300,
+    "maxPurchases": 1,
+    "originalPriceMercadoId": "",
+    "visualId": "template_offer",
+    "duration": 86400,
+    "segment": "hreSpecialOffer",
+    "realMoneyProductId": "realMoneyProduct_hreDaily_ecMixLow_SHD"
+  },
+  {
+    "offerId": "offer_hre_1_daily_ecMixLow_HD",
+    "conditions": {
+      "needsAssetBundlesDownloaded": true
+    },
+    "interstitialPriority": 6300,
+    "interstitialInterval": 300,
+    "maxPurchases": 1,
+    "originalPriceMercadoId": "",
+    "visualId": "template_offer",
+    "duration": 86400,
+    "segment": "hreSpecialOffer",
+    "realMoneyProductId": "realMoneyProduct_hreDaily_ecMixLow_HD"
+  },
+  {
+    "offerId": "offer_hre_1_daily_ecMixLow_MD",
+    "conditions": {
+      "needsAssetBundlesDownloaded": true
+    },
+    "interstitialPriority": 6300,
+    "interstitialInterval": 300,
+    "maxPurchases": 1,
+    "originalPriceMercadoId": "",
+    "visualId": "template_offer",
+    "duration": 86400,
+    "segment": "hreSpecialOffer",
+    "realMoneyProductId": "realMoneyProduct_hreDaily_ecMixLow_MD"
+  },
+  {
+    "offerId": "offer_hre_1_daily_ecMixLow_LD",
+    "conditions": {
+      "needsAssetBundlesDownloaded": true
+    },
+    "interstitialPriority": 6300,
+    "interstitialInterval": 300,
+    "maxPurchases": 1,
+    "originalPriceMercadoId": "",
+    "visualId": "template_offer",
+    "duration": 86400,
+    "segment": "hreSpecialOffer",
+    "realMoneyProductId": "realMoneyProduct_hreDaily_ecMixLow_LD"
+  },
+  {
+    "offerId": "offer_hre_2_daily_ecFocus_SHD",
+    "conditions": {
+      "needsAssetBundlesDownloaded": true
+    },
+    "interstitialPriority": 6300,
+    "interstitialInterval": 300,
+    "maxPurchases": 1,
+    "originalPriceMercadoId": "",
+    "visualId": "template_offer",
+    "duration": 86400,
+    "segment": "hreSpecialOffer",
+    "realMoneyProductId": "realMoneyProduct_hreDaily_ecFocus_SHD"
+  },
+  {
+    "offerId": "offer_hre_2_daily_ecFocus_HD",
+    "conditions": {
+      "needsAssetBundlesDownloaded": true
+    },
+    "interstitialPriority": 6300,
+    "interstitialInterval": 300,
+    "maxPurchases": 1,
+    "originalPriceMercadoId": "",
+    "visualId": "template_offer",
+    "duration": 86400,
+    "segment": "hreSpecialOffer",
+    "realMoneyProductId": "realMoneyProduct_hreDaily_ecFocus_HD"
+  },
+  {
+    "offerId": "offer_hre_2_daily_ecFocus_MD",
+    "conditions": {
+      "needsAssetBundlesDownloaded": true
+    },
+    "interstitialPriority": 6300,
+    "interstitialInterval": 300,
+    "maxPurchases": 1,
+    "originalPriceMercadoId": "",
+    "visualId": "template_offer",
+    "duration": 86400,
+    "segment": "hreSpecialOffer",
+    "realMoneyProductId": "realMoneyProduct_hreDaily_ecFocus_MD"
+  },
+  {
+    "offerId": "offer_hre_2_daily_ecFocus_LD",
+    "conditions": {
+      "needsAssetBundlesDownloaded": true
+    },
+    "interstitialPriority": 6300,
+    "interstitialInterval": 300,
+    "maxPurchases": 1,
+    "originalPriceMercadoId": "",
+    "visualId": "template_offer",
+    "duration": 86400,
+    "segment": "hreSpecialOffer",
+    "realMoneyProductId": "realMoneyProduct_hreDaily_ecFocus_LD"
+  },
+  {
+    "offerId": "offer_hre_2_daily_staminaFocus_SHD",
+    "conditions": {
+      "needsAssetBundlesDownloaded": true
+    },
+    "interstitialPriority": 6300,
+    "interstitialInterval": 300,
+    "maxPurchases": 1,
+    "originalPriceMercadoId": "",
+    "visualId": "template_offer",
+    "duration": 86400,
+    "segment": "hreSpecialOffer",
+    "realMoneyProductId": "realMoneyProduct_hreDaily_staminaFocus_SHD"
+  },
+  {
+    "offerId": "offer_hre_2_daily_staminaFocus_HD",
+    "conditions": {
+      "needsAssetBundlesDownloaded": true
+    },
+    "interstitialPriority": 6300,
+    "interstitialInterval": 300,
+    "maxPurchases": 1,
+    "originalPriceMercadoId": "",
+    "visualId": "template_offer",
+    "duration": 86400,
+    "segment": "hreSpecialOffer",
+    "realMoneyProductId": "realMoneyProduct_hreDaily_staminaFocus_HD"
+  },
+  {
+    "offerId": "offer_hre_2_daily_staminaFocus_MD",
+    "conditions": {
+      "needsAssetBundlesDownloaded": true
+    },
+    "interstitialPriority": 6300,
+    "interstitialInterval": 300,
+    "maxPurchases": 1,
+    "originalPriceMercadoId": "",
+    "visualId": "template_offer",
+    "duration": 86400,
+    "segment": "hreSpecialOffer",
+    "realMoneyProductId": "realMoneyProduct_hreDaily_staminaFocus_MD"
+  },
+  {
+    "offerId": "offer_hre_2_daily_staminaFocus_LD",
+    "conditions": {
+      "needsAssetBundlesDownloaded": true
+    },
+    "interstitialPriority": 6300,
+    "interstitialInterval": 300,
+    "maxPurchases": 1,
+    "originalPriceMercadoId": "",
+    "visualId": "template_offer",
+    "duration": 86400,
+    "segment": "hreSpecialOffer",
+    "realMoneyProductId": "realMoneyProduct_hreDaily_staminaFocus_LD"
+  },
+  {
+    "offerId": "offer_hre_2_daily_ecMixHigh_SHD",
+    "conditions": {
+      "needsAssetBundlesDownloaded": true
+    },
+    "interstitialPriority": 6300,
+    "interstitialInterval": 300,
+    "maxPurchases": 1,
+    "originalPriceMercadoId": "",
+    "visualId": "template_offer",
+    "duration": 86400,
+    "segment": "hreSpecialOffer",
+    "realMoneyProductId": "realMoneyProduct_hreDaily_ecMixHigh_SHD"
+  },
+  {
+    "offerId": "offer_hre_2_daily_ecMixHigh_HD",
+    "conditions": {
+      "needsAssetBundlesDownloaded": true
+    },
+    "interstitialPriority": 6300,
+    "interstitialInterval": 300,
+    "maxPurchases": 1,
+    "originalPriceMercadoId": "",
+    "visualId": "template_offer",
+    "duration": 86400,
+    "segment": "hreSpecialOffer",
+    "realMoneyProductId": "realMoneyProduct_hreDaily_ecMixHigh_HD"
+  },
+  {
+    "offerId": "offer_hre_2_daily_ecMixHigh_MD",
+    "conditions": {
+      "needsAssetBundlesDownloaded": true
+    },
+    "interstitialPriority": 6300,
+    "interstitialInterval": 300,
+    "maxPurchases": 1,
+    "originalPriceMercadoId": "",
+    "visualId": "template_offer",
+    "duration": 86400,
+    "segment": "hreSpecialOffer",
+    "realMoneyProductId": "realMoneyProduct_hreDaily_ecMixHigh_MD"
+  },
+  {
+    "offerId": "offer_hre_2_daily_ecMixHigh_LD",
+    "conditions": {
+      "needsAssetBundlesDownloaded": true
+    },
+    "interstitialPriority": 6300,
+    "interstitialInterval": 300,
+    "maxPurchases": 1,
+    "originalPriceMercadoId": "",
+    "visualId": "template_offer",
+    "duration": 86400,
+    "segment": "hreSpecialOffer",
+    "realMoneyProductId": "realMoneyProduct_hreDaily_ecMixHigh_LD"
+  },
+  {
+    "offerId": "offer_hre_2_daily_ecMixLow_SHD",
+    "conditions": {
+      "needsAssetBundlesDownloaded": true
+    },
+    "interstitialPriority": 6300,
+    "interstitialInterval": 300,
+    "maxPurchases": 1,
+    "originalPriceMercadoId": "",
+    "visualId": "template_offer",
+    "duration": 86400,
+    "segment": "hreSpecialOffer",
+    "realMoneyProductId": "realMoneyProduct_hreDaily_ecMixLow_SHD"
+  },
+  {
+    "offerId": "offer_hre_2_daily_ecMixLow_HD",
+    "conditions": {
+      "needsAssetBundlesDownloaded": true
+    },
+    "interstitialPriority": 6300,
+    "interstitialInterval": 300,
+    "maxPurchases": 1,
+    "originalPriceMercadoId": "",
+    "visualId": "template_offer",
+    "duration": 86400,
+    "segment": "hreSpecialOffer",
+    "realMoneyProductId": "realMoneyProduct_hreDaily_ecMixLow_HD"
+  },
+  {
+    "offerId": "offer_hre_2_daily_ecMixLow_MD",
+    "conditions": {
+      "needsAssetBundlesDownloaded": true
+    },
+    "interstitialPriority": 6300,
+    "interstitialInterval": 300,
+    "maxPurchases": 1,
+    "originalPriceMercadoId": "",
+    "visualId": "template_offer",
+    "duration": 86400,
+    "segment": "hreSpecialOffer",
+    "realMoneyProductId": "realMoneyProduct_hreDaily_ecMixLow_MD"
+  },
+  {
+    "offerId": "offer_hre_2_daily_ecMixLow_LD",
+    "conditions": {
+      "needsAssetBundlesDownloaded": true
+    },
+    "interstitialPriority": 6300,
+    "interstitialInterval": 300,
+    "maxPurchases": 1,
+    "originalPriceMercadoId": "",
+    "visualId": "template_offer",
+    "duration": 86400,
+    "segment": "hreSpecialOffer",
+    "realMoneyProductId": "realMoneyProduct_hreDaily_ecMixLow_LD"
   },
   {
     "offerId": "offer_lhe_adventure_bundle_001",
@@ -302,7 +1030,7 @@
     "visualId": "template_offer",
     "duration": 259200,
     "segment": "lheSpecialOffer",
-    "realMoneyProductId": "realMoneyProduct_lhe_adventure_bundle_89"
+    "realMoneyProductId": "realMoneyProduct_lhe_adventure_bundle_94"
   },
   {
     "offerId": "offer_lhe_adventure_bundle_005",
@@ -316,7 +1044,7 @@
     "visualId": "template_offer",
     "duration": 259200,
     "segment": "lheSpecialOffer",
-    "realMoneyProductId": "realMoneyProduct_lhe_adventure_bundle_90"
+    "realMoneyProductId": "realMoneyProduct_lhe_adventure_bundle_95"
   },
   {
     "offerId": "offer_lhe_adventure_bundle_red_gobbo_high",
@@ -5960,6 +6688,62 @@
     "realMoneyProductId": "product_starter_bundle_step_3"
   },
   {
+    "offerId": "offer_blessed_requisitions_starter_bundle_SHD",
+    "conditions": {
+      "needsAssetBundlesDownloaded": false
+    },
+    "interstitialPriority": 1200,
+    "interstitialInterval": 300,
+    "maxPurchases": 1,
+    "originalPriceMercadoId": "",
+    "visualId": "template_offer",
+    "duration": 10800,
+    "segment": "specialOffer",
+    "realMoneyProductId": "product_blessed_requisitions_starter_bundle_SHD"
+  },
+  {
+    "offerId": "offer_blessed_requisitions_starter_bundle_HD",
+    "conditions": {
+      "needsAssetBundlesDownloaded": false
+    },
+    "interstitialPriority": 1200,
+    "interstitialInterval": 300,
+    "maxPurchases": 1,
+    "originalPriceMercadoId": "",
+    "visualId": "template_offer",
+    "duration": 10800,
+    "segment": "specialOffer",
+    "realMoneyProductId": "product_blessed_requisitions_starter_bundle_HD"
+  },
+  {
+    "offerId": "offer_blessed_requisitions_starter_bundle_MD",
+    "conditions": {
+      "needsAssetBundlesDownloaded": false
+    },
+    "interstitialPriority": 1200,
+    "interstitialInterval": 300,
+    "maxPurchases": 1,
+    "originalPriceMercadoId": "",
+    "visualId": "template_offer",
+    "duration": 10800,
+    "segment": "specialOffer",
+    "realMoneyProductId": "product_blessed_requisitions_starter_bundle_MD"
+  },
+  {
+    "offerId": "offer_blessed_requisitions_starter_bundle_LD",
+    "conditions": {
+      "needsAssetBundlesDownloaded": false
+    },
+    "interstitialPriority": 1200,
+    "interstitialInterval": 300,
+    "maxPurchases": 1,
+    "originalPriceMercadoId": "",
+    "visualId": "template_offer",
+    "duration": 10800,
+    "segment": "specialOffer",
+    "realMoneyProductId": "product_blessed_requisitions_starter_bundle_LD"
+  },
+  {
     "offerId": "offer_hero_unlocked_adeptHospitaller",
     "conditions": {
       "needsAssetBundlesDownloaded": true
@@ -7542,6 +8326,34 @@
     "realMoneyProductId": "product_hero_unlocked_lostaFearmonger"
   },
   {
+    "offerId": "offer_hero_unlocked_tauFarsight",
+    "conditions": {
+      "needsAssetBundlesDownloaded": true
+    },
+    "interstitialPriority": 1000,
+    "interstitialInterval": 300,
+    "maxPurchases": 1,
+    "originalPriceMercadoId": "",
+    "visualId": "template_offer",
+    "duration": 10800,
+    "segment": "specialOffer",
+    "realMoneyProductId": "product_hero_unlocked_tauFarsight"
+  },
+  {
+    "offerId": "offer_hero_unlocked_astarLibrarian",
+    "conditions": {
+      "needsAssetBundlesDownloaded": true
+    },
+    "interstitialPriority": 1000,
+    "interstitialInterval": 300,
+    "maxPurchases": 1,
+    "originalPriceMercadoId": "",
+    "visualId": "template_offer",
+    "duration": 10800,
+    "segment": "specialOffer",
+    "realMoneyProductId": "product_hero_unlocked_astarLibrarian"
+  },
+  {
     "offerId": "offer_hero_unlocked_blackForgefiend",
     "conditions": {
       "needsAssetBundlesDownloaded": true
@@ -8363,6 +9175,66 @@
     "realMoneyProductId": "product_friendly_booster_3_large_002"
   },
   {
+    "offerId": "offer_friendly_booster_3_xsmall_under15",
+    "conditions": {
+      "needsAssetBundlesDownloaded": true
+    },
+    "reusableAfter": 432000,
+    "interstitialPriority": 820,
+    "interstitialInterval": 300,
+    "maxPurchases": 1,
+    "originalPriceMercadoId": "",
+    "visualId": "template_offer",
+    "duration": 86400,
+    "segment": "specialOffer",
+    "realMoneyProductId": "product_friendly_booster_3_xsmall_under15_002"
+  },
+  {
+    "offerId": "offer_friendly_booster_3_small_under15",
+    "conditions": {
+      "needsAssetBundlesDownloaded": true
+    },
+    "reusableAfter": 432000,
+    "interstitialPriority": 520,
+    "interstitialInterval": 300,
+    "maxPurchases": 1,
+    "originalPriceMercadoId": "",
+    "visualId": "template_offer",
+    "duration": 86400,
+    "segment": "specialOffer",
+    "realMoneyProductId": "product_friendly_booster_3_small_under15_002"
+  },
+  {
+    "offerId": "offer_friendly_booster_3_medium_under15",
+    "conditions": {
+      "needsAssetBundlesDownloaded": true
+    },
+    "reusableAfter": 432000,
+    "interstitialPriority": 530,
+    "interstitialInterval": 300,
+    "maxPurchases": 1,
+    "originalPriceMercadoId": "",
+    "visualId": "template_offer",
+    "duration": 86400,
+    "segment": "specialOffer",
+    "realMoneyProductId": "product_friendly_booster_3_medium_under15_002"
+  },
+  {
+    "offerId": "offer_friendly_booster_3_large_under15",
+    "conditions": {
+      "needsAssetBundlesDownloaded": true
+    },
+    "reusableAfter": 432000,
+    "interstitialPriority": 1400,
+    "interstitialInterval": 300,
+    "maxPurchases": 1,
+    "originalPriceMercadoId": "",
+    "visualId": "template_offer",
+    "duration": 86400,
+    "segment": "specialOffer",
+    "realMoneyProductId": "product_friendly_booster_3_large_under15_002"
+  },
+  {
     "offerId": "offer_friendly_booster_5_xsmall",
     "conditions": {
       "needsAssetBundlesDownloaded": true
@@ -8445,45 +9317,6 @@
     "visualId": "template_offer",
     "segment": "specialOffer",
     "realMoneyProductId": "product_bp_44_ep_upgrade"
-  },
-  {
-    "offerId": "offer_battle_pass_b_premium",
-    "conditions": {
-      "needsAssetBundlesDownloaded": true
-    },
-    "interstitialPriority": 32000,
-    "interstitialInterval": 172800,
-    "maxPurchases": 1,
-    "originalPriceMercadoId": "",
-    "visualId": "template_offer",
-    "segment": "specialOffer",
-    "realMoneyProductId": "product_bp_41"
-  },
-  {
-    "offerId": "offer_battle_pass_b_extra_premium",
-    "conditions": {
-      "needsAssetBundlesDownloaded": true
-    },
-    "interstitialPriority": 32000,
-    "interstitialInterval": 172800,
-    "maxPurchases": 1,
-    "originalPriceMercadoId": "",
-    "visualId": "template_offer",
-    "segment": "specialOffer",
-    "realMoneyProductId": "product_bp_41_ep"
-  },
-  {
-    "offerId": "offer_battle_pass_b_extra_premium_upgrade",
-    "conditions": {
-      "needsAssetBundlesDownloaded": true
-    },
-    "interstitialPriority": 32000,
-    "interstitialInterval": 172800,
-    "maxPurchases": 1,
-    "originalPriceMercadoId": "",
-    "visualId": "template_offer",
-    "segment": "specialOffer",
-    "realMoneyProductId": "product_bp_41_ep_upgrade"
   },
   {
     "offerId": "offer_battle_pass_c_premium",
@@ -10733,6 +11566,58 @@
     "realMoneyProductId": "product_requisitions_xp_LD"
   },
   {
+    "offerId": "offer_campaign_eventCampaign_reqs_blessedreqs_xp_under15_1",
+    "conditions": {
+      "needsAssetBundlesDownloaded": true
+    },
+    "interstitialPriority": 1500,
+    "interstitialInterval": 86400,
+    "maxPurchases": 1,
+    "originalPriceMercadoId": "",
+    "visualId": "template_offer",
+    "segment": "specialOffer",
+    "realMoneyProductId": "product_requisitions_xp_under15_SHD"
+  },
+  {
+    "offerId": "offer_campaign_eventCampaign_reqs_blessedreqs_xp_under15_2",
+    "conditions": {
+      "needsAssetBundlesDownloaded": true
+    },
+    "interstitialPriority": 1500,
+    "interstitialInterval": 86400,
+    "maxPurchases": 1,
+    "originalPriceMercadoId": "",
+    "visualId": "template_offer",
+    "segment": "specialOffer",
+    "realMoneyProductId": "product_requisitions_xp_under15_HD"
+  },
+  {
+    "offerId": "offer_campaign_eventCampaign_reqs_blessedreqs_xp_under15_3",
+    "conditions": {
+      "needsAssetBundlesDownloaded": true
+    },
+    "interstitialPriority": 1500,
+    "interstitialInterval": 86400,
+    "maxPurchases": 1,
+    "originalPriceMercadoId": "",
+    "visualId": "template_offer",
+    "segment": "specialOffer",
+    "realMoneyProductId": "product_requisitions_xp_under15_MD"
+  },
+  {
+    "offerId": "offer_campaign_eventCampaign_reqs_blessedreqs_xp_under15_4",
+    "conditions": {
+      "needsAssetBundlesDownloaded": true
+    },
+    "interstitialPriority": 1500,
+    "interstitialInterval": 86400,
+    "maxPurchases": 1,
+    "originalPriceMercadoId": "",
+    "visualId": "template_offer",
+    "segment": "specialOffer",
+    "realMoneyProductId": "product_requisitions_xp_under15_LD"
+  },
+  {
     "offerId": "offer_campaign_eventCampaign_playmore",
     "conditions": {
       "needsAssetBundlesDownloaded": true
@@ -11617,6 +12502,19 @@
     "realMoneyProductId": "product_imperial_blessreqs_orbs_rare"
   },
   {
+    "offerId": "offer_campaign_eventCampaign_imperial_blessedreqs_orbs_5",
+    "conditions": {
+      "needsAssetBundlesDownloaded": true
+    },
+    "interstitialPriority": 1500,
+    "interstitialInterval": 86400,
+    "maxPurchases": 1,
+    "originalPriceMercadoId": "",
+    "visualId": "template_offer",
+    "segment": "specialOffer",
+    "realMoneyProductId": "product_imperial_blessreqs_orbs_rare_under15"
+  },
+  {
     "offerId": "offer_campaign_eventCampaign2_upgrades_s_1",
     "conditions": {
       "needsAssetBundlesDownloaded": true
@@ -12187,6 +13085,19 @@
     "visualId": "template_offer",
     "segment": "specialOffer",
     "realMoneyProductId": "product_xenos_blessreqs_orbs_rare"
+  },
+  {
+    "offerId": "offer_campaign_eventCampaign_xenos_blessedreqs_orbs_5",
+    "conditions": {
+      "needsAssetBundlesDownloaded": true
+    },
+    "interstitialPriority": 1500,
+    "interstitialInterval": 86400,
+    "maxPurchases": 1,
+    "originalPriceMercadoId": "",
+    "visualId": "template_offer",
+    "segment": "specialOffer",
+    "realMoneyProductId": "product_xenos_blessreqs_orbs_rare_under15"
   },
   {
     "offerId": "offer_campaign_eventCampaign3_upgrades_s_1",
@@ -12785,6 +13696,19 @@
     "visualId": "template_offer",
     "segment": "specialOffer",
     "realMoneyProductId": "product_chaos_blessreqs_orbs_rare"
+  },
+  {
+    "offerId": "offer_campaign_eventCampaign_chaos_blessedreqs_orbs_5",
+    "conditions": {
+      "needsAssetBundlesDownloaded": true
+    },
+    "interstitialPriority": 1500,
+    "interstitialInterval": 86400,
+    "maxPurchases": 1,
+    "originalPriceMercadoId": "",
+    "visualId": "template_offer",
+    "segment": "specialOffer",
+    "realMoneyProductId": "product_chaos_blessreqs_orbs_rare_under15"
   },
   {
     "offerId": "offer_campaign_eventCampaign4_upgrades_s_1",
@@ -14153,6 +15077,20 @@
     "realMoneyProductId": "realMoneyProduct_loyalty_program_one_time_v02"
   },
   {
+    "offerId": "offer_loyalty_program_one_time_under15",
+    "conditions": {
+      "needsAssetBundlesDownloaded": true
+    },
+    "interstitialPriority": 2800,
+    "keepOutOfStock": true,
+    "interstitialInterval": 86400,
+    "maxPurchases": 1,
+    "originalPriceMercadoId": "",
+    "visualId": "template_offer",
+    "segment": "keepOutOfStock",
+    "realMoneyProductId": "realMoneyProduct_loyalty_program_one_time_v02_under15"
+  },
+  {
     "offerId": "offer_loyalty_program_daily_s",
     "conditions": {
       "needsAssetBundlesDownloaded": true
@@ -14512,7 +15450,7 @@
     "originalPriceMercadoId": "",
     "visualId": "template_offer",
     "segment": "specialOffer",
-    "realMoneyProductId": "product_homescreen_event_kill_tyranids_tier_low_bundle_v3"
+    "realMoneyProductId": "product_homescreen_event_kill_tyranids_tier_low_bundle_v4"
   },
   {
     "offerId": "offer_homescreen_event_kill_tyranids_tier_low_playmore",
@@ -14746,7 +15684,7 @@
     "originalPriceMercadoId": "",
     "visualId": "template_offer",
     "segment": "specialOffer",
-    "realMoneyProductId": "product_homescreen_event_defeat_waves_2_tier_low_bundle_v3"
+    "realMoneyProductId": "product_homescreen_event_defeat_waves_2_tier_low_bundle_v4"
   },
   {
     "offerId": "offer_homescreen_event_defeat_waves_2_tier_low_playmore",
@@ -14980,7 +15918,7 @@
     "originalPriceMercadoId": "",
     "visualId": "template_offer",
     "segment": "specialOffer",
-    "realMoneyProductId": "product_homescreen_event_squig_smash_tier_low_bundle_v2"
+    "realMoneyProductId": "product_homescreen_event_squig_smash_tier_low_bundle_v3"
   },
   {
     "offerId": "offer_homescreen_event_squig_smash_tier_low_playmore",
@@ -15097,7 +16035,7 @@
     "originalPriceMercadoId": "",
     "visualId": "template_offer",
     "segment": "specialOffer",
-    "realMoneyProductId": "product_homescreen_event_warp_surge_tier_low_bundle"
+    "realMoneyProductId": "product_homescreen_event_warp_surge_tier_low_bundle_v2"
   },
   {
     "offerId": "offer_homescreen_event_warp_surge_tier_low_playmore",
@@ -15214,7 +16152,7 @@
     "originalPriceMercadoId": "",
     "visualId": "template_offer",
     "segment": "specialOffer",
-    "realMoneyProductId": "product_homescreen_event_faction_focus_tier_low_bundle"
+    "realMoneyProductId": "product_homescreen_event_faction_focus_tier_low_bundle_v2"
   },
   {
     "offerId": "offer_homescreen_event_faction_focus_tier_low_playmore",
@@ -15253,7 +16191,7 @@
     "originalPriceMercadoId": "",
     "visualId": "template_offer",
     "segment": "specialOffer",
-    "realMoneyProductId": "product_homescreen_event_emperor_dark_gods_tier_high_bundle"
+    "realMoneyProductId": "product_homescreen_event_emperor_dark_gods_tier_high_bundle_v2"
   },
   {
     "offerId": "offer_homescreen_event_emperor_dark_gods_tier_high_playmore",
@@ -15266,7 +16204,7 @@
     "originalPriceMercadoId": "",
     "visualId": "template_offer",
     "segment": "specialOffer",
-    "realMoneyProductId": "product_homescreen_event_emperor_dark_gods_tier_high_playmore"
+    "realMoneyProductId": "product_homescreen_event_emperor_dark_gods_tier_high_playmore_v2"
   },
   {
     "offerId": "offer_homescreen_event_emperor_dark_gods_tier_high_booster",
@@ -15279,7 +16217,7 @@
     "originalPriceMercadoId": "",
     "visualId": "template_offer",
     "segment": "specialOffer",
-    "realMoneyProductId": "product_homescreen_event_emperor_dark_gods_tier_high_booster"
+    "realMoneyProductId": "product_homescreen_event_emperor_dark_gods_tier_high_booster_v2"
   },
   {
     "offerId": "offer_homescreen_event_emperor_dark_gods_tier_mid_bundle",
@@ -15292,7 +16230,7 @@
     "originalPriceMercadoId": "",
     "visualId": "template_offer",
     "segment": "specialOffer",
-    "realMoneyProductId": "product_homescreen_event_emperor_dark_gods_tier_mid_bundle"
+    "realMoneyProductId": "product_homescreen_event_emperor_dark_gods_tier_mid_bundle_v2"
   },
   {
     "offerId": "offer_homescreen_event_emperor_dark_gods_tier_mid_playmore",
@@ -15305,7 +16243,7 @@
     "originalPriceMercadoId": "",
     "visualId": "template_offer",
     "segment": "specialOffer",
-    "realMoneyProductId": "product_homescreen_event_emperor_dark_gods_tier_mid_playmore"
+    "realMoneyProductId": "product_homescreen_event_emperor_dark_gods_tier_mid_playmore_v2"
   },
   {
     "offerId": "offer_homescreen_event_emperor_dark_gods_tier_mid_booster",
@@ -15318,7 +16256,7 @@
     "originalPriceMercadoId": "",
     "visualId": "template_offer",
     "segment": "specialOffer",
-    "realMoneyProductId": "product_homescreen_event_emperor_dark_gods_tier_mid_booster"
+    "realMoneyProductId": "product_homescreen_event_emperor_dark_gods_tier_mid_booster_v2"
   },
   {
     "offerId": "offer_homescreen_event_emperor_dark_gods_tier_low_bundle",
@@ -15331,7 +16269,7 @@
     "originalPriceMercadoId": "",
     "visualId": "template_offer",
     "segment": "specialOffer",
-    "realMoneyProductId": "product_homescreen_event_emperor_dark_gods_tier_low_bundle"
+    "realMoneyProductId": "product_homescreen_event_emperor_dark_gods_tier_low_bundle_v2"
   },
   {
     "offerId": "offer_homescreen_event_emperor_dark_gods_tier_low_playmore",
@@ -15344,7 +16282,7 @@
     "originalPriceMercadoId": "",
     "visualId": "template_offer",
     "segment": "specialOffer",
-    "realMoneyProductId": "product_homescreen_event_emperor_dark_gods_tier_low_playmore"
+    "realMoneyProductId": "product_homescreen_event_emperor_dark_gods_tier_low_playmore_v2"
   },
   {
     "offerId": "offer_homescreen_event_emperor_dark_gods_tier_low_booster",
@@ -15357,7 +16295,7 @@
     "originalPriceMercadoId": "",
     "visualId": "template_offer",
     "segment": "specialOffer",
-    "realMoneyProductId": "product_homescreen_event_emperor_dark_gods_tier_low_booster"
+    "realMoneyProductId": "product_homescreen_event_emperor_dark_gods_tier_low_booster_v2"
   },
   {
     "offerId": "offer_homescreen_event_machine_hunt_tier_high_bundle",
@@ -15448,7 +16386,7 @@
     "originalPriceMercadoId": "",
     "visualId": "template_offer",
     "segment": "specialOffer",
-    "realMoneyProductId": "product_homescreen_event_machine_hunt_tier_low_bundle_v2"
+    "realMoneyProductId": "product_homescreen_event_machine_hunt_tier_low_bundle_v3"
   },
   {
     "offerId": "offer_homescreen_event_machine_hunt_tier_low_playmore",
@@ -16957,6 +17895,84 @@
     "visualId": "template_offer",
     "segment": "specialOffer",
     "realMoneyProductId": "product_homescreen_event_xenos_hunt_tier_low_booster"
+  },
+  {
+    "offerId": "offer_homescreen_event_squig_smash_bundle",
+    "conditions": {
+      "needsAssetBundlesDownloaded": true
+    },
+    "interstitialPriority": 3100,
+    "interstitialInterval": 86400,
+    "maxPurchases": 2,
+    "originalPriceMercadoId": "",
+    "visualId": "template_offer",
+    "segment": "specialOffer",
+    "realMoneyProductId": "product_homescreen_event_squig_smash_bundle"
+  },
+  {
+    "offerId": "offer_homescreen_event_squig_smash_playmore",
+    "conditions": {
+      "needsAssetBundlesDownloaded": true
+    },
+    "interstitialPriority": 7900,
+    "interstitialInterval": 86400,
+    "maxPurchases": 3,
+    "originalPriceMercadoId": "",
+    "visualId": "template_offer",
+    "segment": "specialOffer",
+    "realMoneyProductId": "product_homescreen_event_squig_smash_playmore"
+  },
+  {
+    "offerId": "offer_homescreen_event_squig_smash_booster",
+    "conditions": {
+      "needsAssetBundlesDownloaded": true
+    },
+    "interstitialPriority": 2000,
+    "interstitialInterval": 86400,
+    "maxPurchases": 3,
+    "originalPriceMercadoId": "",
+    "visualId": "template_offer",
+    "segment": "specialOffer",
+    "realMoneyProductId": "product_homescreen_event_squig_smash_booster"
+  },
+  {
+    "offerId": "offer_homescreen_event_da_red_gobbo_bundle",
+    "conditions": {
+      "needsAssetBundlesDownloaded": true
+    },
+    "interstitialPriority": 3100,
+    "interstitialInterval": 86400,
+    "maxPurchases": 2,
+    "originalPriceMercadoId": "",
+    "visualId": "template_offer",
+    "segment": "specialOffer",
+    "realMoneyProductId": "product_homescreen_event_da_red_gobbo_bundle"
+  },
+  {
+    "offerId": "offer_homescreen_event_da_red_gobbo_playmore",
+    "conditions": {
+      "needsAssetBundlesDownloaded": true
+    },
+    "interstitialPriority": 7900,
+    "interstitialInterval": 86400,
+    "maxPurchases": 3,
+    "originalPriceMercadoId": "",
+    "visualId": "template_offer",
+    "segment": "specialOffer",
+    "realMoneyProductId": "product_homescreen_event_da_red_gobbo_playmore"
+  },
+  {
+    "offerId": "offer_homescreen_event_da_red_gobbo_booster",
+    "conditions": {
+      "needsAssetBundlesDownloaded": true
+    },
+    "interstitialPriority": 2000,
+    "interstitialInterval": 86400,
+    "maxPurchases": 3,
+    "originalPriceMercadoId": "",
+    "visualId": "template_offer",
+    "segment": "specialOffer",
+    "realMoneyProductId": "product_homescreen_event_da_red_gobbo_booster"
   },
   {
     "offerId": "offer_loyalty_program_free_recurring_gems_01",
@@ -25124,6 +26140,58 @@
     "realMoneyProductId": "product_calendar_advent_2026_day_17_M1_LD"
   },
   {
+    "offerId": "offer_calendar_advent_2026_day_17_M1_under15_SHD",
+    "conditions": {
+      "needsAssetBundlesDownloaded": true
+    },
+    "interstitialPriority": 20000,
+    "interstitialInterval": 86400,
+    "maxPurchases": 1,
+    "originalPriceMercadoId": "",
+    "visualId": "template_offer",
+    "segment": "specialOffer",
+    "realMoneyProductId": "product_calendar_advent_2026_day_17_M1_under15_SHD"
+  },
+  {
+    "offerId": "offer_calendar_advent_2026_day_17_M1_under15_HD",
+    "conditions": {
+      "needsAssetBundlesDownloaded": true
+    },
+    "interstitialPriority": 20000,
+    "interstitialInterval": 86400,
+    "maxPurchases": 1,
+    "originalPriceMercadoId": "",
+    "visualId": "template_offer",
+    "segment": "specialOffer",
+    "realMoneyProductId": "product_calendar_advent_2026_day_17_M1_under15_HD"
+  },
+  {
+    "offerId": "offer_calendar_advent_2026_day_17_M1_under15_MD",
+    "conditions": {
+      "needsAssetBundlesDownloaded": true
+    },
+    "interstitialPriority": 20000,
+    "interstitialInterval": 86400,
+    "maxPurchases": 1,
+    "originalPriceMercadoId": "",
+    "visualId": "template_offer",
+    "segment": "specialOffer",
+    "realMoneyProductId": "product_calendar_advent_2026_day_17_M1_under15_MD"
+  },
+  {
+    "offerId": "offer_calendar_advent_2026_day_17_M1_under15_LD",
+    "conditions": {
+      "needsAssetBundlesDownloaded": true
+    },
+    "interstitialPriority": 20000,
+    "interstitialInterval": 86400,
+    "maxPurchases": 1,
+    "originalPriceMercadoId": "",
+    "visualId": "template_offer",
+    "segment": "specialOffer",
+    "realMoneyProductId": "product_calendar_advent_2026_day_17_M1_under15_LD"
+  },
+  {
     "offerId": "offer_calendar_advent_2026_day_18_M1_M_SHD",
     "conditions": {
       "needsAssetBundlesDownloaded": true
@@ -25709,6 +26777,58 @@
     "realMoneyProductId": "product_calendar_advent_2026_day_22_M1_LD"
   },
   {
+    "offerId": "offer_calendar_advent_2026_day_22_M1_under15_SHD",
+    "conditions": {
+      "needsAssetBundlesDownloaded": true
+    },
+    "interstitialPriority": 20000,
+    "interstitialInterval": 86400,
+    "maxPurchases": 1,
+    "originalPriceMercadoId": "",
+    "visualId": "template_offer",
+    "segment": "specialOffer",
+    "realMoneyProductId": "product_calendar_advent_2026_day_22_M1_under15_SHD"
+  },
+  {
+    "offerId": "offer_calendar_advent_2026_day_22_M1_under15_HD",
+    "conditions": {
+      "needsAssetBundlesDownloaded": true
+    },
+    "interstitialPriority": 20000,
+    "interstitialInterval": 86400,
+    "maxPurchases": 1,
+    "originalPriceMercadoId": "",
+    "visualId": "template_offer",
+    "segment": "specialOffer",
+    "realMoneyProductId": "product_calendar_advent_2026_day_22_M1_under15_HD"
+  },
+  {
+    "offerId": "offer_calendar_advent_2026_day_22_M1_under15_MD",
+    "conditions": {
+      "needsAssetBundlesDownloaded": true
+    },
+    "interstitialPriority": 20000,
+    "interstitialInterval": 86400,
+    "maxPurchases": 1,
+    "originalPriceMercadoId": "",
+    "visualId": "template_offer",
+    "segment": "specialOffer",
+    "realMoneyProductId": "product_calendar_advent_2026_day_22_M1_under15_MD"
+  },
+  {
+    "offerId": "offer_calendar_advent_2026_day_22_M1_under15_LD",
+    "conditions": {
+      "needsAssetBundlesDownloaded": true
+    },
+    "interstitialPriority": 20000,
+    "interstitialInterval": 86400,
+    "maxPurchases": 1,
+    "originalPriceMercadoId": "",
+    "visualId": "template_offer",
+    "segment": "specialOffer",
+    "realMoneyProductId": "product_calendar_advent_2026_day_22_M1_under15_LD"
+  },
+  {
     "offerId": "offer_calendar_advent_2026_day_23_S1_SHD",
     "conditions": {
       "needsAssetBundlesDownloaded": true
@@ -25966,6 +27086,21 @@
     "costType": "gems",
     "costAmount": 0,
     "productId": "product_calendar_advent_2026_day_11_free"
+  },
+  {
+    "offerId": "offer_calendar_advent_2026_day_11_under15_free",
+    "conditions": {
+      "needsAssetBundlesDownloaded": true
+    },
+    "interstitialPriority": 100,
+    "interstitialInterval": 86400,
+    "maxPurchases": 1,
+    "originalPriceMercadoId": "",
+    "visualId": "template_offer",
+    "segment": "specialOffer",
+    "costType": "gems",
+    "costAmount": 0,
+    "productId": "product_calendar_advent_2026_day_11_under_15_free"
   },
   {
     "offerId": "offer_calendar_advent_2026_day_13_free",
@@ -28073,6 +29208,413 @@
     "visualId": "template_offer",
     "segment": "specialOffer",
     "realMoneyProductId": "product_christmas_2026_guild_social_large"
+  },
+  {
+    "offerId": "offer_seasonal_event_holidays_2026_pass",
+    "conditions": {
+      "needsAssetBundlesDownloaded": true
+    },
+    "interstitialPriority": 17000,
+    "interstitialInterval": 86400,
+    "maxPurchases": 1,
+    "originalPriceMercadoId": "",
+    "visualId": "template_offer",
+    "segment": "specialOffer",
+    "realMoneyProductId": "product_seasonal_event_holidays_2026_pass"
+  },
+  {
+    "offerId": "offer_seasonal_event_holidays_2026_special_bundle_SHD",
+    "conditions": {
+      "needsAssetBundlesDownloaded": true
+    },
+    "interstitialPriority": 20000,
+    "interstitialInterval": 86400,
+    "maxPurchases": 3,
+    "originalPriceMercadoId": "",
+    "visualId": "template_offer",
+    "segment": "specialOffer",
+    "realMoneyProductId": "product_seasonal_event_holidays_2026_special_bundle_SHD"
+  },
+  {
+    "offerId": "offer_seasonal_event_holidays_2026_special_bundle_HD",
+    "conditions": {
+      "needsAssetBundlesDownloaded": true
+    },
+    "interstitialPriority": 20000,
+    "interstitialInterval": 86400,
+    "maxPurchases": 3,
+    "originalPriceMercadoId": "",
+    "visualId": "template_offer",
+    "segment": "specialOffer",
+    "realMoneyProductId": "product_seasonal_event_holidays_2026_special_bundle_HD"
+  },
+  {
+    "offerId": "offer_seasonal_event_holidays_2026_special_bundle_MD",
+    "conditions": {
+      "needsAssetBundlesDownloaded": true
+    },
+    "interstitialPriority": 20000,
+    "interstitialInterval": 86400,
+    "maxPurchases": 3,
+    "originalPriceMercadoId": "",
+    "visualId": "template_offer",
+    "segment": "specialOffer",
+    "realMoneyProductId": "product_seasonal_event_holidays_2026_special_bundle_MD"
+  },
+  {
+    "offerId": "offer_seasonal_event_holidays_2026_special_bundle_LD",
+    "conditions": {
+      "needsAssetBundlesDownloaded": true
+    },
+    "interstitialPriority": 20000,
+    "interstitialInterval": 86400,
+    "maxPurchases": 3,
+    "originalPriceMercadoId": "",
+    "visualId": "template_offer",
+    "segment": "specialOffer",
+    "realMoneyProductId": "product_seasonal_event_holidays_2026_special_bundle_LD"
+  },
+  {
+    "offerId": "offer_seasonal_event_holidays_2026_special_bundle_under40_SHD",
+    "conditions": {
+      "needsAssetBundlesDownloaded": true
+    },
+    "interstitialPriority": 20000,
+    "interstitialInterval": 86400,
+    "maxPurchases": 3,
+    "originalPriceMercadoId": "",
+    "visualId": "template_offer",
+    "segment": "specialOffer",
+    "realMoneyProductId": "product_seasonal_event_holidays_2026_special_bundle_under40_SHD"
+  },
+  {
+    "offerId": "offer_seasonal_event_holidays_2026_special_bundle_under40_HD",
+    "conditions": {
+      "needsAssetBundlesDownloaded": true
+    },
+    "interstitialPriority": 20000,
+    "interstitialInterval": 86400,
+    "maxPurchases": 3,
+    "originalPriceMercadoId": "",
+    "visualId": "template_offer",
+    "segment": "specialOffer",
+    "realMoneyProductId": "product_seasonal_event_holidays_2026_special_bundle_under40_HD"
+  },
+  {
+    "offerId": "offer_seasonal_event_holidays_2026_special_bundle_under40_MD",
+    "conditions": {
+      "needsAssetBundlesDownloaded": true
+    },
+    "interstitialPriority": 20000,
+    "interstitialInterval": 86400,
+    "maxPurchases": 3,
+    "originalPriceMercadoId": "",
+    "visualId": "template_offer",
+    "segment": "specialOffer",
+    "realMoneyProductId": "product_seasonal_event_holidays_2026_special_bundle_under40_MD"
+  },
+  {
+    "offerId": "offer_seasonal_event_holidays_2026_special_bundle_under40_LD",
+    "conditions": {
+      "needsAssetBundlesDownloaded": true
+    },
+    "interstitialPriority": 20000,
+    "interstitialInterval": 86400,
+    "maxPurchases": 3,
+    "originalPriceMercadoId": "",
+    "visualId": "template_offer",
+    "segment": "specialOffer",
+    "realMoneyProductId": "product_seasonal_event_holidays_2026_special_bundle_under40_LD"
+  },
+  {
+    "offerId": "offer_seasonal_event_holidays_2026_webstore_exclusive_M_SHD",
+    "conditions": {
+      "needsAssetBundlesDownloaded": true
+    },
+    "interstitialPriority": 20000,
+    "interstitialInterval": 86400,
+    "maxPurchases": 3,
+    "originalPriceMercadoId": "",
+    "visualId": "template_offer",
+    "segment": "specialOffer",
+    "realMoneyProductId": "product_seasonal_event_holidays_2026_webstore_exclusive_M_SHD"
+  },
+  {
+    "offerId": "offer_seasonal_event_holidays_2026_webstore_exclusive_M_HD",
+    "conditions": {
+      "needsAssetBundlesDownloaded": true
+    },
+    "interstitialPriority": 20000,
+    "interstitialInterval": 86400,
+    "maxPurchases": 3,
+    "originalPriceMercadoId": "",
+    "visualId": "template_offer",
+    "segment": "specialOffer",
+    "realMoneyProductId": "product_seasonal_event_holidays_2026_webstore_exclusive_M_HD"
+  },
+  {
+    "offerId": "offer_seasonal_event_holidays_2026_webstore_exclusive_M_MD",
+    "conditions": {
+      "needsAssetBundlesDownloaded": true
+    },
+    "interstitialPriority": 20000,
+    "interstitialInterval": 86400,
+    "maxPurchases": 3,
+    "originalPriceMercadoId": "",
+    "visualId": "template_offer",
+    "segment": "specialOffer",
+    "realMoneyProductId": "product_seasonal_event_holidays_2026_webstore_exclusive_M_MD"
+  },
+  {
+    "offerId": "offer_seasonal_event_holidays_2026_webstore_exclusive_M_LD",
+    "conditions": {
+      "needsAssetBundlesDownloaded": true
+    },
+    "interstitialPriority": 20000,
+    "interstitialInterval": 86400,
+    "maxPurchases": 3,
+    "originalPriceMercadoId": "",
+    "visualId": "template_offer",
+    "segment": "specialOffer",
+    "realMoneyProductId": "product_seasonal_event_holidays_2026_webstore_exclusive_M_LD"
+  },
+  {
+    "offerId": "offer_seasonal_event_holidays_2026_webstore_exclusive_L_SHD",
+    "conditions": {
+      "needsAssetBundlesDownloaded": true
+    },
+    "interstitialPriority": 20000,
+    "interstitialInterval": 86400,
+    "maxPurchases": 3,
+    "originalPriceMercadoId": "",
+    "visualId": "template_offer",
+    "segment": "specialOffer",
+    "realMoneyProductId": "product_seasonal_event_holidays_2026_webstore_exclusive_L_SHD"
+  },
+  {
+    "offerId": "offer_seasonal_event_holidays_2026_webstore_exclusive_L_HD",
+    "conditions": {
+      "needsAssetBundlesDownloaded": true
+    },
+    "interstitialPriority": 20000,
+    "interstitialInterval": 86400,
+    "maxPurchases": 3,
+    "originalPriceMercadoId": "",
+    "visualId": "template_offer",
+    "segment": "specialOffer",
+    "realMoneyProductId": "product_seasonal_event_holidays_2026_webstore_exclusive_L_HD"
+  },
+  {
+    "offerId": "offer_seasonal_event_holidays_2026_webstore_exclusive_L_MD",
+    "conditions": {
+      "needsAssetBundlesDownloaded": true
+    },
+    "interstitialPriority": 20000,
+    "interstitialInterval": 86400,
+    "maxPurchases": 3,
+    "originalPriceMercadoId": "",
+    "visualId": "template_offer",
+    "segment": "specialOffer",
+    "realMoneyProductId": "product_seasonal_event_holidays_2026_webstore_exclusive_L_MD"
+  },
+  {
+    "offerId": "offer_seasonal_event_holidays_2026_webstore_exclusive_L_LD",
+    "conditions": {
+      "needsAssetBundlesDownloaded": true
+    },
+    "interstitialPriority": 20000,
+    "interstitialInterval": 86400,
+    "maxPurchases": 3,
+    "originalPriceMercadoId": "",
+    "visualId": "template_offer",
+    "segment": "specialOffer",
+    "realMoneyProductId": "product_seasonal_event_holidays_2026_webstore_exclusive_L_LD"
+  },
+  {
+    "offerId": "offer_seasonal_event_holidays_2026_webstore_exclusive_E_SHD",
+    "conditions": {
+      "needsAssetBundlesDownloaded": true
+    },
+    "interstitialPriority": 20000,
+    "interstitialInterval": 86400,
+    "maxPurchases": 3,
+    "originalPriceMercadoId": "",
+    "visualId": "template_offer",
+    "segment": "specialOffer",
+    "realMoneyProductId": "product_seasonal_event_holidays_2026_webstore_exclusive_E_SHD"
+  },
+  {
+    "offerId": "offer_seasonal_event_holidays_2026_webstore_exclusive_E_HD",
+    "conditions": {
+      "needsAssetBundlesDownloaded": true
+    },
+    "interstitialPriority": 20000,
+    "interstitialInterval": 86400,
+    "maxPurchases": 3,
+    "originalPriceMercadoId": "",
+    "visualId": "template_offer",
+    "segment": "specialOffer",
+    "realMoneyProductId": "product_seasonal_event_holidays_2026_webstore_exclusive_E_HD"
+  },
+  {
+    "offerId": "offer_seasonal_event_holidays_2026_webstore_exclusive_E_MD",
+    "conditions": {
+      "needsAssetBundlesDownloaded": true
+    },
+    "interstitialPriority": 20000,
+    "interstitialInterval": 86400,
+    "maxPurchases": 3,
+    "originalPriceMercadoId": "",
+    "visualId": "template_offer",
+    "segment": "specialOffer",
+    "realMoneyProductId": "product_seasonal_event_holidays_2026_webstore_exclusive_E_MD"
+  },
+  {
+    "offerId": "offer_seasonal_event_holidays_2026_webstore_exclusive_E_LD",
+    "conditions": {
+      "needsAssetBundlesDownloaded": true
+    },
+    "interstitialPriority": 20000,
+    "interstitialInterval": 86400,
+    "maxPurchases": 3,
+    "originalPriceMercadoId": "",
+    "visualId": "template_offer",
+    "segment": "specialOffer",
+    "realMoneyProductId": "product_seasonal_event_holidays_2026_webstore_exclusive_E_LD"
+  },
+  {
+    "offerId": "offer_seasonal_event_holidays_2026_webstore_exclusive_CUR_SHD",
+    "conditions": {
+      "needsAssetBundlesDownloaded": true
+    },
+    "interstitialPriority": 20000,
+    "interstitialInterval": 86400,
+    "maxPurchases": 3,
+    "originalPriceMercadoId": "",
+    "visualId": "template_offer",
+    "segment": "specialOffer",
+    "realMoneyProductId": "product_seasonal_event_holidays_2026_webstore_exclusive_CUR_SHD"
+  },
+  {
+    "offerId": "offer_seasonal_event_holidays_2026_webstore_exclusive_CUR_HD",
+    "conditions": {
+      "needsAssetBundlesDownloaded": true
+    },
+    "interstitialPriority": 20000,
+    "interstitialInterval": 86400,
+    "maxPurchases": 3,
+    "originalPriceMercadoId": "",
+    "visualId": "template_offer",
+    "segment": "specialOffer",
+    "realMoneyProductId": "product_seasonal_event_holidays_2026_webstore_exclusive_CUR_HD"
+  },
+  {
+    "offerId": "offer_seasonal_event_holidays_2026_webstore_exclusive_CUR_MD",
+    "conditions": {
+      "needsAssetBundlesDownloaded": true
+    },
+    "interstitialPriority": 20000,
+    "interstitialInterval": 86400,
+    "maxPurchases": 3,
+    "originalPriceMercadoId": "",
+    "visualId": "template_offer",
+    "segment": "specialOffer",
+    "realMoneyProductId": "product_seasonal_event_holidays_2026_webstore_exclusive_CUR_MD"
+  },
+  {
+    "offerId": "offer_seasonal_event_holidays_2026_webstore_exclusive_CUR_LD",
+    "conditions": {
+      "needsAssetBundlesDownloaded": true
+    },
+    "interstitialPriority": 20000,
+    "interstitialInterval": 86400,
+    "maxPurchases": 3,
+    "originalPriceMercadoId": "",
+    "visualId": "template_offer",
+    "segment": "specialOffer",
+    "realMoneyProductId": "product_seasonal_event_holidays_2026_webstore_exclusive_CUR_LD"
+  },
+  {
+    "offerId": "offer_seasonal_event_holidays_2026_final_push_SHD",
+    "conditions": {
+      "needsAssetBundlesDownloaded": true
+    },
+    "interstitialPriority": 20000,
+    "interstitialInterval": 86400,
+    "maxPurchases": 2,
+    "originalPriceMercadoId": "",
+    "visualId": "template_offer",
+    "segment": "specialOffer",
+    "realMoneyProductId": "product_seasonal_event_holidays_2026_final_push_SHD"
+  },
+  {
+    "offerId": "offer_seasonal_event_holidays_2026_final_push_HD",
+    "conditions": {
+      "needsAssetBundlesDownloaded": true
+    },
+    "interstitialPriority": 20000,
+    "interstitialInterval": 86400,
+    "maxPurchases": 2,
+    "originalPriceMercadoId": "",
+    "visualId": "template_offer",
+    "segment": "specialOffer",
+    "realMoneyProductId": "product_seasonal_event_holidays_2026_final_push_HD"
+  },
+  {
+    "offerId": "offer_seasonal_event_holidays_2026_final_push_MD",
+    "conditions": {
+      "needsAssetBundlesDownloaded": true
+    },
+    "interstitialPriority": 20000,
+    "interstitialInterval": 86400,
+    "maxPurchases": 2,
+    "originalPriceMercadoId": "",
+    "visualId": "template_offer",
+    "segment": "specialOffer",
+    "realMoneyProductId": "product_seasonal_event_holidays_2026_final_push_MD"
+  },
+  {
+    "offerId": "offer_seasonal_event_holidays_2026_final_push_LD",
+    "conditions": {
+      "needsAssetBundlesDownloaded": true
+    },
+    "interstitialPriority": 20000,
+    "interstitialInterval": 86400,
+    "maxPurchases": 2,
+    "originalPriceMercadoId": "",
+    "visualId": "template_offer",
+    "segment": "specialOffer",
+    "realMoneyProductId": "product_seasonal_event_holidays_2026_final_push_LD"
+  },
+  {
+    "offerId": "offer_loyalty_currency_holidays_2026",
+    "conditions": {
+      "needsAssetBundlesDownloaded": true
+    },
+    "interstitialPriority": 1000,
+    "interstitialInterval": 86400,
+    "maxPurchases": 1,
+    "originalPriceMercadoId": "",
+    "visualId": "template_offer",
+    "segment": "specialOffer",
+    "costType": "loyaltyCurrency",
+    "costAmount": 499,
+    "productId": "product_loyalty_currency_holidays_2026"
+  },
+  {
+    "offerId": "offer_webstore_free_holidays_2026",
+    "conditions": {
+      "needsAssetBundlesDownloaded": true
+    },
+    "interstitialPriority": 100,
+    "interstitialInterval": 86400,
+    "maxPurchases": 1,
+    "originalPriceMercadoId": "",
+    "visualId": "template_offer",
+    "segment": "specialOffer",
+    "costType": "gems",
+    "costAmount": 0,
+    "productId": "product_webstore_free_holidays_2026"
   },
   {
     "offerId": "offer_calendar_seasonal_event_september_2026_day_1_closed",
@@ -36150,6 +37692,3058 @@
     "costAmount": 0,
     "originalPriceMercadoId": "",
     "productId": "product_empty_free",
+    "visualId": "template_offer"
+  },
+  {
+    "offerId": "offer_calendar_seasonal_event_holidays_2026_day_1_closed",
+    "conditions": {
+      "needsAssetBundlesDownloaded": true
+    },
+    "interstitialInterval": 86400,
+    "segment": "specialOffer",
+    "costType": "gems",
+    "maxPurchases": 1,
+    "costAmount": 0,
+    "originalPriceMercadoId": "",
+    "productId": "product_empty_free",
+    "visualId": "template_offer"
+  },
+  {
+    "offerId": "offer_calendar_seasonal_event_holidays_2026_day_1_free",
+    "conditions": {
+      "needsAssetBundlesDownloaded": true
+    },
+    "interstitialInterval": 86400,
+    "segment": "specialOffer",
+    "costType": "gems",
+    "maxPurchases": 1,
+    "costAmount": 0,
+    "originalPriceMercadoId": "",
+    "productId": "product_calendar_seasonal_event_holidays_2026_day_1_free",
+    "visualId": "template_offer"
+  },
+  {
+    "offerId": "offer_calendar_seasonal_event_holidays_2026_day_1_M1_SHD",
+    "conditions": {
+      "needsAssetBundlesDownloaded": true
+    },
+    "interstitialInterval": 86400,
+    "segment": "specialOffer",
+    "costType": "gems",
+    "maxPurchases": 1,
+    "costAmount": 0,
+    "realMoneyProductId": "product_calendar_seasonal_event_holidays_2026_day_1_M1_SHD",
+    "originalPriceMercadoId": "",
+    "visualId": "template_offer"
+  },
+  {
+    "offerId": "offer_calendar_seasonal_event_holidays_2026_day_1_M1_HD",
+    "conditions": {
+      "needsAssetBundlesDownloaded": true
+    },
+    "interstitialInterval": 86400,
+    "segment": "specialOffer",
+    "costType": "gems",
+    "maxPurchases": 1,
+    "costAmount": 0,
+    "realMoneyProductId": "product_calendar_seasonal_event_holidays_2026_day_1_M1_HD",
+    "originalPriceMercadoId": "",
+    "visualId": "template_offer"
+  },
+  {
+    "offerId": "offer_calendar_seasonal_event_holidays_2026_day_1_M1_MD",
+    "conditions": {
+      "needsAssetBundlesDownloaded": true
+    },
+    "interstitialInterval": 86400,
+    "segment": "specialOffer",
+    "costType": "gems",
+    "maxPurchases": 1,
+    "costAmount": 0,
+    "realMoneyProductId": "product_calendar_seasonal_event_holidays_2026_day_1_M1_MD",
+    "originalPriceMercadoId": "",
+    "visualId": "template_offer"
+  },
+  {
+    "offerId": "offer_calendar_seasonal_event_holidays_2026_day_1_M1_LD",
+    "conditions": {
+      "needsAssetBundlesDownloaded": true
+    },
+    "interstitialInterval": 86400,
+    "segment": "specialOffer",
+    "costType": "gems",
+    "maxPurchases": 1,
+    "costAmount": 0,
+    "realMoneyProductId": "product_calendar_seasonal_event_holidays_2026_day_1_M1_LD",
+    "originalPriceMercadoId": "",
+    "visualId": "template_offer"
+  },
+  {
+    "offerId": "offer_calendar_seasonal_event_holidays_2026_day_1_M1_under20_SHD",
+    "conditions": {
+      "needsAssetBundlesDownloaded": true
+    },
+    "interstitialInterval": 86400,
+    "segment": "specialOffer",
+    "costType": "gems",
+    "maxPurchases": 1,
+    "costAmount": 0,
+    "realMoneyProductId": "product_calendar_seasonal_event_holidays_2026_day_1_M1_under20_SHD",
+    "originalPriceMercadoId": "",
+    "visualId": "template_offer"
+  },
+  {
+    "offerId": "offer_calendar_seasonal_event_holidays_2026_day_1_M1_under20_HD",
+    "conditions": {
+      "needsAssetBundlesDownloaded": true
+    },
+    "interstitialInterval": 86400,
+    "segment": "specialOffer",
+    "costType": "gems",
+    "maxPurchases": 1,
+    "costAmount": 0,
+    "realMoneyProductId": "product_calendar_seasonal_event_holidays_2026_day_1_M1_under20_HD",
+    "originalPriceMercadoId": "",
+    "visualId": "template_offer"
+  },
+  {
+    "offerId": "offer_calendar_seasonal_event_holidays_2026_day_1_M1_under20_MD",
+    "conditions": {
+      "needsAssetBundlesDownloaded": true
+    },
+    "interstitialInterval": 86400,
+    "segment": "specialOffer",
+    "costType": "gems",
+    "maxPurchases": 1,
+    "costAmount": 0,
+    "realMoneyProductId": "product_calendar_seasonal_event_holidays_2026_day_1_M1_under20_MD",
+    "originalPriceMercadoId": "",
+    "visualId": "template_offer"
+  },
+  {
+    "offerId": "offer_calendar_seasonal_event_holidays_2026_day_1_M1_under20_LD",
+    "conditions": {
+      "needsAssetBundlesDownloaded": true
+    },
+    "interstitialInterval": 86400,
+    "segment": "specialOffer",
+    "costType": "gems",
+    "maxPurchases": 1,
+    "costAmount": 0,
+    "realMoneyProductId": "product_calendar_seasonal_event_holidays_2026_day_1_M1_under20_LD",
+    "originalPriceMercadoId": "",
+    "visualId": "template_offer"
+  },
+  {
+    "offerId": "offer_calendar_seasonal_event_holidays_2026_day_1_expired",
+    "conditions": {
+      "needsAssetBundlesDownloaded": true
+    },
+    "interstitialInterval": 86400,
+    "segment": "specialOffer",
+    "costType": "gems",
+    "maxPurchases": 1,
+    "costAmount": 0,
+    "originalPriceMercadoId": "",
+    "productId": "product_empty_free",
+    "visualId": "template_offer"
+  },
+  {
+    "offerId": "offer_calendar_seasonal_event_holidays_2026_day_2_closed",
+    "conditions": {
+      "needsAssetBundlesDownloaded": true
+    },
+    "interstitialInterval": 86400,
+    "segment": "specialOffer",
+    "costType": "gems",
+    "maxPurchases": 1,
+    "costAmount": 1,
+    "originalPriceMercadoId": "",
+    "productId": "product_empty_not_free",
+    "visualId": "template_offer"
+  },
+  {
+    "offerId": "offer_calendar_seasonal_event_holidays_2026_day_2_XS4_SHD",
+    "conditions": {
+      "needsAssetBundlesDownloaded": true
+    },
+    "interstitialInterval": 86400,
+    "segment": "specialOffer",
+    "costType": "gems",
+    "maxPurchases": 1,
+    "costAmount": 0,
+    "realMoneyProductId": "product_calendar_seasonal_event_holidays_2026_day_2_XS4_SHD",
+    "originalPriceMercadoId": "",
+    "visualId": "template_offer"
+  },
+  {
+    "offerId": "offer_calendar_seasonal_event_holidays_2026_day_2_XS4_HD",
+    "conditions": {
+      "needsAssetBundlesDownloaded": true
+    },
+    "interstitialInterval": 86400,
+    "segment": "specialOffer",
+    "costType": "gems",
+    "maxPurchases": 1,
+    "costAmount": 0,
+    "realMoneyProductId": "product_calendar_seasonal_event_holidays_2026_day_2_XS4_HD",
+    "originalPriceMercadoId": "",
+    "visualId": "template_offer"
+  },
+  {
+    "offerId": "offer_calendar_seasonal_event_holidays_2026_day_2_XS4_MD",
+    "conditions": {
+      "needsAssetBundlesDownloaded": true
+    },
+    "interstitialInterval": 86400,
+    "segment": "specialOffer",
+    "costType": "gems",
+    "maxPurchases": 1,
+    "costAmount": 0,
+    "realMoneyProductId": "product_calendar_seasonal_event_holidays_2026_day_2_XS4_MD",
+    "originalPriceMercadoId": "",
+    "visualId": "template_offer"
+  },
+  {
+    "offerId": "offer_calendar_seasonal_event_holidays_2026_day_2_XS4_LD",
+    "conditions": {
+      "needsAssetBundlesDownloaded": true
+    },
+    "interstitialInterval": 86400,
+    "segment": "specialOffer",
+    "costType": "gems",
+    "maxPurchases": 1,
+    "costAmount": 0,
+    "realMoneyProductId": "product_calendar_seasonal_event_holidays_2026_day_2_XS4_LD",
+    "originalPriceMercadoId": "",
+    "visualId": "template_offer"
+  },
+  {
+    "offerId": "offer_calendar_seasonal_event_holidays_2026_day_2_L1_M_SHD",
+    "conditions": {
+      "needsAssetBundlesDownloaded": true
+    },
+    "interstitialInterval": 86400,
+    "segment": "specialOffer",
+    "costType": "gems",
+    "maxPurchases": 1,
+    "costAmount": 0,
+    "realMoneyProductId": "product_calendar_seasonal_event_holidays_2026_day_2_L1_M_SHD",
+    "originalPriceMercadoId": "",
+    "visualId": "template_offer"
+  },
+  {
+    "offerId": "offer_calendar_seasonal_event_holidays_2026_day_2_L1_M_HD",
+    "conditions": {
+      "needsAssetBundlesDownloaded": true
+    },
+    "interstitialInterval": 86400,
+    "segment": "specialOffer",
+    "costType": "gems",
+    "maxPurchases": 1,
+    "costAmount": 0,
+    "realMoneyProductId": "product_calendar_seasonal_event_holidays_2026_day_2_L1_M_HD",
+    "originalPriceMercadoId": "",
+    "visualId": "template_offer"
+  },
+  {
+    "offerId": "offer_calendar_seasonal_event_holidays_2026_day_2_L1_M_MD",
+    "conditions": {
+      "needsAssetBundlesDownloaded": true
+    },
+    "interstitialInterval": 86400,
+    "segment": "specialOffer",
+    "costType": "gems",
+    "maxPurchases": 1,
+    "costAmount": 0,
+    "realMoneyProductId": "product_calendar_seasonal_event_holidays_2026_day_2_L1_M_MD",
+    "originalPriceMercadoId": "",
+    "visualId": "template_offer"
+  },
+  {
+    "offerId": "offer_calendar_seasonal_event_holidays_2026_day_2_L1_M_LD",
+    "conditions": {
+      "needsAssetBundlesDownloaded": true
+    },
+    "interstitialInterval": 86400,
+    "segment": "specialOffer",
+    "costType": "gems",
+    "maxPurchases": 1,
+    "costAmount": 0,
+    "realMoneyProductId": "product_calendar_seasonal_event_holidays_2026_day_2_L1_M_LD",
+    "originalPriceMercadoId": "",
+    "visualId": "template_offer"
+  },
+  {
+    "offerId": "offer_calendar_seasonal_event_holidays_2026_day_2_L1_L_SHD",
+    "conditions": {
+      "needsAssetBundlesDownloaded": true
+    },
+    "interstitialInterval": 86400,
+    "segment": "specialOffer",
+    "costType": "gems",
+    "maxPurchases": 1,
+    "costAmount": 0,
+    "realMoneyProductId": "product_calendar_seasonal_event_holidays_2026_day_2_L1_L_SHD",
+    "originalPriceMercadoId": "",
+    "visualId": "template_offer"
+  },
+  {
+    "offerId": "offer_calendar_seasonal_event_holidays_2026_day_2_L1_L_HD",
+    "conditions": {
+      "needsAssetBundlesDownloaded": true
+    },
+    "interstitialInterval": 86400,
+    "segment": "specialOffer",
+    "costType": "gems",
+    "maxPurchases": 1,
+    "costAmount": 0,
+    "realMoneyProductId": "product_calendar_seasonal_event_holidays_2026_day_2_L1_L_HD",
+    "originalPriceMercadoId": "",
+    "visualId": "template_offer"
+  },
+  {
+    "offerId": "offer_calendar_seasonal_event_holidays_2026_day_2_L1_L_MD",
+    "conditions": {
+      "needsAssetBundlesDownloaded": true
+    },
+    "interstitialInterval": 86400,
+    "segment": "specialOffer",
+    "costType": "gems",
+    "maxPurchases": 1,
+    "costAmount": 0,
+    "realMoneyProductId": "product_calendar_seasonal_event_holidays_2026_day_2_L1_L_MD",
+    "originalPriceMercadoId": "",
+    "visualId": "template_offer"
+  },
+  {
+    "offerId": "offer_calendar_seasonal_event_holidays_2026_day_2_L1_L_LD",
+    "conditions": {
+      "needsAssetBundlesDownloaded": true
+    },
+    "interstitialInterval": 86400,
+    "segment": "specialOffer",
+    "costType": "gems",
+    "maxPurchases": 1,
+    "costAmount": 0,
+    "realMoneyProductId": "product_calendar_seasonal_event_holidays_2026_day_2_L1_L_LD",
+    "originalPriceMercadoId": "",
+    "visualId": "template_offer"
+  },
+  {
+    "offerId": "offer_calendar_seasonal_event_holidays_2026_day_2_L1_E_SHD",
+    "conditions": {
+      "needsAssetBundlesDownloaded": true
+    },
+    "interstitialInterval": 86400,
+    "segment": "specialOffer",
+    "costType": "gems",
+    "maxPurchases": 1,
+    "costAmount": 0,
+    "realMoneyProductId": "product_calendar_seasonal_event_holidays_2026_day_2_L1_E_SHD",
+    "originalPriceMercadoId": "",
+    "visualId": "template_offer"
+  },
+  {
+    "offerId": "offer_calendar_seasonal_event_holidays_2026_day_2_L1_E_HD",
+    "conditions": {
+      "needsAssetBundlesDownloaded": true
+    },
+    "interstitialInterval": 86400,
+    "segment": "specialOffer",
+    "costType": "gems",
+    "maxPurchases": 1,
+    "costAmount": 0,
+    "realMoneyProductId": "product_calendar_seasonal_event_holidays_2026_day_2_L1_E_HD",
+    "originalPriceMercadoId": "",
+    "visualId": "template_offer"
+  },
+  {
+    "offerId": "offer_calendar_seasonal_event_holidays_2026_day_2_L1_E_MD",
+    "conditions": {
+      "needsAssetBundlesDownloaded": true
+    },
+    "interstitialInterval": 86400,
+    "segment": "specialOffer",
+    "costType": "gems",
+    "maxPurchases": 1,
+    "costAmount": 0,
+    "realMoneyProductId": "product_calendar_seasonal_event_holidays_2026_day_2_L1_E_MD",
+    "originalPriceMercadoId": "",
+    "visualId": "template_offer"
+  },
+  {
+    "offerId": "offer_calendar_seasonal_event_holidays_2026_day_2_L1_E_LD",
+    "conditions": {
+      "needsAssetBundlesDownloaded": true
+    },
+    "interstitialInterval": 86400,
+    "segment": "specialOffer",
+    "costType": "gems",
+    "maxPurchases": 1,
+    "costAmount": 0,
+    "realMoneyProductId": "product_calendar_seasonal_event_holidays_2026_day_2_L1_E_LD",
+    "originalPriceMercadoId": "",
+    "visualId": "template_offer"
+  },
+  {
+    "offerId": "offer_calendar_seasonal_event_holidays_2026_day_2_L1_CUR_SHD",
+    "conditions": {
+      "needsAssetBundlesDownloaded": true
+    },
+    "interstitialInterval": 86400,
+    "segment": "specialOffer",
+    "costType": "gems",
+    "maxPurchases": 1,
+    "costAmount": 0,
+    "realMoneyProductId": "product_calendar_seasonal_event_holidays_2026_day_2_L1_CUR_SHD",
+    "originalPriceMercadoId": "",
+    "visualId": "template_offer"
+  },
+  {
+    "offerId": "offer_calendar_seasonal_event_holidays_2026_day_2_L1_CUR_HD",
+    "conditions": {
+      "needsAssetBundlesDownloaded": true
+    },
+    "interstitialInterval": 86400,
+    "segment": "specialOffer",
+    "costType": "gems",
+    "maxPurchases": 1,
+    "costAmount": 0,
+    "realMoneyProductId": "product_calendar_seasonal_event_holidays_2026_day_2_L1_CUR_HD",
+    "originalPriceMercadoId": "",
+    "visualId": "template_offer"
+  },
+  {
+    "offerId": "offer_calendar_seasonal_event_holidays_2026_day_2_L1_CUR_MD",
+    "conditions": {
+      "needsAssetBundlesDownloaded": true
+    },
+    "interstitialInterval": 86400,
+    "segment": "specialOffer",
+    "costType": "gems",
+    "maxPurchases": 1,
+    "costAmount": 0,
+    "realMoneyProductId": "product_calendar_seasonal_event_holidays_2026_day_2_L1_CUR_MD",
+    "originalPriceMercadoId": "",
+    "visualId": "template_offer"
+  },
+  {
+    "offerId": "offer_calendar_seasonal_event_holidays_2026_day_2_L1_CUR_LD",
+    "conditions": {
+      "needsAssetBundlesDownloaded": true
+    },
+    "interstitialInterval": 86400,
+    "segment": "specialOffer",
+    "costType": "gems",
+    "maxPurchases": 1,
+    "costAmount": 0,
+    "realMoneyProductId": "product_calendar_seasonal_event_holidays_2026_day_2_L1_CUR_LD",
+    "originalPriceMercadoId": "",
+    "visualId": "template_offer"
+  },
+  {
+    "offerId": "offer_calendar_seasonal_event_holidays_2026_day_2_expired",
+    "conditions": {
+      "needsAssetBundlesDownloaded": true
+    },
+    "interstitialInterval": 86400,
+    "segment": "specialOffer",
+    "costType": "gems",
+    "maxPurchases": 1,
+    "costAmount": 1,
+    "originalPriceMercadoId": "",
+    "productId": "product_empty_not_free",
+    "visualId": "template_offer"
+  },
+  {
+    "offerId": "offer_calendar_seasonal_event_holidays_2026_day_3_closed",
+    "conditions": {
+      "needsAssetBundlesDownloaded": true
+    },
+    "interstitialInterval": 86400,
+    "segment": "specialOffer",
+    "costType": "gems",
+    "maxPurchases": 1,
+    "costAmount": 1,
+    "originalPriceMercadoId": "",
+    "productId": "product_empty_not_free",
+    "visualId": "template_offer"
+  },
+  {
+    "offerId": "offer_calendar_seasonal_event_holidays_2026_day_3_M1_SHD",
+    "conditions": {
+      "needsAssetBundlesDownloaded": true
+    },
+    "interstitialInterval": 86400,
+    "segment": "specialOffer",
+    "costType": "gems",
+    "maxPurchases": 1,
+    "costAmount": 0,
+    "realMoneyProductId": "product_calendar_seasonal_event_holidays_2026_day_3_M1_SHD",
+    "originalPriceMercadoId": "",
+    "visualId": "template_offer"
+  },
+  {
+    "offerId": "offer_calendar_seasonal_event_holidays_2026_day_3_M1_HD",
+    "conditions": {
+      "needsAssetBundlesDownloaded": true
+    },
+    "interstitialInterval": 86400,
+    "segment": "specialOffer",
+    "costType": "gems",
+    "maxPurchases": 1,
+    "costAmount": 0,
+    "realMoneyProductId": "product_calendar_seasonal_event_holidays_2026_day_3_M1_HD",
+    "originalPriceMercadoId": "",
+    "visualId": "template_offer"
+  },
+  {
+    "offerId": "offer_calendar_seasonal_event_holidays_2026_day_3_M1_MD",
+    "conditions": {
+      "needsAssetBundlesDownloaded": true
+    },
+    "interstitialInterval": 86400,
+    "segment": "specialOffer",
+    "costType": "gems",
+    "maxPurchases": 1,
+    "costAmount": 0,
+    "realMoneyProductId": "product_calendar_seasonal_event_holidays_2026_day_3_M1_MD",
+    "originalPriceMercadoId": "",
+    "visualId": "template_offer"
+  },
+  {
+    "offerId": "offer_calendar_seasonal_event_holidays_2026_day_3_M1_LD",
+    "conditions": {
+      "needsAssetBundlesDownloaded": true
+    },
+    "interstitialInterval": 86400,
+    "segment": "specialOffer",
+    "costType": "gems",
+    "maxPurchases": 1,
+    "costAmount": 0,
+    "realMoneyProductId": "product_calendar_seasonal_event_holidays_2026_day_3_M1_LD",
+    "originalPriceMercadoId": "",
+    "visualId": "template_offer"
+  },
+  {
+    "offerId": "offer_calendar_seasonal_event_holidays_2026_day_3_XL1_M_SHD",
+    "conditions": {
+      "needsAssetBundlesDownloaded": true
+    },
+    "interstitialInterval": 86400,
+    "segment": "specialOffer",
+    "costType": "gems",
+    "maxPurchases": 1,
+    "costAmount": 0,
+    "realMoneyProductId": "product_calendar_seasonal_event_holidays_2026_day_3_XL1_M_SHD",
+    "originalPriceMercadoId": "",
+    "visualId": "template_offer"
+  },
+  {
+    "offerId": "offer_calendar_seasonal_event_holidays_2026_day_3_XL1_M_HD",
+    "conditions": {
+      "needsAssetBundlesDownloaded": true
+    },
+    "interstitialInterval": 86400,
+    "segment": "specialOffer",
+    "costType": "gems",
+    "maxPurchases": 1,
+    "costAmount": 0,
+    "realMoneyProductId": "product_calendar_seasonal_event_holidays_2026_day_3_XL1_M_HD",
+    "originalPriceMercadoId": "",
+    "visualId": "template_offer"
+  },
+  {
+    "offerId": "offer_calendar_seasonal_event_holidays_2026_day_3_XL1_M_MD",
+    "conditions": {
+      "needsAssetBundlesDownloaded": true
+    },
+    "interstitialInterval": 86400,
+    "segment": "specialOffer",
+    "costType": "gems",
+    "maxPurchases": 1,
+    "costAmount": 0,
+    "realMoneyProductId": "product_calendar_seasonal_event_holidays_2026_day_3_XL1_M_MD",
+    "originalPriceMercadoId": "",
+    "visualId": "template_offer"
+  },
+  {
+    "offerId": "offer_calendar_seasonal_event_holidays_2026_day_3_XL1_M_LD",
+    "conditions": {
+      "needsAssetBundlesDownloaded": true
+    },
+    "interstitialInterval": 86400,
+    "segment": "specialOffer",
+    "costType": "gems",
+    "maxPurchases": 1,
+    "costAmount": 0,
+    "realMoneyProductId": "product_calendar_seasonal_event_holidays_2026_day_3_XL1_M_LD",
+    "originalPriceMercadoId": "",
+    "visualId": "template_offer"
+  },
+  {
+    "offerId": "offer_calendar_seasonal_event_holidays_2026_day_3_XL1_CUREL_SHD",
+    "conditions": {
+      "needsAssetBundlesDownloaded": true
+    },
+    "interstitialInterval": 86400,
+    "segment": "specialOffer",
+    "costType": "gems",
+    "maxPurchases": 1,
+    "costAmount": 0,
+    "realMoneyProductId": "product_calendar_seasonal_event_holidays_2026_day_3_XL1_CUREL_SHD",
+    "originalPriceMercadoId": "",
+    "visualId": "template_offer"
+  },
+  {
+    "offerId": "offer_calendar_seasonal_event_holidays_2026_day_3_XL1_CUREL_HD",
+    "conditions": {
+      "needsAssetBundlesDownloaded": true
+    },
+    "interstitialInterval": 86400,
+    "segment": "specialOffer",
+    "costType": "gems",
+    "maxPurchases": 1,
+    "costAmount": 0,
+    "realMoneyProductId": "product_calendar_seasonal_event_holidays_2026_day_3_XL1_CUREL_HD",
+    "originalPriceMercadoId": "",
+    "visualId": "template_offer"
+  },
+  {
+    "offerId": "offer_calendar_seasonal_event_holidays_2026_day_3_XL1_CUREL_MD",
+    "conditions": {
+      "needsAssetBundlesDownloaded": true
+    },
+    "interstitialInterval": 86400,
+    "segment": "specialOffer",
+    "costType": "gems",
+    "maxPurchases": 1,
+    "costAmount": 0,
+    "realMoneyProductId": "product_calendar_seasonal_event_holidays_2026_day_3_XL1_CUREL_MD",
+    "originalPriceMercadoId": "",
+    "visualId": "template_offer"
+  },
+  {
+    "offerId": "offer_calendar_seasonal_event_holidays_2026_day_3_XL1_CUREL_LD",
+    "conditions": {
+      "needsAssetBundlesDownloaded": true
+    },
+    "interstitialInterval": 86400,
+    "segment": "specialOffer",
+    "costType": "gems",
+    "maxPurchases": 1,
+    "costAmount": 0,
+    "realMoneyProductId": "product_calendar_seasonal_event_holidays_2026_day_3_XL1_CUREL_LD",
+    "originalPriceMercadoId": "",
+    "visualId": "template_offer"
+  },
+  {
+    "offerId": "offer_calendar_seasonal_event_holidays_2026_day_3_expired",
+    "conditions": {
+      "needsAssetBundlesDownloaded": true
+    },
+    "interstitialInterval": 86400,
+    "segment": "specialOffer",
+    "costType": "gems",
+    "maxPurchases": 1,
+    "costAmount": 1,
+    "originalPriceMercadoId": "",
+    "productId": "product_empty_not_free",
+    "visualId": "template_offer"
+  },
+  {
+    "offerId": "offer_calendar_seasonal_event_holidays_2026_day_4_closed",
+    "conditions": {
+      "needsAssetBundlesDownloaded": true
+    },
+    "interstitialInterval": 86400,
+    "segment": "specialOffer",
+    "costType": "gems",
+    "maxPurchases": 1,
+    "costAmount": 0,
+    "originalPriceMercadoId": "",
+    "productId": "product_empty_free",
+    "visualId": "template_offer"
+  },
+  {
+    "offerId": "offer_calendar_seasonal_event_holidays_2026_day_4_free",
+    "conditions": {
+      "needsAssetBundlesDownloaded": true
+    },
+    "interstitialInterval": 86400,
+    "segment": "specialOffer",
+    "costType": "gems",
+    "maxPurchases": 1,
+    "costAmount": 0,
+    "originalPriceMercadoId": "",
+    "productId": "product_calendar_seasonal_event_holidays_2026_day_4_free",
+    "visualId": "template_offer"
+  },
+  {
+    "offerId": "offer_calendar_seasonal_event_holidays_2026_day_4_L1_MOW_SHD",
+    "conditions": {
+      "needsAssetBundlesDownloaded": true
+    },
+    "interstitialInterval": 86400,
+    "segment": "specialOffer",
+    "costType": "gems",
+    "maxPurchases": 1,
+    "costAmount": 0,
+    "realMoneyProductId": "product_calendar_seasonal_event_holidays_2026_day_4_L1_MOW_SHD",
+    "originalPriceMercadoId": "",
+    "visualId": "template_offer"
+  },
+  {
+    "offerId": "offer_calendar_seasonal_event_holidays_2026_day_4_L1_MOW_HD",
+    "conditions": {
+      "needsAssetBundlesDownloaded": true
+    },
+    "interstitialInterval": 86400,
+    "segment": "specialOffer",
+    "costType": "gems",
+    "maxPurchases": 1,
+    "costAmount": 0,
+    "realMoneyProductId": "product_calendar_seasonal_event_holidays_2026_day_4_L1_MOW_HD",
+    "originalPriceMercadoId": "",
+    "visualId": "template_offer"
+  },
+  {
+    "offerId": "offer_calendar_seasonal_event_holidays_2026_day_4_L1_MOW_MD",
+    "conditions": {
+      "needsAssetBundlesDownloaded": true
+    },
+    "interstitialInterval": 86400,
+    "segment": "specialOffer",
+    "costType": "gems",
+    "maxPurchases": 1,
+    "costAmount": 0,
+    "realMoneyProductId": "product_calendar_seasonal_event_holidays_2026_day_4_L1_MOW_MD",
+    "originalPriceMercadoId": "",
+    "visualId": "template_offer"
+  },
+  {
+    "offerId": "offer_calendar_seasonal_event_holidays_2026_day_4_L1_MOW_LD",
+    "conditions": {
+      "needsAssetBundlesDownloaded": true
+    },
+    "interstitialInterval": 86400,
+    "segment": "specialOffer",
+    "costType": "gems",
+    "maxPurchases": 1,
+    "costAmount": 0,
+    "realMoneyProductId": "product_calendar_seasonal_event_holidays_2026_day_4_L1_MOW_LD",
+    "originalPriceMercadoId": "",
+    "visualId": "template_offer"
+  },
+  {
+    "offerId": "offer_calendar_seasonal_event_holidays_2026_day_4_L1_SHD",
+    "conditions": {
+      "needsAssetBundlesDownloaded": true
+    },
+    "interstitialInterval": 86400,
+    "segment": "specialOffer",
+    "costType": "gems",
+    "maxPurchases": 1,
+    "costAmount": 0,
+    "realMoneyProductId": "product_calendar_seasonal_event_holidays_2026_day_4_L1_SHD",
+    "originalPriceMercadoId": "",
+    "visualId": "template_offer"
+  },
+  {
+    "offerId": "offer_calendar_seasonal_event_holidays_2026_day_4_L1_HD",
+    "conditions": {
+      "needsAssetBundlesDownloaded": true
+    },
+    "interstitialInterval": 86400,
+    "segment": "specialOffer",
+    "costType": "gems",
+    "maxPurchases": 1,
+    "costAmount": 0,
+    "realMoneyProductId": "product_calendar_seasonal_event_holidays_2026_day_4_L1_HD",
+    "originalPriceMercadoId": "",
+    "visualId": "template_offer"
+  },
+  {
+    "offerId": "offer_calendar_seasonal_event_holidays_2026_day_4_L1_MD",
+    "conditions": {
+      "needsAssetBundlesDownloaded": true
+    },
+    "interstitialInterval": 86400,
+    "segment": "specialOffer",
+    "costType": "gems",
+    "maxPurchases": 1,
+    "costAmount": 0,
+    "realMoneyProductId": "product_calendar_seasonal_event_holidays_2026_day_4_L1_MD",
+    "originalPriceMercadoId": "",
+    "visualId": "template_offer"
+  },
+  {
+    "offerId": "offer_calendar_seasonal_event_holidays_2026_day_4_L1_LD",
+    "conditions": {
+      "needsAssetBundlesDownloaded": true
+    },
+    "interstitialInterval": 86400,
+    "segment": "specialOffer",
+    "costType": "gems",
+    "maxPurchases": 1,
+    "costAmount": 0,
+    "realMoneyProductId": "product_calendar_seasonal_event_holidays_2026_day_4_L1_LD",
+    "originalPriceMercadoId": "",
+    "visualId": "template_offer"
+  },
+  {
+    "offerId": "offer_calendar_seasonal_event_holidays_2026_day_4_expired",
+    "conditions": {
+      "needsAssetBundlesDownloaded": true
+    },
+    "interstitialInterval": 86400,
+    "segment": "specialOffer",
+    "costType": "gems",
+    "maxPurchases": 1,
+    "costAmount": 0,
+    "originalPriceMercadoId": "",
+    "productId": "product_empty_free",
+    "visualId": "template_offer"
+  },
+  {
+    "offerId": "offer_calendar_seasonal_event_holidays_2026_day_5_closed",
+    "conditions": {
+      "needsAssetBundlesDownloaded": true
+    },
+    "interstitialInterval": 86400,
+    "segment": "specialOffer",
+    "costType": "gems",
+    "maxPurchases": 1,
+    "costAmount": 1,
+    "originalPriceMercadoId": "",
+    "productId": "product_empty_not_free",
+    "visualId": "template_offer"
+  },
+  {
+    "offerId": "offer_calendar_seasonal_event_holidays_2026_day_5_S1_SHD",
+    "conditions": {
+      "needsAssetBundlesDownloaded": true
+    },
+    "interstitialInterval": 86400,
+    "segment": "specialOffer",
+    "costType": "gems",
+    "maxPurchases": 1,
+    "costAmount": 0,
+    "realMoneyProductId": "product_calendar_seasonal_event_holidays_2026_day_5_S1_SHD",
+    "originalPriceMercadoId": "",
+    "visualId": "template_offer"
+  },
+  {
+    "offerId": "offer_calendar_seasonal_event_holidays_2026_day_5_S1_HD",
+    "conditions": {
+      "needsAssetBundlesDownloaded": true
+    },
+    "interstitialInterval": 86400,
+    "segment": "specialOffer",
+    "costType": "gems",
+    "maxPurchases": 1,
+    "costAmount": 0,
+    "realMoneyProductId": "product_calendar_seasonal_event_holidays_2026_day_5_S1_HD",
+    "originalPriceMercadoId": "",
+    "visualId": "template_offer"
+  },
+  {
+    "offerId": "offer_calendar_seasonal_event_holidays_2026_day_5_S1_MD",
+    "conditions": {
+      "needsAssetBundlesDownloaded": true
+    },
+    "interstitialInterval": 86400,
+    "segment": "specialOffer",
+    "costType": "gems",
+    "maxPurchases": 1,
+    "costAmount": 0,
+    "realMoneyProductId": "product_calendar_seasonal_event_holidays_2026_day_5_S1_MD",
+    "originalPriceMercadoId": "",
+    "visualId": "template_offer"
+  },
+  {
+    "offerId": "offer_calendar_seasonal_event_holidays_2026_day_5_S1_LD",
+    "conditions": {
+      "needsAssetBundlesDownloaded": true
+    },
+    "interstitialInterval": 86400,
+    "segment": "specialOffer",
+    "costType": "gems",
+    "maxPurchases": 1,
+    "costAmount": 0,
+    "realMoneyProductId": "product_calendar_seasonal_event_holidays_2026_day_5_S1_LD",
+    "originalPriceMercadoId": "",
+    "visualId": "template_offer"
+  },
+  {
+    "offerId": "offer_calendar_seasonal_event_holidays_2026_day_5_M1_M_SHD",
+    "conditions": {
+      "needsAssetBundlesDownloaded": true
+    },
+    "interstitialInterval": 86400,
+    "segment": "specialOffer",
+    "costType": "gems",
+    "maxPurchases": 1,
+    "costAmount": 0,
+    "realMoneyProductId": "product_calendar_seasonal_event_holidays_2026_day_5_M1_M_SHD",
+    "originalPriceMercadoId": "",
+    "visualId": "template_offer"
+  },
+  {
+    "offerId": "offer_calendar_seasonal_event_holidays_2026_day_5_M1_M_HD",
+    "conditions": {
+      "needsAssetBundlesDownloaded": true
+    },
+    "interstitialInterval": 86400,
+    "segment": "specialOffer",
+    "costType": "gems",
+    "maxPurchases": 1,
+    "costAmount": 0,
+    "realMoneyProductId": "product_calendar_seasonal_event_holidays_2026_day_5_M1_M_HD",
+    "originalPriceMercadoId": "",
+    "visualId": "template_offer"
+  },
+  {
+    "offerId": "offer_calendar_seasonal_event_holidays_2026_day_5_M1_M_MD",
+    "conditions": {
+      "needsAssetBundlesDownloaded": true
+    },
+    "interstitialInterval": 86400,
+    "segment": "specialOffer",
+    "costType": "gems",
+    "maxPurchases": 1,
+    "costAmount": 0,
+    "realMoneyProductId": "product_calendar_seasonal_event_holidays_2026_day_5_M1_M_MD",
+    "originalPriceMercadoId": "",
+    "visualId": "template_offer"
+  },
+  {
+    "offerId": "offer_calendar_seasonal_event_holidays_2026_day_5_M1_M_LD",
+    "conditions": {
+      "needsAssetBundlesDownloaded": true
+    },
+    "interstitialInterval": 86400,
+    "segment": "specialOffer",
+    "costType": "gems",
+    "maxPurchases": 1,
+    "costAmount": 0,
+    "realMoneyProductId": "product_calendar_seasonal_event_holidays_2026_day_5_M1_M_LD",
+    "originalPriceMercadoId": "",
+    "visualId": "template_offer"
+  },
+  {
+    "offerId": "offer_calendar_seasonal_event_holidays_2026_day_5_M1_L_SHD",
+    "conditions": {
+      "needsAssetBundlesDownloaded": true
+    },
+    "interstitialInterval": 86400,
+    "segment": "specialOffer",
+    "costType": "gems",
+    "maxPurchases": 1,
+    "costAmount": 0,
+    "realMoneyProductId": "product_calendar_seasonal_event_holidays_2026_day_5_M1_L_SHD",
+    "originalPriceMercadoId": "",
+    "visualId": "template_offer"
+  },
+  {
+    "offerId": "offer_calendar_seasonal_event_holidays_2026_day_5_M1_L_HD",
+    "conditions": {
+      "needsAssetBundlesDownloaded": true
+    },
+    "interstitialInterval": 86400,
+    "segment": "specialOffer",
+    "costType": "gems",
+    "maxPurchases": 1,
+    "costAmount": 0,
+    "realMoneyProductId": "product_calendar_seasonal_event_holidays_2026_day_5_M1_L_HD",
+    "originalPriceMercadoId": "",
+    "visualId": "template_offer"
+  },
+  {
+    "offerId": "offer_calendar_seasonal_event_holidays_2026_day_5_M1_L_MD",
+    "conditions": {
+      "needsAssetBundlesDownloaded": true
+    },
+    "interstitialInterval": 86400,
+    "segment": "specialOffer",
+    "costType": "gems",
+    "maxPurchases": 1,
+    "costAmount": 0,
+    "realMoneyProductId": "product_calendar_seasonal_event_holidays_2026_day_5_M1_L_MD",
+    "originalPriceMercadoId": "",
+    "visualId": "template_offer"
+  },
+  {
+    "offerId": "offer_calendar_seasonal_event_holidays_2026_day_5_M1_L_LD",
+    "conditions": {
+      "needsAssetBundlesDownloaded": true
+    },
+    "interstitialInterval": 86400,
+    "segment": "specialOffer",
+    "costType": "gems",
+    "maxPurchases": 1,
+    "costAmount": 0,
+    "realMoneyProductId": "product_calendar_seasonal_event_holidays_2026_day_5_M1_L_LD",
+    "originalPriceMercadoId": "",
+    "visualId": "template_offer"
+  },
+  {
+    "offerId": "offer_calendar_seasonal_event_holidays_2026_day_5_M1_E_SHD",
+    "conditions": {
+      "needsAssetBundlesDownloaded": true
+    },
+    "interstitialInterval": 86400,
+    "segment": "specialOffer",
+    "costType": "gems",
+    "maxPurchases": 1,
+    "costAmount": 0,
+    "realMoneyProductId": "product_calendar_seasonal_event_holidays_2026_day_5_M1_E_SHD",
+    "originalPriceMercadoId": "",
+    "visualId": "template_offer"
+  },
+  {
+    "offerId": "offer_calendar_seasonal_event_holidays_2026_day_5_M1_E_HD",
+    "conditions": {
+      "needsAssetBundlesDownloaded": true
+    },
+    "interstitialInterval": 86400,
+    "segment": "specialOffer",
+    "costType": "gems",
+    "maxPurchases": 1,
+    "costAmount": 0,
+    "realMoneyProductId": "product_calendar_seasonal_event_holidays_2026_day_5_M1_E_HD",
+    "originalPriceMercadoId": "",
+    "visualId": "template_offer"
+  },
+  {
+    "offerId": "offer_calendar_seasonal_event_holidays_2026_day_5_M1_E_MD",
+    "conditions": {
+      "needsAssetBundlesDownloaded": true
+    },
+    "interstitialInterval": 86400,
+    "segment": "specialOffer",
+    "costType": "gems",
+    "maxPurchases": 1,
+    "costAmount": 0,
+    "realMoneyProductId": "product_calendar_seasonal_event_holidays_2026_day_5_M1_E_MD",
+    "originalPriceMercadoId": "",
+    "visualId": "template_offer"
+  },
+  {
+    "offerId": "offer_calendar_seasonal_event_holidays_2026_day_5_M1_E_LD",
+    "conditions": {
+      "needsAssetBundlesDownloaded": true
+    },
+    "interstitialInterval": 86400,
+    "segment": "specialOffer",
+    "costType": "gems",
+    "maxPurchases": 1,
+    "costAmount": 0,
+    "realMoneyProductId": "product_calendar_seasonal_event_holidays_2026_day_5_M1_E_LD",
+    "originalPriceMercadoId": "",
+    "visualId": "template_offer"
+  },
+  {
+    "offerId": "offer_calendar_seasonal_event_holidays_2026_day_5_M1_CUR_SHD",
+    "conditions": {
+      "needsAssetBundlesDownloaded": true
+    },
+    "interstitialInterval": 86400,
+    "segment": "specialOffer",
+    "costType": "gems",
+    "maxPurchases": 1,
+    "costAmount": 0,
+    "realMoneyProductId": "product_calendar_seasonal_event_holidays_2026_day_5_M1_CUR_SHD",
+    "originalPriceMercadoId": "",
+    "visualId": "template_offer"
+  },
+  {
+    "offerId": "offer_calendar_seasonal_event_holidays_2026_day_5_M1_CUR_HD",
+    "conditions": {
+      "needsAssetBundlesDownloaded": true
+    },
+    "interstitialInterval": 86400,
+    "segment": "specialOffer",
+    "costType": "gems",
+    "maxPurchases": 1,
+    "costAmount": 0,
+    "realMoneyProductId": "product_calendar_seasonal_event_holidays_2026_day_5_M1_CUR_HD",
+    "originalPriceMercadoId": "",
+    "visualId": "template_offer"
+  },
+  {
+    "offerId": "offer_calendar_seasonal_event_holidays_2026_day_5_M1_CUR_MD",
+    "conditions": {
+      "needsAssetBundlesDownloaded": true
+    },
+    "interstitialInterval": 86400,
+    "segment": "specialOffer",
+    "costType": "gems",
+    "maxPurchases": 1,
+    "costAmount": 0,
+    "realMoneyProductId": "product_calendar_seasonal_event_holidays_2026_day_5_M1_CUR_MD",
+    "originalPriceMercadoId": "",
+    "visualId": "template_offer"
+  },
+  {
+    "offerId": "offer_calendar_seasonal_event_holidays_2026_day_5_M1_CUR_LD",
+    "conditions": {
+      "needsAssetBundlesDownloaded": true
+    },
+    "interstitialInterval": 86400,
+    "segment": "specialOffer",
+    "costType": "gems",
+    "maxPurchases": 1,
+    "costAmount": 0,
+    "realMoneyProductId": "product_calendar_seasonal_event_holidays_2026_day_5_M1_CUR_LD",
+    "originalPriceMercadoId": "",
+    "visualId": "template_offer"
+  },
+  {
+    "offerId": "offer_calendar_seasonal_event_holidays_2026_day_5_expired",
+    "conditions": {
+      "needsAssetBundlesDownloaded": true
+    },
+    "interstitialInterval": 86400,
+    "segment": "specialOffer",
+    "costType": "gems",
+    "maxPurchases": 1,
+    "costAmount": 1,
+    "originalPriceMercadoId": "",
+    "productId": "product_empty_not_free",
+    "visualId": "template_offer"
+  },
+  {
+    "offerId": "offer_calendar_seasonal_event_holidays_2026_day_6_closed",
+    "conditions": {
+      "needsAssetBundlesDownloaded": true
+    },
+    "interstitialInterval": 86400,
+    "segment": "specialOffer",
+    "costType": "gems",
+    "maxPurchases": 1,
+    "costAmount": 1,
+    "originalPriceMercadoId": "",
+    "productId": "product_empty_not_free",
+    "visualId": "template_offer"
+  },
+  {
+    "offerId": "offer_calendar_seasonal_event_holidays_2026_day_6_M1_SHD",
+    "conditions": {
+      "needsAssetBundlesDownloaded": true
+    },
+    "interstitialInterval": 86400,
+    "segment": "specialOffer",
+    "costType": "gems",
+    "maxPurchases": 1,
+    "costAmount": 0,
+    "realMoneyProductId": "product_calendar_seasonal_event_holidays_2026_day_6_M1_SHD",
+    "originalPriceMercadoId": "",
+    "visualId": "template_offer"
+  },
+  {
+    "offerId": "offer_calendar_seasonal_event_holidays_2026_day_6_M1_HD",
+    "conditions": {
+      "needsAssetBundlesDownloaded": true
+    },
+    "interstitialInterval": 86400,
+    "segment": "specialOffer",
+    "costType": "gems",
+    "maxPurchases": 1,
+    "costAmount": 0,
+    "realMoneyProductId": "product_calendar_seasonal_event_holidays_2026_day_6_M1_HD",
+    "originalPriceMercadoId": "",
+    "visualId": "template_offer"
+  },
+  {
+    "offerId": "offer_calendar_seasonal_event_holidays_2026_day_6_M1_MD",
+    "conditions": {
+      "needsAssetBundlesDownloaded": true
+    },
+    "interstitialInterval": 86400,
+    "segment": "specialOffer",
+    "costType": "gems",
+    "maxPurchases": 1,
+    "costAmount": 0,
+    "realMoneyProductId": "product_calendar_seasonal_event_holidays_2026_day_6_M1_MD",
+    "originalPriceMercadoId": "",
+    "visualId": "template_offer"
+  },
+  {
+    "offerId": "offer_calendar_seasonal_event_holidays_2026_day_6_M1_LD",
+    "conditions": {
+      "needsAssetBundlesDownloaded": true
+    },
+    "interstitialInterval": 86400,
+    "segment": "specialOffer",
+    "costType": "gems",
+    "maxPurchases": 1,
+    "costAmount": 0,
+    "realMoneyProductId": "product_calendar_seasonal_event_holidays_2026_day_6_M1_LD",
+    "originalPriceMercadoId": "",
+    "visualId": "template_offer"
+  },
+  {
+    "offerId": "offer_calendar_seasonal_event_holidays_2026_day_6_M1_under15_SHD",
+    "conditions": {
+      "needsAssetBundlesDownloaded": true
+    },
+    "interstitialInterval": 86400,
+    "segment": "specialOffer",
+    "costType": "gems",
+    "maxPurchases": 1,
+    "costAmount": 0,
+    "realMoneyProductId": "product_calendar_seasonal_event_holidays_2026_day_6_M1_under15_SHD",
+    "originalPriceMercadoId": "",
+    "visualId": "template_offer"
+  },
+  {
+    "offerId": "offer_calendar_seasonal_event_holidays_2026_day_6_M1_under15_HD",
+    "conditions": {
+      "needsAssetBundlesDownloaded": true
+    },
+    "interstitialInterval": 86400,
+    "segment": "specialOffer",
+    "costType": "gems",
+    "maxPurchases": 1,
+    "costAmount": 0,
+    "realMoneyProductId": "product_calendar_seasonal_event_holidays_2026_day_6_M1_under15_HD",
+    "originalPriceMercadoId": "",
+    "visualId": "template_offer"
+  },
+  {
+    "offerId": "offer_calendar_seasonal_event_holidays_2026_day_6_M1_under15_MD",
+    "conditions": {
+      "needsAssetBundlesDownloaded": true
+    },
+    "interstitialInterval": 86400,
+    "segment": "specialOffer",
+    "costType": "gems",
+    "maxPurchases": 1,
+    "costAmount": 0,
+    "realMoneyProductId": "product_calendar_seasonal_event_holidays_2026_day_6_M1_under15_MD",
+    "originalPriceMercadoId": "",
+    "visualId": "template_offer"
+  },
+  {
+    "offerId": "offer_calendar_seasonal_event_holidays_2026_day_6_M1_under15_LD",
+    "conditions": {
+      "needsAssetBundlesDownloaded": true
+    },
+    "interstitialInterval": 86400,
+    "segment": "specialOffer",
+    "costType": "gems",
+    "maxPurchases": 1,
+    "costAmount": 0,
+    "realMoneyProductId": "product_calendar_seasonal_event_holidays_2026_day_6_M1_under15_LD",
+    "originalPriceMercadoId": "",
+    "visualId": "template_offer"
+  },
+  {
+    "offerId": "offer_calendar_seasonal_event_holidays_2026_day_6_L1_SHD",
+    "conditions": {
+      "needsAssetBundlesDownloaded": true
+    },
+    "interstitialInterval": 86400,
+    "segment": "specialOffer",
+    "costType": "gems",
+    "maxPurchases": 1,
+    "costAmount": 0,
+    "realMoneyProductId": "product_calendar_seasonal_event_holidays_2026_day_6_L1_SHD",
+    "originalPriceMercadoId": "",
+    "visualId": "template_offer"
+  },
+  {
+    "offerId": "offer_calendar_seasonal_event_holidays_2026_day_6_L1_HD",
+    "conditions": {
+      "needsAssetBundlesDownloaded": true
+    },
+    "interstitialInterval": 86400,
+    "segment": "specialOffer",
+    "costType": "gems",
+    "maxPurchases": 1,
+    "costAmount": 0,
+    "realMoneyProductId": "product_calendar_seasonal_event_holidays_2026_day_6_L1_HD",
+    "originalPriceMercadoId": "",
+    "visualId": "template_offer"
+  },
+  {
+    "offerId": "offer_calendar_seasonal_event_holidays_2026_day_6_L1_MD",
+    "conditions": {
+      "needsAssetBundlesDownloaded": true
+    },
+    "interstitialInterval": 86400,
+    "segment": "specialOffer",
+    "costType": "gems",
+    "maxPurchases": 1,
+    "costAmount": 0,
+    "realMoneyProductId": "product_calendar_seasonal_event_holidays_2026_day_6_L1_MD",
+    "originalPriceMercadoId": "",
+    "visualId": "template_offer"
+  },
+  {
+    "offerId": "offer_calendar_seasonal_event_holidays_2026_day_6_L1_LD",
+    "conditions": {
+      "needsAssetBundlesDownloaded": true
+    },
+    "interstitialInterval": 86400,
+    "segment": "specialOffer",
+    "costType": "gems",
+    "maxPurchases": 1,
+    "costAmount": 0,
+    "realMoneyProductId": "product_calendar_seasonal_event_holidays_2026_day_6_L1_LD",
+    "originalPriceMercadoId": "",
+    "visualId": "template_offer"
+  },
+  {
+    "offerId": "offer_calendar_seasonal_event_holidays_2026_day_6_expired",
+    "conditions": {
+      "needsAssetBundlesDownloaded": true
+    },
+    "interstitialInterval": 86400,
+    "segment": "specialOffer",
+    "costType": "gems",
+    "maxPurchases": 1,
+    "costAmount": 1,
+    "originalPriceMercadoId": "",
+    "productId": "product_empty_not_free",
+    "visualId": "template_offer"
+  },
+  {
+    "offerId": "offer_calendar_seasonal_event_holidays_2026_day_7_closed",
+    "conditions": {
+      "needsAssetBundlesDownloaded": true
+    },
+    "interstitialInterval": 86400,
+    "segment": "specialOffer",
+    "costType": "gems",
+    "maxPurchases": 1,
+    "costAmount": 1,
+    "originalPriceMercadoId": "",
+    "productId": "product_empty_not_free",
+    "visualId": "template_offer"
+  },
+  {
+    "offerId": "offer_calendar_seasonal_event_holidays_2026_day_7_S1_SHD",
+    "conditions": {
+      "needsAssetBundlesDownloaded": true
+    },
+    "interstitialInterval": 86400,
+    "segment": "specialOffer",
+    "costType": "gems",
+    "maxPurchases": 1,
+    "costAmount": 0,
+    "realMoneyProductId": "product_calendar_seasonal_event_holidays_2026_day_7_S1_SHD",
+    "originalPriceMercadoId": "",
+    "visualId": "template_offer"
+  },
+  {
+    "offerId": "offer_calendar_seasonal_event_holidays_2026_day_7_S1_HD",
+    "conditions": {
+      "needsAssetBundlesDownloaded": true
+    },
+    "interstitialInterval": 86400,
+    "segment": "specialOffer",
+    "costType": "gems",
+    "maxPurchases": 1,
+    "costAmount": 0,
+    "realMoneyProductId": "product_calendar_seasonal_event_holidays_2026_day_7_S1_HD",
+    "originalPriceMercadoId": "",
+    "visualId": "template_offer"
+  },
+  {
+    "offerId": "offer_calendar_seasonal_event_holidays_2026_day_7_S1_MD",
+    "conditions": {
+      "needsAssetBundlesDownloaded": true
+    },
+    "interstitialInterval": 86400,
+    "segment": "specialOffer",
+    "costType": "gems",
+    "maxPurchases": 1,
+    "costAmount": 0,
+    "realMoneyProductId": "product_calendar_seasonal_event_holidays_2026_day_7_S1_MD",
+    "originalPriceMercadoId": "",
+    "visualId": "template_offer"
+  },
+  {
+    "offerId": "offer_calendar_seasonal_event_holidays_2026_day_7_S1_LD",
+    "conditions": {
+      "needsAssetBundlesDownloaded": true
+    },
+    "interstitialInterval": 86400,
+    "segment": "specialOffer",
+    "costType": "gems",
+    "maxPurchases": 1,
+    "costAmount": 0,
+    "realMoneyProductId": "product_calendar_seasonal_event_holidays_2026_day_7_S1_LD",
+    "originalPriceMercadoId": "",
+    "visualId": "template_offer"
+  },
+  {
+    "offerId": "offer_calendar_seasonal_event_holidays_2026_day_7_XL1_M_SHD",
+    "conditions": {
+      "needsAssetBundlesDownloaded": true
+    },
+    "interstitialInterval": 86400,
+    "segment": "specialOffer",
+    "costType": "gems",
+    "maxPurchases": 1,
+    "costAmount": 0,
+    "realMoneyProductId": "product_calendar_seasonal_event_holidays_2026_day_7_XL1_M_SHD",
+    "originalPriceMercadoId": "",
+    "visualId": "template_offer"
+  },
+  {
+    "offerId": "offer_calendar_seasonal_event_holidays_2026_day_7_XL1_M_HD",
+    "conditions": {
+      "needsAssetBundlesDownloaded": true
+    },
+    "interstitialInterval": 86400,
+    "segment": "specialOffer",
+    "costType": "gems",
+    "maxPurchases": 1,
+    "costAmount": 0,
+    "realMoneyProductId": "product_calendar_seasonal_event_holidays_2026_day_7_XL1_M_HD",
+    "originalPriceMercadoId": "",
+    "visualId": "template_offer"
+  },
+  {
+    "offerId": "offer_calendar_seasonal_event_holidays_2026_day_7_XL1_M_MD",
+    "conditions": {
+      "needsAssetBundlesDownloaded": true
+    },
+    "interstitialInterval": 86400,
+    "segment": "specialOffer",
+    "costType": "gems",
+    "maxPurchases": 1,
+    "costAmount": 0,
+    "realMoneyProductId": "product_calendar_seasonal_event_holidays_2026_day_7_XL1_M_MD",
+    "originalPriceMercadoId": "",
+    "visualId": "template_offer"
+  },
+  {
+    "offerId": "offer_calendar_seasonal_event_holidays_2026_day_7_XL1_M_LD",
+    "conditions": {
+      "needsAssetBundlesDownloaded": true
+    },
+    "interstitialInterval": 86400,
+    "segment": "specialOffer",
+    "costType": "gems",
+    "maxPurchases": 1,
+    "costAmount": 0,
+    "realMoneyProductId": "product_calendar_seasonal_event_holidays_2026_day_7_XL1_M_LD",
+    "originalPriceMercadoId": "",
+    "visualId": "template_offer"
+  },
+  {
+    "offerId": "offer_calendar_seasonal_event_holidays_2026_day_7_XL1_L_SHD",
+    "conditions": {
+      "needsAssetBundlesDownloaded": true
+    },
+    "interstitialInterval": 86400,
+    "segment": "specialOffer",
+    "costType": "gems",
+    "maxPurchases": 1,
+    "costAmount": 0,
+    "realMoneyProductId": "product_calendar_seasonal_event_holidays_2026_day_7_XL1_L_SHD",
+    "originalPriceMercadoId": "",
+    "visualId": "template_offer"
+  },
+  {
+    "offerId": "offer_calendar_seasonal_event_holidays_2026_day_7_XL1_L_HD",
+    "conditions": {
+      "needsAssetBundlesDownloaded": true
+    },
+    "interstitialInterval": 86400,
+    "segment": "specialOffer",
+    "costType": "gems",
+    "maxPurchases": 1,
+    "costAmount": 0,
+    "realMoneyProductId": "product_calendar_seasonal_event_holidays_2026_day_7_XL1_L_HD",
+    "originalPriceMercadoId": "",
+    "visualId": "template_offer"
+  },
+  {
+    "offerId": "offer_calendar_seasonal_event_holidays_2026_day_7_XL1_L_MD",
+    "conditions": {
+      "needsAssetBundlesDownloaded": true
+    },
+    "interstitialInterval": 86400,
+    "segment": "specialOffer",
+    "costType": "gems",
+    "maxPurchases": 1,
+    "costAmount": 0,
+    "realMoneyProductId": "product_calendar_seasonal_event_holidays_2026_day_7_XL1_L_MD",
+    "originalPriceMercadoId": "",
+    "visualId": "template_offer"
+  },
+  {
+    "offerId": "offer_calendar_seasonal_event_holidays_2026_day_7_XL1_L_LD",
+    "conditions": {
+      "needsAssetBundlesDownloaded": true
+    },
+    "interstitialInterval": 86400,
+    "segment": "specialOffer",
+    "costType": "gems",
+    "maxPurchases": 1,
+    "costAmount": 0,
+    "realMoneyProductId": "product_calendar_seasonal_event_holidays_2026_day_7_XL1_L_LD",
+    "originalPriceMercadoId": "",
+    "visualId": "template_offer"
+  },
+  {
+    "offerId": "offer_calendar_seasonal_event_holidays_2026_day_7_XL1_E_SHD",
+    "conditions": {
+      "needsAssetBundlesDownloaded": true
+    },
+    "interstitialInterval": 86400,
+    "segment": "specialOffer",
+    "costType": "gems",
+    "maxPurchases": 1,
+    "costAmount": 0,
+    "realMoneyProductId": "product_calendar_seasonal_event_holidays_2026_day_7_XL1_E_SHD",
+    "originalPriceMercadoId": "",
+    "visualId": "template_offer"
+  },
+  {
+    "offerId": "offer_calendar_seasonal_event_holidays_2026_day_7_XL1_E_HD",
+    "conditions": {
+      "needsAssetBundlesDownloaded": true
+    },
+    "interstitialInterval": 86400,
+    "segment": "specialOffer",
+    "costType": "gems",
+    "maxPurchases": 1,
+    "costAmount": 0,
+    "realMoneyProductId": "product_calendar_seasonal_event_holidays_2026_day_7_XL1_E_HD",
+    "originalPriceMercadoId": "",
+    "visualId": "template_offer"
+  },
+  {
+    "offerId": "offer_calendar_seasonal_event_holidays_2026_day_7_XL1_E_MD",
+    "conditions": {
+      "needsAssetBundlesDownloaded": true
+    },
+    "interstitialInterval": 86400,
+    "segment": "specialOffer",
+    "costType": "gems",
+    "maxPurchases": 1,
+    "costAmount": 0,
+    "realMoneyProductId": "product_calendar_seasonal_event_holidays_2026_day_7_XL1_E_MD",
+    "originalPriceMercadoId": "",
+    "visualId": "template_offer"
+  },
+  {
+    "offerId": "offer_calendar_seasonal_event_holidays_2026_day_7_XL1_E_LD",
+    "conditions": {
+      "needsAssetBundlesDownloaded": true
+    },
+    "interstitialInterval": 86400,
+    "segment": "specialOffer",
+    "costType": "gems",
+    "maxPurchases": 1,
+    "costAmount": 0,
+    "realMoneyProductId": "product_calendar_seasonal_event_holidays_2026_day_7_XL1_E_LD",
+    "originalPriceMercadoId": "",
+    "visualId": "template_offer"
+  },
+  {
+    "offerId": "offer_calendar_seasonal_event_holidays_2026_day_7_XL1_CUR_SHD",
+    "conditions": {
+      "needsAssetBundlesDownloaded": true
+    },
+    "interstitialInterval": 86400,
+    "segment": "specialOffer",
+    "costType": "gems",
+    "maxPurchases": 1,
+    "costAmount": 0,
+    "realMoneyProductId": "product_calendar_seasonal_event_holidays_2026_day_7_XL1_CUR_SHD",
+    "originalPriceMercadoId": "",
+    "visualId": "template_offer"
+  },
+  {
+    "offerId": "offer_calendar_seasonal_event_holidays_2026_day_7_XL1_CUR_HD",
+    "conditions": {
+      "needsAssetBundlesDownloaded": true
+    },
+    "interstitialInterval": 86400,
+    "segment": "specialOffer",
+    "costType": "gems",
+    "maxPurchases": 1,
+    "costAmount": 0,
+    "realMoneyProductId": "product_calendar_seasonal_event_holidays_2026_day_7_XL1_CUR_HD",
+    "originalPriceMercadoId": "",
+    "visualId": "template_offer"
+  },
+  {
+    "offerId": "offer_calendar_seasonal_event_holidays_2026_day_7_XL1_CUR_MD",
+    "conditions": {
+      "needsAssetBundlesDownloaded": true
+    },
+    "interstitialInterval": 86400,
+    "segment": "specialOffer",
+    "costType": "gems",
+    "maxPurchases": 1,
+    "costAmount": 0,
+    "realMoneyProductId": "product_calendar_seasonal_event_holidays_2026_day_7_XL1_CUR_MD",
+    "originalPriceMercadoId": "",
+    "visualId": "template_offer"
+  },
+  {
+    "offerId": "offer_calendar_seasonal_event_holidays_2026_day_7_XL1_CUR_LD",
+    "conditions": {
+      "needsAssetBundlesDownloaded": true
+    },
+    "interstitialInterval": 86400,
+    "segment": "specialOffer",
+    "costType": "gems",
+    "maxPurchases": 1,
+    "costAmount": 0,
+    "realMoneyProductId": "product_calendar_seasonal_event_holidays_2026_day_7_XL1_CUR_LD",
+    "originalPriceMercadoId": "",
+    "visualId": "template_offer"
+  },
+  {
+    "offerId": "offer_calendar_seasonal_event_holidays_2026_day_7_expired",
+    "conditions": {
+      "needsAssetBundlesDownloaded": true
+    },
+    "interstitialInterval": 86400,
+    "segment": "specialOffer",
+    "costType": "gems",
+    "maxPurchases": 1,
+    "costAmount": 1,
+    "originalPriceMercadoId": "",
+    "productId": "product_empty_not_free",
+    "visualId": "template_offer"
+  },
+  {
+    "offerId": "offer_calendar_seasonal_event_holidays_2026_day_8_closed",
+    "conditions": {
+      "needsAssetBundlesDownloaded": true
+    },
+    "interstitialInterval": 86400,
+    "segment": "specialOffer",
+    "costType": "gems",
+    "maxPurchases": 1,
+    "costAmount": 0,
+    "originalPriceMercadoId": "",
+    "productId": "product_empty_free",
+    "visualId": "template_offer"
+  },
+  {
+    "offerId": "offer_calendar_seasonal_event_holidays_2026_day_8_free",
+    "conditions": {
+      "needsAssetBundlesDownloaded": true
+    },
+    "interstitialInterval": 86400,
+    "segment": "specialOffer",
+    "costType": "gems",
+    "maxPurchases": 1,
+    "costAmount": 0,
+    "originalPriceMercadoId": "",
+    "productId": "product_calendar_seasonal_event_holidays_2026_day_8_free",
+    "visualId": "template_offer"
+  },
+  {
+    "offerId": "offer_calendar_seasonal_event_holidays_2026_day_8_M1_SHD",
+    "conditions": {
+      "needsAssetBundlesDownloaded": true
+    },
+    "interstitialInterval": 86400,
+    "segment": "specialOffer",
+    "costType": "gems",
+    "maxPurchases": 1,
+    "costAmount": 0,
+    "realMoneyProductId": "product_calendar_seasonal_event_holidays_2026_day_8_M1_SHD",
+    "originalPriceMercadoId": "",
+    "visualId": "template_offer"
+  },
+  {
+    "offerId": "offer_calendar_seasonal_event_holidays_2026_day_8_M1_HD",
+    "conditions": {
+      "needsAssetBundlesDownloaded": true
+    },
+    "interstitialInterval": 86400,
+    "segment": "specialOffer",
+    "costType": "gems",
+    "maxPurchases": 1,
+    "costAmount": 0,
+    "realMoneyProductId": "product_calendar_seasonal_event_holidays_2026_day_8_M1_HD",
+    "originalPriceMercadoId": "",
+    "visualId": "template_offer"
+  },
+  {
+    "offerId": "offer_calendar_seasonal_event_holidays_2026_day_8_M1_MD",
+    "conditions": {
+      "needsAssetBundlesDownloaded": true
+    },
+    "interstitialInterval": 86400,
+    "segment": "specialOffer",
+    "costType": "gems",
+    "maxPurchases": 1,
+    "costAmount": 0,
+    "realMoneyProductId": "product_calendar_seasonal_event_holidays_2026_day_8_M1_MD",
+    "originalPriceMercadoId": "",
+    "visualId": "template_offer"
+  },
+  {
+    "offerId": "offer_calendar_seasonal_event_holidays_2026_day_8_M1_LD",
+    "conditions": {
+      "needsAssetBundlesDownloaded": true
+    },
+    "interstitialInterval": 86400,
+    "segment": "specialOffer",
+    "costType": "gems",
+    "maxPurchases": 1,
+    "costAmount": 0,
+    "realMoneyProductId": "product_calendar_seasonal_event_holidays_2026_day_8_M1_LD",
+    "originalPriceMercadoId": "",
+    "visualId": "template_offer"
+  },
+  {
+    "offerId": "offer_calendar_seasonal_event_holidays_2026_day_8_expired",
+    "conditions": {
+      "needsAssetBundlesDownloaded": true
+    },
+    "interstitialInterval": 86400,
+    "segment": "specialOffer",
+    "costType": "gems",
+    "maxPurchases": 1,
+    "costAmount": 0,
+    "originalPriceMercadoId": "",
+    "productId": "product_empty_free",
+    "visualId": "template_offer"
+  },
+  {
+    "offerId": "offer_calendar_seasonal_event_holidays_2026_day_9_closed",
+    "conditions": {
+      "needsAssetBundlesDownloaded": true
+    },
+    "interstitialInterval": 86400,
+    "segment": "specialOffer",
+    "costType": "gems",
+    "maxPurchases": 1,
+    "costAmount": 1,
+    "originalPriceMercadoId": "",
+    "productId": "product_empty_not_free",
+    "visualId": "template_offer"
+  },
+  {
+    "offerId": "offer_calendar_seasonal_event_holidays_2026_day_9_M1_SHD",
+    "conditions": {
+      "needsAssetBundlesDownloaded": true
+    },
+    "interstitialInterval": 86400,
+    "segment": "specialOffer",
+    "costType": "gems",
+    "maxPurchases": 1,
+    "costAmount": 0,
+    "realMoneyProductId": "product_calendar_seasonal_event_holidays_2026_day_9_M1_SHD",
+    "originalPriceMercadoId": "",
+    "visualId": "template_offer"
+  },
+  {
+    "offerId": "offer_calendar_seasonal_event_holidays_2026_day_9_M1_HD",
+    "conditions": {
+      "needsAssetBundlesDownloaded": true
+    },
+    "interstitialInterval": 86400,
+    "segment": "specialOffer",
+    "costType": "gems",
+    "maxPurchases": 1,
+    "costAmount": 0,
+    "realMoneyProductId": "product_calendar_seasonal_event_holidays_2026_day_9_M1_HD",
+    "originalPriceMercadoId": "",
+    "visualId": "template_offer"
+  },
+  {
+    "offerId": "offer_calendar_seasonal_event_holidays_2026_day_9_M1_MD",
+    "conditions": {
+      "needsAssetBundlesDownloaded": true
+    },
+    "interstitialInterval": 86400,
+    "segment": "specialOffer",
+    "costType": "gems",
+    "maxPurchases": 1,
+    "costAmount": 0,
+    "realMoneyProductId": "product_calendar_seasonal_event_holidays_2026_day_9_M1_MD",
+    "originalPriceMercadoId": "",
+    "visualId": "template_offer"
+  },
+  {
+    "offerId": "offer_calendar_seasonal_event_holidays_2026_day_9_M1_LD",
+    "conditions": {
+      "needsAssetBundlesDownloaded": true
+    },
+    "interstitialInterval": 86400,
+    "segment": "specialOffer",
+    "costType": "gems",
+    "maxPurchases": 1,
+    "costAmount": 0,
+    "realMoneyProductId": "product_calendar_seasonal_event_holidays_2026_day_9_M1_LD",
+    "originalPriceMercadoId": "",
+    "visualId": "template_offer"
+  },
+  {
+    "offerId": "offer_calendar_seasonal_event_holidays_2026_day_9_L1_M_SHD",
+    "conditions": {
+      "needsAssetBundlesDownloaded": true
+    },
+    "interstitialInterval": 86400,
+    "segment": "specialOffer",
+    "costType": "gems",
+    "maxPurchases": 1,
+    "costAmount": 0,
+    "realMoneyProductId": "product_calendar_seasonal_event_holidays_2026_day_9_L1_M_SHD",
+    "originalPriceMercadoId": "",
+    "visualId": "template_offer"
+  },
+  {
+    "offerId": "offer_calendar_seasonal_event_holidays_2026_day_9_L1_M_HD",
+    "conditions": {
+      "needsAssetBundlesDownloaded": true
+    },
+    "interstitialInterval": 86400,
+    "segment": "specialOffer",
+    "costType": "gems",
+    "maxPurchases": 1,
+    "costAmount": 0,
+    "realMoneyProductId": "product_calendar_seasonal_event_holidays_2026_day_9_L1_M_HD",
+    "originalPriceMercadoId": "",
+    "visualId": "template_offer"
+  },
+  {
+    "offerId": "offer_calendar_seasonal_event_holidays_2026_day_9_L1_M_MD",
+    "conditions": {
+      "needsAssetBundlesDownloaded": true
+    },
+    "interstitialInterval": 86400,
+    "segment": "specialOffer",
+    "costType": "gems",
+    "maxPurchases": 1,
+    "costAmount": 0,
+    "realMoneyProductId": "product_calendar_seasonal_event_holidays_2026_day_9_L1_M_MD",
+    "originalPriceMercadoId": "",
+    "visualId": "template_offer"
+  },
+  {
+    "offerId": "offer_calendar_seasonal_event_holidays_2026_day_9_L1_M_LD",
+    "conditions": {
+      "needsAssetBundlesDownloaded": true
+    },
+    "interstitialInterval": 86400,
+    "segment": "specialOffer",
+    "costType": "gems",
+    "maxPurchases": 1,
+    "costAmount": 0,
+    "realMoneyProductId": "product_calendar_seasonal_event_holidays_2026_day_9_L1_M_LD",
+    "originalPriceMercadoId": "",
+    "visualId": "template_offer"
+  },
+  {
+    "offerId": "offer_calendar_seasonal_event_holidays_2026_day_9_L1_CUREL_LD",
+    "conditions": {
+      "needsAssetBundlesDownloaded": true
+    },
+    "interstitialInterval": 86400,
+    "segment": "specialOffer",
+    "costType": "gems",
+    "maxPurchases": 1,
+    "costAmount": 0,
+    "realMoneyProductId": "product_calendar_seasonal_event_holidays_2026_day_9_L1_CUREL_LD",
+    "originalPriceMercadoId": "",
+    "visualId": "template_offer"
+  },
+  {
+    "offerId": "offer_calendar_seasonal_event_holidays_2026_day_9_expired",
+    "conditions": {
+      "needsAssetBundlesDownloaded": true
+    },
+    "interstitialInterval": 86400,
+    "segment": "specialOffer",
+    "costType": "gems",
+    "maxPurchases": 1,
+    "costAmount": 1,
+    "originalPriceMercadoId": "",
+    "productId": "product_empty_not_free",
+    "visualId": "template_offer"
+  },
+  {
+    "offerId": "offer_calendar_seasonal_event_holidays_2026_day_10_closed",
+    "conditions": {
+      "needsAssetBundlesDownloaded": true
+    },
+    "interstitialInterval": 86400,
+    "segment": "specialOffer",
+    "costType": "gems",
+    "maxPurchases": 1,
+    "costAmount": 1,
+    "originalPriceMercadoId": "",
+    "productId": "product_empty_not_free",
+    "visualId": "template_offer"
+  },
+  {
+    "offerId": "offer_calendar_seasonal_event_holidays_2026_day_10_XS4_M_SHD",
+    "conditions": {
+      "needsAssetBundlesDownloaded": true
+    },
+    "interstitialInterval": 86400,
+    "segment": "specialOffer",
+    "costType": "gems",
+    "maxPurchases": 1,
+    "costAmount": 0,
+    "realMoneyProductId": "product_calendar_seasonal_event_holidays_2026_day_10_XS4_M_SHD",
+    "originalPriceMercadoId": "",
+    "visualId": "template_offer"
+  },
+  {
+    "offerId": "offer_calendar_seasonal_event_holidays_2026_day_10_XS4_M_HD",
+    "conditions": {
+      "needsAssetBundlesDownloaded": true
+    },
+    "interstitialInterval": 86400,
+    "segment": "specialOffer",
+    "costType": "gems",
+    "maxPurchases": 1,
+    "costAmount": 0,
+    "realMoneyProductId": "product_calendar_seasonal_event_holidays_2026_day_10_XS4_M_HD",
+    "originalPriceMercadoId": "",
+    "visualId": "template_offer"
+  },
+  {
+    "offerId": "offer_calendar_seasonal_event_holidays_2026_day_10_XS4_M_MD",
+    "conditions": {
+      "needsAssetBundlesDownloaded": true
+    },
+    "interstitialInterval": 86400,
+    "segment": "specialOffer",
+    "costType": "gems",
+    "maxPurchases": 1,
+    "costAmount": 0,
+    "realMoneyProductId": "product_calendar_seasonal_event_holidays_2026_day_10_XS4_M_MD",
+    "originalPriceMercadoId": "",
+    "visualId": "template_offer"
+  },
+  {
+    "offerId": "offer_calendar_seasonal_event_holidays_2026_day_10_XS4_M_LD",
+    "conditions": {
+      "needsAssetBundlesDownloaded": true
+    },
+    "interstitialInterval": 86400,
+    "segment": "specialOffer",
+    "costType": "gems",
+    "maxPurchases": 1,
+    "costAmount": 0,
+    "realMoneyProductId": "product_calendar_seasonal_event_holidays_2026_day_10_XS4_M_LD",
+    "originalPriceMercadoId": "",
+    "visualId": "template_offer"
+  },
+  {
+    "offerId": "offer_calendar_seasonal_event_holidays_2026_day_10_XS4_CUREL_SHD",
+    "conditions": {
+      "needsAssetBundlesDownloaded": true
+    },
+    "interstitialInterval": 86400,
+    "segment": "specialOffer",
+    "costType": "gems",
+    "maxPurchases": 1,
+    "costAmount": 0,
+    "realMoneyProductId": "product_calendar_seasonal_event_holidays_2026_day_10_XS4_CUREL_SHD",
+    "originalPriceMercadoId": "",
+    "visualId": "template_offer"
+  },
+  {
+    "offerId": "offer_calendar_seasonal_event_holidays_2026_day_10_XS4_CUREL_HD",
+    "conditions": {
+      "needsAssetBundlesDownloaded": true
+    },
+    "interstitialInterval": 86400,
+    "segment": "specialOffer",
+    "costType": "gems",
+    "maxPurchases": 1,
+    "costAmount": 0,
+    "realMoneyProductId": "product_calendar_seasonal_event_holidays_2026_day_10_XS4_CUREL_HD",
+    "originalPriceMercadoId": "",
+    "visualId": "template_offer"
+  },
+  {
+    "offerId": "offer_calendar_seasonal_event_holidays_2026_day_10_XS4_CUREL_MD",
+    "conditions": {
+      "needsAssetBundlesDownloaded": true
+    },
+    "interstitialInterval": 86400,
+    "segment": "specialOffer",
+    "costType": "gems",
+    "maxPurchases": 1,
+    "costAmount": 0,
+    "realMoneyProductId": "product_calendar_seasonal_event_holidays_2026_day_10_XS4_CUREL_MD",
+    "originalPriceMercadoId": "",
+    "visualId": "template_offer"
+  },
+  {
+    "offerId": "offer_calendar_seasonal_event_holidays_2026_day_10_XS4_CUREL_LD",
+    "conditions": {
+      "needsAssetBundlesDownloaded": true
+    },
+    "interstitialInterval": 86400,
+    "segment": "specialOffer",
+    "costType": "gems",
+    "maxPurchases": 1,
+    "costAmount": 0,
+    "realMoneyProductId": "product_calendar_seasonal_event_holidays_2026_day_10_XS4_CUREL_LD",
+    "originalPriceMercadoId": "",
+    "visualId": "template_offer"
+  },
+  {
+    "offerId": "offer_calendar_seasonal_event_holidays_2026_day_10_L1_M_SHD",
+    "conditions": {
+      "needsAssetBundlesDownloaded": true
+    },
+    "interstitialInterval": 86400,
+    "segment": "specialOffer",
+    "costType": "gems",
+    "maxPurchases": 1,
+    "costAmount": 0,
+    "realMoneyProductId": "product_calendar_seasonal_event_holidays_2026_day_10_L1_M_SHD",
+    "originalPriceMercadoId": "",
+    "visualId": "template_offer"
+  },
+  {
+    "offerId": "offer_calendar_seasonal_event_holidays_2026_day_10_L1_M_HD",
+    "conditions": {
+      "needsAssetBundlesDownloaded": true
+    },
+    "interstitialInterval": 86400,
+    "segment": "specialOffer",
+    "costType": "gems",
+    "maxPurchases": 1,
+    "costAmount": 0,
+    "realMoneyProductId": "product_calendar_seasonal_event_holidays_2026_day_10_L1_M_HD",
+    "originalPriceMercadoId": "",
+    "visualId": "template_offer"
+  },
+  {
+    "offerId": "offer_calendar_seasonal_event_holidays_2026_day_10_L1_M_MD",
+    "conditions": {
+      "needsAssetBundlesDownloaded": true
+    },
+    "interstitialInterval": 86400,
+    "segment": "specialOffer",
+    "costType": "gems",
+    "maxPurchases": 1,
+    "costAmount": 0,
+    "realMoneyProductId": "product_calendar_seasonal_event_holidays_2026_day_10_L1_M_MD",
+    "originalPriceMercadoId": "",
+    "visualId": "template_offer"
+  },
+  {
+    "offerId": "offer_calendar_seasonal_event_holidays_2026_day_10_L1_M_LD",
+    "conditions": {
+      "needsAssetBundlesDownloaded": true
+    },
+    "interstitialInterval": 86400,
+    "segment": "specialOffer",
+    "costType": "gems",
+    "maxPurchases": 1,
+    "costAmount": 0,
+    "realMoneyProductId": "product_calendar_seasonal_event_holidays_2026_day_10_L1_M_LD",
+    "originalPriceMercadoId": "",
+    "visualId": "template_offer"
+  },
+  {
+    "offerId": "offer_calendar_seasonal_event_holidays_2026_day_10_L1_L_SHD",
+    "conditions": {
+      "needsAssetBundlesDownloaded": true
+    },
+    "interstitialInterval": 86400,
+    "segment": "specialOffer",
+    "costType": "gems",
+    "maxPurchases": 1,
+    "costAmount": 0,
+    "realMoneyProductId": "product_calendar_seasonal_event_holidays_2026_day_10_L1_L_SHD",
+    "originalPriceMercadoId": "",
+    "visualId": "template_offer"
+  },
+  {
+    "offerId": "offer_calendar_seasonal_event_holidays_2026_day_10_L1_L_HD",
+    "conditions": {
+      "needsAssetBundlesDownloaded": true
+    },
+    "interstitialInterval": 86400,
+    "segment": "specialOffer",
+    "costType": "gems",
+    "maxPurchases": 1,
+    "costAmount": 0,
+    "realMoneyProductId": "product_calendar_seasonal_event_holidays_2026_day_10_L1_L_HD",
+    "originalPriceMercadoId": "",
+    "visualId": "template_offer"
+  },
+  {
+    "offerId": "offer_calendar_seasonal_event_holidays_2026_day_10_L1_L_MD",
+    "conditions": {
+      "needsAssetBundlesDownloaded": true
+    },
+    "interstitialInterval": 86400,
+    "segment": "specialOffer",
+    "costType": "gems",
+    "maxPurchases": 1,
+    "costAmount": 0,
+    "realMoneyProductId": "product_calendar_seasonal_event_holidays_2026_day_10_L1_L_MD",
+    "originalPriceMercadoId": "",
+    "visualId": "template_offer"
+  },
+  {
+    "offerId": "offer_calendar_seasonal_event_holidays_2026_day_10_L1_L_LD",
+    "conditions": {
+      "needsAssetBundlesDownloaded": true
+    },
+    "interstitialInterval": 86400,
+    "segment": "specialOffer",
+    "costType": "gems",
+    "maxPurchases": 1,
+    "costAmount": 0,
+    "realMoneyProductId": "product_calendar_seasonal_event_holidays_2026_day_10_L1_L_LD",
+    "originalPriceMercadoId": "",
+    "visualId": "template_offer"
+  },
+  {
+    "offerId": "offer_calendar_seasonal_event_holidays_2026_day_10_L1_CURE_SHD",
+    "conditions": {
+      "needsAssetBundlesDownloaded": true
+    },
+    "interstitialInterval": 86400,
+    "segment": "specialOffer",
+    "costType": "gems",
+    "maxPurchases": 1,
+    "costAmount": 0,
+    "realMoneyProductId": "product_calendar_seasonal_event_holidays_2026_day_10_L1_CURE_SHD",
+    "originalPriceMercadoId": "",
+    "visualId": "template_offer"
+  },
+  {
+    "offerId": "offer_calendar_seasonal_event_holidays_2026_day_10_L1_CURE_HD",
+    "conditions": {
+      "needsAssetBundlesDownloaded": true
+    },
+    "interstitialInterval": 86400,
+    "segment": "specialOffer",
+    "costType": "gems",
+    "maxPurchases": 1,
+    "costAmount": 0,
+    "realMoneyProductId": "product_calendar_seasonal_event_holidays_2026_day_10_L1_CURE_HD",
+    "originalPriceMercadoId": "",
+    "visualId": "template_offer"
+  },
+  {
+    "offerId": "offer_calendar_seasonal_event_holidays_2026_day_10_L1_CURE_MD",
+    "conditions": {
+      "needsAssetBundlesDownloaded": true
+    },
+    "interstitialInterval": 86400,
+    "segment": "specialOffer",
+    "costType": "gems",
+    "maxPurchases": 1,
+    "costAmount": 0,
+    "realMoneyProductId": "product_calendar_seasonal_event_holidays_2026_day_10_L1_CURE_MD",
+    "originalPriceMercadoId": "",
+    "visualId": "template_offer"
+  },
+  {
+    "offerId": "offer_calendar_seasonal_event_holidays_2026_day_10_L1_CURE_LD",
+    "conditions": {
+      "needsAssetBundlesDownloaded": true
+    },
+    "interstitialInterval": 86400,
+    "segment": "specialOffer",
+    "costType": "gems",
+    "maxPurchases": 1,
+    "costAmount": 0,
+    "realMoneyProductId": "product_calendar_seasonal_event_holidays_2026_day_10_L1_CURE_LD",
+    "originalPriceMercadoId": "",
+    "visualId": "template_offer"
+  },
+  {
+    "offerId": "offer_calendar_seasonal_event_holidays_2026_day_10_expired",
+    "conditions": {
+      "needsAssetBundlesDownloaded": true
+    },
+    "interstitialInterval": 86400,
+    "segment": "specialOffer",
+    "costType": "gems",
+    "maxPurchases": 1,
+    "costAmount": 1,
+    "originalPriceMercadoId": "",
+    "productId": "product_empty_not_free",
+    "visualId": "template_offer"
+  },
+  {
+    "offerId": "offer_calendar_seasonal_event_holidays_2026_day_11_closed",
+    "conditions": {
+      "needsAssetBundlesDownloaded": true
+    },
+    "interstitialInterval": 86400,
+    "segment": "specialOffer",
+    "costType": "gems",
+    "maxPurchases": 1,
+    "costAmount": 1,
+    "originalPriceMercadoId": "",
+    "productId": "product_empty_not_free",
+    "visualId": "template_offer"
+  },
+  {
+    "offerId": "offer_calendar_seasonal_event_holidays_2026_day_11_M1_SHD",
+    "conditions": {
+      "needsAssetBundlesDownloaded": true
+    },
+    "interstitialInterval": 86400,
+    "segment": "specialOffer",
+    "costType": "gems",
+    "maxPurchases": 1,
+    "costAmount": 0,
+    "realMoneyProductId": "product_calendar_seasonal_event_holidays_2026_day_11_M1_SHD",
+    "originalPriceMercadoId": "",
+    "visualId": "template_offer"
+  },
+  {
+    "offerId": "offer_calendar_seasonal_event_holidays_2026_day_11_M1_HD",
+    "conditions": {
+      "needsAssetBundlesDownloaded": true
+    },
+    "interstitialInterval": 86400,
+    "segment": "specialOffer",
+    "costType": "gems",
+    "maxPurchases": 1,
+    "costAmount": 0,
+    "realMoneyProductId": "product_calendar_seasonal_event_holidays_2026_day_11_M1_HD",
+    "originalPriceMercadoId": "",
+    "visualId": "template_offer"
+  },
+  {
+    "offerId": "offer_calendar_seasonal_event_holidays_2026_day_11_M1_MD",
+    "conditions": {
+      "needsAssetBundlesDownloaded": true
+    },
+    "interstitialInterval": 86400,
+    "segment": "specialOffer",
+    "costType": "gems",
+    "maxPurchases": 1,
+    "costAmount": 0,
+    "realMoneyProductId": "product_calendar_seasonal_event_holidays_2026_day_11_M1_MD",
+    "originalPriceMercadoId": "",
+    "visualId": "template_offer"
+  },
+  {
+    "offerId": "offer_calendar_seasonal_event_holidays_2026_day_11_M1_LD",
+    "conditions": {
+      "needsAssetBundlesDownloaded": true
+    },
+    "interstitialInterval": 86400,
+    "segment": "specialOffer",
+    "costType": "gems",
+    "maxPurchases": 1,
+    "costAmount": 0,
+    "realMoneyProductId": "product_calendar_seasonal_event_holidays_2026_day_11_M1_LD",
+    "originalPriceMercadoId": "",
+    "visualId": "template_offer"
+  },
+  {
+    "offerId": "offer_calendar_seasonal_event_holidays_2026_day_11_L1_M_SHD",
+    "conditions": {
+      "needsAssetBundlesDownloaded": true
+    },
+    "interstitialInterval": 86400,
+    "segment": "specialOffer",
+    "costType": "gems",
+    "maxPurchases": 1,
+    "costAmount": 0,
+    "realMoneyProductId": "product_calendar_seasonal_event_holidays_2026_day_11_L1_M_SHD",
+    "originalPriceMercadoId": "",
+    "visualId": "template_offer"
+  },
+  {
+    "offerId": "offer_calendar_seasonal_event_holidays_2026_day_11_L1_M_HD",
+    "conditions": {
+      "needsAssetBundlesDownloaded": true
+    },
+    "interstitialInterval": 86400,
+    "segment": "specialOffer",
+    "costType": "gems",
+    "maxPurchases": 1,
+    "costAmount": 0,
+    "realMoneyProductId": "product_calendar_seasonal_event_holidays_2026_day_11_L1_M_HD",
+    "originalPriceMercadoId": "",
+    "visualId": "template_offer"
+  },
+  {
+    "offerId": "offer_calendar_seasonal_event_holidays_2026_day_11_L1_M_MD",
+    "conditions": {
+      "needsAssetBundlesDownloaded": true
+    },
+    "interstitialInterval": 86400,
+    "segment": "specialOffer",
+    "costType": "gems",
+    "maxPurchases": 1,
+    "costAmount": 0,
+    "realMoneyProductId": "product_calendar_seasonal_event_holidays_2026_day_11_L1_M_MD",
+    "originalPriceMercadoId": "",
+    "visualId": "template_offer"
+  },
+  {
+    "offerId": "offer_calendar_seasonal_event_holidays_2026_day_11_L1_M_LD",
+    "conditions": {
+      "needsAssetBundlesDownloaded": true
+    },
+    "interstitialInterval": 86400,
+    "segment": "specialOffer",
+    "costType": "gems",
+    "maxPurchases": 1,
+    "costAmount": 0,
+    "realMoneyProductId": "product_calendar_seasonal_event_holidays_2026_day_11_L1_M_LD",
+    "originalPriceMercadoId": "",
+    "visualId": "template_offer"
+  },
+  {
+    "offerId": "offer_calendar_seasonal_event_holidays_2026_day_11_L1_L_SHD",
+    "conditions": {
+      "needsAssetBundlesDownloaded": true
+    },
+    "interstitialInterval": 86400,
+    "segment": "specialOffer",
+    "costType": "gems",
+    "maxPurchases": 1,
+    "costAmount": 0,
+    "realMoneyProductId": "product_calendar_seasonal_event_holidays_2026_day_11_L1_L_SHD",
+    "originalPriceMercadoId": "",
+    "visualId": "template_offer"
+  },
+  {
+    "offerId": "offer_calendar_seasonal_event_holidays_2026_day_11_L1_L_HD",
+    "conditions": {
+      "needsAssetBundlesDownloaded": true
+    },
+    "interstitialInterval": 86400,
+    "segment": "specialOffer",
+    "costType": "gems",
+    "maxPurchases": 1,
+    "costAmount": 0,
+    "realMoneyProductId": "product_calendar_seasonal_event_holidays_2026_day_11_L1_L_HD",
+    "originalPriceMercadoId": "",
+    "visualId": "template_offer"
+  },
+  {
+    "offerId": "offer_calendar_seasonal_event_holidays_2026_day_11_L1_L_MD",
+    "conditions": {
+      "needsAssetBundlesDownloaded": true
+    },
+    "interstitialInterval": 86400,
+    "segment": "specialOffer",
+    "costType": "gems",
+    "maxPurchases": 1,
+    "costAmount": 0,
+    "realMoneyProductId": "product_calendar_seasonal_event_holidays_2026_day_11_L1_L_MD",
+    "originalPriceMercadoId": "",
+    "visualId": "template_offer"
+  },
+  {
+    "offerId": "offer_calendar_seasonal_event_holidays_2026_day_11_L1_L_LD",
+    "conditions": {
+      "needsAssetBundlesDownloaded": true
+    },
+    "interstitialInterval": 86400,
+    "segment": "specialOffer",
+    "costType": "gems",
+    "maxPurchases": 1,
+    "costAmount": 0,
+    "realMoneyProductId": "product_calendar_seasonal_event_holidays_2026_day_11_L1_L_LD",
+    "originalPriceMercadoId": "",
+    "visualId": "template_offer"
+  },
+  {
+    "offerId": "offer_calendar_seasonal_event_holidays_2026_day_11_L1_E_SHD",
+    "conditions": {
+      "needsAssetBundlesDownloaded": true
+    },
+    "interstitialInterval": 86400,
+    "segment": "specialOffer",
+    "costType": "gems",
+    "maxPurchases": 1,
+    "costAmount": 0,
+    "realMoneyProductId": "product_calendar_seasonal_event_holidays_2026_day_11_L1_E_SHD",
+    "originalPriceMercadoId": "",
+    "visualId": "template_offer"
+  },
+  {
+    "offerId": "offer_calendar_seasonal_event_holidays_2026_day_11_L1_E_HD",
+    "conditions": {
+      "needsAssetBundlesDownloaded": true
+    },
+    "interstitialInterval": 86400,
+    "segment": "specialOffer",
+    "costType": "gems",
+    "maxPurchases": 1,
+    "costAmount": 0,
+    "realMoneyProductId": "product_calendar_seasonal_event_holidays_2026_day_11_L1_E_HD",
+    "originalPriceMercadoId": "",
+    "visualId": "template_offer"
+  },
+  {
+    "offerId": "offer_calendar_seasonal_event_holidays_2026_day_11_L1_E_MD",
+    "conditions": {
+      "needsAssetBundlesDownloaded": true
+    },
+    "interstitialInterval": 86400,
+    "segment": "specialOffer",
+    "costType": "gems",
+    "maxPurchases": 1,
+    "costAmount": 0,
+    "realMoneyProductId": "product_calendar_seasonal_event_holidays_2026_day_11_L1_E_MD",
+    "originalPriceMercadoId": "",
+    "visualId": "template_offer"
+  },
+  {
+    "offerId": "offer_calendar_seasonal_event_holidays_2026_day_11_L1_E_LD",
+    "conditions": {
+      "needsAssetBundlesDownloaded": true
+    },
+    "interstitialInterval": 86400,
+    "segment": "specialOffer",
+    "costType": "gems",
+    "maxPurchases": 1,
+    "costAmount": 0,
+    "realMoneyProductId": "product_calendar_seasonal_event_holidays_2026_day_11_L1_E_LD",
+    "originalPriceMercadoId": "",
+    "visualId": "template_offer"
+  },
+  {
+    "offerId": "offer_calendar_seasonal_event_holidays_2026_day_11_L1_R_SHD",
+    "conditions": {
+      "needsAssetBundlesDownloaded": true
+    },
+    "interstitialInterval": 86400,
+    "segment": "specialOffer",
+    "costType": "gems",
+    "maxPurchases": 1,
+    "costAmount": 0,
+    "realMoneyProductId": "product_calendar_seasonal_event_holidays_2026_day_11_L1_R_SHD",
+    "originalPriceMercadoId": "",
+    "visualId": "template_offer"
+  },
+  {
+    "offerId": "offer_calendar_seasonal_event_holidays_2026_day_11_L1_R_HD",
+    "conditions": {
+      "needsAssetBundlesDownloaded": true
+    },
+    "interstitialInterval": 86400,
+    "segment": "specialOffer",
+    "costType": "gems",
+    "maxPurchases": 1,
+    "costAmount": 0,
+    "realMoneyProductId": "product_calendar_seasonal_event_holidays_2026_day_11_L1_R_HD",
+    "originalPriceMercadoId": "",
+    "visualId": "template_offer"
+  },
+  {
+    "offerId": "offer_calendar_seasonal_event_holidays_2026_day_11_L1_R_MD",
+    "conditions": {
+      "needsAssetBundlesDownloaded": true
+    },
+    "interstitialInterval": 86400,
+    "segment": "specialOffer",
+    "costType": "gems",
+    "maxPurchases": 1,
+    "costAmount": 0,
+    "realMoneyProductId": "product_calendar_seasonal_event_holidays_2026_day_11_L1_R_MD",
+    "originalPriceMercadoId": "",
+    "visualId": "template_offer"
+  },
+  {
+    "offerId": "offer_calendar_seasonal_event_holidays_2026_day_11_L1_R_LD",
+    "conditions": {
+      "needsAssetBundlesDownloaded": true
+    },
+    "interstitialInterval": 86400,
+    "segment": "specialOffer",
+    "costType": "gems",
+    "maxPurchases": 1,
+    "costAmount": 0,
+    "realMoneyProductId": "product_calendar_seasonal_event_holidays_2026_day_11_L1_R_LD",
+    "originalPriceMercadoId": "",
+    "visualId": "template_offer"
+  },
+  {
+    "offerId": "offer_calendar_seasonal_event_holidays_2026_day_11_L1_CU_fallback",
+    "conditions": {
+      "needsAssetBundlesDownloaded": true
+    },
+    "interstitialInterval": 86400,
+    "segment": "specialOffer",
+    "costType": "gems",
+    "maxPurchases": 1,
+    "costAmount": 0,
+    "realMoneyProductId": "product_calendar_seasonal_event_holidays_2026_day_11_L1_CU_fallback",
+    "originalPriceMercadoId": "",
+    "visualId": "template_offer"
+  },
+  {
+    "offerId": "offer_calendar_seasonal_event_holidays_2026_day_11_expired",
+    "conditions": {
+      "needsAssetBundlesDownloaded": true
+    },
+    "interstitialInterval": 86400,
+    "segment": "specialOffer",
+    "costType": "gems",
+    "maxPurchases": 1,
+    "costAmount": 1,
+    "originalPriceMercadoId": "",
+    "productId": "product_empty_not_free",
+    "visualId": "template_offer"
+  },
+  {
+    "offerId": "offer_calendar_seasonal_event_holidays_2026_day_12_closed",
+    "conditions": {
+      "needsAssetBundlesDownloaded": true
+    },
+    "interstitialInterval": 86400,
+    "segment": "specialOffer",
+    "costType": "gems",
+    "maxPurchases": 1,
+    "costAmount": 0,
+    "originalPriceMercadoId": "",
+    "productId": "product_empty_free",
+    "visualId": "template_offer"
+  },
+  {
+    "offerId": "offer_calendar_seasonal_event_holidays_2026_day_12_free",
+    "conditions": {
+      "needsAssetBundlesDownloaded": true
+    },
+    "interstitialInterval": 86400,
+    "segment": "specialOffer",
+    "costType": "gems",
+    "maxPurchases": 1,
+    "costAmount": 0,
+    "originalPriceMercadoId": "",
+    "productId": "product_calendar_seasonal_event_holidays_2026_day_12_free",
+    "visualId": "template_offer"
+  },
+  {
+    "offerId": "offer_calendar_seasonal_event_holidays_2026_day_12_M1_SHD",
+    "conditions": {
+      "needsAssetBundlesDownloaded": true
+    },
+    "interstitialInterval": 86400,
+    "segment": "specialOffer",
+    "costType": "gems",
+    "maxPurchases": 1,
+    "costAmount": 0,
+    "realMoneyProductId": "product_calendar_seasonal_event_holidays_2026_day_12_M1_SHD",
+    "originalPriceMercadoId": "",
+    "visualId": "template_offer"
+  },
+  {
+    "offerId": "offer_calendar_seasonal_event_holidays_2026_day_12_M1_HD",
+    "conditions": {
+      "needsAssetBundlesDownloaded": true
+    },
+    "interstitialInterval": 86400,
+    "segment": "specialOffer",
+    "costType": "gems",
+    "maxPurchases": 1,
+    "costAmount": 0,
+    "realMoneyProductId": "product_calendar_seasonal_event_holidays_2026_day_12_M1_HD",
+    "originalPriceMercadoId": "",
+    "visualId": "template_offer"
+  },
+  {
+    "offerId": "offer_calendar_seasonal_event_holidays_2026_day_12_M1_MD",
+    "conditions": {
+      "needsAssetBundlesDownloaded": true
+    },
+    "interstitialInterval": 86400,
+    "segment": "specialOffer",
+    "costType": "gems",
+    "maxPurchases": 1,
+    "costAmount": 0,
+    "realMoneyProductId": "product_calendar_seasonal_event_holidays_2026_day_12_M1_MD",
+    "originalPriceMercadoId": "",
+    "visualId": "template_offer"
+  },
+  {
+    "offerId": "offer_calendar_seasonal_event_holidays_2026_day_12_M1_LD",
+    "conditions": {
+      "needsAssetBundlesDownloaded": true
+    },
+    "interstitialInterval": 86400,
+    "segment": "specialOffer",
+    "costType": "gems",
+    "maxPurchases": 1,
+    "costAmount": 0,
+    "realMoneyProductId": "product_calendar_seasonal_event_holidays_2026_day_12_M1_LD",
+    "originalPriceMercadoId": "",
+    "visualId": "template_offer"
+  },
+  {
+    "offerId": "offer_calendar_seasonal_event_holidays_2026_day_12_M1_under40_SHD",
+    "conditions": {
+      "needsAssetBundlesDownloaded": true
+    },
+    "interstitialInterval": 86400,
+    "segment": "specialOffer",
+    "costType": "gems",
+    "maxPurchases": 1,
+    "costAmount": 0,
+    "realMoneyProductId": "product_calendar_seasonal_event_holidays_2026_day_12_M1_under40_SHD",
+    "originalPriceMercadoId": "",
+    "visualId": "template_offer"
+  },
+  {
+    "offerId": "offer_calendar_seasonal_event_holidays_2026_day_12_M1_under40_HD",
+    "conditions": {
+      "needsAssetBundlesDownloaded": true
+    },
+    "interstitialInterval": 86400,
+    "segment": "specialOffer",
+    "costType": "gems",
+    "maxPurchases": 1,
+    "costAmount": 0,
+    "realMoneyProductId": "product_calendar_seasonal_event_holidays_2026_day_12_M1_under40_HD",
+    "originalPriceMercadoId": "",
+    "visualId": "template_offer"
+  },
+  {
+    "offerId": "offer_calendar_seasonal_event_holidays_2026_day_12_M1_under40_MD",
+    "conditions": {
+      "needsAssetBundlesDownloaded": true
+    },
+    "interstitialInterval": 86400,
+    "segment": "specialOffer",
+    "costType": "gems",
+    "maxPurchases": 1,
+    "costAmount": 0,
+    "realMoneyProductId": "product_calendar_seasonal_event_holidays_2026_day_12_M1_under40_MD",
+    "originalPriceMercadoId": "",
+    "visualId": "template_offer"
+  },
+  {
+    "offerId": "offer_calendar_seasonal_event_holidays_2026_day_12_M1_under40_LD",
+    "conditions": {
+      "needsAssetBundlesDownloaded": true
+    },
+    "interstitialInterval": 86400,
+    "segment": "specialOffer",
+    "costType": "gems",
+    "maxPurchases": 1,
+    "costAmount": 0,
+    "realMoneyProductId": "product_calendar_seasonal_event_holidays_2026_day_12_M1_under40_LD",
+    "originalPriceMercadoId": "",
+    "visualId": "template_offer"
+  },
+  {
+    "offerId": "offer_calendar_seasonal_event_holidays_2026_day_12_expired",
+    "conditions": {
+      "needsAssetBundlesDownloaded": true
+    },
+    "interstitialInterval": 86400,
+    "segment": "specialOffer",
+    "costType": "gems",
+    "maxPurchases": 1,
+    "costAmount": 0,
+    "originalPriceMercadoId": "",
+    "productId": "product_empty_free",
+    "visualId": "template_offer"
+  },
+  {
+    "offerId": "offer_calendar_seasonal_event_holidays_2026_day_13_closed",
+    "conditions": {
+      "needsAssetBundlesDownloaded": true
+    },
+    "interstitialInterval": 86400,
+    "segment": "specialOffer",
+    "costType": "gems",
+    "maxPurchases": 1,
+    "costAmount": 1,
+    "originalPriceMercadoId": "",
+    "productId": "product_empty_not_free",
+    "visualId": "template_offer"
+  },
+  {
+    "offerId": "offer_calendar_seasonal_event_holidays_2026_day_13_XS4_SHD",
+    "conditions": {
+      "needsAssetBundlesDownloaded": true
+    },
+    "interstitialInterval": 86400,
+    "segment": "specialOffer",
+    "costType": "gems",
+    "maxPurchases": 1,
+    "costAmount": 0,
+    "realMoneyProductId": "product_calendar_seasonal_event_holidays_2026_day_13_XS4_SHD",
+    "originalPriceMercadoId": "",
+    "visualId": "template_offer"
+  },
+  {
+    "offerId": "offer_calendar_seasonal_event_holidays_2026_day_13_XS4_HD",
+    "conditions": {
+      "needsAssetBundlesDownloaded": true
+    },
+    "interstitialInterval": 86400,
+    "segment": "specialOffer",
+    "costType": "gems",
+    "maxPurchases": 1,
+    "costAmount": 0,
+    "realMoneyProductId": "product_calendar_seasonal_event_holidays_2026_day_13_XS4_HD",
+    "originalPriceMercadoId": "",
+    "visualId": "template_offer"
+  },
+  {
+    "offerId": "offer_calendar_seasonal_event_holidays_2026_day_13_XS4_MD",
+    "conditions": {
+      "needsAssetBundlesDownloaded": true
+    },
+    "interstitialInterval": 86400,
+    "segment": "specialOffer",
+    "costType": "gems",
+    "maxPurchases": 1,
+    "costAmount": 0,
+    "realMoneyProductId": "product_calendar_seasonal_event_holidays_2026_day_13_XS4_MD",
+    "originalPriceMercadoId": "",
+    "visualId": "template_offer"
+  },
+  {
+    "offerId": "offer_calendar_seasonal_event_holidays_2026_day_13_XS4_LD",
+    "conditions": {
+      "needsAssetBundlesDownloaded": true
+    },
+    "interstitialInterval": 86400,
+    "segment": "specialOffer",
+    "costType": "gems",
+    "maxPurchases": 1,
+    "costAmount": 0,
+    "realMoneyProductId": "product_calendar_seasonal_event_holidays_2026_day_13_XS4_LD",
+    "originalPriceMercadoId": "",
+    "visualId": "template_offer"
+  },
+  {
+    "offerId": "offer_calendar_seasonal_event_holidays_2026_day_13_XL1_SHD",
+    "conditions": {
+      "needsAssetBundlesDownloaded": true
+    },
+    "interstitialInterval": 86400,
+    "segment": "specialOffer",
+    "costType": "gems",
+    "maxPurchases": 1,
+    "costAmount": 0,
+    "realMoneyProductId": "product_calendar_seasonal_event_holidays_2026_day_13_XL1_SHD",
+    "originalPriceMercadoId": "",
+    "visualId": "template_offer"
+  },
+  {
+    "offerId": "offer_calendar_seasonal_event_holidays_2026_day_13_XL1_HD",
+    "conditions": {
+      "needsAssetBundlesDownloaded": true
+    },
+    "interstitialInterval": 86400,
+    "segment": "specialOffer",
+    "costType": "gems",
+    "maxPurchases": 1,
+    "costAmount": 0,
+    "realMoneyProductId": "product_calendar_seasonal_event_holidays_2026_day_13_XL1_HD",
+    "originalPriceMercadoId": "",
+    "visualId": "template_offer"
+  },
+  {
+    "offerId": "offer_calendar_seasonal_event_holidays_2026_day_13_XL1_MD",
+    "conditions": {
+      "needsAssetBundlesDownloaded": true
+    },
+    "interstitialInterval": 86400,
+    "segment": "specialOffer",
+    "costType": "gems",
+    "maxPurchases": 1,
+    "costAmount": 0,
+    "realMoneyProductId": "product_calendar_seasonal_event_holidays_2026_day_13_XL1_MD",
+    "originalPriceMercadoId": "",
+    "visualId": "template_offer"
+  },
+  {
+    "offerId": "offer_calendar_seasonal_event_holidays_2026_day_13_XL1_LD",
+    "conditions": {
+      "needsAssetBundlesDownloaded": true
+    },
+    "interstitialInterval": 86400,
+    "segment": "specialOffer",
+    "costType": "gems",
+    "maxPurchases": 1,
+    "costAmount": 0,
+    "realMoneyProductId": "product_calendar_seasonal_event_holidays_2026_day_13_XL1_LD",
+    "originalPriceMercadoId": "",
+    "visualId": "template_offer"
+  },
+  {
+    "offerId": "offer_calendar_seasonal_event_holidays_2026_day_13_expired",
+    "conditions": {
+      "needsAssetBundlesDownloaded": true
+    },
+    "interstitialInterval": 86400,
+    "segment": "specialOffer",
+    "costType": "gems",
+    "maxPurchases": 1,
+    "costAmount": 1,
+    "originalPriceMercadoId": "",
+    "productId": "product_empty_not_free",
+    "visualId": "template_offer"
+  },
+  {
+    "offerId": "offer_calendar_seasonal_event_holidays_2026_day_14_closed",
+    "conditions": {
+      "needsAssetBundlesDownloaded": true
+    },
+    "interstitialInterval": 86400,
+    "segment": "specialOffer",
+    "costType": "gems",
+    "maxPurchases": 1,
+    "costAmount": 1,
+    "originalPriceMercadoId": "",
+    "productId": "product_empty_not_free",
+    "visualId": "template_offer"
+  },
+  {
+    "offerId": "offer_calendar_seasonal_event_holidays_2026_day_14_M1_SHD",
+    "conditions": {
+      "needsAssetBundlesDownloaded": true
+    },
+    "interstitialInterval": 86400,
+    "segment": "specialOffer",
+    "costType": "gems",
+    "maxPurchases": 1,
+    "costAmount": 0,
+    "realMoneyProductId": "product_calendar_seasonal_event_holidays_2026_day_14_M1_SHD",
+    "originalPriceMercadoId": "",
+    "visualId": "template_offer"
+  },
+  {
+    "offerId": "offer_calendar_seasonal_event_holidays_2026_day_14_M1_HD",
+    "conditions": {
+      "needsAssetBundlesDownloaded": true
+    },
+    "interstitialInterval": 86400,
+    "segment": "specialOffer",
+    "costType": "gems",
+    "maxPurchases": 1,
+    "costAmount": 0,
+    "realMoneyProductId": "product_calendar_seasonal_event_holidays_2026_day_14_M1_HD",
+    "originalPriceMercadoId": "",
+    "visualId": "template_offer"
+  },
+  {
+    "offerId": "offer_calendar_seasonal_event_holidays_2026_day_14_M1_MD",
+    "conditions": {
+      "needsAssetBundlesDownloaded": true
+    },
+    "interstitialInterval": 86400,
+    "segment": "specialOffer",
+    "costType": "gems",
+    "maxPurchases": 1,
+    "costAmount": 0,
+    "realMoneyProductId": "product_calendar_seasonal_event_holidays_2026_day_14_M1_MD",
+    "originalPriceMercadoId": "",
+    "visualId": "template_offer"
+  },
+  {
+    "offerId": "offer_calendar_seasonal_event_holidays_2026_day_14_M1_LD",
+    "conditions": {
+      "needsAssetBundlesDownloaded": true
+    },
+    "interstitialInterval": 86400,
+    "segment": "specialOffer",
+    "costType": "gems",
+    "maxPurchases": 1,
+    "costAmount": 0,
+    "realMoneyProductId": "product_calendar_seasonal_event_holidays_2026_day_14_M1_LD",
+    "originalPriceMercadoId": "",
+    "visualId": "template_offer"
+  },
+  {
+    "offerId": "offer_calendar_seasonal_event_holidays_2026_day_14_L1_M_SHD",
+    "conditions": {
+      "needsAssetBundlesDownloaded": true
+    },
+    "interstitialInterval": 86400,
+    "segment": "specialOffer",
+    "costType": "gems",
+    "maxPurchases": 1,
+    "costAmount": 0,
+    "realMoneyProductId": "product_calendar_seasonal_event_holidays_2026_day_14_L1_M_SHD",
+    "originalPriceMercadoId": "",
+    "visualId": "template_offer"
+  },
+  {
+    "offerId": "offer_calendar_seasonal_event_holidays_2026_day_14_L1_M_HD",
+    "conditions": {
+      "needsAssetBundlesDownloaded": true
+    },
+    "interstitialInterval": 86400,
+    "segment": "specialOffer",
+    "costType": "gems",
+    "maxPurchases": 1,
+    "costAmount": 0,
+    "realMoneyProductId": "product_calendar_seasonal_event_holidays_2026_day_14_L1_M_HD",
+    "originalPriceMercadoId": "",
+    "visualId": "template_offer"
+  },
+  {
+    "offerId": "offer_calendar_seasonal_event_holidays_2026_day_14_L1_M_MD",
+    "conditions": {
+      "needsAssetBundlesDownloaded": true
+    },
+    "interstitialInterval": 86400,
+    "segment": "specialOffer",
+    "costType": "gems",
+    "maxPurchases": 1,
+    "costAmount": 0,
+    "realMoneyProductId": "product_calendar_seasonal_event_holidays_2026_day_14_L1_M_MD",
+    "originalPriceMercadoId": "",
+    "visualId": "template_offer"
+  },
+  {
+    "offerId": "offer_calendar_seasonal_event_holidays_2026_day_14_L1_M_LD",
+    "conditions": {
+      "needsAssetBundlesDownloaded": true
+    },
+    "interstitialInterval": 86400,
+    "segment": "specialOffer",
+    "costType": "gems",
+    "maxPurchases": 1,
+    "costAmount": 0,
+    "realMoneyProductId": "product_calendar_seasonal_event_holidays_2026_day_14_L1_M_LD",
+    "originalPriceMercadoId": "",
+    "visualId": "template_offer"
+  },
+  {
+    "offerId": "offer_calendar_seasonal_event_holidays_2026_day_14_L1_L_SHD",
+    "conditions": {
+      "needsAssetBundlesDownloaded": true
+    },
+    "interstitialInterval": 86400,
+    "segment": "specialOffer",
+    "costType": "gems",
+    "maxPurchases": 1,
+    "costAmount": 0,
+    "realMoneyProductId": "product_calendar_seasonal_event_holidays_2026_day_14_L1_L_SHD",
+    "originalPriceMercadoId": "",
+    "visualId": "template_offer"
+  },
+  {
+    "offerId": "offer_calendar_seasonal_event_holidays_2026_day_14_L1_L_HD",
+    "conditions": {
+      "needsAssetBundlesDownloaded": true
+    },
+    "interstitialInterval": 86400,
+    "segment": "specialOffer",
+    "costType": "gems",
+    "maxPurchases": 1,
+    "costAmount": 0,
+    "realMoneyProductId": "product_calendar_seasonal_event_holidays_2026_day_14_L1_L_HD",
+    "originalPriceMercadoId": "",
+    "visualId": "template_offer"
+  },
+  {
+    "offerId": "offer_calendar_seasonal_event_holidays_2026_day_14_L1_L_MD",
+    "conditions": {
+      "needsAssetBundlesDownloaded": true
+    },
+    "interstitialInterval": 86400,
+    "segment": "specialOffer",
+    "costType": "gems",
+    "maxPurchases": 1,
+    "costAmount": 0,
+    "realMoneyProductId": "product_calendar_seasonal_event_holidays_2026_day_14_L1_L_MD",
+    "originalPriceMercadoId": "",
+    "visualId": "template_offer"
+  },
+  {
+    "offerId": "offer_calendar_seasonal_event_holidays_2026_day_14_L1_L_LD",
+    "conditions": {
+      "needsAssetBundlesDownloaded": true
+    },
+    "interstitialInterval": 86400,
+    "segment": "specialOffer",
+    "costType": "gems",
+    "maxPurchases": 1,
+    "costAmount": 0,
+    "realMoneyProductId": "product_calendar_seasonal_event_holidays_2026_day_14_L1_L_LD",
+    "originalPriceMercadoId": "",
+    "visualId": "template_offer"
+  },
+  {
+    "offerId": "offer_calendar_seasonal_event_holidays_2026_day_14_L1_CURE_SHD",
+    "conditions": {
+      "needsAssetBundlesDownloaded": true
+    },
+    "interstitialInterval": 86400,
+    "segment": "specialOffer",
+    "costType": "gems",
+    "maxPurchases": 1,
+    "costAmount": 0,
+    "realMoneyProductId": "product_calendar_seasonal_event_holidays_2026_day_14_L1_CURE_SHD",
+    "originalPriceMercadoId": "",
+    "visualId": "template_offer"
+  },
+  {
+    "offerId": "offer_calendar_seasonal_event_holidays_2026_day_14_L1_CURE_HD",
+    "conditions": {
+      "needsAssetBundlesDownloaded": true
+    },
+    "interstitialInterval": 86400,
+    "segment": "specialOffer",
+    "costType": "gems",
+    "maxPurchases": 1,
+    "costAmount": 0,
+    "realMoneyProductId": "product_calendar_seasonal_event_holidays_2026_day_14_L1_CURE_HD",
+    "originalPriceMercadoId": "",
+    "visualId": "template_offer"
+  },
+  {
+    "offerId": "offer_calendar_seasonal_event_holidays_2026_day_14_L1_CURE_MD",
+    "conditions": {
+      "needsAssetBundlesDownloaded": true
+    },
+    "interstitialInterval": 86400,
+    "segment": "specialOffer",
+    "costType": "gems",
+    "maxPurchases": 1,
+    "costAmount": 0,
+    "realMoneyProductId": "product_calendar_seasonal_event_holidays_2026_day_14_L1_CURE_MD",
+    "originalPriceMercadoId": "",
+    "visualId": "template_offer"
+  },
+  {
+    "offerId": "offer_calendar_seasonal_event_holidays_2026_day_14_L1_CURE_LD",
+    "conditions": {
+      "needsAssetBundlesDownloaded": true
+    },
+    "interstitialInterval": 86400,
+    "segment": "specialOffer",
+    "costType": "gems",
+    "maxPurchases": 1,
+    "costAmount": 0,
+    "realMoneyProductId": "product_calendar_seasonal_event_holidays_2026_day_14_L1_CURE_LD",
+    "originalPriceMercadoId": "",
+    "visualId": "template_offer"
+  },
+  {
+    "offerId": "offer_calendar_seasonal_event_holidays_2026_day_14_expired",
+    "conditions": {
+      "needsAssetBundlesDownloaded": true
+    },
+    "interstitialInterval": 86400,
+    "segment": "specialOffer",
+    "costType": "gems",
+    "maxPurchases": 1,
+    "costAmount": 1,
+    "originalPriceMercadoId": "",
+    "productId": "product_empty_not_free",
     "visualId": "template_offer"
   },
   {

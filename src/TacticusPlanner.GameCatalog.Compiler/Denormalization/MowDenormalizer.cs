@@ -21,6 +21,8 @@ internal static partial class GameCatalogDenormalizer
                 Alliance = pair.Value.Alliance,
                 Summons = summonsByUnit.GetValueOrDefault(mow.Id, GameCatalogUnitSummons.None),
                 Abilities = abilitiesByUnit.GetValueOrDefault(mow.Id, []),
+                PrimaryAbility = PredictMowRecipes(mow.PrimaryAbility),
+                SecondaryAbility = PredictMowRecipes(mow.SecondaryAbility),
             }))
             .ToArray();
 
@@ -61,9 +63,10 @@ internal static partial class GameCatalogDenormalizer
 
     // Project the raw mow upgrade-cost ladder into level-keyed rungs: the flat array's nth entry (0-based)
     // is the cost to raise a MoW ability to level n + 2 (level 1 is the starting level, so it has no cost).
+    // Rungs past the game's ladder up to PredictedMaxMowAbilityLevel are predicted (PredictMowUpgradeCosts).
     public static IReadOnlyList<GameCatalogMowUpgradeCostView> BuildMowUpgradeCosts(
         IReadOnlyList<GameCatalogMowUpgradeCost> costs) =>
-        costs
+        PredictMowUpgradeCosts(costs
             .Select((cost, index) => new GameCatalogMowUpgradeCostView(
                 index + 2,
                 cost.Gold,
@@ -71,5 +74,5 @@ internal static partial class GameCatalogDenormalizer
                 cost.Badges,
                 cost.ForgeBadges,
                 cost.Components))
-            .ToArray();
+            .ToArray());
 }

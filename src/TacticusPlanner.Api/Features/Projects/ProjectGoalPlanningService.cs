@@ -72,16 +72,23 @@ public sealed class ProjectGoalPlanningService(PlannerDbContext db, GoalOrderSer
     /// <summary>The first goal type that would go over <see cref="GoalValidation.MaxGoalsPerType"/> if
     /// <paramref name="adding"/> (goals entering the non-Archived set) joined the profile; null when all fit. Must
     /// run under the profile lock.</summary>
-    public async Task<GoalType?> FindGoalLimitExceededAsync(IReadOnlyCollection<Goal> adding, CancellationToken ct)
+    public async Task<GoalType?> FindGoalLimitExceededAsync(IReadOnlyCollection<Goal> adding, CancellationToken ct) =>
+        (await CheckGoalLimitAsync(adding, ct)).FullType;
+
+    /// <summary><see cref="FindGoalLimitExceededAsync"/> plus how many non-Archived goals the profile held before,
+    /// from the same read (creation reports <c>goal_created</c>'s <c>is_first</c> from it).</summary>
+    public async Task<(GoalType? FullType, int ExistingCount)> CheckGoalLimitAsync(
+        IReadOnlyCollection<Goal> adding, CancellationToken ct)
     {
         if (adding.Count == 0)
-            return null;
+            return (null, 0);
 
         var counts = await CappedGoalCountsAsync(ct);
-        return adding.GroupBy(goal => goal.GoalType)
+        var fullType = adding.GroupBy(goal => goal.GoalType)
             .Where(group => counts.GetValueOrDefault(group.Key) + group.Count() > GoalValidation.MaxGoalsPerType)
             .Select(group => (GoalType?)group.Key)
             .FirstOrDefault();
+        return (fullType, counts.Values.Sum());
     }
 
     private static GoalSlotConflict? FindConflict(IReadOnlyList<Goal> candidates, IEnumerable<Goal> goals)

@@ -2,6 +2,7 @@ using System.Text.Json.Serialization;
 using FastEndpoints;
 using FluentValidation;
 using Microsoft.EntityFrameworkCore;
+using TacticusPlanner.Api.Features.Analytics;
 using TacticusPlanner.Api.Features.Auth;
 using TacticusPlanner.Api.Features.Projects;
 using TacticusPlanner.Api.Http;
@@ -41,7 +42,7 @@ public sealed class UpdateGoalsStatusEndpoint : Endpoint<UpdateGoalsStatusReques
 
     public override async Task HandleAsync(UpdateGoalsStatusRequest req, CancellationToken ct)
     {
-        if (ProcessorState<CurrentUserState>().ProfileId is null)
+        if (ProcessorState<CurrentUserState>().ProfileId is not { } profileId)
         {
             await this.SendNotFoundProblemAsync(ct);
             return;
@@ -73,6 +74,7 @@ public sealed class UpdateGoalsStatusEndpoint : Endpoint<UpdateGoalsStatusReques
 
             var goals = ids.Select(id => byId[id]).ToList();
             var changing = goals.Where(goal => goal.Status != status).ToList();
+            var endedEvents = EndedEvents(changing, status, Resolve<TimeProvider>().GetUtcNow());
             var entering = ProjectGoalPlanningService.IsInFlight(status)
                 ? changing.Where(goal => !ProjectGoalPlanningService.IsInFlight(goal.Status)).ToList()
                 : [];
@@ -127,6 +129,8 @@ public sealed class UpdateGoalsStatusEndpoint : Endpoint<UpdateGoalsStatusReques
             await order.CompleteAsync(ct);
             await transaction.CommitAsync(ct);
 
+            Resolve<ProductEventReporter>().Report(profileId, endedEvents);
+
             var projectIds = rows.ToDictionary(row => row.Goal.Id, row => row.ProjectIds.Select(id => id.Value).ToList());
             await Send.OkAsync(
                 new UpdateGoalsStatusResponse(
@@ -135,6 +139,22 @@ public sealed class UpdateGoalsStatusEndpoint : Endpoint<UpdateGoalsStatusReques
                 ct);
         }, ct);
     }
+
+    /// <summary>A goal reaching Completed reports <see cref="GoalCompleted"/>; one archived without being completed
+    /// reports <see cref="GoalArchived"/>. Read before the transition, while each goal still has its old status.</summary>
+    private static List<ProductEvent> EndedEvents(List<Goal> changing, GoalStatus status, DateTimeOffset now) => status switch
+    {
+        GoalStatus.Completed => changing
+            .Select(ProductEvent (goal) => new GoalCompleted(
+                goal.GoalType, goal.EntityType, ProductEventBuckets.Days(goal.CreatedAt, now)))
+            .ToList(),
+        GoalStatus.Archived => changing
+            .Where(goal => goal.Status != GoalStatus.Completed)
+            .Select(ProductEvent (goal) => new GoalArchived(
+                goal.GoalType, goal.EntityType, ProductEventBuckets.Days(goal.CreatedAt, now)))
+            .ToList(),
+        _ => [],
+    };
 }
 
 /// <param name="GoalIds">The goals to transition: non-empty and distinct.</param>
