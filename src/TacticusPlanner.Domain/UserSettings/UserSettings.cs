@@ -66,6 +66,10 @@ public enum UserPreferences : long
 
     /// <summary>The player keeps their raid tokens and bomb readiness from their guild (off: shared).</summary>
     GuildRaidHideReadiness = 1L << 2,
+
+    /// <summary>Raid plans and farming estimates leave out battles the player can't raid yet (fewer than 3
+    /// medals). The API only stores the choice; the client plans.</summary>
+    PlanRaidableOnly = 1L << 3,
 }
 
 /// <summary>The parts of a Legendary Event unit tile (V1's "Unit tile view"), stored as a bitmask of the parts the

@@ -19,6 +19,14 @@ public sealed class UserPreferencesTests
     }
 
     [Fact]
+    public void PlanRaidableOnlyKeepsItsStoredBit()
+    {
+        // Stored rows hold the number, so the bit must never move.
+        Assert.Equal(8L, (long)UserSettingsResponse.ToFlags([UserPreference.PlanRaidableOnly]));
+        Assert.Equal([UserPreference.PlanRaidableOnly], UserSettingsResponse.ToList((UserPreferences)8L));
+    }
+
+    [Fact]
     public void ToListDropsBitsNoPreferenceNames()
     {
         var flags = UserPreferences.LegendaryEventSkipDailyAds | (UserPreferences)(1L << 40);

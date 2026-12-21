@@ -26555,7 +26555,8 @@
         "enum": [
           "LegendaryEventShowPaidOptions",
           "LegendaryEventSkipDailyAds",
-          "GuildRaidHideReadiness"
+          "GuildRaidHideReadiness",
+          "PlanRaidableOnly"
         ],
         "type": "string"
       },
