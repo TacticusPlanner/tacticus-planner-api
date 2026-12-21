@@ -4188,12 +4188,6 @@ namespace TacticusPlanner.Persistence.Migrations
 
                             b1.Property<int>("DailyEnergy");
 
-                            b1.Property<int?>("GuildRaidTokensFullSpendAt");
-
-                            b1.Property<bool>("GuildRaidTokensGradient");
-
-                            b1.Property<int?>("GuildRaidTokensWarnBelow");
-
                             b1.Property<long>("LegendaryEventTileHidden");
 
                             b1.Property<long>("Preferences");
@@ -4214,6 +4208,45 @@ namespace TacticusPlanner.Persistence.Migrations
                             b1.WithOwner()
                                 .HasForeignKey("UserSettingsId")
                                 .HasConstraintName("fk_user_settings_user_settings_id");
+
+                            b1.OwnsOne("TacticusPlanner.Domain.UserSettings.GuildRaidTokensPreferences", "GuildRaidTokens", b2 =>
+                                {
+                                    b2.Property<Guid>("UserSettingsDataUserSettingsId");
+
+                                    b2.Property<string>("ColourBy")
+                                        .IsRequired();
+
+                                    b2.HasKey("UserSettingsDataUserSettingsId")
+                                        .HasName("pk_user_settings");
+
+                                    b2.ToTable("user_settings");
+
+                                    b2.WithOwner()
+                                        .HasForeignKey("UserSettingsDataUserSettingsId")
+                                        .HasConstraintName("fk_user_settings_user_settings_user_settings_data_user_settings_id");
+
+                                    b2.OwnsOne("TacticusPlanner.Domain.UserSettings.GuildRaidTokensBands", "Bands", b3 =>
+                                        {
+                                            b3.Property<Guid>("GuildRaidTokensPreferencesUserSettingsDataUserSettingsId");
+
+                                            b3.Property<int>("FullSpendAt");
+
+                                            b3.Property<int>("WarnBelow");
+
+                                            b3.HasKey("GuildRaidTokensPreferencesUserSettingsDataUserSettingsId")
+                                                .HasName("pk_user_settings");
+
+                                            b3.ToTable("user_settings");
+
+                                            b3.WithOwner()
+                                                .HasForeignKey("GuildRaidTokensPreferencesUserSettingsDataUserSettingsId")
+                                                .HasConstraintName("fk_user_settings_user_settings_guild_raid_tokens_preferences_user_s");
+                                        });
+
+                                    b2.Navigation("Bands");
+                                });
+
+                            b1.Navigation("GuildRaidTokens");
                         });
 
                     b.Navigation("Profile");

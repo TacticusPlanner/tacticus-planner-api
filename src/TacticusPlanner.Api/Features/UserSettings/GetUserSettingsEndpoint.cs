@@ -4,6 +4,8 @@ using Microsoft.EntityFrameworkCore;
 using TacticusPlanner.Api.Features.Auth;
 using TacticusPlanner.Api.Http;
 using TacticusPlanner.Persistence;
+using GuildRaidTokensColourBy = TacticusPlanner.Domain.UserSettings.GuildRaidTokensColourBy;
+using GuildRaidTokensPreferences = TacticusPlanner.Domain.UserSettings.GuildRaidTokensPreferences;
 using LegendaryEventTileParts = TacticusPlanner.Domain.UserSettings.LegendaryEventTileParts;
 using UserPreferences = TacticusPlanner.Domain.UserSettings.UserPreferences;
 using UserSettingsData = TacticusPlanner.Domain.UserSettings.UserSettingsData;
@@ -82,13 +84,6 @@ public enum LegendaryEventTilePart
     Relic,
 }
 
-/// <summary>How the Guild Raid Tokens page colours its cells.</summary>
-public enum GuildRaidTokensColourBy
-{
-    Thresholds,
-    Gradient,
-}
-
 /// <summary>The player's own view of the Guild Raid Tokens page.</summary>
 /// <param name="FullSpendAt">Their own "full spend" band, or null while they use their guild's bands.</param>
 /// <param name="WarnBelow">Their own "warn below" band; null exactly when <paramref name="FullSpendAt"/> is.</param>
@@ -99,9 +94,18 @@ public sealed record GuildRaidTokensView(
 
     public static GuildRaidTokensView From(UserSettingsData settings) =>
         new(
-            settings.GuildRaidTokensGradient ? GuildRaidTokensColourBy.Gradient : GuildRaidTokensColourBy.Thresholds,
-            settings.GuildRaidTokensFullSpendAt,
-            settings.GuildRaidTokensWarnBelow);
+            settings.GuildRaidTokens?.ColourBy ?? GuildRaidTokensColourBy.Thresholds,
+            settings.GuildRaidTokens?.Bands?.FullSpendAt,
+            settings.GuildRaidTokens?.Bands?.WarnBelow);
+
+    /// <summary>The stored form; the validator has both bands set or neither.</summary>
+    public GuildRaidTokensPreferences ToStored() => new()
+    {
+        ColourBy = ColourBy,
+        Bands = (FullSpendAt, WarnBelow) is ({ } fullSpendAt, { } warnBelow)
+            ? new() { FullSpendAt = fullSpendAt, WarnBelow = warnBelow }
+            : null,
+    };
 }
 
 /// <param name="Preferences">The account preferences that are on, each once, in declaration order (default

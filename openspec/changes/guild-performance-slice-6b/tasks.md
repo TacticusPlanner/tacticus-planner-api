@@ -11,10 +11,10 @@
 
 ## 3. Personal Tokens view
 
-- [x] 3.1 Add the Tokens view to `UserSettingsData` (`GuildRaidTokensGradient`, `GuildRaidTokensFullSpendAt?`, `GuildRaidTokensWarnBelow?`) and `guildRaidTokens` to the user settings response, defaulted to `Thresholds` with null bands. Verify with a read test for a profile without the field.
+- [x] 3.1 Add the Tokens view to `UserSettingsData` (the nested `GuildRaidTokens?` with `ColourBy` and `Bands?`) and `guildRaidTokens` to the user settings response, defaulted to `Thresholds` with null bands. Verify with a read test for a profile without the field.
 - [x] 3.2 Accept an optional `guildRaidTokens` on the user settings update. When it is null, keep the stored value. Require both bands or neither, in order, from 0 to 200. Verify the integration tests for "Own bands", "Back to the guild's bands", "Older client omits it" and "One band only".
 
-- [x] 3.3 Add the empty migration `AddUserGuildRaidTokensView`, which records the three properties added inside the owned `settings` JSON column (no DDL), with the comments `AGENTS.md` asks for. Verify that `MigrationSnapshotTests` passes.
+- [x] 3.3 Add the empty migration `AddUserGuildRaidTokensView`, which records the nested value added inside the owned `settings` JSON column (no DDL), with the comments `AGENTS.md` asks for. Verify that `MigrationSnapshotTests` passes.
 
 ## 4. Tokens read
 

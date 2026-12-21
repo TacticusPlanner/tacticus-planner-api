@@ -79,7 +79,8 @@ public static class GuildRaidTokensCalculator
             tokens.TokensPerSeason(calendar?.TokenDays))).ToList();
         var index = columns.Select((season, position) => (season.Season, position))
             .ToDictionary(entry => entry.Season, entry => entry.position);
-        var live = columns.FindLastIndex(season => !season.Final);
+        // Only the newest season can be live: an older one that isn't final is one whose last read failed.
+        var live = columns is [.., { Final: false }] ? columns.Count - 1 : -1;
 
         // Counted as (tokens, bombs); a missing entry is a season without a recorded hit.
         var cellsByPlayer = new Dictionary<string, (int Tokens, int Bombs)?[]>(StringComparer.Ordinal);

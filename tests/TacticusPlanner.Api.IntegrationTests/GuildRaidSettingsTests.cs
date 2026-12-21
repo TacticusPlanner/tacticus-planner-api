@@ -200,6 +200,19 @@ public sealed class GuildRaidSettingsTests(PlannerApiFactory factory) : IClassFi
             Assert.Equal(HttpStatusCode.BadRequest, (await SaveAsync(client, body)).StatusCode);
         }
 
+        // The error names the field that is out of range.
+        foreach (var (tokens, field) in new[]
+        {
+            (Tokens(warnBelow: -1), "warnBelow"),
+            (Tokens(fullSpendAt: 20, warnBelow: 23), "warnBelow"),
+            (Tokens(fullSpendAt: 29), "fullSpendAt"),
+        })
+        {
+            var problem = await (await SaveAsync(client, Body(0, tokens: tokens))).Content
+                .ReadAsStringAsync(TestContext.Current.CancellationToken);
+            Assert.Contains($"tokens.{field}", problem, StringComparison.OrdinalIgnoreCase);
+        }
+
         Assert.Equal(0L, (await ReadAsync(client)).Revision);
         // 3 a day allows bands up to 42; equal bands are allowed.
         Assert.Equal(HttpStatusCode.OK, (await SaveAsync(client, Body(0, tokens: Tokens(mode: "PerDay", perDay: 3, fullSpendAt: 42, warnBelow: 42)))).StatusCode);

@@ -18,7 +18,7 @@ Assumptions:
 
 - `startsAt` and `endsAt` are as in `guild-raid-performance`.
 - `tokenDays` is the number of days of tokens a season gets: the `guild-raid-season` definition's `recurrence.intervalDays` (14), or null when the catalog cannot place the season. Attacks can only be made in the 13 days from `startsAt` to `endsAt`, but tokens keep regenerating through the whole 14-day cycle. The tokens made on the day between two seasons are spent in the next one, so a season's tokens come from its play days plus the break day before it.
-- `tokensPerSeason` is the guild's current `tokens` setting (see `guild-raid-settings`) applied to that season: `perSeason` in `Fixed` mode, and in `PerDay` mode `perDay` × `tokenDays`, or `perSeason` when `tokenDays` is null. The live season SHALL be the newest entry of `seasons` that is not `final`; there is none when every entry is final.
+- `tokensPerSeason` is the guild's current `tokens` setting (see `guild-raid-settings`) applied to that season: `perSeason` in `Fixed` mode, and in `PerDay` mode `perDay` × `tokenDays`, or `perSeason` when `tokenDays` is null. The live season SHALL be the newest entry of `seasons`, when it is not `final`; otherwise there is none. An older entry that is not `final` (its last read failed) is never live.
 
 Each entry of `players` SHALL be `{ player, cells, averageTokens, averageBombs }`:
 

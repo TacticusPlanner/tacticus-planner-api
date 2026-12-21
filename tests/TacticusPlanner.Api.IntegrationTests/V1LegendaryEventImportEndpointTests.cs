@@ -10,6 +10,7 @@ using TacticusPlanner.Domain.PlayerData.Chunks;
 using TacticusPlanner.GameCatalog;
 using TacticusPlanner.GameCatalog.Models;
 using TacticusPlanner.Persistence;
+using GuildRaidTokensColourBy = TacticusPlanner.Domain.UserSettings.GuildRaidTokensColourBy;
 using TacticusApiPlayer = TacticusPlanner.TacticusApi.Models.Player;
 
 namespace TacticusPlanner.Api.IntegrationTests;

@@ -20,7 +20,15 @@ public sealed class UserSettingsConfiguration : IEntityTypeConfiguration<UserSet
 
         // Nested JSON value object (see UserSettings.Settings) so future knobs beyond DailyEnergy don't
         // each need their own migration.
-        builder.OwnsOne(entity => entity.Settings, settings => settings.ToJson("settings"));
+        builder.OwnsOne(entity => entity.Settings, settings =>
+        {
+            settings.ToJson("settings");
+            settings.OwnsOne(data => data.GuildRaidTokens, tokens =>
+            {
+                tokens.Property(view => view.ColourBy).HasConversion<string>();
+                tokens.OwnsOne(view => view.Bands);
+            });
+        });
 
         builder.HasOne(entity => entity.Profile)
             .WithOne(entity => entity.UserSettings)

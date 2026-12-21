@@ -104,6 +104,29 @@ public sealed class GuildRaidTokensCalculatorTests
         Assert.Null(result.Guild.AverageTokens);
     }
 
+    /// <summary>A failed last read leaves an ended season not final; it must not read as live.</summary>
+    [Fact]
+    public void AnOlderSeasonThatIsNotFinalIsNotLive()
+    {
+        var result = GuildRaidTokensCalculator.Compute(
+            [new(113, false), new(114, true)], Calendar, GuildRaidTokensSettings.Default,
+            [new(113, "a", 20, 1), new(114, "a", 28, 2)], Roster("a", "b"), Players);
+
+        Assert.Equal([GuildRaidTokensCell.None, GuildRaidTokensCell.None], Row(result, B).Cells);
+        Assert.Equal([new(20, 1), new(28, 2)], result.Guild.Cells);
+        Assert.Equal(28.0, Row(result, A).AverageTokens);
+    }
+
+    [Theory]
+    [InlineData(0, 0, true)]
+    [InlineData(23, 28, true)]
+    [InlineData(28, 28, true)]
+    [InlineData(-1, 26, false)]
+    [InlineData(27, 26, false)]
+    [InlineData(23, 29, false)]
+    public void BandsAreInOrderAndWithinTheMaximum(int warnBelow, int fullSpendAt, bool valid) =>
+        Assert.Equal(valid, GuildRaidTokensSettings.BandsAreValid(warnBelow, fullSpendAt, 28));
+
     [Fact]
     public void NoSeasonGivesAnEmptyTable()
     {

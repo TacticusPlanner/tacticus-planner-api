@@ -43,7 +43,7 @@ Token days are the interval, not the duration: attacks happen on 13 days, but to
 
 ### Personal view in `UserSettingsData`
 
-`UserSettingsData` gains three flat properties: `GuildRaidTokensGradient` (bool), `GuildRaidTokensFullSpendAt?` and `GuildRaidTokensWarnBelow?`. A missing key reads as thresholds with null bands. They are flat, rather than a nested owned type, so the owned JSON mapping needs no extra configuration. The contract exposes them as `guildRaidTokens: { colourBy, fullSpendAt, warnBelow }`. `UpdateUserSettingsRequest` gains it as an optional parameter. Null keeps the stored value, and the validator enforces both-or-neither bands and their order.
+`UserSettingsData` gains one nested value, `GuildRaidTokens? { ColourBy, Bands? { FullSpendAt, WarnBelow } }`, with `ColourBy` stored by name. A missing key reads as thresholds with the guild's bands. The nullable `Bands` makes "both or neither" part of the shape, and a third colouring mode needs no new field. The contract exposes them as `guildRaidTokens: { colourBy, fullSpendAt, warnBelow }`. `UpdateUserSettingsRequest` gains it as an optional parameter. Null keeps the stored value, and the validator enforces both-or-neither bands and their order.
 
 The API does not check it against `allowPersonalBands`. User settings are account-wide, while the guild's switch can change at any time, so the web decides at render time. This also keeps a player's bands if a leader switches the setting off and back on.
 

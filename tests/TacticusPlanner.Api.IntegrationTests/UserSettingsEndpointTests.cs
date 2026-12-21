@@ -1,6 +1,10 @@
 using System.Net;
 using System.Net.Http.Json;
+using Microsoft.EntityFrameworkCore;
+using Microsoft.Extensions.DependencyInjection;
 using TacticusPlanner.Api.Features.UserSettings;
+using TacticusPlanner.Persistence;
+using GuildRaidTokensColourBy = TacticusPlanner.Domain.UserSettings.GuildRaidTokensColourBy;
 
 namespace TacticusPlanner.Api.IntegrationTests;
 
@@ -134,6 +138,16 @@ public sealed class UserSettingsEndpointTests(PlannerApiFactory factory) : IClas
             GuildRaidTokens: new GuildRaidTokensView(GuildRaidTokensColourBy.Gradient, 25, 20)));
         Assert.Equal(new GuildRaidTokensView(GuildRaidTokensColourBy.Gradient, 25, 20), own.GuildRaidTokens);
         Assert.Equal(initial.Revision + 1, own.Revision);
+
+        // Stored as one nested value, the enum by name.
+        await using (var scope = factory.Services.CreateAsyncScope())
+        {
+            var db = scope.ServiceProvider.GetRequiredService<PlannerDbContext>();
+            const string Stored = """{"Bands":{"WarnBelow":20,"FullSpendAt":25},"ColourBy":"Gradient"}""";
+            Assert.Equal(1, await db.Database.SqlQuery<int>(
+                $"""SELECT count(*)::int AS "Value" FROM user_settings WHERE settings->'GuildRaidTokens' = {Stored}::jsonb""")
+                .SingleAsync(ct));
+        }
 
         // An older client that sends no tokens view keeps it.
         var kept = await PutAsync(new UpdateUserSettingsRequest(538, XpBookRarity.Legendary, own.Revision));

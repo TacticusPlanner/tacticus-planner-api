@@ -19,7 +19,7 @@ Guild Raid settings SHALL carry `tokens`. The settings read SHALL return it with
 
 - When `tokens` is left out or null, the stored tokens settings (or the defaults) SHALL be kept, so a client that predates it keeps saving the rest. The save still moves the revision and records the change.
 - When `tokens` is present, every field of it SHALL be required.
-- It SHALL answer 400, storing nothing, when a field is missing or out of range, or when `warnBelow` > `fullSpendAt` or `fullSpendAt` > the maximum.
+- It SHALL answer 400, storing nothing, when a field is missing or out of range, or when `warnBelow` > `fullSpendAt` or `fullSpendAt` > the maximum. The error SHALL name `warnBelow` when it is below 0 or above `fullSpendAt`, and `fullSpendAt` when that is above the maximum.
 
 The revision, the 409 `concurrency` rule and who may save are those of the other settings.
 

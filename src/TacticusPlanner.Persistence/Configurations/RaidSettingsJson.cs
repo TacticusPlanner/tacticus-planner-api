@@ -6,7 +6,7 @@ namespace TacticusPlanner.Persistence.Configurations;
 
 /// <summary>How <see cref="GuildRaidSettings"/> is written to <c>guilds.raid_settings</c>: camelCase properties, enums
 /// and role keys by name.</summary>
-public static class RaidSettingsJson
+internal static class RaidSettingsJson
 {
     public static readonly JsonSerializerOptions Options = new(JsonSerializerDefaults.Web)
     {

@@ -410,10 +410,18 @@ public sealed class SetGuildRaidSettingsEndpoint : Endpoint<SetGuildRaidSettings
 
         var maximum = new GuildRaidTokensSettings { Mode = mode, PerSeason = perSeason, PerDay = perDay }
             .TokensPerSeason(GuildRaidSeasonCalendar.From(Resolve<IGameCatalogProvider>())?.TokenDays);
-        if (warnBelow < 0 || warnBelow > fullSpendAt || fullSpendAt > maximum)
+        if (!GuildRaidTokensSettings.BandsAreValid(warnBelow, fullSpendAt, maximum))
         {
-            AddError(request => request.Tokens!.FullSpendAt!,
-                $"The bands need 0 ≤ Warn below ≤ Full spend at ≤ {maximum}, the season's tokens.");
+            // On the field that is out of range, so the client can point at it.
+            var message = $"The bands need 0 ≤ Warn below ≤ Full spend at ≤ {maximum}, the season's tokens.";
+            if (GuildRaidTokensSettings.BandsAreOrdered(warnBelow, fullSpendAt))
+            {
+                AddError(request => request.Tokens!.FullSpendAt!, message);
+            }
+            else
+            {
+                AddError(request => request.Tokens!.WarnBelow!, message);
+            }
         }
     }
 }

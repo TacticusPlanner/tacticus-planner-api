@@ -38,6 +38,14 @@ public sealed record GuildRaidTokensSettings
     /// <summary>Whether each player may colour the Tokens page with their own bands.</summary>
     public bool AllowPersonalBands { get; init; } = true;
 
+    /// <summary>Whether Warn below is 0 or more and at most Full spend at.</summary>
+    public static bool BandsAreOrdered(int warnBelow, int fullSpendAt) => warnBelow >= 0 && warnBelow <= fullSpendAt;
+
+    /// <summary>The bands' one rule, for a guild's and a player's own: 0 ≤ Warn below ≤ Full spend at ≤
+    /// <paramref name="maximum"/>.</summary>
+    public static bool BandsAreValid(int warnBelow, int fullSpendAt, int maximum) =>
+        BandsAreOrdered(warnBelow, fullSpendAt) && fullSpendAt <= maximum;
+
     /// <summary>A season's tokens: <see cref="PerSeason"/>, or <see cref="PerDay"/> × <paramref name="tokenDays"/> per
     /// day, falling back to <see cref="PerSeason"/> when the token days are unknown.</summary>
     public int TokensPerSeason(int? tokenDays) =>

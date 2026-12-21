@@ -4,6 +4,7 @@ using FluentValidation;
 using Microsoft.EntityFrameworkCore;
 using TacticusPlanner.Api.Features.Auth;
 using TacticusPlanner.Api.Http;
+using TacticusPlanner.Domain.GuildRaids;
 using TacticusPlanner.Domain.Profiles;
 using TacticusPlanner.Persistence;
 using UserSettingsData = TacticusPlanner.Domain.UserSettings.UserSettingsData;
@@ -60,15 +61,9 @@ public sealed class UpdateUserSettingsEndpoint
             LegendaryEventTileHidden = req.LegendaryEventTileHidden is null
                 ? settings.Settings.LegendaryEventTileHidden
                 : UserSettingsResponse.ToTileFlags(req.LegendaryEventTileHidden),
-            GuildRaidTokensGradient = req.GuildRaidTokens is { } tokens
-                ? tokens.ColourBy == GuildRaidTokensColourBy.Gradient
-                : settings.Settings.GuildRaidTokensGradient,
-            GuildRaidTokensFullSpendAt = req.GuildRaidTokens is null
-                ? settings.Settings.GuildRaidTokensFullSpendAt
-                : req.GuildRaidTokens.FullSpendAt,
-            GuildRaidTokensWarnBelow = req.GuildRaidTokens is null
-                ? settings.Settings.GuildRaidTokensWarnBelow
-                : req.GuildRaidTokens.WarnBelow,
+            GuildRaidTokens = req.GuildRaidTokens is null
+                ? settings.Settings.GuildRaidTokens?.Copy()
+                : req.GuildRaidTokens.ToStored(),
         };
 
         // A nested owned-JSON property mutation isn't always picked up by snapshot change detection on
@@ -130,9 +125,8 @@ public sealed class UpdateUserSettingsValidator : Validator<UpdateUserSettingsRe
         RuleFor(request => request.GuildRaidTokens!)
             .Must(tokens => tokens.FullSpendAt is null == tokens.WarnBelow is null)
             .WithMessage("Set both Tokens bands, or neither to use the guild's.")
-            .Must(tokens => tokens.FullSpendAt is null
-                || (tokens.WarnBelow >= 0 && tokens.WarnBelow <= tokens.FullSpendAt
-                    && tokens.FullSpendAt <= GuildRaidTokensView.MaxBand))
+            .Must(tokens => (tokens.FullSpendAt, tokens.WarnBelow) is not ({ } fullSpendAt, { } warnBelow)
+                || GuildRaidTokensSettings.BandsAreValid(warnBelow, fullSpendAt, GuildRaidTokensView.MaxBand))
             .WithMessage($"The Tokens bands need 0 ≤ Warn below ≤ Full spend at ≤ {GuildRaidTokensView.MaxBand}.")
             .When(request => request.GuildRaidTokens is not null);
     }
