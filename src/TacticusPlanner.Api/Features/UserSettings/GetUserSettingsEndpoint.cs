@@ -64,6 +64,9 @@ public enum UserPreference
 
     /// <inheritdoc cref="UserPreferences.GuildRaidHideReadiness"/>
     GuildRaidHideReadiness,
+
+    /// <inheritdoc cref="UserPreferences.PlanRaidableOnly"/>
+    PlanRaidableOnly,
 }
 
 /// <summary>A part of a Legendary Event unit tile (a <see cref="LegendaryEventTileParts"/> flag); listed in
@@ -120,6 +123,7 @@ public sealed record UserSettingsResponse(
         (UserPreference.LegendaryEventShowPaidOptions, UserPreferences.LegendaryEventShowPaidOptions),
         (UserPreference.LegendaryEventSkipDailyAds, UserPreferences.LegendaryEventSkipDailyAds),
         (UserPreference.GuildRaidHideReadiness, UserPreferences.GuildRaidHideReadiness),
+        (UserPreference.PlanRaidableOnly, UserPreferences.PlanRaidableOnly),
     ];
 
     /// <summary>The bitmask's preferences in declaration order; a bit no preference names is dropped.</summary>

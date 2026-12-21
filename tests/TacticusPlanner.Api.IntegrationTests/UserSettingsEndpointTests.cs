@@ -99,6 +99,41 @@ public sealed class UserSettingsEndpointTests(PlannerApiFactory factory) : IClas
     }
 
     [Fact]
+    public async Task RaidableOnlyPlanningIsOffUntilThePlayerTurnsItOn()
+    {
+        var client = await GoalsTestHelpers.CreateProvisionedClientAsync(factory);
+        var ct = TestContext.Current.CancellationToken;
+        var initial = (await client.GetFromJsonAsync<UserSettingsResponse>("/api/v1/settings", ct))!;
+        Assert.DoesNotContain(UserPreference.PlanRaidableOnly, initial.Preferences);
+
+        var before = await PutAsync(new UpdateUserSettingsRequest(
+            538, XpBookRarity.Epic, initial.Revision, Preferences: [UserPreference.GuildRaidHideReadiness]));
+        var on = await PutAsync(new UpdateUserSettingsRequest(
+            538, XpBookRarity.Epic, before.Revision,
+            Preferences: [UserPreference.GuildRaidHideReadiness, UserPreference.PlanRaidableOnly]));
+        Assert.Equal(before.Revision + 1, on.Revision);
+
+        // An older client that sends no preferences keeps the choice.
+        await PutAsync(new UpdateUserSettingsRequest(538, XpBookRarity.Epic, on.Revision));
+        var read = (await client.GetFromJsonAsync<UserSettingsResponse>("/api/v1/settings", ct))!;
+        Assert.Equal([UserPreference.GuildRaidHideReadiness, UserPreference.PlanRaidableOnly], read.Preferences);
+        Assert.Equal(538, read.DailyEnergy);
+        Assert.Equal(XpBookRarity.Epic, read.XpBookRarity);
+
+        await PutAsync(new UpdateUserSettingsRequest(
+            538, XpBookRarity.Epic, read.Revision, Preferences: [UserPreference.GuildRaidHideReadiness]));
+        var off = (await client.GetFromJsonAsync<UserSettingsResponse>("/api/v1/settings", ct))!;
+        Assert.Equal([UserPreference.GuildRaidHideReadiness], off.Preferences);
+
+        async Task<UserSettingsResponse> PutAsync(UpdateUserSettingsRequest request)
+        {
+            var response = await client.PutAsJsonAsync("/api/v1/settings", request, ct);
+            response.EnsureSuccessStatusCode();
+            return (await response.Content.ReadFromJsonAsync<UserSettingsResponse>(ct))!;
+        }
+    }
+
+    [Fact]
     public async Task HiddenTilePartsAreSavedApartFromPreferencesAndKeptByOlderClients()
     {
         var client = await GoalsTestHelpers.CreateProvisionedClientAsync(factory);
