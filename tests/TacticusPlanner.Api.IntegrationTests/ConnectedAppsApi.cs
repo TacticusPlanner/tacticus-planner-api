@@ -113,9 +113,9 @@ public sealed class ConnectedAppsApi(params (string Key, string Value)[] setting
         return (json.RootElement.GetProperty("access_token").GetString()!, json.RootElement.GetProperty("refresh_token").GetString()!);
     }
 
-    public static Task<HttpResponseMessage> CallAsync(HttpClient client, string? token, string method, object? parameters = null)
+    public static async Task<HttpResponseMessage> CallAsync(HttpClient client, string? token, string method, object? parameters = null)
     {
-        var message = new HttpRequestMessage(HttpMethod.Post, Mcp)
+        using var message = new HttpRequestMessage(HttpMethod.Post, Mcp)
         {
             Content = JsonContent.Create(new { jsonrpc = "2.0", id = 1, method, @params = parameters ?? new { } }),
             Headers = { Accept = { new("application/json"), new("text/event-stream") } },
@@ -125,7 +125,7 @@ public sealed class ConnectedAppsApi(params (string Key, string Value)[] setting
             message.Headers.Authorization = new AuthenticationHeaderValue("Bearer", token);
         }
 
-        return client.SendAsync(message, Ct);
+        return await client.SendAsync(message, Ct);
     }
 
     public Task<HttpResponseMessage> CallAsync(string? token, string method = "tools/list") => CallAsync(App, token, method);
@@ -143,6 +143,9 @@ public sealed class ConnectedAppsApi(params (string Key, string Value)[] setting
             result.GetProperty("content")[0].GetProperty("text").GetString()!);
     }
 
-    private Task<HttpResponseMessage> RedeemAsync(Dictionary<string, string> form) =>
-        App.PostAsync(Token, new FormUrlEncodedContent(form), Ct);
+    private async Task<HttpResponseMessage> RedeemAsync(Dictionary<string, string> form)
+    {
+        using var content = new FormUrlEncodedContent(form);
+        return await App.PostAsync(Token, content, Ct);
+    }
 }
