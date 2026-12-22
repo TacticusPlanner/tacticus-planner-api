@@ -9,6 +9,11 @@
 - **WHEN** an app calls `/mcp` without a token
 - **THEN** the answer is 401 and its header leads to metadata whose `resource` is the MCP address
 
+#### Scenario: Opening a stream
+
+- **WHEN** an app sends `GET /mcp`
+- **THEN** the answer is 405, on which apps go on without a stream
+
 #### Scenario: An app's token elsewhere
 
 - **WHEN** an app's token is sent to `GET /api/v1/account`

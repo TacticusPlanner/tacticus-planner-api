@@ -30,11 +30,19 @@ OpenIddict insists on a signing key. It would only sign ID tokens, which we neve
 
 Not the Entra subject: an app only ever acts on a planner profile, and a deleted account's id is never reused. An account must therefore exist before an app is approved; the web app creates it on first visit.
 
+### One access level for now
+
+The only access is `planner.read`, and approving always grants it: some apps ask for no scope at all. The approval page says what the app can do in its own words. An app that may write needs a second scope, a field in `connected-apps/request` and a new approval, so an app connected today never gains more.
+
+### Old rows go when someone connects
+
+An app in use leaves two token rows an hour. Each new connection deletes the rows that ended more than 14 days ago, as sign-in does for sessions, so no scheduled job is needed.
+
 ### `/mcp` uses the official SDK beside FastEndpoints
 
 The MCP endpoint is mapped on its own, stateless, with its own authentication scheme. It takes neither the session cookie nor an Entra token, and the rest of the API does not accept an app's token. FastEndpoints' MCP package is a beta and exposes existing endpoints, whose responses are too large for an AI app; tools are small classes that return names and short rows.
 
-Global FastEndpoints pre-processors do not run there, so the endpoint sets the current profile (which feeds the tenant query filters) and applies its own per-profile limit.
+Global FastEndpoints pre-processors do not run there, so the endpoint sets the current profile (which feeds the tenant query filters) and applies a per-profile limit with the existing limiter.
 
 ### One gate in front
 

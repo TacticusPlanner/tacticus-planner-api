@@ -8,6 +8,7 @@ using TacticusPlanner.Api.Features;
 using TacticusPlanner.Api.Features.AccountManagement;
 using TacticusPlanner.Api.Features.Analytics;
 using TacticusPlanner.Api.Features.Auth;
+using TacticusPlanner.Api.Features.ConnectedApps;
 using TacticusPlanner.Api.Features.EventShopPlans;
 using TacticusPlanner.Api.Features.FeatureFlags;
 using TacticusPlanner.Api.Features.Goals;
@@ -82,6 +83,7 @@ builder.Services.AddTacticusApi(builder.Configuration["TacticusApi:BaseUrl"]);
 builder.Services.AddAccountManagementFeature(builder.Configuration);
 builder.Services.AddAnalyticsFeature(builder.Configuration, validateOnStart: !isOpenApiDocumentGeneration);
 builder.Services.AddAuthFeature(builder.Configuration, builder.Environment);
+builder.Services.AddConnectedAppsFeature(builder.Configuration, builder.Environment);
 builder.AddFeatureFlagsFeature();
 builder.Services.AddEventShopPlansFeature();
 builder.Services.AddGoalsFeature();
@@ -165,6 +167,7 @@ app.UseExceptionHandler();
 app.UseStatusCodePages();
 app.UseCors("Frontend");
 app.UseFeatureFlags();
+app.UseConnectedAppsGate();
 app.UseAuthentication();
 app.UseAuthorization();
 app.UseFastEndpoints(options =>
@@ -198,6 +201,7 @@ if (app.Environment.IsDevelopment())
     }).AllowAnonymous();
 }
 
+app.MapConnectedApps();
 app.MapDefaultEndpoints();
 app.MapRobotsTxt();
 

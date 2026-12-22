@@ -85,6 +85,8 @@ public sealed class SignInApi : IAsyncDisposable
 
     public RecordedLogs Logs { get; } = new();
 
+    public IServiceProvider Services => host.Services;
+
     public string Subject { get; set; } = $"subject-{Guid.NewGuid():N}";
 
     public Dictionary<string, object?> AccessTokenOverrides { get; } = [];

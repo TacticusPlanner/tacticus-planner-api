@@ -181,6 +181,7 @@ do not commit secrets.
 | `RateLimiting__UpstreamSlowPerHour` | Optional, default `10`. Per-profile, per-endpoint requests/hour for `POST guilds/register`, `POST guilds/me/sync`, `POST me/v1-import` and `POST me/roster-snapshots` (not with `fromLastSync=true`) |
 | `ShareLinks__PublicReadsPerMinute` | Optional, default `60`. Anonymous `GET shared/roster/{token}` requests/minute per client (an IPv4 address or an IPv6 /64), per replica; excess requests get `429` with `Retry-After` |
 | `RateLimiting__PlayerDataSyncPerHour` | Optional, default `30`. Per-profile requests/hour for `POST player-data/sync` (auto-sync runs hourly; this bounds manual syncs) |
+| `RateLimiting__McpPerMinute` | Optional, default `60`. Per-profile calls/minute from connected AI apps to `/mcp`, per replica |
 | `RosterSnapshots__PersonalLimit` | Optional, default `20`. How many manual and V1-imported roster snapshots a profile may hold; automatic snapshots do not count |
 | `RosterSnapshots__AutoLimit` | Optional, default `12`. How many automatic roster snapshots a profile keeps; the oldest is replaced at the limit |
 | `RosterSnapshots__AutoWindowDays` | Optional, default `30`. A sync takes an automatic roster snapshot only when no roster snapshot of any kind was taken within this many days |
@@ -193,7 +194,7 @@ do not commit secrets.
 | `SignIn__ClientSecret` | **Secret.** A client secret of that registration |
 | `SignIn__ApiScope` | The API's delegated scope, `api://…/access_as_user` |
 | `SignIn__ApiBaseUrl` | Public address of this API; `<it>/api/v1/auth/callback` must be a **Web** redirect URI of the registration |
-| `SignIn__WebAppUrl` | Origin of the web app, the only place a sign-in returns to |
+| `SignIn__WebAppUrl` | Origin of the web app, the only place a sign-in returns to, and where players approve AI apps |
 | `ExternalIdentity__TenantId` | Entra External ID tenant id. With `ClientId`, enables deleting the caller's sign-in account on purge; empty keeps the no-op deleter |
 | `ExternalIdentity__ClientId` | App registration (the Web API one) holding Microsoft Graph `User.DeleteRestore.All` (application, admin-consented) |
 | `ExternalIdentity__ManagedIdentityClientId` | Client id of the user-assigned managed identity the app registration trusts through a federated credential (audience `api://AzureADTokenExchange`) |
@@ -259,10 +260,34 @@ GUID. Do not use the delegated scope, such as
 Authentication is the default authorization policy. Health and OpenAPI
 endpoints are intentionally anonymous, and so are public share reads
 (`/api/v1/shared/**`), which need a share-link token instead, are rate-limited
-per client and are never cached. The frontend must request the deployed
+per client and are never cached. `/oauth/*` and its metadata are anonymous
+as the protocol requires, and `/mcp` accepts only the tokens issued there. The frontend must request the deployed
 API's `access_as_user` scope before calling protected endpoints. Routes under
 `/api/v1` enforce that delegated scope in addition to validating the token's
 issuer and audience.
+
+### Connect an AI app
+
+Players can let an AI app such as Claude read their planner data (specs `connected-apps` and `mcp-server`). The app
+calls the MCP server at `/mcp` with a token of this API's own, which it gets after the player approves it on the web
+app's `/connect` page. Access ends 90 days after its last use, or when the player disconnects the app.
+
+It needs the `SignIn` settings and the `ConnectedApps` feature flag; without either, `/mcp`, `/oauth/*` and the OAuth
+metadata answer 404. There is nothing else to configure: tokens are random references to database rows sealed with
+the Data Protection keys.
+
+- **Apps** are listed in `ConnectedApp.All`. To add one, copy its client id and redirect addresses from the metadata
+  document its vendor publishes, then add a migration.
+- **Tools** are classes in `Features/Mcp`. A tool reads through `PlannerDbContext`, whose query filters keep it to the
+  player who connected the app. Return names and short rows; the model has no catalog to look an id up in.
+
+To try it locally, set up sessions as above, turn on `FeatureManagement:ConnectedApps`, then:
+
+```powershell
+claude mcp add --transport http tacticus-planner http://localhost:5100/mcp
+```
+
+and run `/mcp` in Claude Code to connect.
 
 ### Copy production data to staging
 
@@ -293,6 +318,8 @@ Configuration alone switches it on (no feature flag): both sides need the same
 - Purge the authenticated user's account and all related data: `DELETE /api/v1/account` (add `?deleteSignInAccount=true` to also delete the Entra External ID user)
 - Save/update the authenticated user's Tacticus integration: `PUT /api/v1/me/tacticus-integration`
 - Sync player data from the Tacticus API: `POST /api/v1/me/player-data/sync`
+- AI apps connected to the authenticated user's data: `GET /api/v1/connected-apps`, `DELETE /api/v1/connected-apps/{id}`
+- MCP server for connected AI apps: `/mcp` (see [Connect an AI app](#connect-an-ai-app))
 - Import a Tacticus API key/user id from a V1 profile: `POST /api/v1/me/v1-import`
 
 Goals and projects (the two lists are the whole planning read model):

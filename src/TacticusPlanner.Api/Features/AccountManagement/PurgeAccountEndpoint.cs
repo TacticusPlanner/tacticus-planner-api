@@ -2,6 +2,7 @@ using System.Security.Claims;
 using FastEndpoints;
 using Microsoft.EntityFrameworkCore;
 using TacticusPlanner.Api.Features.Auth;
+using TacticusPlanner.Api.Features.ConnectedApps;
 using TacticusPlanner.Domain.Guilds;
 using TacticusPlanner.Domain.Profiles;
 using TacticusPlanner.Persistence;
@@ -30,7 +31,8 @@ public sealed class PurgeAccountEndpoint : Endpoint<PurgeAccountRequest>
         Summary(summary =>
         {
             summary.Summary = "Permanently deletes the authenticated user's planner account and all related data.";
-            summary.Description = "Deletes the profile and every row it owns for the caller, and signs the account out on every device. "
+            summary.Description = "Deletes the profile and every row it owns for the caller, signs the account out on every device "
+                + "and disconnects its AI apps. "
                 + "This cannot be undone. With deleteSignInAccount=true it also makes a best-effort attempt to "
                 + "delete the caller's Microsoft Entra External ID user (see IExternalIdentityDeleter). "
                 + "The " + SignInAccountDeletedHeader + " response header (true|false) reports whether the sign-in "
@@ -95,6 +97,7 @@ public sealed class PurgeAccountEndpoint : Endpoint<PurgeAccountRequest>
                 await db.Profiles
                     .Where(entity => entity.Id == profileId)
                     .ExecuteDeleteAsync(ct);
+                await db.ConnectionsOf(profileId).ExecuteDeleteAsync(ct);
                 await EndSessionsAsync(db, state, ct);
                 await transaction.CommitAsync(ct);
             });

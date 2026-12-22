@@ -93,6 +93,8 @@ public sealed class PlannerDbContext(
 
     protected override void OnModelCreating(ModelBuilder modelBuilder)
     {
+        // First, so ConnectedAppsConfiguration can rename the tables.
+        modelBuilder.UseOpenIddict();
         modelBuilder.ApplyConfigurationsFromAssembly(typeof(PlannerDbContext).Assembly);
         modelBuilder.Entity<DataProtectionKey>().ToTable("data_protection_keys");
         ApplyEncryptedConverters(modelBuilder);

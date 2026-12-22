@@ -56,7 +56,7 @@
           "Account"
         ],
         "summary": "Permanently deletes the authenticated user's planner account and all related data.",
-        "description": "Deletes the profile and every row it owns for the caller, and signs the account out on every device. This cannot be undone. With deleteSignInAccount=true it also makes a best-effort attempt to delete the caller's Microsoft Entra External ID user (see IExternalIdentityDeleter). The X-Sign-In-Account-Deleted response header (true|false) reports whether the sign-in account was actually deleted. Idempotent: repeating the request after the account is gone still succeeds.",
+        "description": "Deletes the profile and every row it owns for the caller, signs the account out on every device and disconnects its AI apps. This cannot be undone. With deleteSignInAccount=true it also makes a best-effort attempt to delete the caller's Microsoft Entra External ID user (see IExternalIdentityDeleter). The X-Sign-In-Account-Deleted response header (true|false) reports whether the sign-in account was actually deleted. Idempotent: repeating the request after the account is gone still succeeds.",
         "operationId": "TacticusPlannerApiFeaturesAccountManagementPurgeAccountEndpoint",
         "parameters": [
           {
@@ -639,6 +639,255 @@
             }
           }
         }
+      }
+    },
+    "/api/v1/connected-apps": {
+      "get": {
+        "tags": [
+          "Connected-Apps"
+        ],
+        "summary": "Lists the apps that can use the caller's planner data.",
+        "description": "An app unused for 90 days has lost its access and is not listed.",
+        "operationId": "TacticusPlannerApiFeaturesConnectedAppsListConnectedAppsEndpoint",
+        "responses": {
+          "200": {
+            "description": "The connected apps, newest first.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/IReadOnlyListOfConnectedAppResponse"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Unauthorized",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiProblem"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Forbidden",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiProblem"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Connecting apps is turned off here, or the caller has no planner account yet.",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiProblem"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "JWTBearerAuth": [ ]
+          }
+        ]
+      }
+    },
+    "/api/v1/connected-apps/request": {
+      "get": {
+        "tags": [
+          "Connected-Apps"
+        ],
+        "summary": "Reads which app asks to be connected.",
+        "operationId": "TacticusPlannerApiFeaturesConnectedAppsGetConnectRequestEndpoint",
+        "parameters": [
+          {
+            "name": "request",
+            "in": "query",
+            "schema": {
+              "type": [
+                "null",
+                "string"
+              ]
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "What to ask the player.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ConnectRequestResponse"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Unauthorized",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiProblem"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Forbidden",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiProblem"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "The request is unknown or older than an hour: start again in the app.",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiProblem"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "JWTBearerAuth": [ ]
+          }
+        ]
+      },
+      "post": {
+        "tags": [
+          "Connected-Apps"
+        ],
+        "summary": "Connects an app to the caller's planner data, or declines.",
+        "operationId": "TacticusPlannerApiFeaturesConnectedAppsAnswerConnectRequestEndpoint",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/AnswerConnectRequestRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "Where to send the browser.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AnswerConnectRequestResponse"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Unauthorized",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiProblem"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Forbidden",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiProblem"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "The request is unknown or older than an hour, or the caller has no planner account yet.",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiProblem"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "JWTBearerAuth": [ ]
+          }
+        ]
+      }
+    },
+    "/api/v1/connected-apps/{id}": {
+      "delete": {
+        "tags": [
+          "Connected-Apps"
+        ],
+        "summary": "Disconnects an app from the caller's planner data.",
+        "description": "The app's next call is refused. Succeeds when the app is not connected.",
+        "operationId": "TacticusPlannerApiFeaturesConnectedAppsDisconnectAppEndpoint",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "204": {
+            "description": "The app is not connected."
+          },
+          "401": {
+            "description": "Unauthorized",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiProblem"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Forbidden",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiProblem"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Connecting apps is turned off here, or the caller has no planner account yet.",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiProblem"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "JWTBearerAuth": [ ]
+          }
+        ]
       }
     },
     "/api/v1/event-shop-plans": {
@@ -11341,6 +11590,35 @@
           }
         }
       },
+      "AnswerConnectRequestRequest": {
+        "required": [
+          "request",
+          "approve"
+        ],
+        "type": "object",
+        "properties": {
+          "request": {
+            "type": [
+              "null",
+              "string"
+            ]
+          },
+          "approve": {
+            "type": "boolean"
+          }
+        }
+      },
+      "AnswerConnectRequestResponse": {
+        "required": [
+          "redirectUrl"
+        ],
+        "type": "object",
+        "properties": {
+          "redirectUrl": {
+            "type": "string"
+          }
+        }
+      },
       "ApiProblem": {
         "required": [
           "type",
@@ -11665,6 +11943,50 @@
         "type": "object",
         "properties": {
           "guildApiToken": {
+            "type": "string"
+          }
+        }
+      },
+      "ConnectedAppResponse": {
+        "required": [
+          "id",
+          "name",
+          "connectedAt",
+          "lastUsedAt"
+        ],
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string"
+          },
+          "name": {
+            "type": "string"
+          },
+          "connectedAt": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "lastUsedAt": {
+            "type": "string",
+            "format": "date-time"
+          }
+        }
+      },
+      "ConnectRequestResponse": {
+        "required": [
+          "id",
+          "name",
+          "redirectHost"
+        ],
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string"
+          },
+          "name": {
+            "type": "string"
+          },
+          "redirectHost": {
             "type": "string"
           }
         }
@@ -22455,6 +22777,12 @@
         "type": "array",
         "items": {
           "$ref": "#/components/schemas/CampaignEventProgressOverrideResponse"
+        }
+      },
+      "IReadOnlyListOfConnectedAppResponse": {
+        "type": "array",
+        "items": {
+          "$ref": "#/components/schemas/ConnectedAppResponse"
         }
       },
       "IReadOnlyListOfEventShopCartEntryResponse": {

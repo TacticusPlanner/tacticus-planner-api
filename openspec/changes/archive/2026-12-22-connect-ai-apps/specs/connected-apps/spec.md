@@ -30,7 +30,7 @@ The API SHALL serve OAuth authorization server metadata naming its public addres
 
 ### Requirement: The player approves an app in the web app
 
-The API SHALL issue a code only after the signed-in player approved that exact request. `GET /api/v1/connected-apps/request` SHALL return the app's `id` and `name`, the `redirectHost` and the `access` asked for. `POST /api/v1/connected-apps/request` SHALL take the player's answer and return the address to send the browser to. A request older than one hour, or altered, SHALL answer 404. A caller without a planner account SHALL be refused.
+The API SHALL issue a code only after the signed-in player approved that exact request. `GET /api/v1/connected-apps/request` SHALL return the app's `id` and `name` and the `redirectHost`. `POST /api/v1/connected-apps/request` SHALL take the player's answer and return the address to send the browser to. Approving SHALL give read access to the player's own planner data (`planner.read`), whatever scope the app asked for.
 
 #### Scenario: Approved
 
@@ -42,15 +42,24 @@ The API SHALL issue a code only after the signed-in player approved that exact r
 - **WHEN** the player declines
 - **THEN** the app's redirect address receives `error=access_denied`
 
-#### Scenario: Approval used for another request
-
-- **WHEN** an approval is sent with a request that differs from the one approved
-- **THEN** no code is issued
-
 #### Scenario: Signed-out caller
 
 - **WHEN** the answer is posted without being signed in
 - **THEN** the response is 401
+
+### Requirement: An approval cannot be stretched
+
+A request that is older than one hour or was altered SHALL answer 404, and so SHALL an answer from a caller without a planner account. An answer SHALL count for two minutes and only for the request it was given to; otherwise the player is asked again.
+
+#### Scenario: Tab left open
+
+- **WHEN** the player answers a request that is more than an hour old
+- **THEN** the response is 404 and no code is issued
+
+#### Scenario: Approval used for another request
+
+- **WHEN** an approval is sent with a request that differs from the one approved
+- **THEN** no code is issued and the browser goes to the approval page
 
 ### Requirement: A connection lasts 90 days from its last use
 
