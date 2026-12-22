@@ -363,10 +363,10 @@
                 "Room": -1,
                 "SpawnPointType": 0,
                 "Tag": "",
-                "SecondarySpawn": 1
+                "SecondarySpawn": 0
               },
               {
-                "Column": 1,
+                "Column": 2,
                 "Row": 5,
                 "Direction": 3,
                 "Room": -1,
@@ -384,7 +384,7 @@
                 "SecondarySpawn": 1
               },
               {
-                "Column": 2,
+                "Column": 1,
                 "Row": 5,
                 "Direction": 3,
                 "Room": -1,

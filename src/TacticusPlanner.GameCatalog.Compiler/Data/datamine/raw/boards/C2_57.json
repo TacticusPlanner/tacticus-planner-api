@@ -2105,7 +2105,25 @@
             "SpawnPoints": [
               {
                 "Column": 1,
-                "Row": 0,
+                "Row": 6,
+                "Direction": 0,
+                "Room": -1,
+                "SpawnPointType": 0,
+                "Tag": "",
+                "SecondarySpawn": 0
+              },
+              {
+                "Column": 1,
+                "Row": 5,
+                "Direction": 0,
+                "Room": -1,
+                "SpawnPointType": 0,
+                "Tag": "",
+                "SecondarySpawn": 0
+              },
+              {
+                "Column": 1,
+                "Row": 4,
                 "Direction": 0,
                 "Room": -1,
                 "SpawnPointType": 0,
@@ -2114,7 +2132,7 @@
               },
               {
                 "Column": 2,
-                "Row": 0,
+                "Row": 5,
                 "Direction": 0,
                 "Room": -1,
                 "SpawnPointType": 0,
@@ -2122,26 +2140,8 @@
                 "SecondarySpawn": 0
               },
               {
-                "Column": 3,
-                "Row": 0,
-                "Direction": 0,
-                "Room": -1,
-                "SpawnPointType": 0,
-                "Tag": "",
-                "SecondarySpawn": 0
-              },
-              {
-                "Column": 4,
-                "Row": 0,
-                "Direction": 0,
-                "Room": -1,
-                "SpawnPointType": 0,
-                "Tag": "",
-                "SecondarySpawn": 0
-              },
-              {
-                "Column": 5,
-                "Row": 0,
+                "Column": 2,
+                "Row": 4,
                 "Direction": 0,
                 "Room": -1,
                 "SpawnPointType": 0,
@@ -2155,8 +2155,107 @@
             "MachineOfWarPosition": 0,
             "SpawnPoints": [
               {
+                "Column": 5,
+                "Row": 7,
+                "Direction": 3,
+                "Room": -1,
+                "SpawnPointType": 0,
+                "Tag": "",
+                "SecondarySpawn": 0
+              },
+              {
+                "Column": 2,
+                "Row": 8,
+                "Direction": 3,
+                "Room": -1,
+                "SpawnPointType": 0,
+                "Tag": "",
+                "SecondarySpawn": 0
+              },
+              {
+                "Column": 4,
+                "Row": 0,
+                "Direction": 3,
+                "Room": -1,
+                "SpawnPointType": 0,
+                "Tag": "",
+                "SecondarySpawn": 0
+              },
+              {
+                "Column": 6,
+                "Row": 6,
+                "Direction": 3,
+                "Room": -1,
+                "SpawnPointType": 0,
+                "Tag": "",
+                "SecondarySpawn": 0
+              },
+              {
                 "Column": 3,
-                "Row": 4,
+                "Row": 8,
+                "Direction": 3,
+                "Room": -1,
+                "SpawnPointType": 0,
+                "Tag": "",
+                "SecondarySpawn": 0
+              },
+              {
+                "Column": 4,
+                "Row": 5,
+                "Direction": 3,
+                "Room": -1,
+                "SpawnPointType": 0,
+                "Tag": "",
+                "SecondarySpawn": 0
+              },
+              {
+                "Column": 3,
+                "Row": 1,
+                "Direction": 3,
+                "Room": -1,
+                "SpawnPointType": 0,
+                "Tag": "",
+                "SecondarySpawn": 0
+              },
+              {
+                "Column": 4,
+                "Row": 1,
+                "Direction": 3,
+                "Room": -1,
+                "SpawnPointType": 0,
+                "Tag": "",
+                "SecondarySpawn": 0
+              },
+              {
+                "Column": 6,
+                "Row": 5,
+                "Direction": 3,
+                "Room": -1,
+                "SpawnPointType": 0,
+                "Tag": "",
+                "SecondarySpawn": 0
+              },
+              {
+                "Column": 4,
+                "Row": 7,
+                "Direction": 3,
+                "Room": -1,
+                "SpawnPointType": 0,
+                "Tag": "",
+                "SecondarySpawn": 0
+              },
+              {
+                "Column": 6,
+                "Row": 2,
+                "Direction": 3,
+                "Room": -1,
+                "SpawnPointType": 0,
+                "Tag": "",
+                "SecondarySpawn": 0
+              },
+              {
+                "Column": 6,
+                "Row": 1,
                 "Direction": 3,
                 "Room": -1,
                 "SpawnPointType": 0,

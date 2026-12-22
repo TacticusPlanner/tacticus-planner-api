@@ -1,7 +1,7 @@
 ﻿{
-  version: 1.45.61.3235+87322e33f21c,
+  version: 1.45.68.3243+1d4702fa8549,
   schemaHash: ce233e564bbc660201d384597e64ba9673846f9f8932f89b6cbcce42ff3002a0,
-  gameVersion: 1.45.61.3235,
+  gameVersion: 1.45.68.3243,
   sourceHash: {time-dependent},
   datasets: [
     {
@@ -11,7 +11,7 @@
     },
     {
       key: battle-boards,
-      hash: 460b838c03ce1088775e933860226c93e9260d633aa4261f73ffa40436a94129,
+      hash: 9d1a1e7c0578c963a336335265f2c4f9e5e0f61c79935a73af1e8b6b89221130,
       url: /api/v1/game-catalog/battle-boards/{envelopeHash}
     },
     {
@@ -136,7 +136,7 @@
     },
     {
       key: offers,
-      hash: f787e8ef18ff242447b0d32933f1e9ffcc3197524dd712588fc5ba54133ef1fb,
+      hash: 5e1976ee8f11d9cdaa252a270aa982f61bae8119b6211180ffa82f2fcc79a532,
       url: /api/v1/game-catalog/offers/{envelopeHash}
     },
     {
@@ -156,7 +156,7 @@
     },
     {
       key: quest-events,
-      hash: dd6bff446134e58a7f31fd29f9a001f550cce08f515fcd44630299b77885d32a,
+      hash: 58ffccd25575854e7d495276488d8ce5aadf76a90d3d59d6030275c6cd974609,
       url: /api/v1/game-catalog/quest-events/{envelopeHash}
     },
     {
