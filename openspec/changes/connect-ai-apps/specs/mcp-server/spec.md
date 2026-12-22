@@ -40,7 +40,21 @@ A tool SHALL read only the data of the profile that approved the app.
 
 ### Requirement: get_roster lists the player's units
 
-`get_roster` SHALL be marked read-only and return `syncedAt`, `total` (units matching the filters) and `units`. A unit SHALL have `name`, `type` (`character` or `machineOfWar`), `faction`, `alliance`, `rarity`, `stars`, `level`, `rank` (characters only), `abilities` (level by kind), `shards` and `mythicShards`. Optional filters SHALL be `name` (part of a name), `type`, `faction`, `alliance`, `rarity` and `minRank`. Units SHALL be ordered from the most to the least progressed. Names SHALL be the catalog's English names: an AI app has no other way to resolve an id.
+`get_roster` SHALL be marked read-only and return `syncedAt`, `total` (units matching the filters) and `units`, from the most to the least progressed. A unit SHALL have `name`, `type` (`character` or `machineOfWar`), `faction`, `alliance`, `rarity`, `stars`, `level`, `rank` (characters only), `abilities` (level by kind), `shards` and `mythicShards`. Names SHALL be the catalog's English names: an AI app has no other way to resolve an id.
+
+#### Scenario: Whole roster
+
+- **WHEN** the tool is called without filters
+- **THEN** every unit the player owns is returned with its name
+
+#### Scenario: Nothing synced yet
+
+- **WHEN** the player has never synced
+- **THEN** the result is an error telling them to sync in Tacticus Planner first
+
+### Requirement: get_roster can be narrowed
+
+`get_roster` SHALL take the optional filters `name` (part of a name), `type`, `faction`, `alliance`, `rarity` and `minRank`, all of which a returned unit matches.
 
 #### Scenario: Filtered
 
@@ -51,8 +65,3 @@ A tool SHALL read only the data of the profile that approved the app.
 
 - **WHEN** a filter value matches nothing the game has
 - **THEN** the result is an error that lists the accepted values
-
-#### Scenario: Nothing synced yet
-
-- **WHEN** the player has never synced
-- **THEN** the result is an error telling them to sync in Tacticus Planner first
