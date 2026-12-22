@@ -17,7 +17,7 @@ public sealed class StoredSignInKeyTests
         "CfDJ8AvQe_ApD_1PtQC0cGJgyoM9bE22C7xmHmZWiX1L9eEDw1JrceOivzTMslELUNFuOOJqApgtZigNT-a2-L8fSSFsVd-BUSuhjfSJV4O9A2JuU7IxiIdJmxUVDDVoXmCReA";
 
     private static readonly XElement StoredKey =
-        XElement.Load(Path.Combine(AppContext.BaseDirectory, "Fixtures", "data-protection-key.xml"));
+        XElement.Load(Path.Join(AppContext.BaseDirectory, "Fixtures", "data-protection-key.xml"));
 
     [Fact]
     public void AKeyStoredEarlierStillReadsItsCookies() =>
