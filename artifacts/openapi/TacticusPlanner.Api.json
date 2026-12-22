@@ -56,7 +56,7 @@
           "Account"
         ],
         "summary": "Permanently deletes the authenticated user's planner account and all related data.",
-        "description": "Deletes the profile and every row it owns for the caller. This cannot be undone. With deleteSignInAccount=true it also makes a best-effort attempt to delete the caller's Microsoft Entra External ID user (see IExternalIdentityDeleter). The X-Sign-In-Account-Deleted response header (true|false) reports whether the sign-in account was actually deleted. Idempotent: repeating the request after the account is gone still succeeds.",
+        "description": "Deletes the profile and every row it owns for the caller, and signs the account out on every device. This cannot be undone. With deleteSignInAccount=true it also makes a best-effort attempt to delete the caller's Microsoft Entra External ID user (see IExternalIdentityDeleter). The X-Sign-In-Account-Deleted response header (true|false) reports whether the sign-in account was actually deleted. Idempotent: repeating the request after the account is gone still succeeds.",
         "operationId": "TacticusPlannerApiFeaturesAccountManagementPurgeAccountEndpoint",
         "parameters": [
           {
@@ -505,6 +505,140 @@
             "JWTBearerAuth": [ ]
           }
         ]
+      }
+    },
+    "/api/v1/auth/login": {
+      "get": {
+        "tags": [
+          "Auth"
+        ],
+        "summary": "Starts a sign-in that ends with a session cookie.",
+        "description": "Navigate the browser here; it is not for fetch. The browser goes to the identity provider and comes back to returnPath on the web app with signIn=success, cancelled, no_session or failed, and signInCode when the provider gave an error code.",
+        "operationId": "TacticusPlannerApiFeaturesAuthSessionsLoginEndpoint",
+        "parameters": [
+          {
+            "name": "returnPath",
+            "in": "query",
+            "schema": {
+              "type": [
+                "null",
+                "string"
+              ]
+            }
+          },
+          {
+            "name": "prompt",
+            "in": "query",
+            "schema": {
+              "type": [
+                "null",
+                "string"
+              ]
+            }
+          },
+          {
+            "name": "loginHint",
+            "in": "query",
+            "schema": {
+              "type": [
+                "null",
+                "string"
+              ]
+            }
+          }
+        ],
+        "responses": {
+          "204": {
+            "description": "No Content"
+          },
+          "302": {
+            "description": "To the identity provider."
+          },
+          "403": {
+            "description": "Forbidden",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiProblem"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Signing in through the API is turned off here.",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiProblem"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/auth/logout": {
+      "post": {
+        "tags": [
+          "Auth"
+        ],
+        "summary": "Ends this browser's session.",
+        "description": "Deletes the session and its cookie; sessions on other devices keep working. Needs credentials and the X-Planner-Session header. Succeeds without a session.",
+        "operationId": "TacticusPlannerApiFeaturesAuthSessionsLogoutEndpoint",
+        "responses": {
+          "200": {
+            "description": "The session has ended.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/LogoutResponse"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Forbidden",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiProblem"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/auth/session": {
+      "get": {
+        "tags": [
+          "Auth"
+        ],
+        "summary": "Reads who is signed in with a session cookie.",
+        "description": "Send credentials and the X-Planner-Session header; without them the answer is a null session.",
+        "operationId": "TacticusPlannerApiFeaturesAuthSessionsGetSessionEndpoint",
+        "responses": {
+          "200": {
+            "description": "The signed-in account, or null.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/SessionResponse"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Forbidden",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiProblem"
+                }
+              }
+            }
+          }
+        }
       }
     },
     "/api/v1/event-shop-plans": {
@@ -24247,6 +24381,20 @@
           }
         }
       },
+      "LogoutResponse": {
+        "required": [
+          "endSessionUrl"
+        ],
+        "type": "object",
+        "properties": {
+          "endSessionUrl": {
+            "type": [
+              "null",
+              "string"
+            ]
+          }
+        }
+      },
       "MyGuildResponse": {
         "required": [
           "state",
@@ -25109,6 +25257,61 @@
           "manual",
           "auto",
           "v1Import"
+        ],
+        "type": "string"
+      },
+      "SessionAccountResponse": {
+        "required": [
+          "accountId",
+          "objectId",
+          "username",
+          "email",
+          "signInMethod"
+        ],
+        "type": "object",
+        "properties": {
+          "accountId": {
+            "type": "string"
+          },
+          "objectId": {
+            "type": "string"
+          },
+          "username": {
+            "type": "string"
+          },
+          "email": {
+            "type": [
+              "null",
+              "string"
+            ]
+          },
+          "signInMethod": {
+            "$ref": "#/components/schemas/SessionSignInMethod"
+          }
+        }
+      },
+      "SessionResponse": {
+        "required": [
+          "session"
+        ],
+        "type": "object",
+        "properties": {
+          "session": {
+            "oneOf": [
+              {
+                "type": "null"
+              },
+              {
+                "$ref": "#/components/schemas/SessionAccountResponse"
+              }
+            ]
+          }
+        }
+      },
+      "SessionSignInMethod": {
+        "enum": [
+          "Email",
+          "Google"
         ],
         "type": "string"
       },

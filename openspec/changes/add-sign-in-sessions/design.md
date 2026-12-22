@@ -30,7 +30,7 @@ Bearer remains the default scheme. The cookie scheme is chosen only when the req
 
 ### Sessions live in the planner database
 
-`auth_sessions` and `data_protection_keys` (shared by the replicas, encrypted with the column encryption key) are tables of the planner database. Each request with a cookie costs one primary-key read. Purge deletes the sessions in the transaction that deletes the profile.
+`sign_in_sessions` and `data_protection_keys` (shared by the replicas, encrypted with the column encryption key) are tables of the planner database. Each request with a cookie costs one primary-key read. Purge deletes the sessions in the transaction that deletes the profile.
 
 A separate database on the same server was the Dec 4 plan. It would share the login, backups and connection limit, so it isolates nothing, while adding a database, a secret, a pool to budget for, and a purge that can stop halfway.
 

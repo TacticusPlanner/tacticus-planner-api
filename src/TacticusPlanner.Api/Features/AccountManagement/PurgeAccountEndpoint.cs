@@ -30,7 +30,7 @@ public sealed class PurgeAccountEndpoint : Endpoint<PurgeAccountRequest>
         Summary(summary =>
         {
             summary.Summary = "Permanently deletes the authenticated user's planner account and all related data.";
-            summary.Description = "Deletes the profile and every row it owns for the caller. "
+            summary.Description = "Deletes the profile and every row it owns for the caller, and signs the account out on every device. "
                 + "This cannot be undone. With deleteSignInAccount=true it also makes a best-effort attempt to "
                 + "delete the caller's Microsoft Entra External ID user (see IExternalIdentityDeleter). "
                 + "The " + SignInAccountDeletedHeader + " response header (true|false) reports whether the sign-in "
@@ -95,8 +95,13 @@ public sealed class PurgeAccountEndpoint : Endpoint<PurgeAccountRequest>
                 await db.Profiles
                     .Where(entity => entity.Id == profileId)
                     .ExecuteDeleteAsync(ct);
+                await EndSessionsAsync(db, state, ct);
                 await transaction.CommitAsync(ct);
             });
+        }
+        else
+        {
+            await EndSessionsAsync(Resolve<PlannerDbContext>(), state, ct);
         }
 
         var signInAccountDeleted = false;
@@ -110,4 +115,10 @@ public sealed class PurgeAccountEndpoint : Endpoint<PurgeAccountRequest>
         HttpContext.Response.Headers[SignInAccountDeletedHeader] = signInAccountDeleted ? "true" : "false";
         await Send.NoContentAsync(ct);
     }
+
+    /// <summary>Signs the account out on every device (<c>sign-in-sessions</c>).</summary>
+    private static Task<int> EndSessionsAsync(PlannerDbContext db, CurrentUserState caller, CancellationToken ct) =>
+        db.SignInSessions
+            .Where(session => session.Issuer == caller.Issuer && session.Subject == caller.Subject)
+            .ExecuteDeleteAsync(ct);
 }

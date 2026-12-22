@@ -24,7 +24,12 @@ While the `SignInSessions` flag is on and sign-in is configured, `GET /api/v1/au
 
 ### Requirement: The browser returns only to the web app
 
-The API SHALL redirect only to the configured web app origin. A `returnPath` that is not a path on that origin SHALL be replaced by `/`.
+The API SHALL redirect only to the configured web app origin. It SHALL keep the query string of `returnPath`. A `returnPath` that is not a path on that origin SHALL be replaced by `/`.
+
+#### Scenario: Return path with a query
+
+- **WHEN** a sign-in started with `returnPath=/connect?request=abc` succeeds
+- **THEN** the browser returns to `/connect?request=abc&signIn=success`
 
 #### Scenario: Return path pointing to another site
 

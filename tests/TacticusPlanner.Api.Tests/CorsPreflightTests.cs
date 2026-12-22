@@ -22,6 +22,23 @@ public sealed class CorsPreflightTests(GameCatalogApiFactory factory) : IClassFi
         Assert.Equal("7200", Assert.Single(response.Headers.GetValues("Access-Control-Max-Age")));
     }
 
+    [Theory]
+    [InlineData(Origin, true)]
+    [InlineData("https://evil.example", false)]
+    public async Task OnlyTheWebAppMaySendTheSessionCookie(string origin, bool allowed)
+    {
+        using var host = factory.WithWebHostBuilder(builder => builder.UseSetting("Cors:AllowedOrigins:0", Origin));
+        using var request = new HttpRequestMessage(HttpMethod.Options, "/api/v1/account");
+        request.Headers.Add("Origin", origin);
+        request.Headers.Add("Access-Control-Request-Method", "DELETE");
+        request.Headers.Add("Access-Control-Request-Headers", "x-planner-session");
+
+        var response = await host.CreateClient().SendAsync(request, TestContext.Current.CancellationToken);
+
+        Assert.Equal(allowed, response.Headers.Contains("Access-Control-Allow-Origin"));
+        Assert.Equal(allowed, response.Headers.Contains("Access-Control-Allow-Credentials"));
+    }
+
     [Fact]
     public async Task ClientCanReadRetryAfterCrossOrigin()
     {
