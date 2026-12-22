@@ -15,9 +15,9 @@ public class SignInSession : BaseEntity
     /// <summary>SHA-256 of the random key in the browser's cookie, so the stored row cannot be used as a cookie.</summary>
     public byte[] KeyHash { get; init; } = [];
 
-    public string Issuer { get; set; } = string.Empty;
+    public string Issuer { get; init; } = string.Empty;
 
-    public string Subject { get; set; } = string.Empty;
+    public string Subject { get; init; } = string.Empty;
 
     /// <summary>The serialized authentication ticket (base64), encrypted at rest (<c>sign_in_sessions.ticket</c>).</summary>
     public string Ticket { get; set; } = string.Empty;

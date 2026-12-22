@@ -32,8 +32,13 @@ public static class DependencyInjection
         var secure = environment.IsDevelopment() ? CookieSecurePolicy.SameAsRequest : CookieSecurePolicy.Always;
 
         services.AddSingleton<ITicketStore, SessionTicketStore>();
+        services.AddSingleton<SessionCookieManager>();
         services.AddOptions<CookieAuthenticationOptions>(SessionAuthentication.SessionScheme)
-            .Configure<ITicketStore>((options, store) => options.SessionStore = store);
+            .Configure<ITicketStore, SessionCookieManager>((options, store, cookies) =>
+            {
+                options.SessionStore = store;
+                options.CookieManager = cookies;
+            });
         services.AddScoped<EntraSignInEvents>();
 
         // Every replica must read the cookies another one wrote, also after a deployment.

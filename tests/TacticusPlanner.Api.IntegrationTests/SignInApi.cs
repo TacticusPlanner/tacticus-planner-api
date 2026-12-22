@@ -1,3 +1,4 @@
+using System.Collections.Concurrent;
 using System.Net;
 using System.Security.Cryptography;
 using System.Text;
@@ -9,6 +10,7 @@ using Microsoft.AspNetCore.Mvc.Testing;
 using Microsoft.AspNetCore.WebUtilities;
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.DependencyInjection.Extensions;
+using Microsoft.Extensions.Logging;
 using Microsoft.IdentityModel.JsonWebTokens;
 using Microsoft.IdentityModel.Protocols.OpenIdConnect;
 using Microsoft.IdentityModel.Tokens;
@@ -62,6 +64,7 @@ public sealed class SignInApi : IAsyncDisposable
             });
             services.RemoveAll<TimeProvider>();
             services.AddSingleton<TimeProvider>(Clock);
+            services.AddSingleton<ILoggerProvider>(Logs);
         };
         host = factory.WithWebHostBuilder(builder =>
         {
@@ -79,6 +82,8 @@ public sealed class SignInApi : IAsyncDisposable
     }
 
     public ShiftedClock Clock { get; } = new();
+
+    public RecordedLogs Logs { get; } = new();
 
     public string Subject { get; set; } = $"subject-{Guid.NewGuid():N}";
 
@@ -212,6 +217,29 @@ public sealed class SignInApi : IAsyncDisposable
             {
                 Content = new StringContent(api.TokenError ?? body, Encoding.UTF8, "application/json"),
             };
+        }
+    }
+
+    /// <summary>Everything the API logs, exceptions included.</summary>
+    public sealed class RecordedLogs : ILoggerProvider
+    {
+        private readonly ConcurrentQueue<string> lines = new();
+
+        public IReadOnlyCollection<string> Lines => lines;
+
+        public ILogger CreateLogger(string categoryName) => new Recorder(lines);
+
+        public void Dispose() { }
+
+        private sealed class Recorder(ConcurrentQueue<string> lines) : ILogger
+        {
+            public IDisposable? BeginScope<TState>(TState state) where TState : notnull => null;
+
+            public bool IsEnabled(LogLevel logLevel) => true;
+
+            public void Log<TState>(
+                LogLevel logLevel, EventId eventId, TState state, Exception? exception, Func<TState, Exception?, string> formatter) =>
+                lines.Enqueue($"{formatter(state, exception)} {exception}");
         }
     }
 

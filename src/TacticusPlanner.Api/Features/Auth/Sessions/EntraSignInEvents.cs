@@ -1,4 +1,6 @@
+using System.Security.Claims;
 using Microsoft.AspNetCore.Authentication;
+using Microsoft.AspNetCore.Authentication.Cookies;
 using Microsoft.AspNetCore.Authentication.JwtBearer;
 using Microsoft.AspNetCore.Authentication.OpenIdConnect;
 using Microsoft.Extensions.Options;
@@ -13,11 +15,17 @@ namespace TacticusPlanner.Api.Features.Auth.Sessions;
 public sealed partial class EntraSignInEvents(
     IOptions<SignInOptions> signIn,
     IOptionsMonitor<JwtBearerOptions> bearerOptions,
+    IOptionsMonitor<CookieAuthenticationOptions> cookieOptions,
+    SessionCookieManager cookies,
+    ITicketStore sessions,
     ILogger<EntraSignInEvents> logger
 ) : OpenIdConnectEvents
 {
     public const string ReturnPathItem = "returnPath";
     public const string PromptItem = "prompt";
+
+    /// <summary>The cookie handler's own name for the claim that holds the session's key in the cookie.</summary>
+    private const string SessionKeyClaim = "Microsoft.AspNetCore.Authentication.Cookies-SessionId";
 
     public override Task RedirectToIdentityProvider(RedirectContext context)
     {
@@ -59,6 +67,26 @@ public sealed partial class EntraSignInEvents(
         context.Principal = principal;
     }
 
+    /// <summary>Starts the session here rather than leaving it to the handler, which would answer a failure to save it
+    /// with an error page at the API's address.</summary>
+    public override async Task TicketReceived(TicketReceivedContext context)
+    {
+        context.HandleResponse();
+        try
+        {
+            await context.HttpContext.SignInAsync(
+                SessionAuthentication.SessionScheme, context.Principal!, context.Properties);
+        }
+        catch (Exception exception) when (!context.HttpContext.RequestAborted.IsCancellationRequested)
+        {
+            ReturnToWebApp(context.HttpContext, context.Properties, error: null, exception);
+            return;
+        }
+
+        await EndEarlierSessionAsync(context.HttpContext);
+        context.Response.Redirect(context.ReturnUri!);
+    }
+
     public override Task AccessDenied(AccessDeniedContext context)
     {
         ReturnToWebApp(context.HttpContext, context.Properties, "access_denied", failure: null);
@@ -72,6 +100,27 @@ public sealed partial class EntraSignInEvents(
             context.HttpContext, context.Properties, context.Request.Query["error"].FirstOrDefault(), context.Failure);
         context.HandleResponse();
         return Task.CompletedTask;
+    }
+
+    /// <summary>The browser's cookie now names the new session, so nobody could sign out of the earlier one.</summary>
+    private async Task EndEarlierSessionAsync(HttpContext context)
+    {
+        var options = cookieOptions.Get(SessionAuthentication.SessionScheme);
+        var cookie = cookies.GetEarlierCookie(context, options.Cookie.Name!);
+        if (options.TicketDataFormat.Unprotect(cookie)?.Principal.FindFirstValue(SessionKeyClaim) is not { } key)
+        {
+            return;
+        }
+
+        try
+        {
+            await sessions.RemoveAsync(key);
+        }
+        catch (Exception exception) when (SessionTicketStore.IsDatabaseFailure(exception))
+        {
+            // It still belongs to whoever started it, and ends by itself.
+            EarlierSessionKept(logger, exception);
+        }
     }
 
     /// <summary>Errors come back in the callback's query, or on the failure when redeeming the code was refused.</summary>
@@ -103,4 +152,7 @@ public sealed partial class EntraSignInEvents(
 
     [LoggerMessage(EventId = 4100, Level = LogLevel.Warning, Message = "Sign-in failed: {Code}.")]
     private static partial void SignInFailed(ILogger logger, string? code, Exception? exception);
+
+    [LoggerMessage(EventId = 4105, Level = LogLevel.Warning, Message = "The session replaced by a sign-in could not be deleted.")]
+    private static partial void EarlierSessionKept(ILogger logger, Exception exception);
 }

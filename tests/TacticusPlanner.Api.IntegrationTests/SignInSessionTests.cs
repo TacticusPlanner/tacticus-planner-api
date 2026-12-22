@@ -156,6 +156,65 @@ public sealed class SignInSessionTests : IAsyncDisposable
     }
 
     [Fact]
+    public async Task TheProvidersTextIsNotLogged()
+    {
+        const string Description = "AADSTS65001%3A+someone%40example.com+has+not+consented";
+        var browser = api.Browser();
+        var refused = await api.StartAsync(browser);
+        await SignInApi.CallbackAsync(browser, refused, $"error=consent_required&error_description={Description}");
+        api.TokenError = """{"error":"invalid_grant","error_description":"AADSTS50076: someone@example.com needs MFA."}""";
+        await api.SignInAsync(browser);
+
+        Assert.Contains(api.Logs.Lines, line => line.Contains("Sign-in failed: consent_required:AADSTS65001", StringComparison.Ordinal));
+        Assert.Contains(api.Logs.Lines, line => line.Contains("Sign-in failed: invalid_grant:AADSTS50076", StringComparison.Ordinal));
+        // The request line holds the callback's whole query and is only logged in development.
+        Assert.DoesNotContain(api.Logs.Lines, line => line.Contains("someone@example.com", StringComparison.Ordinal));
+    }
+
+    [Fact]
+    public async Task ASessionThatCannotBeSavedReturnsToTheWebApp()
+    {
+        await FailOnAsync("insert");
+        var browser = api.Browser();
+
+        var response = await api.SignInAsync(browser, "?returnPath=%2Fhome");
+
+        Assert.Equal(HttpStatusCode.Redirect, response.StatusCode);
+        Assert.Equal("https://web.example/home?signIn=failed", response.Headers.Location!.AbsoluteUri);
+        Assert.Null(await ReadSessionAsync(browser));
+    }
+
+    [Fact]
+    public async Task AFailedCleanUpDoesNotFailTheSignIn()
+    {
+        var browser = api.Browser();
+        await api.SignInAsync(browser);
+        await FailOnAsync("delete");
+
+        var response = await api.SignInAsync(browser);
+
+        Assert.Equal("https://web.example/?signIn=success", response.Headers.Location!.AbsoluteUri);
+        Assert.NotNull(await ReadSessionAsync(browser));
+    }
+
+    [Fact]
+    public async Task AFailedRenewalDoesNotFailTheRequest()
+    {
+        var browser = api.Browser();
+        await api.SignInAsync(browser);
+        var expiry = await ReadExpiryAsync();
+        await FailOnAsync("update");
+
+        api.Clock.Shift = TimeSpan.FromDays(2);
+        await ReadAccountAsync(browser);
+        Assert.Equal(expiry, await ReadExpiryAsync());
+
+        await api.WithDbAsync(db => db.Database.ExecuteSqlRawAsync("drop trigger fail on sign_in_sessions", Ct));
+        await ReadAccountAsync(browser);
+        Assert.True(await ReadExpiryAsync() > expiry);
+    }
+
+    [Fact]
     public async Task ACookieWithoutTheHeaderIsAnonymous()
     {
         var cookie = await SignInAndCopyCookieAsync(api.Browser());
@@ -252,13 +311,14 @@ public sealed class SignInSessionTests : IAsyncDisposable
     public async Task SigningInAsAnotherPlayerReplacesTheSession()
     {
         var browser = api.Browser();
-        await api.SignInAsync(browser);
+        var copied = await SignInAndCopyCookieAsync(browser);
         var first = await ReadAccountAsync(browser);
 
         api.Subject = "another-player";
         await api.SignInAsync(browser);
 
         Assert.NotEqual(first.ApplicationUserId, (await ReadAccountAsync(browser)).ApplicationUserId);
+        Assert.Equal(HttpStatusCode.Unauthorized, (await api.WithCookie(copied).GetAsync("/api/v1/account", Ct)).StatusCode);
         Assert.Equal(["another-player"], await api.WithDbAsync(db => db.SignInSessions.Select(row => row.Subject).ToListAsync(Ct)));
     }
 
@@ -290,6 +350,17 @@ public sealed class SignInSessionTests : IAsyncDisposable
         Assert.Equal(HttpStatusCode.NotFound, (await off.Browser().GetAsync("/api/v1/auth/login", Ct)).StatusCode);
         Assert.Equal(HttpStatusCode.OK, (await off.Browser().GetAsync("/api/v1/auth/session", Ct)).StatusCode);
     }
+
+    /// <summary>Makes the database refuse one kind of command on the sessions table.</summary>
+    private Task<int> FailOnAsync(string command)
+    {
+        var sql = "create function fail() returns trigger language plpgsql as $$ begin raise exception 'refused'; end $$; "
+            + $"create trigger fail before {command} on sign_in_sessions for each statement execute function fail()";
+        return api.WithDbAsync(db => db.Database.ExecuteSqlRawAsync(sql, Ct));
+    }
+
+    private Task<DateTimeOffset> ReadExpiryAsync() =>
+        api.WithDbAsync(db => db.SignInSessions.Select(row => row.ExpiresAt).SingleAsync(Ct));
 
     private static string SessionCookieHeader(HttpResponseMessage response) =>
         Assert.Single(response.Headers.GetValues("Set-Cookie"), value => value.StartsWith("tp-session=", StringComparison.Ordinal));

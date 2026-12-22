@@ -2,7 +2,7 @@
 
 ### Requirement: The API signs players in and starts a session
 
-While the `SignInSessions` flag is on and sign-in is configured, `GET /api/v1/auth/login` SHALL redirect the browser to the identity provider with the authorization code flow and PKCE. When the provider returns to `/api/v1/auth/callback`, the API SHALL redeem the code, validate the access token as it validates a bearer token, create a session for that token's issuer and subject, set the session cookie, and redirect to the web app. While the flag is off or sign-in is not configured, `login` SHALL answer 404.
+While the `SignInSessions` flag is on and sign-in is configured, `GET /api/v1/auth/login` SHALL redirect the browser to the identity provider with the authorization code flow and PKCE. When the provider returns to `/api/v1/auth/callback`, the API SHALL redeem the code, validate the access token as it validates a bearer token, create a session with a new key for that token's issuer and subject, end the session the browser had before, set the session cookie, and redirect to the web app. While the flag is off or sign-in is not configured, `login` SHALL answer 404.
 
 `login` SHALL accept `returnPath`, `prompt` (`login`, `create` or `none`) and `loginHint`. Any other `prompt` SHALL be ignored.
 
@@ -16,6 +16,12 @@ While the `SignInSessions` flag is on and sign-in is configured, `GET /api/v1/au
 - **GIVEN** a profile created through a bearer token
 - **WHEN** the same player signs in through the API
 - **THEN** their requests resolve to that same profile
+
+#### Scenario: Another player signs in in the same browser
+
+- **GIVEN** a copy of the first player's cookie
+- **WHEN** a second player signs in without the first signing out
+- **THEN** requests with the copied cookie answer 401
 
 #### Scenario: Flag off
 
@@ -38,12 +44,17 @@ The API SHALL redirect only to the configured web app origin. It SHALL keep the 
 
 ### Requirement: Failed sign-ins return to the web app with an outcome
 
-When sign-in does not complete, the API SHALL create no session and SHALL redirect to the web app with `signIn` set to `cancelled` (the player backed out), `no_session` (a `prompt=none` request found nobody signed in) or `failed`, and `signInCode` holding the protocol error code when there is one. It SHALL NOT include the provider's error text.
+When sign-in does not complete, the API SHALL create no session and SHALL redirect to the web app with `signIn` set to `cancelled` (the player backed out), `no_session` (a `prompt=none` request found nobody signed in) or `failed`, and `signInCode` holding the protocol error code when there is one. It SHALL NOT include the provider's error text there or in its logs.
 
 #### Scenario: Player cancels
 
 - **WHEN** the provider returns `access_denied`
 - **THEN** the browser returns to the page it started from with `signIn=cancelled` and no session cookie
+
+#### Scenario: The session cannot be saved
+
+- **WHEN** the provider accepts the player but the database refuses the new session
+- **THEN** the browser returns with `signIn=failed`
 
 #### Scenario: Quiet check finds no session
 
@@ -66,7 +77,7 @@ The cookie SHALL be `HttpOnly`, `Secure`, `SameSite=Lax` and limited to the API 
 
 ### Requirement: A session lasts 90 days from the last visit
 
-A session SHALL end 90 days after it was last renewed. The API SHALL renew it, and send the cookie again, on the first request more than one day after the previous renewal. An ended or deleted session SHALL answer 401. Ended sessions SHALL be deleted from storage.
+A session SHALL end 90 days after it was last renewed. The API SHALL renew it, and send the cookie again, on the first request more than one day after the previous renewal. An ended or deleted session SHALL answer 401. Ended sessions SHALL be deleted from storage. A renewal that fails SHALL NOT fail the request; the next request tries again.
 
 #### Scenario: Weekly player
 
