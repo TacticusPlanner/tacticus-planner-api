@@ -82,9 +82,9 @@ public sealed class SignInApi : IAsyncDisposable
 
     public string Subject { get; set; } = $"subject-{Guid.NewGuid():N}";
 
-    public Dictionary<string, object> AccessTokenOverrides { get; } = [];
+    public Dictionary<string, object?> AccessTokenOverrides { get; } = [];
 
-    public Dictionary<string, object> IdTokenOverrides { get; } = [];
+    public Dictionary<string, object?> IdTokenOverrides { get; } = [];
 
     /// <summary>When set, redeeming the code answers 401 with this body.</summary>
     public string? TokenError { get; set; }
@@ -171,11 +171,18 @@ public sealed class SignInApi : IAsyncDisposable
         ["login_hint"] = "opaque-hint",
     }, IdTokenOverrides);
 
-    private static string Sign(string audience, Dictionary<string, object> claims, Dictionary<string, object> overrides)
+    private static string Sign(string audience, Dictionary<string, object> claims, Dictionary<string, object?> overrides)
     {
         foreach (var (key, value) in overrides)
         {
-            claims[key] = value;
+            if (value is null)
+            {
+                claims.Remove(key);
+            }
+            else
+            {
+                claims[key] = value;
+            }
         }
 
         return new JsonWebTokenHandler().CreateToken(new SecurityTokenDescriptor

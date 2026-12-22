@@ -77,6 +77,17 @@ public sealed class SignInSessionTests : IAsyncDisposable
         Assert.Null(session.Email);
     }
 
+    [Fact]
+    public async Task TheUsernameMayComeFromTheIdToken()
+    {
+        api.AccessTokenOverrides["preferred_username"] = null;
+        api.IdTokenOverrides["preferred_username"] = "from-id-token@example.com";
+        var browser = api.Browser();
+        await api.SignInAsync(browser);
+
+        Assert.Equal("from-id-token@example.com", (await ReadSessionAsync(browser))!.Username);
+    }
+
     [Theory]
     [InlineData("%2F%2Fevil.example")]
     [InlineData("%2F%5Cevil.example")]

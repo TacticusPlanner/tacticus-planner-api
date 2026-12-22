@@ -12,7 +12,7 @@ public static partial class SessionPrincipal
     private const string IdentityProvider = "idp";
     private const string Username = "preferred_username";
 
-    private static readonly string[] AccessTokenClaims = ["iss", "sub", "oid", "tid", "scp", "name", Username];
+    private static readonly string[] AccessTokenClaims = ["iss", "sub", "oid", "tid", "scp", "name"];
     private static readonly string[] IdTokenClaims = [Email, LoginHint, IdentityProvider];
 
     /// <summary>
@@ -21,7 +21,10 @@ public static partial class SessionPrincipal
     /// </summary>
     public static ClaimsPrincipal Create(ClaimsIdentity accessToken, ClaimsPrincipal idToken)
     {
+        // Entra may leave the username out of an access token. It only labels the account, so either token will do.
+        var username = accessToken.FindFirst(Username) ?? idToken.FindFirst(Username);
         var claims = AccessTokenClaims.SelectMany(accessToken.FindAll)
+            .Concat(username is null ? [] : [username])
             .Concat(IdTokenClaims.SelectMany(idToken.FindAll))
             .Select(claim => new Claim(claim.Type, claim.Value));
         return new ClaimsPrincipal(new ClaimsIdentity(claims, SessionAuthentication.SessionScheme, "name", "roles"));

@@ -97,8 +97,9 @@ public static class DependencyInjection
                     options.Scope.Add(scope);
                 }
 
-                // Creating an account waits for an email code; the default is 15 minutes.
+                // Creating an account waits for an email code; the defaults are 15 minutes.
                 options.RemoteAuthenticationTimeout = TimeSpan.FromHours(1);
+                options.ProtocolValidator.NonceLifetime = TimeSpan.FromHours(1);
                 options.CorrelationCookie.SameSite = SameSiteMode.Lax;
                 options.CorrelationCookie.SecurePolicy = secure;
                 options.NonceCookie.SameSite = SameSiteMode.Lax;
