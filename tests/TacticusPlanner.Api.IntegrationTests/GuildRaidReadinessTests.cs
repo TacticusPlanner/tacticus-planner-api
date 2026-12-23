@@ -17,8 +17,19 @@ using UpstreamRole = TacticusPlanner.TacticusApi.Models.Guild.GuildRole;
 namespace TacticusPlanner.Api.IntegrationTests;
 
 /// <summary>The Readiness read (<c>guild-raid-readiness</c>).</summary>
-public sealed class GuildRaidReadinessTests(PlannerApiFactory factory) : IClassFixture<PlannerApiFactory>
+public sealed class GuildRaidReadinessTests : IClassFixture<PlannerApiFactory>
 {
+    private readonly PlannerApiFactory factory;
+
+    // The totals name the hour they were read in, so the clock stands still while a test compares them.
+    public GuildRaidReadinessTests(PlannerApiFactory factory)
+    {
+        this.factory = factory;
+        factory.Clock.StoppedAt = TimeProvider.System.GetUtcNow();
+    }
+
+    private DateTimeOffset Now => factory.Clock.GetUtcNow();
+
     private const string Url = "/api/v1/guild/raid/readiness";
     private const int TwelveHours = 43_200;
 
@@ -117,8 +128,8 @@ public sealed class GuildRaidReadinessTests(PlannerApiFactory factory) : IClassF
         var guild = await GuildRaidScenario.CreateAsync(factory, UpstreamRole.MEMBER);
         var member = guild.Members[0];
         await guild.ConfirmAsync(member);
-        await SyncPlayerAsync(guild.Leader, DateTimeOffset.UtcNow.AddDays(-15), Bucket(3, 3));
-        var syncedAt = DateTimeOffset.UtcNow.AddHours(-1);
+        await SyncPlayerAsync(guild.Leader, Now.AddDays(-15), Bucket(3, 3));
+        var syncedAt = Now.AddHours(-1);
         await SyncPlayerAsync(member, syncedAt, Bucket(3, 3));
 
         var before = await ReadAsync(guild.Leader.Client);
@@ -181,12 +192,12 @@ public sealed class GuildRaidReadinessTests(PlannerApiFactory factory) : IClassF
     {
         var guild = await GuildRaidScenario.CreateAsync(factory, UpstreamRole.MEMBER, UpstreamRole.MEMBER);
         var (bomber, idle) = (guild.Members[0], guild.Members[1]);
-        var bombedAt = DateTimeOffset.UtcNow.AddHours(-17);
+        var bombedAt = Now.AddHours(-17);
         await guild.SeedSeasonAsync(114, [
             new Hit(bomber.TacticusUserId, 300, StartedAt: bombedAt, DamageType: DamageType.Bomb),
             new Hit(idle.TacticusUserId, 300, StartedAt: bombedAt.AddHours(-2), DamageType: DamageType.Bomb),
         ], seasonConfigId: GuildRaidScenario.UncataloguedConfig);
-        await SetHitsObservedAsync(guild, DateTimeOffset.UtcNow);
+        await SetHitsObservedAsync(guild, Now);
 
         var readiness = await ReadAsync(guild.Leader.Client);
 
@@ -209,12 +220,12 @@ public sealed class GuildRaidReadinessTests(PlannerApiFactory factory) : IClassF
         var guild = await GuildRaidScenario.CreateAsync(factory);
         var calendar = GuildRaidSeasonCalendar.From(factory.Services.GetRequiredService<IGameCatalogProvider>())!;
         var season = calendar.SeasonAtAnchor
-            + (int)Math.Floor((DateTimeOffset.UtcNow - calendar.Anchor).TotalDays / calendar.IntervalDays);
+            + (int)Math.Floor((Now - calendar.Anchor).TotalDays / calendar.IntervalDays);
         var start = calendar.StartsAt(season);
         await guild.SeedSeasonAsync(
             season, [new Hit(guild.Leader.TacticusUserId, 7, StartedAt: start)],
             seasonConfigId: GuildRaidScenario.UncataloguedConfig);
-        await SetHitsObservedAsync(guild, DateTimeOffset.UtcNow);
+        await SetHitsObservedAsync(guild, Now);
 
         var readiness = await ReadAsync(guild.Leader.Client);
 
@@ -232,7 +243,7 @@ public sealed class GuildRaidReadinessTests(PlannerApiFactory factory) : IClassF
     {
         var guild = await GuildRaidScenario.CreateAsync(factory);
         // Both days' hits fall in the current hour of the day, whenever the test runs.
-        var now = DateTimeOffset.UtcNow;
+        var now = Now;
         var at = new DateTimeOffset(now.UtcDateTime.Date.AddHours(now.UtcDateTime.Hour), TimeSpan.Zero).AddDays(-2);
         Hit Bomb(int damage, int index) => new(
             guild.Leader.TacticusUserId, damage, StartedAt: at.AddMinutes(index), DamageType: DamageType.Bomb);
@@ -248,12 +259,7 @@ public sealed class GuildRaidReadinessTests(PlannerApiFactory factory) : IClassF
 
         Assert.Equal(new GuildRaidBombDamage(1_000, 1_900), readiness.Totals!.BombDamage);
         var active = readiness.Totals.ActiveNow;
-        Assert.InRange(readiness.AsOf, active.From, active.To);
-        // The clock can pass the hour between seeding and reading.
-        if (active.From == at.AddDays(2))
-        {
-            Assert.Equal((1, 1), (active.Players, active.BombsReady));
-        }
+        Assert.Equal(new GuildRaidActiveBombs(at.AddDays(2), at.AddDays(2).AddHours(1), 1, 1), active);
     }
 
     private async Task SetHitsObservedAsync(GuildRaidScenario guild, DateTimeOffset observedAt)
@@ -287,7 +293,7 @@ public sealed class GuildRaidReadinessTests(PlannerApiFactory factory) : IClassF
     {
         var guild = await GuildRaidScenario.CreateAsync(factory, UpstreamRole.MEMBER, UpstreamRole.MEMBER);
         await guild.ConfirmAsync(guild.Members[0]);
-        var now = DateTimeOffset.UtcNow;
+        var now = Now;
         await SyncPlayerAsync(guild.Leader, now.AddHours(-3), Bucket(3, 3));
         await SyncPlayerAsync(guild.Members[0], now.AddHours(-3), Bucket(2, 3, nextIn: 5 * 3600), bombs: Bucket(1, 1));
         await SyncPlayerAsync(guild.Members[1], now.AddHours(-3), Bucket(3, 3));

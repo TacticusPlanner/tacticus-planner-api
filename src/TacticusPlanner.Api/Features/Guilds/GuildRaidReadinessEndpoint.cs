@@ -95,7 +95,7 @@ public sealed class GetGuildRaidReadinessEndpoint : EndpointWithoutRequest<Guild
         var recentHits = await RecentHitsAsync(db, seasonIds, ct);
         var spends = recentHits.ToLookup(
             hit => hit.PlayerKey, hit => new GuildRaidReadinessSpend(hit.At, hit.DamageType), StringComparer.Ordinal);
-        var firstHits = GuildRaidReadinessCalculator.WithoutGap(recentHits)
+        var firstHits = GuildRaidReadinessCalculator.WithoutGap(recentHits, seasons.FirstOrDefault()?.SeasonNumber)
             .GroupBy(hit => hit.PlayerKey, StringComparer.Ordinal)
             .ToDictionary(player => player.Key, player => player.Min(hit => hit.At), StringComparer.Ordinal);
         DateTimeOffset? hitsBegin = firstHits.Count > 0 ? firstHits.Values.Min() : null;

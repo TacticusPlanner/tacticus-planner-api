@@ -9,7 +9,7 @@ Evidence so far (2026-12-22, one guild's locally stored hits and one synced snap
 - Wrong rules are caught: 12.1 h instead of 12 h gives 24 contradictions, a maximum of 2 gives 145, pausing during the break gives 31, and restarting the timer on every hit gives 311. For bombs, 18.1 h gives 4 and pausing gives 9.
 - The replay cannot rule out that the game is more generous than these rules, for example with faster regeneration or a killing blow that costs nothing. Estimates would then be too low. Only sync pairs can.
 - The snapshot has `regenDelayInSeconds` 43,200 for tokens (1 of 3) and 64,800 for bombs (0 of 1). Its next token is due at 07:55:09, 13 seconds before the time the replay gives from a hit at a full bucket five days earlier.
-- Not verified: any pair of consecutive syncs, and a snapshot with a full bucket. None of the five game-mode buckets in the sync is full. If the game reports no regeneration time for a full bucket, players who synced while capped will read `NoData`; agree on a fallback in the spec then.
+- Not verified: any pair of consecutive syncs, and a snapshot with a full bucket. None of the five game-mode buckets in the sync is full. If the game reports no regeneration time for a full bucket, players who synced while capped read from the guild's hits instead, and `NoData` only if those were never read.
 
 ## 2. Readiness
 

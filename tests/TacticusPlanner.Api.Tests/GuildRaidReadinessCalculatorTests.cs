@@ -138,9 +138,12 @@ public sealed class GuildRaidReadinessCalculatorTests
         Assert.Equal(Now.AddDays(-3), GuildRaidReadinessCalculator.KnownSince(Now.AddDays(-2), begin, Now.AddDays(-3)));
 
         GuildRaidRecentHit In(int season) => new(season, "a", Now, GuildRaidDamageType.Battle, 1, 1);
-        Assert.Equal([In(114), In(115)], GuildRaidReadinessCalculator.WithoutGap([In(114), In(115)]));
-        Assert.Equal([In(115)], GuildRaidReadinessCalculator.WithoutGap([In(113), In(115)]));
-        Assert.Empty(GuildRaidReadinessCalculator.WithoutGap([]));
+        Assert.Equal([In(114), In(115)], GuildRaidReadinessCalculator.WithoutGap([In(114), In(115)], 115));
+        Assert.Equal([In(115)], GuildRaidReadinessCalculator.WithoutGap([In(113), In(115)], 115));
+        // The newest season is stored without a hit yet: the one before it still counts, an older one does not.
+        Assert.Equal([In(114)], GuildRaidReadinessCalculator.WithoutGap([In(114)], 115));
+        Assert.Empty(GuildRaidReadinessCalculator.WithoutGap([In(113)], 115));
+        Assert.Empty(GuildRaidReadinessCalculator.WithoutGap([], null));
     }
 
     [Fact]

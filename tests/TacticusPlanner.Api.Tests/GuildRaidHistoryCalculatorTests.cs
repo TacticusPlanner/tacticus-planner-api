@@ -53,6 +53,16 @@ public sealed class GuildRaidHistoryCalculatorTests
     }
 
     [Fact]
+    public void PlayersWithTheSamePiOverDifferentHitCountsShareARank()
+    {
+        const int damage = 1_000_001;
+        var history = Compute(Season(
+            114, Hits("A", damage), Hits("B", damage), Hits("B", damage), Hits("B", damage), Hits("C", 5 * damage)));
+
+        Assert.Equal([2, 2, 1], history.Players.Select(row => row.Cells[0].Rank!.Value));
+    }
+
+    [Fact]
     public void AnEnemyAveragingZeroGivesNoPiAndNoRow()
     {
         var history = Compute(

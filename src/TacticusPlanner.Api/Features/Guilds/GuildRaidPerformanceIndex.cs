@@ -14,6 +14,10 @@ public readonly record struct GuildRaidEnemyDamage(GuildRaidEnemyPosition Enemy,
 /// </summary>
 public static class GuildRaidPerformanceIndex
 {
+    // Equal ratios can differ in a double's last digits, depending on how many hits they were summed over. Rounded, they
+    // compare equal, so tied players share a rank.
+    private const int Digits = 12;
+
     /// <summary>Each enemy's mean damage per hit over <paramref name="guild"/>, the whole guild's hits in the filter.</summary>
     public static IReadOnlyDictionary<GuildRaidEnemyPosition, double> Averages(IEnumerable<GuildRaidEnemyDamage> guild) =>
         PerEnemy(guild).ToDictionary(entry => entry.Enemy, entry => (double)entry.Damage / entry.Hits);
@@ -35,7 +39,7 @@ public static class GuildRaidPerformanceIndex
             }
         }
 
-        return hits > 0 ? ratios / hits : null;
+        return hits > 0 ? Math.Round(ratios / hits, Digits) : null;
     }
 
     // In a fixed order, so the same hits give the same double however they were grouped or read: ranks compare them.

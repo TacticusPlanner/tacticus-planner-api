@@ -86,7 +86,7 @@ Nothing is stored. `lastDefeated` comes from the latest defeated boss attack tha
 ## Risks / Trade-offs
 
 - [The replay rules are assumptions about the game] → Task 1.1 replays 1,398 stored hits without a contradiction, which rules out estimates that run too high. Rules that make them too low, such as a killing blow that costs no token, would not show. Accepted by the maintainer; the next sync corrects any estimate.
-- [A full bucket may report no regeneration time] → Not verified, because the one sync available has no full bucket. Such a player would read as no data. The spec needs a fallback if that turns out to be so.
+- [A full bucket may report no regeneration time] → Not verified, because the one sync available has no full bucket. Such a sync is not used: the player's figures come from the guild's hits, like those of a player without a sync, and read `NoData` only if the hits were never read.
 - [Estimates are too high when hits are old] → `hitsObservedAt` is returned, and the web shows it and refreshes hits older than an hour.
 - [Players without a Planner account cannot opt out] → Accepted by the maintainer. Whoever sees them by name can already read all their hits.
 - [Readiness reveals more than before] → Only verified claims are used, the opt-out is applied before figures are computed, and totals don't vary by caller.

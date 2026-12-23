@@ -153,13 +153,11 @@ public static class GuildRaidReadinessCalculator
     public const int MinimumBombHits = 10;
 
     /// <summary>
-    /// The hits after which none is missing: those of the newest season, and of the one before it if that is stored.
+    /// The hits after which none is missing: those of <paramref name="newest"/>, the newest stored season with or without
+    /// hits, and of the season right before it. Older hits would hide a season nobody read.
     /// </summary>
-    public static IReadOnlyList<GuildRaidRecentHit> WithoutGap(IReadOnlyCollection<GuildRaidRecentHit> hits)
-    {
-        var newest = hits.Select(hit => hit.Season).DefaultIfEmpty().Max();
-        return [.. hits.Where(hit => hit.Season >= newest - 1)];
-    }
+    public static IReadOnlyList<GuildRaidRecentHit> WithoutGap(IReadOnlyCollection<GuildRaidRecentHit> hits, int? newest) =>
+        [.. hits.Where(hit => hit.Season >= newest - 1)];
 
     /// <summary>
     /// From when on the guild's hits hold everything a member did: since they are on the roster or made their first hit,

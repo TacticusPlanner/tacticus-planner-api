@@ -20,6 +20,7 @@ public sealed class PlannerApiFactory : WebApplicationFactory<Program>
     private int databaseDisposed;
 
     internal FakeTacticusApi TacticusApi { get; } = new();
+    internal PostgresPrecisionTimeProvider Clock { get; } = new();
     internal FakeTacticusV1Client V1Client { get; } = new();
     internal RecordingProductAnalytics Analytics { get; } = new();
     internal RecordingExternalIdentityDeleter ExternalIdentityDeleter { get; } = new();
@@ -116,7 +117,7 @@ public sealed class PlannerApiFactory : WebApplicationFactory<Program>
                 sp.GetRequiredService<RequestCommandCounter>(), new PersistenceFailureInterceptor(this)));
 
             services.RemoveAll<TimeProvider>();
-            services.AddSingleton<TimeProvider, PostgresPrecisionTimeProvider>();
+            services.AddSingleton<TimeProvider>(Clock);
 
             services.RemoveAll<ITacticusApi>();
             services.AddSingleton<ITacticusApi>(TacticusApi);
@@ -138,9 +139,12 @@ public sealed class PlannerApiFactory : WebApplicationFactory<Program>
 /// <summary>Keep exact round-trip assertions while supplying timestamps PostgreSQL can represent.</summary>
 internal sealed class PostgresPrecisionTimeProvider : TimeProvider
 {
+    /// <summary>Stops the API's clock here, for figures that depend on the hour; null follows the real time.</summary>
+    internal DateTimeOffset? StoppedAt { get; set; }
+
     public override DateTimeOffset GetUtcNow()
     {
-        var now = TimeProvider.System.GetUtcNow();
+        var now = StoppedAt ?? TimeProvider.System.GetUtcNow();
         return new DateTimeOffset(now.Ticks - now.Ticks % 10, TimeSpan.Zero);
     }
 }
