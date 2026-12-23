@@ -33,6 +33,10 @@ public sealed record GuildRaidBossPick(string BossId, GuildRaidDifficulty Diffic
 /// <summary>A boss × rarity pair the season fought, with the lowest set it was fought in.</summary>
 public sealed record GuildRaidAvailableBoss(string BossId, GuildRaidDifficulty Difficulty, int Set);
 
+/// <summary>What decides a hit's boss: where it was made, and on which unit set.</summary>
+public sealed record GuildRaidEncounter(
+    GuildRaidDifficulty Difficulty, int Set, GuildRaidEncounterType EncounterType, string UnitSetId);
+
 /// <summary>Which boss each stored hit belongs to, and the pairs a season offers.</summary>
 public static class GuildRaidBosses
 {
@@ -52,6 +56,15 @@ public static class GuildRaidBosses
     public static Func<GuildRaidAttack, string?> BossOf(
         IReadOnlyList<GuildRaidAttack> attacks, GameCatalogRaidBossSeasonView? catalogSeason)
     {
+        var bossOf = BossOfEncounter(attacks.Select(Encounter), catalogSeason);
+        return attack => bossOf(Encounter(attack));
+    }
+
+    /// <summary>As <see cref="BossOf"/>, for a season
+    /// whose hits were grouped by encounter.</summary>
+    public static Func<GuildRaidEncounter, string?> BossOfEncounter(
+        IEnumerable<GuildRaidEncounter> encounters, GameCatalogRaidBossSeasonView? catalogSeason)
+    {
         var byPosition = (catalogSeason?.Tiers ?? [])
             .SelectMany(tier => tier.Sets.Select(set => (
                 Position: (tier.Tier, set.Set),
@@ -61,20 +74,23 @@ public static class GuildRaidBosses
             .Where(entry => entry.Boss is not null)
             .GroupBy(entry => entry.Position)
             .ToDictionary(group => group.Key, group => (Boss: group.First().Boss!, group.First().Encounters));
-        var byHits = attacks
-            .Where(attack => attack.EncounterType == GuildRaidEncounterType.Boss)
-            .GroupBy(attack => (attack.Difficulty, attack.Set))
+        var byHits = encounters
+            .Where(encounter => encounter.EncounterType == GuildRaidEncounterType.Boss)
+            .GroupBy(encounter => (encounter.Difficulty, encounter.Set))
             .ToDictionary(group => group.Key, group => group.First().UnitSetId);
 
-        return attack => attack.EncounterType == GuildRaidEncounterType.Boss
-            ? attack.UnitSetId
-            : byHits.TryGetValue((attack.Difficulty, attack.Set), out var hit)
+        return encounter => encounter.EncounterType == GuildRaidEncounterType.Boss
+            ? encounter.UnitSetId
+            : byHits.TryGetValue((encounter.Difficulty, encounter.Set), out var hit)
                 ? hit
-                : byPosition.TryGetValue(((int)attack.Difficulty, attack.Set), out var set)
-                    && set.Encounters.Contains(attack.UnitSetId)
+                : byPosition.TryGetValue(((int)encounter.Difficulty, encounter.Set), out var set)
+                    && set.Encounters.Contains(encounter.UnitSetId)
                     ? set.Boss
                     : null;
     }
+
+    private static GuildRaidEncounter Encounter(GuildRaidAttack attack) =>
+        new(attack.Difficulty, attack.Set, attack.EncounterType, attack.UnitSetId);
 
     /// <summary>Every pair with a hit in the season, with the lowest set it was fought in, sorted by difficulty and
     /// boss id.</summary>
@@ -99,8 +115,12 @@ public static class GuildRaidBosses
     /// <param name="bossOf">From <see cref="BossOf"/>, which reads the season's catalog configuration.</param>
     public static IReadOnlyList<GuildRaidBossPick> Automatic(
         IReadOnlyList<GuildRaidAttack> attacks, Func<GuildRaidAttack, string?> bossOf) =>
-        Sorted(attacks
-            .Select(attack => (attack.Difficulty, attack.Set, Boss: bossOf(attack)))
+        Automatic(attacks.Select(attack => (attack.Difficulty, attack.Set, bossOf(attack))));
+
+    /// <summary>The automatic pick from the positions a season's hits were made on, each with its boss.</summary>
+    public static IReadOnlyList<GuildRaidBossPick> Automatic(
+        IEnumerable<(GuildRaidDifficulty Difficulty, int Set, string? Boss)> positions) =>
+        Sorted(positions
             .Where(set => set.Boss is not null)
             .DistinctBy(set => (set.Difficulty, set.Set))
             .OrderByDescending(set => set.Difficulty)

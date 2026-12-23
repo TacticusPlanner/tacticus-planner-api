@@ -203,6 +203,31 @@ public sealed class GetMyGuildRaidStatusEndpointTests(PlannerApiFactory factory)
     }
 
     [Fact]
+    public async Task RefreshAndReadNameTheBossDefeatedLast()
+    {
+        var alive = await RegisterAsync();
+        factory.TacticusApi.ConfigureGuildRaidResponse(alive.Token, BuildActiveResponse());
+        Assert.Null((await PostRefreshAsync(alive.Client))!.Season!.LastDefeated);
+
+        var ready = await RegisterAsync();
+        var raid = BuildActiveResponse(defeated: true);
+        var hit = raid.Entries[0];
+        factory.TacticusApi.ConfigureGuildRaidResponse(ready.Token, raid);
+
+        var refreshed = (await PostRefreshAsync(ready.Client))!.Season!;
+        var read = (await ready.Client.GetFromJsonAsync<GuildRaidStatusResponse>(
+            StatusPath, TestContext.Current.CancellationToken))!.Season!;
+
+        Assert.True(refreshed.Boss.IsUpcoming);
+        Assert.Equal(
+            new GuildRaidLastDefeatedResponse(
+                hit.UnitId.Split(':')[0], (GuildRaidDifficulty)hit.Rarity, 0,
+                DateTimeOffset.FromUnixTimeSeconds(hit.CompletedOn!.Value)),
+            refreshed.LastDefeated);
+        Assert.Equal(refreshed.LastDefeated, read.LastDefeated);
+    }
+
+    [Fact]
     public async Task LoopedEntryResolvesItsConfigTierByRarity()
     {
         var ready = await RegisterAsync();
@@ -601,7 +626,8 @@ public sealed class GetMyGuildRaidStatusEndpointTests(PlannerApiFactory factory)
     private GuildRaidResponse BuildActiveResponse(
         bool includeProgressionSuffix = true,
         bool useAdvancedProgression = false,
-        bool looped = false)
+        bool looped = false,
+        bool defeated = false)
     {
         var catalog = factory.Services.GetRequiredService<IGameCatalogProvider>().Current;
         var config = catalog.RaidBossesView.Seasons.OrderBy(pair => pair.Key, StringComparer.Ordinal).First();
@@ -644,7 +670,7 @@ public sealed class GetMyGuildRaidStatusEndpointTests(PlannerApiFactory factory)
                     Tier = looped ? tier.Tier + 2 : tier.Tier,
                     Set = set.Set,
                     EncounterIndex = boss.EncounterIndex,
-                    RemainingHp = maximumHp / 2,
+                    RemainingHp = defeated ? 0 : maximumHp / 2,
                     MaxHp = maximumHp,
                     EncounterType = EncounterType.Boss,
                     UnitId = includeProgressionSuffix

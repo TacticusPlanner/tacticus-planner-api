@@ -9,8 +9,18 @@ using TacticusPlanner.Persistence;
 
 namespace TacticusPlanner.Api.Features.Guilds;
 
+/// <summary>The parts of a filter that choose hits whatever their boss.</summary>
+internal interface IGuildRaidHitFilter
+{
+    GuildRaidEncounterFilter? Encounters { get; }
+
+    GuildRaidDamageFilter? Damage { get; }
+
+    GuildRaidKillsFilter? Kills { get; }
+}
+
 /// <summary>The filter shared by the hits and summary reads, from the query string; every part is optional.</summary>
-public class GuildRaidFilterRequest
+public class GuildRaidFilterRequest : IGuildRaidHitFilter
 {
     /// <summary>A stored season number, or <c>latest</c> for the newest season with a hit (else the newest stored
     /// season).</summary>
@@ -145,8 +155,16 @@ internal static class GuildRaidFilterQuery
         IReadOnlyList<Guid> excludedPlayers,
         IReadOnlyList<GuildRaidAttack> attacks,
         Func<GuildRaidAttack, string?> bossOf) =>
+        Resolve(req, picks, excludedPlayers, () => GuildRaidBosses.Automatic(attacks, bossOf));
+
+    /// <param name="automatic">The pairs to use when none was sent.</param>
+    public static GuildRaidSummaryFilter Resolve(
+        IGuildRaidHitFilter req,
+        List<GuildRaidBossPick>? picks,
+        IReadOnlyList<Guid> excludedPlayers,
+        Func<IReadOnlyList<GuildRaidBossPick>> automatic) =>
         new(
-            picks is null ? GuildRaidBosses.Automatic(attacks, bossOf) : GuildRaidBosses.Sorted(picks),
+            picks is null ? automatic() : GuildRaidBosses.Sorted(picks),
             picks is null,
             req.Encounters ?? GuildRaidEncounterFilter.All,
             req.Damage ?? GuildRaidDamageFilter.Battle,
@@ -156,7 +174,7 @@ internal static class GuildRaidFilterQuery
     public const string UnknownFilterMessage = "Encounters, damage and kills take one of their listed values.";
 
     /// <summary>False when a filter names no value of its enum: query binding also takes any number.</summary>
-    public static bool HasKnownValues(GuildRaidFilterRequest req) =>
+    public static bool HasKnownValues(IGuildRaidHitFilter req) =>
         (req.Encounters is not { } encounters || Enum.IsDefined(encounters))
         && (req.Damage is not { } damage || Enum.IsDefined(damage))
         && (req.Kills is not { } kills || Enum.IsDefined(kills));

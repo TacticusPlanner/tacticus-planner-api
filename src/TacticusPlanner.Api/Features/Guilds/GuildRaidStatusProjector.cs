@@ -46,16 +46,12 @@ public static class GuildRaidStatusProjector
         var latestBoss = bossAttacks.LastOrDefault();
         var currentIndex = latestBoss is null ? 0 : FindPositionIndex(positions, latestBoss);
         var upcoming = latestBoss is null || latestBoss.RemainingHp == 0;
-        DateTimeOffset? observationCutoff = null;
+        var lastDefeated = bossAttacks.LastOrDefault(attack => attack.RemainingHp == 0);
+        var observationCutoff = lastDefeated?.CompletedAt;
 
         if (latestBoss is { RemainingHp: 0 })
         {
-            observationCutoff = latestBoss.CompletedAt;
             currentIndex = NextPositionIndex(positions, currentIndex, season.SeasonConfigId, catalog);
-        }
-        else if (latestBoss is not null)
-        {
-            observationCutoff = bossAttacks.LastOrDefault(attack => attack.RemainingHp == 0)?.CompletedAt;
         }
 
         var position = positions[currentIndex];
@@ -104,8 +100,19 @@ public static class GuildRaidStatusProjector
                 position.Tier.Sets.Count,
                 difficulty,
                 boss,
-                primes));
+                primes,
+                lastDefeated is null ? null : ProjectLastDefeated(lastDefeated, positions)));
     }
+
+    // The hit's own set where the configuration doesn't place it: an older kill must not fail the whole status.
+    private static GuildRaidLastDefeatedResponse ProjectLastDefeated(
+        GuildRaidAttack attack, IReadOnlyList<Position> positions) =>
+        new(
+            attack.UnitSetId,
+            attack.Difficulty,
+            positions.FirstOrDefault(position =>
+                position.Tier.Tier == (int)attack.Difficulty && position.Set.Set == attack.Set)?.SetIndex ?? attack.Set,
+            attack.CompletedAt);
 
     private static GuildRaidPrimeStatusResponse ProjectPrime(
         GameCatalogRaidBossEncounterView encounter,

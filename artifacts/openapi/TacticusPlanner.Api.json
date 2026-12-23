@@ -6729,6 +6729,186 @@
         ]
       }
     },
+    "/api/v1/guild/raid/history": {
+      "get": {
+        "tags": [
+          "Guild"
+        ],
+        "summary": "Compares each player's performance index across the guild's newest 12 stored seasons for one filter, as far as the caller's raid access allows.",
+        "description": "Seasons go oldest first, each with the guild's median. A PI equals the one that season's summary returns for the same filter; a season without a hit in it is null, never 0. Every figure is computed over the whole guild. Reads only stored data and never calls the Tacticus API.",
+        "operationId": "TacticusPlannerApiFeaturesGuildsGetGuildRaidHistoryEndpoint",
+        "parameters": [
+          {
+            "name": "bosses",
+            "in": "query",
+            "schema": {
+              "type": [
+                "null",
+                "array"
+              ],
+              "items": {
+                "type": "string"
+              }
+            }
+          },
+          {
+            "name": "encounters",
+            "in": "query",
+            "schema": {
+              "$ref": "#/components/schemas/GuildRaidEncounterFilter"
+            }
+          },
+          {
+            "name": "damage",
+            "in": "query",
+            "schema": {
+              "$ref": "#/components/schemas/GuildRaidDamageFilter"
+            }
+          },
+          {
+            "name": "kills",
+            "in": "query",
+            "schema": {
+              "$ref": "#/components/schemas/GuildRaidKillsFilter"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "The History figures.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/GuildRaidHistoryResponse"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "A filter value is unknown, or a boss pick is malformed.",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiProblem"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "The request is missing required identity claims.",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiProblem"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "guildRaidAccessDenied: None; or guildRaidPageHidden: the guild hides History from the caller's role.",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiProblem"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "The authenticated account/profile has not been provisioned.",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiProblem"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "guildNotLinked: no registered guild is linked to the caller.",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiProblem"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "JWTBearerAuth": [ ]
+          }
+        ]
+      }
+    },
+    "/api/v1/guild/raid/readiness": {
+      "get": {
+        "tags": [
+          "Guild"
+        ],
+        "summary": "Estimates each current member's raid tokens and bomb right now, with the guild's totals and the raid comps each player used, as far as the caller's raid access allows.",
+        "description": "An estimate is the player's last sync of the last 14 days, plus regeneration, minus the raid hits stored since. Without one it comes from the guild's stored hits alone, and `atMost` is above `current` while they leave a range. NotShared: the player keeps their readiness from the guild. NoData: neither a sync nor the guild's hits were ever read. Burned tokens are those a player at the maximum missed in the newest stored season. Totals cover every member, whatever the caller's level. A role that doesn't see the Overview, the page with the roster, gets its own row only. Reads only stored data and never calls the Tacticus API.",
+        "operationId": "TacticusPlannerApiFeaturesGuildsGetGuildRaidReadinessEndpoint",
+        "responses": {
+          "200": {
+            "description": "The guild's readiness.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/GuildRaidReadinessResponse"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "The request is missing required identity claims.",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiProblem"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "guildRaidAccessDenied: None.",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiProblem"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "The authenticated account/profile has not been provisioned.",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiProblem"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "guildNotLinked: no registered guild is linked to the caller.",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiProblem"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "JWTBearerAuth": [ ]
+          }
+        ]
+      }
+    },
     "/api/v1/guild/raid/seasons/{season}/hits": {
       "get": {
         "tags": [
@@ -20290,6 +20470,33 @@
           }
         }
       },
+      "GuildRaidActiveBombs": {
+        "required": [
+          "from",
+          "to",
+          "players",
+          "bombsReady"
+        ],
+        "type": "object",
+        "properties": {
+          "from": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "to": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "players": {
+            "type": "integer",
+            "format": "int32"
+          },
+          "bombsReady": {
+            "type": "integer",
+            "format": "int32"
+          }
+        }
+      },
       "GuildRaidAttackUnitKind": {
         "enum": [
           "hero",
@@ -20312,6 +20519,23 @@
             "$ref": "#/components/schemas/GuildRaidDifficulty"
           },
           "set": {
+            "type": "integer",
+            "format": "int32"
+          }
+        }
+      },
+      "GuildRaidBombDamage": {
+        "required": [
+          "lowest",
+          "highest"
+        ],
+        "type": "object",
+        "properties": {
+          "lowest": {
+            "type": "integer",
+            "format": "int32"
+          },
+          "highest": {
             "type": "integer",
             "format": "int32"
           }
@@ -20384,6 +20608,23 @@
           },
           "isUpcoming": {
             "type": "boolean"
+          }
+        }
+      },
+      "GuildRaidBurnedTokens": {
+        "required": [
+          "least",
+          "most"
+        ],
+        "type": "object",
+        "properties": {
+          "least": {
+            "type": "number",
+            "format": "double"
+          },
+          "most": {
+            "type": "number",
+            "format": "double"
           }
         }
       },
@@ -20723,6 +20964,119 @@
           }
         }
       },
+      "GuildRaidHistoryCell": {
+        "required": [
+          "pi",
+          "hits",
+          "rank"
+        ],
+        "type": "object",
+        "properties": {
+          "pi": {
+            "type": [
+              "null",
+              "number"
+            ],
+            "format": "double"
+          },
+          "hits": {
+            "type": [
+              "null",
+              "integer"
+            ],
+            "format": "int32"
+          },
+          "rank": {
+            "type": [
+              "null",
+              "integer"
+            ],
+            "format": "int32"
+          }
+        }
+      },
+      "GuildRaidHistoryResponse": {
+        "required": [
+          "seasons",
+          "players"
+        ],
+        "type": "object",
+        "properties": {
+          "seasons": {
+            "$ref": "#/components/schemas/IReadOnlyListOfGuildRaidHistorySeason"
+          },
+          "players": {
+            "$ref": "#/components/schemas/IReadOnlyListOfGuildRaidHistoryRow"
+          }
+        }
+      },
+      "GuildRaidHistoryRow": {
+        "required": [
+          "player",
+          "cells"
+        ],
+        "type": "object",
+        "properties": {
+          "player": {
+            "$ref": "#/components/schemas/GuildRaidPlayerRef"
+          },
+          "cells": {
+            "$ref": "#/components/schemas/IReadOnlyListOfGuildRaidHistoryCell"
+          }
+        }
+      },
+      "GuildRaidHistorySeason": {
+        "required": [
+          "season",
+          "final",
+          "startsAt",
+          "endsAt",
+          "matched",
+          "median",
+          "rankedPlayers"
+        ],
+        "type": "object",
+        "properties": {
+          "season": {
+            "type": "integer",
+            "format": "int32"
+          },
+          "final": {
+            "type": "boolean"
+          },
+          "startsAt": {
+            "type": [
+              "null",
+              "string"
+            ],
+            "format": "date-time"
+          },
+          "endsAt": {
+            "type": [
+              "null",
+              "string"
+            ],
+            "format": "date-time"
+          },
+          "matched": {
+            "type": "boolean"
+          },
+          "median": {
+            "type": [
+              "null",
+              "number"
+            ],
+            "format": "double"
+          },
+          "rankedPlayers": {
+            "type": [
+              "null",
+              "integer"
+            ],
+            "format": "int32"
+          }
+        }
+      },
       "GuildRaidHit": {
         "required": [
           "player",
@@ -20856,6 +21210,31 @@
           "Exclude"
         ],
         "type": "string"
+      },
+      "GuildRaidLastDefeatedResponse": {
+        "required": [
+          "unitSetId",
+          "difficulty",
+          "setIndex",
+          "defeatedAt"
+        ],
+        "type": "object",
+        "properties": {
+          "unitSetId": {
+            "type": "string"
+          },
+          "difficulty": {
+            "$ref": "#/components/schemas/GuildRaidDifficulty"
+          },
+          "setIndex": {
+            "type": "integer",
+            "format": "int32"
+          },
+          "defeatedAt": {
+            "type": "string",
+            "format": "date-time"
+          }
+        }
       },
       "GuildRaidLoopOutcome": {
         "enum": [
@@ -21272,6 +21651,269 @@
           }
         }
       },
+      "GuildRaidReadinessBucket": {
+        "required": [
+          "current",
+          "atMost",
+          "max",
+          "nextAt",
+          "regenSeconds"
+        ],
+        "type": "object",
+        "properties": {
+          "current": {
+            "type": "integer",
+            "format": "int32"
+          },
+          "atMost": {
+            "type": "integer",
+            "format": "int32"
+          },
+          "max": {
+            "type": "integer",
+            "format": "int32"
+          },
+          "nextAt": {
+            "type": [
+              "null",
+              "string"
+            ],
+            "format": "date-time"
+          },
+          "regenSeconds": {
+            "type": "integer",
+            "format": "int32"
+          }
+        }
+      },
+      "GuildRaidReadinessResponse": {
+        "required": [
+          "asOf",
+          "hitsObservedAt",
+          "totals",
+          "players"
+        ],
+        "type": "object",
+        "properties": {
+          "asOf": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "hitsObservedAt": {
+            "type": [
+              "null",
+              "string"
+            ],
+            "format": "date-time"
+          },
+          "totals": {
+            "oneOf": [
+              {
+                "type": "null"
+              },
+              {
+                "$ref": "#/components/schemas/GuildRaidReadinessTotals"
+              }
+            ]
+          },
+          "players": {
+            "$ref": "#/components/schemas/IReadOnlyListOfGuildRaidReadinessRow"
+          }
+        }
+      },
+      "GuildRaidReadinessRow": {
+        "required": [
+          "player",
+          "state",
+          "syncedAt",
+          "tokens",
+          "bomb",
+          "burned",
+          "compIds"
+        ],
+        "type": "object",
+        "properties": {
+          "player": {
+            "$ref": "#/components/schemas/GuildRaidPlayerRef"
+          },
+          "state": {
+            "$ref": "#/components/schemas/GuildRaidReadinessState"
+          },
+          "syncedAt": {
+            "type": [
+              "null",
+              "string"
+            ],
+            "format": "date-time"
+          },
+          "tokens": {
+            "oneOf": [
+              {
+                "type": "null"
+              },
+              {
+                "$ref": "#/components/schemas/GuildRaidReadinessBucket"
+              }
+            ]
+          },
+          "bomb": {
+            "oneOf": [
+              {
+                "type": "null"
+              },
+              {
+                "$ref": "#/components/schemas/GuildRaidReadinessBucket"
+              }
+            ]
+          },
+          "burned": {
+            "oneOf": [
+              {
+                "type": "null"
+              },
+              {
+                "$ref": "#/components/schemas/GuildRaidBurnedTokens"
+              }
+            ]
+          },
+          "compIds": {
+            "$ref": "#/components/schemas/IReadOnlyListOfString"
+          }
+        }
+      },
+      "GuildRaidReadinessState": {
+        "enum": [
+          "Shared",
+          "NotShared",
+          "NoData"
+        ],
+        "type": "string"
+      },
+      "GuildRaidReadinessTotals": {
+        "required": [
+          "members",
+          "sharedPlayers",
+          "notSharedPlayers",
+          "noDataPlayers",
+          "tokensHeld",
+          "tokensHeldAtMost",
+          "tokenSlots",
+          "tokenSlotsShared",
+          "tokenSlotsNotShared",
+          "tokenSlotsNoData",
+          "bombPlayers",
+          "bombsReady",
+          "cappedPlayers",
+          "bombsAssumed",
+          "bombDamage",
+          "burned",
+          "activeNow"
+        ],
+        "type": "object",
+        "properties": {
+          "members": {
+            "type": "integer",
+            "format": "int32"
+          },
+          "sharedPlayers": {
+            "type": "integer",
+            "format": "int32"
+          },
+          "notSharedPlayers": {
+            "type": "integer",
+            "format": "int32"
+          },
+          "noDataPlayers": {
+            "type": "integer",
+            "format": "int32"
+          },
+          "tokensHeld": {
+            "type": "integer",
+            "format": "int32"
+          },
+          "tokensHeldAtMost": {
+            "type": "integer",
+            "format": "int32"
+          },
+          "tokenSlots": {
+            "type": "integer",
+            "format": "int32"
+          },
+          "tokenSlotsShared": {
+            "type": "integer",
+            "format": "int32"
+          },
+          "tokenSlotsNotShared": {
+            "type": "integer",
+            "format": "int32"
+          },
+          "tokenSlotsNoData": {
+            "type": "integer",
+            "format": "int32"
+          },
+          "bombPlayers": {
+            "type": "integer",
+            "format": "int32"
+          },
+          "bombsReady": {
+            "type": "integer",
+            "format": "int32"
+          },
+          "cappedPlayers": {
+            "type": "integer",
+            "format": "int32"
+          },
+          "bombsAssumed": {
+            "type": "integer",
+            "format": "int32"
+          },
+          "bombDamage": {
+            "oneOf": [
+              {
+                "type": "null"
+              },
+              {
+                "$ref": "#/components/schemas/GuildRaidBombDamage"
+              }
+            ]
+          },
+          "burned": {
+            "oneOf": [
+              {
+                "type": "null"
+              },
+              {
+                "$ref": "#/components/schemas/GuildRaidSeasonBurned"
+              }
+            ]
+          },
+          "activeNow": {
+            "$ref": "#/components/schemas/GuildRaidActiveBombs"
+          }
+        }
+      },
+      "GuildRaidSeasonBurned": {
+        "required": [
+          "season",
+          "least",
+          "most"
+        ],
+        "type": "object",
+        "properties": {
+          "season": {
+            "type": "integer",
+            "format": "int32"
+          },
+          "least": {
+            "type": "number",
+            "format": "double"
+          },
+          "most": {
+            "type": "number",
+            "format": "double"
+          }
+        }
+      },
       "GuildRaidSeasonRef": {
         "required": [
           "season",
@@ -21314,7 +21956,8 @@
           "setCount",
           "difficulty",
           "boss",
-          "primes"
+          "primes",
+          "lastDefeated"
         ],
         "type": "object",
         "properties": {
@@ -21352,6 +21995,16 @@
           },
           "primes": {
             "$ref": "#/components/schemas/IReadOnlyListOfGuildRaidPrimeStatusResponse"
+          },
+          "lastDefeated": {
+            "oneOf": [
+              {
+                "type": "null"
+              },
+              {
+                "$ref": "#/components/schemas/GuildRaidLastDefeatedResponse"
+              }
+            ]
           }
         }
       },
@@ -23390,6 +24043,24 @@
           "$ref": "#/components/schemas/GuildRaidBossPick"
         }
       },
+      "IReadOnlyListOfGuildRaidHistoryCell": {
+        "type": "array",
+        "items": {
+          "$ref": "#/components/schemas/GuildRaidHistoryCell"
+        }
+      },
+      "IReadOnlyListOfGuildRaidHistoryRow": {
+        "type": "array",
+        "items": {
+          "$ref": "#/components/schemas/GuildRaidHistoryRow"
+        }
+      },
+      "IReadOnlyListOfGuildRaidHistorySeason": {
+        "type": "array",
+        "items": {
+          "$ref": "#/components/schemas/GuildRaidHistorySeason"
+        }
+      },
       "IReadOnlyListOfGuildRaidHit": {
         "type": "array",
         "items": {
@@ -23424,6 +24095,12 @@
         "type": "array",
         "items": {
           "$ref": "#/components/schemas/GuildRaidPrimeStatusResponse"
+        }
+      },
+      "IReadOnlyListOfGuildRaidReadinessRow": {
+        "type": "array",
+        "items": {
+          "$ref": "#/components/schemas/GuildRaidReadinessRow"
         }
       },
       "IReadOnlyListOfGuildRaidSeasonRef": {

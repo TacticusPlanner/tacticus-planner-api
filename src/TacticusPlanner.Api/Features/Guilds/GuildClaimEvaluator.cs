@@ -86,20 +86,13 @@ public sealed class GuildClaimEvaluator(PlannerDbContext db, TimeProvider timePr
 
         var claimants = members.Select(member => member.ProfileId).OfType<ProfileId>().Distinct().ToList();
 
-        // Only a sync made with the key now on the profile counts: saving another key moves the success time past the
-        // snapshot. IgnoreQueryFilters: the claimants are other profiles than the caller.
+        // Only a sync made with the key now on the profile counts.
         var synced = claimants.Count == 0
             ? []
-            : await (
-                from snapshot in db.PlayerDataSnapshots.IgnoreQueryFilters().AsNoTracking()
-                join integration in db.TacticusIntegrations.IgnoreQueryFilters().AsNoTracking()
-                    on snapshot.Id equals integration.Id
-                where claimants.Contains(snapshot.Id)
-                    && integration.TacticusSyncLastSucceededAt != null
-                    && snapshot.SyncedAt >= integration.TacticusSyncLastSucceededAt
-                    && snapshot.PlayerDetails.Name != string.Empty
-                select new { snapshot.Id, snapshot.PlayerDetails.Name }
-            ).ToListAsync(ct);
+            : await GuildMemberPlayerData.SyncedWithCurrentKey(db)
+                .Where(snapshot => claimants.Contains(snapshot.Id) && snapshot.PlayerDetails.Name != string.Empty)
+                .Select(snapshot => new { snapshot.Id, snapshot.PlayerDetails.Name })
+                .ToListAsync(ct);
 
         return new GuildClaimNames(
             assigned.ToDictionary(player => Key(player.TacticusUserIdHash), player => player.AssignedName!),
