@@ -202,6 +202,12 @@ public sealed class ImportV1ProfileEndpoint : Endpoint<ImportV1ProfileRequest, I
             // Best-effort, as documented above: the Tacticus API being unreachable here just leaves
             // goals refusing with player_data_required (and LRE depths on run 1), same as before this sync existed.
         }
+        catch (DbUpdateConcurrencyException)
+        {
+            // Best-effort too: the stored key or the snapshot changed during the fetch, so nothing was written. The
+            // parts imported before are already saved, and the ones after this still run and report their results.
+            db.ChangeTracker.Clear();
+        }
     }
 
     private async Task<ImportPartResult> ImportUserIdAsync(ProfileId profileId, string? value, CancellationToken ct)

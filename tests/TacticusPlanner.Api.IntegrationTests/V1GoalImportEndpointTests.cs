@@ -8,6 +8,7 @@ using TacticusPlanner.Domain.Goals;
 using TacticusPlanner.Domain.PlayerData;
 using TacticusPlanner.Domain.PlayerData.Chunks;
 using TacticusPlanner.Domain.Projects;
+using TacticusPlanner.Domain.Teams;
 using TacticusPlanner.GameCatalog;
 using TacticusPlanner.GameDomain;
 using TacticusPlanner.Persistence;
@@ -143,6 +144,39 @@ public sealed class V1GoalImportEndpointTests(PlannerApiFactory factory) : IClas
         Assert.Equal(ImportPartStatus.Failed, body!.Goals.Status);
         Assert.Equal("player_data_required", body.Goals.Code);
         Assert.Equal(ImportPartStatus.Imported, body.TacticusUserId.Status);
+    }
+
+    [Fact]
+    public async Task TheOtherPartsStillReportWhenTheKeyIsReplacedDuringTheImportsSync()
+    {
+        var ct = TestContext.Current.CancellationToken;
+        var (client, _) = await CreateProvisionedClientAsync();
+        await ConfigureKeyAsync(FakeTacticusApi.ValidKey);
+        var username = factory.V1Client.ConfigureProfile(new TacticusV1Profile(
+            null, Guid.NewGuid().ToString(), null, [RankGoal("r1", CharacterId, 1, UnitRank.Iron1)],
+            V1OnslaughtImportData.Missing(), V1CampaignEventProgressImportData.Missing())
+        {
+            Teams = V1TeamImportData.Valid([new V1TeamSource("Raid", 1, [CharacterId], null, [], [TeamMode.GuildRaid], null, [], null)]),
+        });
+        var hold = factory.TacticusApi.HoldNextPlayerCall(FakeTacticusApi.ValidKey);
+        var import = client.PostAsJsonAsync("/api/v1/account/v1-import", new ImportV1ProfileRequest(
+            username, FakeTacticusV1Client.ValidPassword,
+            new ImportV1Selection(false, true, false, true, false, false, Teams: true)), ct);
+        await hold.Reached.Task.WaitAsync(TimeSpan.FromSeconds(30), ct);
+
+        await ConfigureKeyAsync(FakeTacticusApi.ValidKeyV2);
+        hold.Release.SetResult();
+
+        var response = await import;
+        Assert.Equal(HttpStatusCode.OK, response.StatusCode);
+        var body = await response.Content.ReadFromJsonAsync<ImportV1ProfileResponse>(ct);
+        Assert.Equal(ImportPartStatus.Imported, body!.TacticusUserId.Status);
+        Assert.Equal("player_data_required", body.Goals.Code);
+        Assert.Equal(ImportPartStatus.Imported, body.Teams.Status);
+
+        async Task ConfigureKeyAsync(string key) =>
+            (await client.PutAsJsonAsync("/api/v1/account/tacticus-integration",
+                new { tacticusApiKey = key }, ct)).EnsureSuccessStatusCode();
     }
 
     [Fact]
