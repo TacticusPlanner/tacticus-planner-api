@@ -97,21 +97,20 @@ non-empty one SHALL be rejected.
 
 ### Requirement: Source kinds are gated by entity and goal type
 
-`Onslaught` entries SHALL be accepted only for Character Ascension goals. `Campaign` and
-`Shop` entries SHALL be accepted for Character Unlock and Character Ascension goals, and their
-`Shop` ids SHALL be character-shard rewards only; `Onslaught` and `Shop` entries SHALL be
-rejected for Machine-of-War Unlock and Ascension goals. `Shop` entries SHALL also be accepted
-for Character Rank goals, Character and Machine-of-War Upgrade goals, and Machine-of-War
-Ability goals, and their `Shop` ids SHALL be Mythic upgrade-material rewards only. `Campaign`
-and `Onslaught` entries SHALL be rejected for Rank, Upgrade, and Ability goals (their campaign
-upgrade-node override remains `farmingLocationIds`). Any acquisition-source entry SHALL be
-rejected for Character Ability goals. These rules SHALL apply identically on goal creation,
+`Onslaught` entries SHALL be accepted only for Ascension goals, for Characters and Machines of
+War. `Campaign` and `Shop` entries SHALL be accepted for Unlock and Ascension goals, for
+Characters and Machines of War, and their `Shop` ids SHALL be unit-shard rewards only. `Shop`
+entries SHALL also be accepted for Character Rank goals, Character and Machine-of-War Upgrade
+goals, and Machine-of-War Ability goals, and their `Shop` ids SHALL be Mythic upgrade-material
+rewards only. `Campaign` and `Onslaught` entries SHALL be rejected for Rank, Upgrade, and Ability
+goals (their campaign upgrade-node override remains `farmingLocationIds`). Any acquisition-source
+entry SHALL be rejected for Character Ability goals. These rules SHALL apply identically on goal creation,
 combined goal creation, and goal update.
 
-#### Scenario: Onslaught on a Machine-of-War goal is rejected
+#### Scenario: Onslaught on a Machine-of-War Ascension goal is accepted
 
-- **WHEN** a MoW goal request includes an `{ kind: "Onslaught" }` entry
-- **THEN** validation rejects the request
+- **WHEN** a Machine-of-War Ascension goal request includes an `{ kind: "Onslaught", ids: [] }` entry
+- **THEN** creation succeeds
 
 #### Scenario: Onslaught on an Unlock goal is rejected
 
@@ -170,9 +169,15 @@ combined goal creation, and goal update.
 - **WHEN** a Character Ability goal request includes a `{ kind: "Shop" }` entry
 - **THEN** validation rejects the request
 
-#### Scenario: Shop entry on a Machine-of-War Unlock goal is rejected
+#### Scenario: Shard shop source on a Machine-of-War goal is accepted
 
-- **WHEN** a MoW Unlock goal request includes a `{ kind: "Shop" }` entry
+- **WHEN** a Machine-of-War Unlock or Ascension goal for `astraOrdnanceBattery` is created with
+  `[{ kind: "Campaign", ids: [] }, { kind: "Shop", ids: ["rogue-trader:shards_astraOrdnanceBattery"] }]`
+- **THEN** creation succeeds and the entries round-trip
+
+#### Scenario: Mythic material offer on a Machine-of-War Ascension goal is rejected
+
+- **WHEN** a Machine-of-War Ascension goal request includes `{ kind: "Shop", ids: ["guild:upgHpM004"] }`
 - **THEN** validation rejects the request
 
 ### Requirement: FarmingLocationIds retains its upgrade-node role

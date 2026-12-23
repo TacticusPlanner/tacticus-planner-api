@@ -79,7 +79,7 @@ public sealed class GoalTargetValidationService(PlannerDbContext db, IGameCatalo
     /// that supplies a floor gets the narrower "no live data -> floor only" behavior (see design.md's
     /// Risks). <paramref name="againstBaseline"/> is the in-place target edit mode
     /// (<c>edit-goal-targets-in-place</c>): the request's start values are the goal's persisted baseline, and
-    /// every "not below current progress" / "above the effective start" check compares against that baseline
+    /// every "above the effective start" check compares against that baseline
     /// instead of the unit's live synced progress, so a target already reached in player data is still a valid
     /// (zero-need) target, and an Ability target is bounded by the highest ability level instead of the unit's
     /// current rarity cap. Catalog, entity-type and shape rules are unchanged.</summary>
@@ -113,6 +113,38 @@ public sealed class GoalTargetValidationService(PlannerDbContext db, IGameCatalo
                 item.Mows.FirstOrDefault(unit => unit.UnitId == unitId)))
             .FirstOrDefaultAsync(ct);
     }
+
+    /// <summary>The config a goal is created with: a start below the unit's current synced level is raised to it.
+    /// The client fills its starts from the roster it cached, which can be older than the one stored here (another
+    /// device or the Link app synced since). An ability track the goal leaves alone keeps its end at the raised
+    /// start.</summary>
+    public static CreateGoalConfigRequest RaiseStarts(CreateGoalConfigRequest config, PlayerUnits units)
+    {
+        var unit = (PlayerBaseUnitRecord?)units.Character ?? units.Mow;
+        return config with
+        {
+            Rank = config.Rank is { } rank && units.Character is { } character && rank.Start < (int)character.Rank
+                ? rank with { Start = (int)character.Rank, StartPointFive = false, StartAppliedUpgrades = 0 }
+                : config.Rank,
+            Progression = config.Progression is { } progression && unit is not null
+                && progression.Start < unit.ProgressionIndex
+                ? progression with { Start = unit.ProgressionIndex }
+                : config.Progression,
+            Ability = config.Ability is { } ability ? RaiseStart(ability, unit) : null,
+        };
+    }
+
+    private static AbilityTargetRequest RaiseStart(AbilityTargetRequest ability, PlayerBaseUnitRecord? unit)
+    {
+        var (activeStart, activeEnd) = RaiseTrack(ability.ActiveStart, ability.ActiveEnd, unit?.Abilities.ElementAtOrDefault(0));
+        var (passiveStart, passiveEnd) = RaiseTrack(ability.PassiveStart, ability.PassiveEnd, unit?.Abilities.ElementAtOrDefault(1));
+        return new AbilityTargetRequest(activeStart, activeEnd, passiveStart, passiveEnd);
+    }
+
+    private static (int Start, int End) RaiseTrack(int start, int end, PlayerUnitAbilityRecord? current) =>
+        current is not null && start < current.Level
+            ? (current.Level, Math.Max(end, current.Level))
+            : (start, end);
 
     /// <summary><see cref="ValidateAsync"/> for a caller that already resolved <paramref name="units"/> (a combined
     /// create resolves the roster once for all of its specs).</summary>
@@ -170,7 +202,6 @@ public sealed class GoalTargetValidationService(PlannerDbContext db, IGameCatalo
         {
             if (config.Rank is null) return "Rank requires a character rank target.";
             var current = againstBaseline ? config.Rank.Start : (int?)playerCharacter?.Rank ?? config.Rank.Start;
-            if (config.Rank.Start < current) return "The starting rank cannot be lower than the current rank.";
             if (!RankEndAboveStart(config.Rank, current) || config.Rank.End > (int)UnitRank.Adamantine3)
                 return "The target rank must be above the effective starting rank and within the rank ladder.";
         }
@@ -181,23 +212,14 @@ public sealed class GoalTargetValidationService(PlannerDbContext db, IGameCatalo
             var start = (int)config.Progression.Start;
             var end = (int)config.Progression.End;
             var current = againstBaseline ? start : (int?)playerUnit?.ProgressionIndex ?? start;
-            if (start < current) return "The starting progression cannot be lower than current progression.";
             if (end <= Math.Max(start, current)) return "The target progression must be above the effective start.";
         }
 
         if (goalType == GoalType.Ability)
         {
             if (config.Ability is null) return "Ability requires an ability target.";
-            var first = againstBaseline
-                ? config.Ability.ActiveStart
-                : playerUnit?.Abilities.ElementAtOrDefault(0)?.Level ?? config.Ability.ActiveStart;
-            var second = againstBaseline
-                ? config.Ability.PassiveStart
-                : playerUnit?.Abilities.ElementAtOrDefault(1)?.Level ?? config.Ability.PassiveStart;
-            if (config.Ability.ActiveStart < first || config.Ability.PassiveStart < second)
-                return "Ability starting levels cannot be lower than current levels.";
-            if (config.Ability.ActiveEnd <= config.Ability.ActiveStart
-                && config.Ability.PassiveEnd <= config.Ability.PassiveStart)
+            var ability = againstBaseline ? config.Ability : RaiseStart(config.Ability, playerUnit);
+            if (ability.ActiveEnd <= ability.ActiveStart && ability.PassiveEnd <= ability.PassiveStart)
                 return "At least one ability target must be above its effective start.";
             // A target edit is only bounded by the highest ability level, not the unit's current rarity
             // cap: the owner may plan levels that need a future Ascension (as V1 allowed), and the goal

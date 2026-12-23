@@ -63,11 +63,17 @@ public sealed class AcquisitionSourceRulesTests
     public void ShopIsRejectedOnCharacterAbilityGoal() =>
         Assert.NotNull(Semantic(Shop("guild:upgHpM004"), GoalType.Ability, GoalEntityType.Character));
 
-    [Fact]
-    public void ShopIsRejectedOnMowUnlockGoal() =>
-        Assert.NotNull(Semantic(Shop("guild:upgHpM004"), GoalType.Unlock, GoalEntityType.Mow));
+    [Theory]
+    [InlineData(GoalType.Unlock)]
+    [InlineData(GoalType.Ascension)]
+    public void MythicMaterialOfferIsRejectedOnMowShardGoals(GoalType goalType) =>
+        Assert.NotNull(Semantic(Shop("guild:upgHpM004"), goalType, GoalEntityType.Mow));
 
-    [Fact]
-    public void ShardOfferStillAcceptedOnCharacterUnlockGoal() =>
-        Assert.Null(Semantic(Shop("guild:shards_ragnar"), GoalType.Unlock, GoalEntityType.Character));
+    [Theory]
+    [InlineData(GoalType.Unlock, GoalEntityType.Character)]
+    [InlineData(GoalType.Ascension, GoalEntityType.Character)]
+    [InlineData(GoalType.Unlock, GoalEntityType.Mow)]
+    [InlineData(GoalType.Ascension, GoalEntityType.Mow)]
+    public void ShardOfferIsAcceptedOnShardGoals(GoalType goalType, GoalEntityType entityType) =>
+        Assert.Null(Semantic(Shop("rogue-trader:shards_astraOrdnanceBattery"), goalType, entityType));
 }

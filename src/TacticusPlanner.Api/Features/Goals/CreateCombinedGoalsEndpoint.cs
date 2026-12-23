@@ -36,7 +36,7 @@ public sealed class CreateCombinedGoalsEndpoint
                 + "Ascension goal reachable through them lifts the rarity cap the targets are validated against. A goal "
                 + "type may appear more than once when the end targets differ. Assigns the whole set to the given project(s), or the caller's default project (created on "
                 + "first use) when none is given. Each spec may carry notes. position (request-level, 1 to in-flight count + 1) inserts the set there in request order, shifting later goals down; null appends at the end. Every goal starts Active; startPaused (request-level boolean, "
-                + "default false) creates the whole set Paused instead and cannot be set per goal.";
+                + "default false) creates the whole set Paused instead and cannot be set per goal. A start below the unit's current synced level is raised to it.";
             summary.Response<CreateCombinedGoalsResponse>(StatusCodes.Status200OK, "The newly created goals, in request order.");
             summary.Response(StatusCodes.Status400BadRequest,
                 "Invalid entity/goal type, a bad DependsOnIndex or DependsOnGoalIds, an unknown project, a null/per-goal startPaused, notes over the limit, a position out of range, or "
@@ -64,6 +64,10 @@ public sealed class CreateCombinedGoalsEndpoint
 
         // One roster read for every spec in the request.
         var units = await targetValidation.LoadUnitsAsync(profileId, req.EntityId.Trim(), ct);
+        // What gets validated and stored: each spec's config with a start older than the roster raised to it.
+        var configs = req.Goals
+            .Select(spec => GoalTargetValidationService.RaiseStarts(spec.Config, units))
+            .ToList();
         var parsedGoalTypes = new List<GoalType>(req.Goals.Count);
         // Each spec's transitive dependency closure, computed in one forward pass — DependsOnIndex is
         // guaranteed (by CreateCombinedGoalsValidator) to reference only strictly earlier indices, so
@@ -109,7 +113,7 @@ public sealed class CreateCombinedGoalsEndpoint
             }
 
             if (targetValidation.Validate(
-                units, entityType, req.EntityId.Trim(), goalType, spec.Config, effectiveProgressionFloor)
+                units, entityType, req.EntityId.Trim(), goalType, configs[i], effectiveProgressionFloor)
                 is { } targetError)
             {
                 AddError(targetError);
@@ -151,7 +155,7 @@ public sealed class CreateCombinedGoalsEndpoint
             Id = GoalId.From(Guid.CreateVersion7()),
             ProfileId = profileId,
             Status = status,
-            Config = GoalMapper.MapConfig(spec.Config),
+            Config = GoalMapper.MapConfig(configs[i]),
             Snapshot = GoalMapper.MapSnapshot(spec.Snapshot),
             Notes = spec.Notes,
             LinkedGoalIds = spec.LinkedGoalIds ?? [],
@@ -197,7 +201,7 @@ public sealed class CreateCombinedGoalsEndpoint
                     var roots = closures[i].Append(i).SelectMany(index => req.Goals[index].DependsOnGoalIds ?? []);
                     var floor = AscensionFloor.Max(inRequestFloor, AscensionFloor.Reachable(roots, unitGoals));
                     if (targetValidation.Validate(
-                        units, entityType, req.EntityId.Trim(), parsedGoalTypes[i], req.Goals[i].Config, floor)
+                        units, entityType, req.EntityId.Trim(), parsedGoalTypes[i], configs[i], floor)
                         is { } targetError)
                     {
                         AddError(targetError);
