@@ -9,11 +9,25 @@ using TacticusPlanner.Persistence;
 
 namespace TacticusPlanner.Api.Features.Goals;
 
+/// <summary>What the client knows about the delete. Both values only feed the <c>goal_deleted</c> product event and
+/// never change what gets deleted: a missing or unrecognised one counts as <c>Unknown</c>
+/// (<see cref="ProductEventValueParser"/>).</summary>
+public sealed class DeleteGoalRequest
+{
+    /// <summary>For analytics only: whether the goal's target was reached. Default <c>Unknown</c>.</summary>
+    [QueryParam]
+    public GoalAttainment? Attainment { get; init; }
+
+    /// <summary>For analytics only: the control the goal was deleted from. Default <c>Unknown</c>.</summary>
+    [QueryParam]
+    public GoalDeleteSource? Source { get; init; }
+}
+
 /// <summary>Permanently deletes a goal — a hard delete, not a status change. Cascades to its
 /// <c>project_goals</c> memberships, and in the same transaction removes the goal from every dependent's
 /// <c>DependsOn</c>. Archived goals are not deleted by this; they stay retrievable via the archived tab
 /// (<c>GET goals?archived=true</c>) until explicitly deleted here.</summary>
-public sealed class DeleteGoalEndpoint : EndpointWithoutRequest
+public sealed class DeleteGoalEndpoint : Endpoint<DeleteGoalRequest>
 {
     public override void Configure()
     {
@@ -27,7 +41,7 @@ public sealed class DeleteGoalEndpoint : EndpointWithoutRequest
         });
     }
 
-    public override async Task HandleAsync(CancellationToken ct)
+    public override async Task HandleAsync(DeleteGoalRequest req, CancellationToken ct)
     {
         var state = ProcessorState<CurrentUserState>();
         if (state.ProfileId is not { } profileId)
@@ -70,7 +84,8 @@ public sealed class DeleteGoalEndpoint : EndpointWithoutRequest
 
             Resolve<ProductEventReporter>().Report(profileId, new GoalDeleted(
                 goal.GoalType, goal.EntityType, goal.Status,
-                ProductEventBuckets.Days(goal.CreatedAt, Resolve<TimeProvider>().GetUtcNow())));
+                ProductEventBuckets.Days(goal.CreatedAt, Resolve<TimeProvider>().GetUtcNow()),
+                req.Attainment ?? GoalAttainment.Unknown, req.Source ?? GoalDeleteSource.Unknown));
 
             await Send.NoContentAsync(ct);
         }, ct);

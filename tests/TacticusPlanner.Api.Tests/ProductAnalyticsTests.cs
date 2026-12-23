@@ -110,7 +110,8 @@ public sealed class ProductAnalyticsTests
             new GoalCreated(GoalType.Rank, GoalEntityType.Mow, IsFirst: true, IsInSet: false, IsPaused: false),
             new GoalCompleted(GoalType.Ascension, GoalEntityType.Character, DaysBucket.SevenToTwentyNine),
             new GoalArchived(GoalType.Upgrade, GoalEntityType.Character, DaysBucket.UnderOne),
-            new GoalDeleted(GoalType.Ability, GoalEntityType.Mow, GoalStatus.Paused, DaysBucket.NinetyPlus),
+            new GoalDeleted(GoalType.Ability, GoalEntityType.Mow, GoalStatus.Paused, DaysBucket.NinetyPlus,
+                GoalAttainment.NotReached, GoalDeleteSource.RowMenu),
             new ProjectCreated(HasTarget: true, IsFirst: false),
             new ProjectArchived(HasTarget: false, CountBucket.TwoToFive, CompletedShare.Some, DaysBucket.OneToSix),
             new ProjectDeleted(HasTarget: false, CountBucket.None, CompletedShare.None, DaysBucket.UnderOne, HasDeletedGoals: true),
@@ -140,12 +141,15 @@ public sealed class ProductAnalyticsTests
         Assert.Equal(true, connected["is_first"]);
         Assert.DoesNotContain("reason", connected.Keys);
 
-        var deleted = new GoalDeleted(GoalType.Unlock, GoalEntityType.Character, GoalStatus.Archived, DaysBucket.ThirtyToEightyNine)
+        var deleted = new GoalDeleted(GoalType.Unlock, GoalEntityType.Character, GoalStatus.Archived, DaysBucket.ThirtyToEightyNine,
+                GoalAttainment.NotReached, GoalDeleteSource.ReachedCard)
             .ToProperties();
         Assert.Equal("unlock", deleted["goal_type"]);
         Assert.Equal("character", deleted["entity_type"]);
         Assert.Equal("archived", deleted["status"]);
         Assert.Equal("thirty_to_eighty_nine", deleted["days_open"]);
+        Assert.Equal("not_reached", deleted["attainment"]);
+        Assert.Equal("reached_card", deleted["source"]);
 
         Assert.Equal("tacticus_key", new AccountSetupCompleted(SetupStep.TacticusKey).ToProperties()["last_step"]);
     }
@@ -163,6 +167,20 @@ public sealed class ProductAnalyticsTests
 
         Assert.Equal("rejected", rejected["outcome"]);
         Assert.Equal(expected, rejected["reason"]);
+    }
+
+    [Theory]
+    [InlineData("NotReached", GoalAttainment.NotReached)]
+    [InlineData("reached", GoalAttainment.Reached)]
+    [InlineData("", GoalAttainment.Unknown)]
+    [InlineData("Abandoned", GoalAttainment.Unknown)]
+    [InlineData("99", GoalAttainment.Unknown)]
+    public void ARequestValueThatIsNotDeclaredIsUnknown(string value, GoalAttainment expected)
+    {
+        var result = ProductEventValueParser.Parse<GoalAttainment>(value);
+
+        Assert.True(result.IsSuccess);
+        Assert.Equal(expected, result.Value);
     }
 
     [Theory]
