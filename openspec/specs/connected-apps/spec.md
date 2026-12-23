@@ -67,9 +67,9 @@ The API SHALL issue a code only to the signed-in player who approves the request
 - **WHEN** a code that already gave a key is sent again
 - **THEN** the answer is `invalid_grant`
 
-### Requirement: A connection lasts 90 days from its last use
+### Requirement: A connection lasts 30 days from its last use
 
-An app SHALL get one key per approval and no refresh token. The key SHALL stop working 90 days after its last use, when the player disconnects the app, or when the app is taken off the list.
+An app SHALL get one key per approval and no refresh token. The key SHALL stop working 30 days after its last use, when the player disconnects the app, or when the app is taken off the list.
 
 #### Scenario: Used every month
 
@@ -79,7 +79,7 @@ An app SHALL get one key per approval and no refresh token. The key SHALL stop w
 
 #### Scenario: Forgotten app
 
-- **WHEN** an app calls after 91 days without a call
+- **WHEN** an app calls after 31 days without a call
 - **THEN** the answer is 401
 
 ### Requirement: The player can see and disconnect apps

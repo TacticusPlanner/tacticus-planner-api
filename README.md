@@ -270,7 +270,7 @@ issuer and audience.
 
 Players can let an AI app such as Claude read their planner data (specs `connected-apps` and `mcp-server`). The app
 opens the web app's `/connect` page, the player approves, and the app exchanges the code it is sent back with for a key
-at `/oauth/token`. It calls the MCP server at `/mcp` with that key. Access ends 90 days after its last use, or when the
+at `/oauth/token`. It calls the MCP server at `/mcp` with that key. Access ends 30 days after its last use, or when the
 player disconnects the app. `app_connections` holds one row per approval, with the key's hash.
 
 It needs the `SignIn` settings and the `ConnectedApps` feature flag; without either, `/mcp`, `/oauth/token` and the

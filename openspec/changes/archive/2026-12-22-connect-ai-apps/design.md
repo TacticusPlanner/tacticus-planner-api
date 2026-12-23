@@ -6,7 +6,7 @@ An AI app such as Claude calls the MCP server from its vendor's machines. It dis
 
 ### Our own keys, not Entra's tokens
 
-Entra can act as the authorization server for MCP (Client ID Metadata Documents), but that is a preview, does not support ChatGPT, and gives a public client only 12 hours for a Google account when Google returns no refresh token. Keys of our own last as long as the web sign-in and can be revoked here.
+Entra can act as the authorization server for MCP (Client ID Metadata Documents), but that is a preview, does not support ChatGPT, and gives a public client only 12 hours for a Google account when Google returns no refresh token. Keys of our own last as long as we choose (30 days from the last use) and can be revoked here.
 
 ### Only the part of OAuth the listed apps use
 
@@ -18,7 +18,7 @@ The first version used OpenIddict. It brought four tables with 47 columns and si
 
 An app's client id is the address of the metadata document its vendor publishes, which is what it sends when a server says it supports such documents. The API never downloads one: an unknown client id is refused, so nobody can make the API fetch an address of their choice, or connect an app we have not looked at. Adding an app is one list entry.
 
-Left out: dynamic registration (anyone could register an app with any name), refresh tokens (below) and a revocation endpoint (the player disconnects in the planner; a key an app has forgotten ends after 90 days). Rejected: a key the player copies by hand, which is less code but more steps, and ChatGPT does not accept one.
+Left out: dynamic registration (anyone could register an app with any name), refresh tokens (below) and a revocation endpoint (the player disconnects in the planner; a key an app has forgotten ends after 30 days). Rejected: a key the player copies by hand, which is less code but more steps, and ChatGPT does not accept one.
 
 ### The approval page is the authorization endpoint
 
@@ -32,7 +32,7 @@ The code holds the approved request, the profile and the id the connection will 
 
 ### One long-lived key instead of hourly tokens
 
-An app gets one random key and no refresh token. OAuth's short access tokens help when they are checked without a lookup; here every call reads the row anyway, which is also what makes disconnecting work on the next call. The row says when the key was last used (written at most once an hour), and 90 days later it ends.
+An app gets one random key and no refresh token. OAuth's short access tokens help when they are checked without a lookup; here every call reads the row anyway, which is also what makes disconnecting work on the next call. The row says when the key was last used (written at most once an hour), and 30 days later it ends.
 
 The cost: a stolen key works until the player disconnects the app or stops using it, where a rotated refresh token would reveal the theft. It is read-only, sent only to `/mcp`, and stored as a hash.
 

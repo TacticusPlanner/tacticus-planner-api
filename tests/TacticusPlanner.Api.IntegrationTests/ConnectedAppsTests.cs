@@ -179,21 +179,19 @@ public sealed class ConnectedAppsTests : IAsyncDisposable
     }
 
     [Fact]
-    public async Task AConnectionLasts90DaysFromItsLastUse()
+    public async Task AConnectionLasts30DaysFromItsLastUse()
     {
         var (browser, _) = await api.PlayerAsync();
         var key = await api.ConnectAsync(browser);
 
-        foreach (var day in new[] { 80, 160 })
+        foreach (var day in new[] { 25, 50 })
         {
             api.SignIn.Clock.Shift = TimeSpan.FromDays(day);
             Assert.Equal(HttpStatusCode.OK, (await api.CallAsync(key)).StatusCode);
         }
 
-        api.SignIn.Clock.Shift = TimeSpan.FromDays(251);
+        api.SignIn.Clock.Shift = TimeSpan.FromDays(81);
         Assert.Equal(HttpStatusCode.Unauthorized, (await api.CallAsync(key)).StatusCode);
-        // Signs in again: the browser's own session has ended too.
-        await api.SignIn.SignInAsync(browser);
         Assert.Empty(await ListAsync(browser));
         // The next connection clears it.
         await api.ConnectAsync(browser);

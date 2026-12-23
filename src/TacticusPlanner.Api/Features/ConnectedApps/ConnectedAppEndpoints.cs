@@ -23,7 +23,7 @@ public sealed class ListConnectedAppsEndpoint(TimeProvider time)
         Summary(summary =>
         {
             summary.Summary = "Lists the apps that can use the caller's planner data.";
-            summary.Description = "An app unused for 90 days has lost its access and is not listed.";
+            summary.Description = "An app unused for 30 days has lost its access and is not listed.";
             summary.Response<IReadOnlyList<ConnectedAppResponse>>(StatusCodes.Status200OK, "The connected apps, newest first.");
             summary.Response(StatusCodes.Status404NotFound, "Connecting apps is turned off here, or the caller has no planner account yet.");
         });

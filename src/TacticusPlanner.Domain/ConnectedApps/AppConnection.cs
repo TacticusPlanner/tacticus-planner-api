@@ -16,7 +16,7 @@ public class AppConnection : BaseEntity<AppConnectionId>
     public const int KeyHashLength = 32;
 
     /// <summary>A connection ends when the app has not used it for this long.</summary>
-    public static readonly TimeSpan Lifetime = TimeSpan.FromDays(90);
+    public static readonly TimeSpan Lifetime = TimeSpan.FromDays(30);
 
     public ProfileId ProfileId { get; init; }
 

@@ -4,7 +4,7 @@ Players want their AI app to read their planner data instead of pasting it in (R
 
 ## What Changes
 
-- The API becomes an OAuth authorization server for a short list of known AI apps (Claude and Claude Code first). The player approves an app on a page of the signed-in web app; the app then holds a key of its own, valid for 90 days from its last use.
+- The API becomes an OAuth authorization server for a short list of known AI apps (Claude and Claude Code first). The player approves an app on a page of the signed-in web app; the app then holds a key of its own, valid for 30 days from its last use.
 - New endpoints under `/api/v1/connected-apps`: read and answer an approval request, list the connected apps, disconnect one.
 - `/mcp`: an MCP server inside this API with one read-only tool, `get_roster`.
 - Deleting the planner account disconnects every app.
