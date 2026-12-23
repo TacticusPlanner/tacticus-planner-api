@@ -2,7 +2,6 @@ using System.Security.Claims;
 using FastEndpoints;
 using Microsoft.EntityFrameworkCore;
 using TacticusPlanner.Api.Features.Auth;
-using TacticusPlanner.Api.Features.ConnectedApps;
 using TacticusPlanner.Domain.Guilds;
 using TacticusPlanner.Domain.Profiles;
 using TacticusPlanner.Persistence;
@@ -97,7 +96,6 @@ public sealed class PurgeAccountEndpoint : Endpoint<PurgeAccountRequest>
                 await db.Profiles
                     .Where(entity => entity.Id == profileId)
                     .ExecuteDeleteAsync(ct);
-                await db.ConnectionsOf(profileId).ExecuteDeleteAsync(ct);
                 await EndSessionsAsync(db, state, ct);
                 await transaction.CommitAsync(ct);
             });

@@ -4,7 +4,7 @@ Players want their AI app to read their planner data instead of pasting it in (R
 
 ## What Changes
 
-- The API becomes an OAuth authorization server for a short list of known AI apps (Claude and Claude Code first). The player approves an app on a page of the signed-in web app; the app then holds its own tokens, valid for 90 days from their last use.
+- The API becomes an OAuth authorization server for a short list of known AI apps (Claude and Claude Code first). The player approves an app on a page of the signed-in web app; the app then holds a key of its own, valid for 90 days from its last use.
 - New endpoints under `/api/v1/connected-apps`: read and answer an approval request, list the connected apps, disconnect one.
 - `/mcp`: an MCP server inside this API with one read-only tool, `get_roster`.
 - Deleting the planner account disconnects every app.
@@ -25,7 +25,7 @@ Out of scope: more tools, write access, ChatGPT and Codex, and tokens for script
 
 ## Impact
 
-- `Features/ConnectedApps`, `Features/Mcp`, `Program.cs`, one EF migration (four tables), README and the OpenAPI artifact.
-- New packages: OpenIddict (server, validation, Entity Framework Core, Data Protection) and the official MCP SDK (`ModelContextProtocol.AspNetCore`).
+- `Features/ConnectedApps`, `Features/Mcp`, `Program.cs`, one EF migration (the `app_connections` table), README and the OpenAPI artifact.
+- One new package: the official MCP SDK (`ModelContextProtocol.AspNetCore`).
 - Companion change: `connect-ai-apps` in tacticus-planner-apps (approval page, connected apps in the account settings).
 - Builds on `add-sign-in-sessions` (#364).

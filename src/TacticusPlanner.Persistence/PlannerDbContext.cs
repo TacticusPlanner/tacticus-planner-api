@@ -1,6 +1,7 @@
 using Microsoft.AspNetCore.DataProtection.EntityFrameworkCore;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.EntityFrameworkCore.Storage.ValueConversion;
+using TacticusPlanner.Domain.ConnectedApps;
 using TacticusPlanner.Domain.EventShops;
 using TacticusPlanner.Domain.Goals;
 using TacticusPlanner.Domain.GuildRaids;
@@ -79,6 +80,8 @@ public sealed class PlannerDbContext(
 
     public DbSet<ShareLink> ShareLinks => Set<ShareLink>();
 
+    public DbSet<AppConnection> AppConnections => Set<AppConnection>();
+
     /// <summary>Not profile-scoped: read by cookie key before the caller is known.</summary>
     public DbSet<SignInSession> SignInSessions => Set<SignInSession>();
 
@@ -93,8 +96,6 @@ public sealed class PlannerDbContext(
 
     protected override void OnModelCreating(ModelBuilder modelBuilder)
     {
-        // First, so ConnectedAppsConfiguration can rename the tables.
-        modelBuilder.UseOpenIddict();
         modelBuilder.ApplyConfigurationsFromAssembly(typeof(PlannerDbContext).Assembly);
         modelBuilder.Entity<DataProtectionKey>().ToTable("data_protection_keys");
         ApplyEncryptedConverters(modelBuilder);
@@ -170,6 +171,7 @@ public sealed class PlannerDbContext(
         modelBuilder.Entity<LegendaryEventRunRecord>().HasQueryFilter(entity => entity.ProfileId == CurrentProfileId);
         modelBuilder.Entity<PersonalRosterSnapshot>().HasQueryFilter(entity => entity.ProfileId == CurrentProfileId);
         modelBuilder.Entity<ShareLink>().HasQueryFilter(entity => entity.ProfileId == CurrentProfileId);
+        modelBuilder.Entity<AppConnection>().HasQueryFilter(entity => entity.ProfileId == CurrentProfileId);
         modelBuilder.Entity<EventShopPlan>().HasQueryFilter(entity => entity.ProfileId == CurrentProfileId);
         modelBuilder.Entity<Team>().HasQueryFilter(entity => entity.ProfileId == CurrentProfileId);
         modelBuilder.Entity<GuildWar>().HasQueryFilter(entity => entity.ProfileId == CurrentProfileId);

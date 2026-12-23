@@ -1,61 +1,71 @@
 ## Context
 
-An AI app such as Claude calls the MCP server from its vendor's machines. It discovers the server's authorization server, sends the player's browser to it, and from then on holds an access and a refresh token. `sign-in-sessions` gives us the missing half: a web app in which the player is signed in for 90 days, where they can say yes or no.
+An AI app such as Claude calls the MCP server from its vendor's machines. It discovers the server's authorization server, sends the player's browser to it, and from then on holds a key. `sign-in-sessions` gives us the missing half: a web app in which the player is signed in for 90 days, where they can say yes or no.
 
 ## Decisions
 
-### Our own tokens, not Entra's
+### Our own keys, not Entra's tokens
 
-Entra can act as the authorization server for MCP (Client ID Metadata Documents), but that is a preview, does not support ChatGPT, and gives a public client only 12 hours for a Google account when Google returns no refresh token. Tokens of our own last as long as the web sign-in and can be revoked here.
+Entra can act as the authorization server for MCP (Client ID Metadata Documents), but that is a preview, does not support ChatGPT, and gives a public client only 12 hours for a Google account when Google returns no refresh token. Keys of our own last as long as the web sign-in and can be revoked here.
 
-### OpenIddict, with the clients listed in the code
+### Only the part of OAuth the listed apps use
 
-OpenIddict owns the protocol: PKCE, code redemption, refresh token rotation and reuse detection, revocation. The apps that may connect are a fixed list (`ConnectedApps.All`), written to the database by the migration. An app's client id is the address of the metadata document its vendor publishes, which is what the app sends when a server says it supports such documents. The API never downloads one: an unknown client id is refused, so nobody can make the API fetch an address of their choice, or connect an app we have not looked at. Adding an app is one list entry and a migration.
+The first version used OpenIddict. It brought four tables with 47 columns and six packages for two public clients, one grant and one scope, so it was replaced by the few checks those need:
 
-Rejected: writing the endpoints by hand (security-critical code for no gain), and dynamic registration (anyone could register an app with any name).
+- the client id and redirect address against a fixed list (`ConnectedApp.All`),
+- PKCE with S256, required,
+- a code that works once, for two minutes, for the request that was approved.
 
-### The approval is a page of the web app
+An app's client id is the address of the metadata document its vendor publishes, which is what it sends when a server says it supports such documents. The API never downloads one: an unknown client id is refused, so nobody can make the API fetch an address of their choice, or connect an app we have not looked at. Adding an app is one list entry.
 
-`/oauth/authorize` validates the request, then sends the browser to the web app's `/connect` page with the request sealed in one opaque value (Data Protection, one hour). The page asks the API what the request is for and posts the player's answer. The answer comes back as an address on `/oauth/authorize` holding the original request plus a second sealed value (two minutes) naming the profile, and only then is a code issued. The second value is bound to the exact request, so it cannot approve another one.
+Left out: dynamic registration (anyone could register an app with any name), refresh tokens (below) and a revocation endpoint (the player disconnects in the planner; a key an app has forgotten ends after 90 days). Rejected: a key the player copies by hand, which is less code but more steps, and ChatGPT does not accept one.
+
+### The approval page is the authorization endpoint
+
+The metadata names the web app's `/connect` page as the authorization endpoint, so an app opens it directly with its request in the query. The page hands that query to the API unread. The API validates it for display and again when the player answers, and returns the app's address with the code, or with `access_denied`. The browser is therefore only ever sent to a listed address, and nothing is stored or sealed on the way in.
 
 The page works with either way of being signed in, so it does not depend on the `SignInSessions` rollout.
 
-### Tokens are looked up on every call
+### A code is a sealed record
 
-Access and refresh tokens are random references; what they stand for is in the database, sealed with the Data Protection keys `sign-in-sessions` already shares between the replicas. Every call reads the token and its authorization, so disconnecting works on the next call. The cost is two primary-key reads on a connection the request needs anyway.
+The code holds the approved request, the profile and the id the connection will get, sealed with the Data Protection keys the replicas share. The id makes it work once: a second exchange breaks the primary key.
 
-OpenIddict insists on a signing key. It would only sign ID tokens, which we never issue (`openid` is not offered), so it is generated at startup and there is no new secret.
+### One long-lived key instead of hourly tokens
 
-### The token's subject is the profile id
+An app gets one random key and no refresh token. OAuth's short access tokens help when they are checked without a lookup; here every call reads the row anyway, which is also what makes disconnecting work on the next call. The row says when the key was last used (written at most once an hour), and 90 days later it ends.
 
-Not the Entra subject: an app only ever acts on a planner profile, and a deleted account's id is never reused. An account must therefore exist before an app is approved; the web app creates it on first visit.
+The cost: a stolen key works until the player disconnects the app or stops using it, where a rotated refresh token would reveal the theft. It is read-only, sent only to `/mcp`, and stored as a hash.
+
+### The connection belongs to the profile
+
+`app_connections` references the profile, so deleting the account deletes its connections, and the usual query filter keeps a player to their own. An account must exist before an app is approved; the web app creates it on first visit.
 
 ### One access level for now
 
-The only access is `planner.read`, and approving always grants it: some apps ask for no scope at all. The approval page says what the app can do in its own words. An app that may write needs a second scope, a field in `connected-apps/request` and a new approval, so an app connected today never gains more.
+The only access is `planner.read`, and approving always grants it: some apps ask for no scope at all. The approval page says what the app can do in its own words. An app that may write needs a stored access level, a field in `connected-apps/request` and a new approval, so an app connected today never gains more.
 
-### Old rows go when someone connects
+### Ended connections go when someone connects
 
-An app in use leaves two token rows an hour. Each new connection deletes the rows that ended more than 14 days ago, as sign-in does for sessions, so no scheduled job is needed.
+Each new connection deletes the rows that ended, as sign-in does for sessions, so no scheduled job is needed.
 
 ### `/mcp` uses the official SDK beside FastEndpoints
 
-The MCP endpoint is mapped on its own, stateless, with its own authentication scheme. It takes neither the session cookie nor an Entra token, and the rest of the API does not accept an app's token. FastEndpoints' MCP package is a beta and exposes existing endpoints, whose responses are too large for an AI app; tools are small classes that return names and short rows.
+The MCP endpoint is mapped on its own, stateless, with its own authentication scheme. It takes neither the session cookie nor an Entra token, and the rest of the API does not accept an app's key. FastEndpoints' MCP package is a beta and exposes existing endpoints, whose responses are too large for an AI app; tools are small classes that return names and short rows.
 
 Global FastEndpoints pre-processors do not run there, so the endpoint sets the current profile (which feeds the tenant query filters) and applies a per-profile limit with the existing limiter.
 
 ### One gate in front
 
-A small middleware answers 404 for `/mcp`, `/oauth/*` and the OAuth metadata while the flag is off, and gives those requests the API's public address: behind the ingress they say `http`, and the metadata must name public addresses.
+A small middleware answers 404 for `/mcp`, `/oauth/token` and the OAuth metadata while the flag is off. The metadata names the public addresses from the `SignIn` settings, not the request's: behind the ingress that says `http`.
 
-The anonymous OAuth endpoints have no per-client limit: every player's Claude arrives from the same few addresses, so one would lock players out together.
+The anonymous token endpoint has no per-client limit: every player's Claude arrives from the same few addresses, so one would lock players out together.
 
 ## Migration plan
 
-1. The API deploys with the flag off; the four tables stay empty except for the app list.
+1. The API deploys with the flag off; the table stays empty.
 2. The web app deploys with its page and settings section, hidden by the same flag.
 3. The flag goes on in staging; connect a real Claude. Then production.
 
 Rollback: turn the flag off. Connected apps get 404 until it is on again.
 
-Migration: adds `oauth_applications`, `oauth_authorizations`, `oauth_scopes` and `oauth_tokens`. No backfill.
+Migration: adds `app_connections`. No backfill.

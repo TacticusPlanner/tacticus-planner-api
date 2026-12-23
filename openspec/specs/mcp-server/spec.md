@@ -8,11 +8,11 @@ The Model Context Protocol server that connected AI apps call to read a player's
 
 ### Requirement: The MCP server accepts only connected apps
 
-`/mcp` SHALL accept only an access token issued to a connected app for this server. A session cookie or an identity-provider token SHALL NOT be accepted there, and an app's token SHALL NOT be accepted by any other endpoint. Without a valid token the answer SHALL be 401 with a `WWW-Authenticate` header naming the protected resource metadata, which SHALL name this API as the authorization server.
+`/mcp` SHALL accept only the key of a connected app. A session cookie or an identity-provider token SHALL NOT be accepted there, and an app's key SHALL NOT be accepted by any other endpoint. Without a valid key the answer SHALL be 401 with a `WWW-Authenticate` header naming the protected resource metadata, which SHALL name this API as the authorization server.
 
 #### Scenario: First contact
 
-- **WHEN** an app calls `/mcp` without a token
+- **WHEN** an app calls `/mcp` without a key
 - **THEN** the answer is 401 and its header leads to metadata whose `resource` is the MCP address
 
 #### Scenario: Opening a stream
@@ -20,9 +20,9 @@ The Model Context Protocol server that connected AI apps call to read a player's
 - **WHEN** an app sends `GET /mcp`
 - **THEN** the answer is 405, on which apps go on without a stream
 
-#### Scenario: An app's token elsewhere
+#### Scenario: An app's key elsewhere
 
-- **WHEN** an app's token is sent to `GET /api/v1/account`
+- **WHEN** an app's key is sent to `GET /api/v1/account`
 - **THEN** the answer is 401
 
 #### Scenario: Browser session on the MCP server

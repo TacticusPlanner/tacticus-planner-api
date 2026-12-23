@@ -2,68 +2,68 @@
 
 ### Requirement: Only listed apps can connect
 
-The API SHALL accept authorization requests only from the apps it lists, identified by the client id their vendor publishes, and only with a redirect address registered for that app. An app that runs on the player's own computer MAY use any port of its registered loopback address. PKCE with S256 SHALL be required. Any other request SHALL be refused without redirecting.
-
-#### Scenario: Claude connects
-
-- **WHEN** a request names Claude's client id, its callback address and an S256 challenge
-- **THEN** the browser is sent to the web app's approval page
+The API SHALL accept authorization requests only from the apps it lists, identified by the client id their vendor publishes, and only with a redirect address registered for that app. An app that runs on the player's own computer MAY use any port of its registered loopback address. PKCE with S256 SHALL be required. Any other request SHALL answer 404 and name no address to send the browser to.
 
 #### Scenario: Unknown app or address
 
 - **WHEN** a request names an unlisted client id, or a listed one with another redirect address
-- **THEN** the answer is 400 and the browser is not redirected
+- **THEN** the answer is 404 and the browser is not sent anywhere
 
 #### Scenario: Claude Code on a random port
 
 - **WHEN** Claude Code asks to return to `http://localhost:3118/callback`
 - **THEN** the request is accepted
 
-### Requirement: The API describes its authorization server
+### Requirement: The API describes how to connect
 
-The API SHALL serve OAuth authorization server metadata naming its public addresses, `S256` as the only challenge method, `none` as a token endpoint authentication method and `client_id_metadata_document_supported: true`. It SHALL NOT download client metadata documents.
+The API SHALL serve OAuth authorization server metadata naming the web app's `/connect` page as the authorization endpoint, this API's public address for the token endpoint, `S256` as the only challenge method, `none` as the token endpoint authentication method and `client_id_metadata_document_supported: true`. It SHALL NOT download client metadata documents.
 
 #### Scenario: An app discovers how to connect
 
 - **WHEN** an app reads `/.well-known/oauth-authorization-server`
-- **THEN** every address in it starts with the API's public address
+- **THEN** it learns the approval page and the token endpoint by their public addresses
 
 ### Requirement: The player approves an app in the web app
 
-The API SHALL issue a code only after the signed-in player approved that exact request. `GET /api/v1/connected-apps/request` SHALL return the app's `id` and `name` and the `redirectHost`. `POST /api/v1/connected-apps/request` SHALL take the player's answer and return the address to send the browser to. Approving SHALL give read access to the player's own planner data (`planner.read`), whatever scope the app asked for.
+The API SHALL issue a code only to the signed-in player who approves the request. `GET /api/v1/connected-apps/request` SHALL take the query the app opened the page with and return the app's `id` and `name` and the `redirectHost`. `POST /api/v1/connected-apps/request` SHALL take the same query with the player's answer and return the app's address to send the browser to, with the app's `state` unchanged. Approving SHALL give read access to the player's own planner data (`planner.read`), whatever scope the app asked for.
 
 #### Scenario: Approved
 
-- **WHEN** the player approves and the browser follows the returned address
-- **THEN** the app's redirect address receives a code that it can exchange for tokens
+- **WHEN** the player approves
+- **THEN** the returned address holds a code that the app can exchange for a key
 
 #### Scenario: Declined
 
 - **WHEN** the player declines
-- **THEN** the app's redirect address receives `error=access_denied`
+- **THEN** the returned address holds `error=access_denied` and no code
 
 #### Scenario: Signed-out caller
 
 - **WHEN** the answer is posted without being signed in
 - **THEN** the response is 401
 
-### Requirement: An approval cannot be stretched
+#### Scenario: No planner account yet
 
-A request that is older than one hour or was altered SHALL answer 404, and so SHALL an answer from a caller without a planner account. An answer SHALL count for two minutes and only for the request it was given to; otherwise the player is asked again.
-
-#### Scenario: Tab left open
-
-- **WHEN** the player answers a request that is more than an hour old
+- **WHEN** a signed-in caller without a planner account answers
 - **THEN** the response is 404 and no code is issued
 
-#### Scenario: Approval used for another request
+### Requirement: A code works once, for the request that was approved
 
-- **WHEN** an approval is sent with a request that differs from the one approved
-- **THEN** no code is issued and the browser goes to the approval page
+`POST /oauth/token` SHALL exchange a code for a key only within two minutes of the approval, only once, and only with the client id, the redirect address and the PKCE verifier of the approved request. Anything else SHALL answer 400 with `invalid_grant`.
+
+#### Scenario: Intercepted code
+
+- **WHEN** a code is sent without the verifier of its request
+- **THEN** the answer is `invalid_grant` and nothing is connected
+
+#### Scenario: Code used again
+
+- **WHEN** a code that already gave a key is sent again
+- **THEN** the answer is `invalid_grant`
 
 ### Requirement: A connection lasts 90 days from its last use
 
-Access tokens SHALL last one hour. A refresh token SHALL last 90 days and be replaced on every use, each replacement lasting another 90 days.
+An app SHALL get one key per approval and no refresh token. The key SHALL stop working 90 days after its last use, when the player disconnects the app, or when the app is taken off the list.
 
 #### Scenario: Used every month
 
@@ -73,8 +73,8 @@ Access tokens SHALL last one hour. A refresh token SHALL last 90 days and be rep
 
 #### Scenario: Forgotten app
 
-- **WHEN** an app returns after 91 days
-- **THEN** its refresh token is refused with `invalid_grant`
+- **WHEN** an app calls after 91 days without a call
+- **THEN** the answer is 401
 
 ### Requirement: The player can see and disconnect apps
 
@@ -84,7 +84,7 @@ Access tokens SHALL last one hour. A refresh token SHALL last 90 days and be rep
 
 - **GIVEN** a connected Claude
 - **WHEN** the player disconnects it
-- **THEN** its next `/mcp` call answers 401 and its refresh token is refused
+- **THEN** its next `/mcp` call answers 401
 
 #### Scenario: Another player
 
@@ -93,16 +93,16 @@ Access tokens SHALL last one hour. A refresh token SHALL last 90 days and be rep
 
 ### Requirement: Connections are stored without usable secrets
 
-The database SHALL NOT hold a token an app could present, nor any identity-provider token.
+The database SHALL NOT hold a key an app could present, nor any identity-provider token.
 
-#### Scenario: Stored tokens
+#### Scenario: Stored key
 
 - **WHEN** an app has connected
-- **THEN** no stored value equals its access or refresh token
+- **THEN** only the hash of its key is stored
 
 ### Requirement: Connecting apps can be switched off
 
-While the `ConnectedApps` flag is off, or sign-in through the API is not configured, `/mcp`, `/oauth/*`, the OAuth metadata and `/api/v1/connected-apps` SHALL answer 404.
+While the `ConnectedApps` flag is off, or sign-in through the API is not configured, `/mcp`, `/oauth/token`, the OAuth metadata and `/api/v1/connected-apps` SHALL answer 404.
 
 #### Scenario: Flag off
 

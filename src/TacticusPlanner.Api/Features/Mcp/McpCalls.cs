@@ -1,7 +1,7 @@
 using System.Security.Claims;
 using Microsoft.Extensions.Options;
-using OpenIddict.Abstractions;
 using TacticusPlanner.Api.Features.Auth;
+using TacticusPlanner.Api.Features.ConnectedApps;
 using TacticusPlanner.Api.Features.UpstreamRateLimiting;
 using TacticusPlanner.Api.Http;
 using TacticusPlanner.Domain.Profiles;
@@ -25,7 +25,7 @@ public static class McpCalls
 
     private static async Task HandleAsync(HttpContext http, RequestDelegate handler)
     {
-        var profileId = ProfileId.From(Guid.Parse(http.User.FindFirstValue(OpenIddictConstants.Claims.Subject)!));
+        var profileId = ProfileId.From(Guid.Parse(http.User.FindFirstValue(AppKeyAuthenticationHandler.ProfileIdClaim)!));
         http.SetCurrentProfile(profileId);
 
         var options = http.RequestServices.GetRequiredService<IOptions<UpstreamRateLimitOptions>>().Value;

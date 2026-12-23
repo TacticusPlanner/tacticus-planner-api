@@ -749,7 +749,7 @@
             }
           },
           "404": {
-            "description": "The request is unknown or older than an hour: start again in the app.",
+            "description": "Not a request of an app that may connect.",
             "content": {
               "application/problem+json": {
                 "schema": {
@@ -769,7 +769,7 @@
         "tags": [
           "Connected-Apps"
         ],
-        "summary": "Connects an app to the caller's planner data, or declines.",
+        "summary": "Lets an app connect to the caller's planner data, or declines.",
         "operationId": "TacticusPlannerApiFeaturesConnectedAppsAnswerConnectRequestEndpoint",
         "requestBody": {
           "content": {
@@ -813,7 +813,7 @@
             }
           },
           "404": {
-            "description": "The request is unknown or older than an hour, or the caller has no planner account yet.",
+            "description": "Not a request of an app that may connect, or the caller has no planner account yet.",
             "content": {
               "application/problem+json": {
                 "schema": {

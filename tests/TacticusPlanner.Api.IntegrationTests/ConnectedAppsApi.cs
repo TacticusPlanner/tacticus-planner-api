@@ -8,7 +8,6 @@ using System.Text.Json;
 using Microsoft.AspNetCore.WebUtilities;
 using TacticusPlanner.Api.Features.ConnectedApps;
 using TacticusPlanner.Api.Features.CurrentUser;
-using TacticusPlanner.Domain.ConnectedApps;
 using TacticusPlanner.Domain.Profiles;
 
 namespace TacticusPlanner.Api.IntegrationTests;
@@ -47,46 +46,38 @@ public sealed class ConnectedAppsApi(params (string Key, string Value)[] setting
         ["client_id"] = app.ClientId,
         ["redirect_uri"] = redirectUri ?? app.RedirectUris[0],
         ["response_type"] = "code",
-        ["scope"] = "planner.read offline_access",
+        ["scope"] = "planner.read",
         ["state"] = "the-apps-state",
         ["resource"] = Mcp,
         ["code_challenge"] = Base64Url.EncodeToString(SHA256.HashData(Encoding.ASCII.GetBytes(Verifier))),
         ["code_challenge_method"] = "S256",
     };
 
-    public static Task<HttpResponseMessage> AuthorizeAsync(HttpClient browser, Dictionary<string, string?> request) =>
-        browser.GetAsync(QueryHelpers.AddQueryString("https://api.example/oauth/authorize", request), Ct);
+    /// <summary>The query an app opens the approval page with.</summary>
+    public static string QueryOf(Dictionary<string, string?> request) => QueryHelpers.AddQueryString(string.Empty, request);
 
-    /// <summary>What the approval page is opened with.</summary>
-    public static string SealedRequestOf(HttpResponseMessage response)
+    public static string Parameter(string address, string name) =>
+        QueryHelpers.ParseQuery(new Uri(address).Query).GetValueOrDefault(name).ToString();
+
+    public static Task<HttpResponseMessage> PostAnswerAsync(HttpClient browser, string? request, bool approve = true) =>
+        browser.PostAsJsonAsync("/api/v1/connected-apps/request", new AnswerConnectRequestRequest(request, approve), Ct);
+
+    /// <summary>Answers on the approval page and returns the app's address to follow.</summary>
+    public static async Task<string> AnswerAsync(HttpClient browser, Dictionary<string, string?> request, bool approve = true)
     {
-        Assert.Equal(HttpStatusCode.Redirect, response.StatusCode);
-        Assert.Equal("https://web.example/connect", response.Headers.Location!.GetLeftPart(UriPartial.Path));
-        return Parameter(response, "request");
-    }
-
-    public static string Parameter(HttpResponseMessage response, string name) =>
-        QueryHelpers.ParseQuery(response.Headers.Location!.Query)[name].ToString();
-
-    /// <summary>Answers on the approval page and returns the address to follow.</summary>
-    public static async Task<string> AnswerAsync(HttpClient browser, string request, bool approve = true)
-    {
-        var response = await browser.PostAsJsonAsync(
-            "/api/v1/connected-apps/request", new AnswerConnectRequestRequest(request, approve), Ct);
+        var response = await PostAnswerAsync(browser, QueryOf(request), approve);
         Assert.Equal(HttpStatusCode.OK, response.StatusCode);
         return (await response.Content.ReadFromJsonAsync<AnswerConnectRequestResponse>(Ct))!.RedirectUrl;
     }
 
-    /// <summary>The whole connection, from the app's first redirect to its tokens.</summary>
-    public async Task<(string Access, string Refresh)> ConnectAsync(HttpClient browser, ConnectedApp? app = null, string? redirectUri = null)
+    /// <summary>What the app sends to collect its key.</summary>
+    public static async Task<Dictionary<string, string>> ApprovedAsync(HttpClient browser, ConnectedApp? app = null, string? redirectUri = null)
     {
         app ??= Claude;
-        var request = SealedRequestOf(await AuthorizeAsync(browser, Request(app, redirectUri)));
-        var returned = await browser.GetAsync(await AnswerAsync(browser, request), Ct);
-        Assert.StartsWith(redirectUri ?? app.RedirectUris[0], returned.Headers.Location!.AbsoluteUri, StringComparison.Ordinal);
+        var returned = await AnswerAsync(browser, Request(app, redirectUri));
+        Assert.StartsWith(redirectUri ?? app.RedirectUris[0], returned, StringComparison.Ordinal);
         Assert.Equal("the-apps-state", Parameter(returned, "state"));
-
-        return await TokensAsync(await RedeemAsync(new()
+        return new()
         {
             ["grant_type"] = "authorization_code",
             ["client_id"] = app.ClientId,
@@ -94,23 +85,24 @@ public sealed class ConnectedAppsApi(params (string Key, string Value)[] setting
             ["code"] = Parameter(returned, "code"),
             ["code_verifier"] = Verifier,
             ["resource"] = Mcp,
-        }));
+        };
     }
 
-    public Task<HttpResponseMessage> RefreshAsync(string refreshToken, ConnectedApp? app = null) => RedeemAsync(new()
+    public async Task<HttpResponseMessage> RedeemAsync(Dictionary<string, string> form)
     {
-        ["grant_type"] = "refresh_token",
-        ["client_id"] = (app ?? Claude).ClientId,
-        ["refresh_token"] = refreshToken,
-        ["resource"] = Mcp,
-    });
+        using var content = new FormUrlEncodedContent(form);
+        return await App.PostAsync(Token, content, Ct);
+    }
 
-    public static async Task<(string Access, string Refresh)> TokensAsync(HttpResponseMessage response)
+    /// <summary>The whole connection; gives the app's key.</summary>
+    public async Task<string> ConnectAsync(HttpClient browser, ConnectedApp? app = null, string? redirectUri = null)
     {
+        var response = await RedeemAsync(await ApprovedAsync(browser, app, redirectUri));
         var body = await response.Content.ReadAsStringAsync(Ct);
         Assert.True(response.IsSuccessStatusCode, body);
         using var json = JsonDocument.Parse(body);
-        return (json.RootElement.GetProperty("access_token").GetString()!, json.RootElement.GetProperty("refresh_token").GetString()!);
+        Assert.Equal("Bearer", json.RootElement.GetProperty("token_type").GetString());
+        return json.RootElement.GetProperty("access_token").GetString()!;
     }
 
     public static async Task<HttpResponseMessage> CallAsync(HttpClient client, string? token, string method, object? parameters = null)
@@ -141,11 +133,5 @@ public sealed class ConnectedAppsApi(params (string Key, string Value)[] setting
         return (
             result.TryGetProperty("isError", out var isError) && isError.GetBoolean(),
             result.GetProperty("content")[0].GetProperty("text").GetString()!);
-    }
-
-    private async Task<HttpResponseMessage> RedeemAsync(Dictionary<string, string> form)
-    {
-        using var content = new FormUrlEncodedContent(form);
-        return await App.PostAsync(Token, content, Ct);
     }
 }

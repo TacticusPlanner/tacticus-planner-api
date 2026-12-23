@@ -83,7 +83,7 @@ builder.Services.AddTacticusApi(builder.Configuration["TacticusApi:BaseUrl"]);
 builder.Services.AddAccountManagementFeature(builder.Configuration);
 builder.Services.AddAnalyticsFeature(builder.Configuration, validateOnStart: !isOpenApiDocumentGeneration);
 builder.Services.AddAuthFeature(builder.Configuration, builder.Environment);
-builder.Services.AddConnectedAppsFeature(builder.Configuration, builder.Environment);
+builder.Services.AddConnectedAppsFeature();
 builder.AddFeatureFlagsFeature();
 builder.Services.AddEventShopPlansFeature();
 builder.Services.AddGoalsFeature();

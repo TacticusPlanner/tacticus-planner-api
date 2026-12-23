@@ -260,8 +260,8 @@ GUID. Do not use the delegated scope, such as
 Authentication is the default authorization policy. Health and OpenAPI
 endpoints are intentionally anonymous, and so are public share reads
 (`/api/v1/shared/**`), which need a share-link token instead, are rate-limited
-per client and are never cached. `/oauth/*` and its metadata are anonymous
-as the protocol requires, and `/mcp` accepts only the tokens issued there. The frontend must request the deployed
+per client and are never cached. `/oauth/token` and the OAuth metadata are
+anonymous as the protocol requires, and `/mcp` accepts only the keys issued there. The frontend must request the deployed
 API's `access_as_user` scope before calling protected endpoints. Routes under
 `/api/v1` enforce that delegated scope in addition to validating the token's
 issuer and audience.
@@ -269,15 +269,15 @@ issuer and audience.
 ### Connect an AI app
 
 Players can let an AI app such as Claude read their planner data (specs `connected-apps` and `mcp-server`). The app
-calls the MCP server at `/mcp` with a token of this API's own, which it gets after the player approves it on the web
-app's `/connect` page. Access ends 90 days after its last use, or when the player disconnects the app.
+opens the web app's `/connect` page, the player approves, and the app exchanges the code it is sent back with for a key
+at `/oauth/token`. It calls the MCP server at `/mcp` with that key. Access ends 90 days after its last use, or when the
+player disconnects the app. `app_connections` holds one row per approval, with the key's hash.
 
-It needs the `SignIn` settings and the `ConnectedApps` feature flag; without either, `/mcp`, `/oauth/*` and the OAuth
-metadata answer 404. There is nothing else to configure: tokens are random references to database rows sealed with
-the Data Protection keys.
+It needs the `SignIn` settings and the `ConnectedApps` feature flag; without either, `/mcp`, `/oauth/token` and the
+OAuth metadata answer 404. There is nothing else to configure.
 
 - **Apps** are listed in `ConnectedApp.All`. To add one, copy its client id and redirect addresses from the metadata
-  document its vendor publishes, then add a migration.
+  document its vendor publishes.
 - **Tools** are classes in `Features/Mcp`. A tool reads through `PlannerDbContext`, whose query filters keep it to the
   player who connected the app. Return names and short rows; the model has no catalog to look an id up in.
 

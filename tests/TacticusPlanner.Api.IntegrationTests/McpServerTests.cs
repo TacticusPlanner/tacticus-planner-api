@@ -18,7 +18,7 @@ public sealed class McpServerTests : IAsyncDisposable
     public ValueTask DisposeAsync() => api.DisposeAsync();
 
     [Fact]
-    public async Task WithoutATokenTheAnswerLeadsToTheMetadata()
+    public async Task WithoutAKeyTheAnswerLeadsToTheMetadata()
     {
         var response = await api.CallAsync(token: null);
 
@@ -31,18 +31,17 @@ public sealed class McpServerTests : IAsyncDisposable
     }
 
     [Fact]
-    public async Task TokensWorkOnlyWhereTheyBelong()
+    public async Task KeysWorkOnlyWhereTheyBelong()
     {
         var (browser, _) = await api.PlayerAsync();
-        var (access, refresh) = await api.ConnectAsync(browser);
+        var key = await api.ConnectAsync(browser);
 
-        // The browser's session, the identity provider's token and the app's own refresh token.
+        // The browser's session and the identity provider's token.
         Assert.Equal(HttpStatusCode.Unauthorized, (await ConnectedAppsApi.CallAsync(browser, null, "tools/list")).StatusCode);
         Assert.Equal(HttpStatusCode.Unauthorized, (await api.CallAsync(api.SignIn.AccessToken())).StatusCode);
-        Assert.Equal(HttpStatusCode.Unauthorized, (await api.CallAsync(refresh)).StatusCode);
 
         var elsewhere = api.SignIn.Browser(sendHeader: false);
-        elsewhere.DefaultRequestHeaders.Authorization = new AuthenticationHeaderValue("Bearer", access);
+        elsewhere.DefaultRequestHeaders.Authorization = new AuthenticationHeaderValue("Bearer", key);
         Assert.Equal(HttpStatusCode.Unauthorized, (await elsewhere.GetAsync("/api/v1/account", Ct)).StatusCode);
 
         // Clients open a GET stream and go on without one when told so; a 401 would make them start over.
@@ -53,35 +52,35 @@ public sealed class McpServerTests : IAsyncDisposable
     public async Task ARunawayAppIsSlowedDownAlone()
     {
         var (browser, _) = await api.PlayerAsync();
-        var (access, _) = await api.ConnectAsync(browser);
+        var key = await api.ConnectAsync(browser);
         var (otherBrowser, _) = await api.PlayerAsync();
         var other = await api.ConnectAsync(otherBrowser);
 
         for (var call = 0; call < 20; call++)
         {
-            Assert.Equal(HttpStatusCode.OK, (await api.CallAsync(access)).StatusCode);
+            Assert.Equal(HttpStatusCode.OK, (await api.CallAsync(key)).StatusCode);
         }
 
-        var limited = await api.CallAsync(access);
+        var limited = await api.CallAsync(key);
         Assert.Equal(HttpStatusCode.TooManyRequests, limited.StatusCode);
         Assert.InRange(limited.Headers.RetryAfter!.Delta!.Value.TotalSeconds, 1, 60);
-        Assert.Equal(HttpStatusCode.OK, (await api.CallAsync(other.Access)).StatusCode);
+        Assert.Equal(HttpStatusCode.OK, (await api.CallAsync(other)).StatusCode);
     }
 
     [Fact]
     public async Task EachPlayersAppReadsItsOwnRoster()
     {
         var (browser, profileId) = await api.PlayerAsync();
-        var (access, _) = await api.ConnectAsync(browser);
+        var key = await api.ConnectAsync(browser);
         var (otherBrowser, _) = await api.PlayerAsync();
         var other = await api.ConnectAsync(otherBrowser);
         await SeedRosterAsync(profileId);
 
-        var tools = await (await api.CallAsync(access)).Content.ReadAsStringAsync(Ct);
+        var tools = await (await api.CallAsync(key)).Content.ReadAsStringAsync(Ct);
         Assert.Contains("\"get_roster\"", tools, StringComparison.Ordinal);
         Assert.Contains("\"readOnlyHint\":true", tools, StringComparison.Ordinal);
 
-        var (isError, text) = await api.CallToolAsync(access, "get_roster");
+        var (isError, text) = await api.CallToolAsync(key, "get_roster");
         Assert.False(isError, text);
         using var roster = JsonDocument.Parse(text);
         Assert.Equal(4, roster.RootElement.GetProperty("total").GetInt32());
@@ -91,7 +90,7 @@ public sealed class McpServerTests : IAsyncDisposable
             """,
             roster.RootElement.GetProperty("units")[0].GetRawText());
 
-        var (nothingSynced, message) = await api.CallToolAsync(other.Access, "get_roster");
+        var (nothingSynced, message) = await api.CallToolAsync(other, "get_roster");
         Assert.True(nothingSynced);
         Assert.Contains("sync in Tacticus Planner first", message, StringComparison.Ordinal);
     }
@@ -100,7 +99,7 @@ public sealed class McpServerTests : IAsyncDisposable
     public async Task TheRosterCanBeNarrowed()
     {
         var (browser, profileId) = await api.PlayerAsync();
-        var (access, _) = await api.ConnectAsync(browser);
+        var key = await api.ConnectAsync(browser);
         await SeedRosterAsync(profileId);
 
         Assert.Equal("Bellator,Kharn,newUnit,Biovore", await NamesAsync(new { }));
@@ -114,7 +113,7 @@ public sealed class McpServerTests : IAsyncDisposable
 
         async Task<string> NamesAsync(object filters)
         {
-            var (isError, text) = await api.CallToolAsync(access, "get_roster", filters);
+            var (isError, text) = await api.CallToolAsync(key, "get_roster", filters);
             Assert.False(isError, text);
             using var roster = JsonDocument.Parse(text);
             return string.Join(',', roster.RootElement.GetProperty("units").EnumerateArray()
@@ -126,9 +125,9 @@ public sealed class McpServerTests : IAsyncDisposable
     public async Task AWrongFilterIsToldTheRightValues()
     {
         var (browser, _) = await api.PlayerAsync();
-        var (access, _) = await api.ConnectAsync(browser);
+        var key = await api.ConnectAsync(browser);
 
-        var (isError, message) = await api.CallToolAsync(access, "get_roster", new { minRank = "Platinum1" });
+        var (isError, message) = await api.CallToolAsync(key, "get_roster", new { minRank = "Platinum1" });
 
         Assert.True(isError);
         Assert.Contains("Unknown minRank 'Platinum1'. Use one of: Stone1, Stone2,", message, StringComparison.Ordinal);
