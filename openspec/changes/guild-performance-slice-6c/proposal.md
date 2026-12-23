@@ -32,6 +32,7 @@ Confirmed by the maintainer on 2026-12-22:
 
 - `guild-raid-current-status`: the active season also carries the boss defeated last.
 - `user-settings`: the readiness opt-out is honoured by the readiness read.
+- `guild-raid-access`: `Own` also includes the guild's median PI per season, to compare one's own with.
 
 ## Impact
 
