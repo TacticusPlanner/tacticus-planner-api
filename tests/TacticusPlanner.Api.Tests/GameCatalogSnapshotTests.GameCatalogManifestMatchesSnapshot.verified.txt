@@ -1,5 +1,5 @@
 ﻿{
-  version: 1.45.68.3243+a34602120139,
+  version: 1.45.68.3243+3fd39ff6e081,
   schemaHash: fcb15010e07863066cd6e6321ab9bbef2f9eaff32bcf8b89caeb955192cf1a81,
   gameVersion: 1.45.68.3243,
   sourceHash: {time-dependent},
@@ -51,7 +51,7 @@
     },
     {
       key: event-shops,
-      hash: e93ebc32c1eaa8494b9e1338094c6cdbbf1d3adbc20f9c4d79f78b3639de8bdc,
+      hash: 99c7b7b53dc9911bdc0956c64b7d74175015a462abd2540897f4f4ce45337c9a,
       url: /api/v1/game-catalog/event-shops/{envelopeHash}
     },
     {
