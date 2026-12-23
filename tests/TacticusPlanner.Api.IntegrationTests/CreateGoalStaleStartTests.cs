@@ -89,7 +89,8 @@ public sealed class CreateGoalStaleStartTests(PlannerApiFactory factory) : IClas
             UnitRank.Silver3, UnitProgression.EpicRedOneStar, 29, 24, [new("upgHpC001", 3)], [new("upgHpC001", 1)]);
 
         var raised = await client.CreateGoalAsync(Goal(GoalType.Ability, new CreateGoalConfigRequest(
-            Ability: new AbilityTargetRequest(29, 35, 24, 24))) with { Snapshot = snapshot });
+            Ability: new AbilityTargetRequest(29, 35, 24, 24))) with
+        { Snapshot = snapshot });
 
         Assert.Equal(UnitRank.Gold1, raised.Snapshot!.InitialRank);
         Assert.Equal(UnitProgression.EpicRedTwoStars, raised.Snapshot.InitialProgression);
@@ -100,7 +101,8 @@ public sealed class CreateGoalStaleStartTests(PlannerApiFactory factory) : IClas
 
         // A start the roster agrees with keeps the snapshot it was sent with.
         var current = await client.CreateGoalAsync(Goal(GoalType.Ability, new CreateGoalConfigRequest(
-            Ability: new AbilityTargetRequest(30, 34, 25, 25))) with { Snapshot = snapshot });
+            Ability: new AbilityTargetRequest(30, 34, 25, 25))) with
+        { Snapshot = snapshot });
 
         Assert.Equal(new GoalSnapshotResourceResponse("upgHpC001", 3), Assert.Single(current.Snapshot!.InitialRequirement));
     }
