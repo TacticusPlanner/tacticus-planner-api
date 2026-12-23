@@ -89,7 +89,8 @@ public sealed class UpdateTacticusIntegrationEndpoint
             if (validation.Player is not { } player)
             {
                 ReportRejectedKey(profileId, !hadKey, validation.RejectionReason);
-                validation.UpstreamFailure?.Throw();
+                if (validation.UpstreamFailure is { } upstreamFailure)
+                    throw upstreamFailure;
                 AddError(request => request.TacticusApiKey, "The Tacticus API key could not be validated.");
                 await Send.ErrorsAsync(StatusCodes.Status400BadRequest, ct);
                 return;

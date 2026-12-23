@@ -109,6 +109,18 @@ public sealed class ProductEventsTests(PlannerApiFactory factory) : IClassFixtur
             token, null, HttpStatusCode.ServiceUnavailable, KeyRejectionReason.UpstreamUnavailable);
     }
 
+    [Theory]
+    [InlineData(HttpStatusCode.InternalServerError)]
+    [InlineData(HttpStatusCode.TooManyRequests)]
+    public async Task AKeyTacticusFailsToCheckIsReportedAsUpstreamUnavailable(HttpStatusCode upstream)
+    {
+        var token = Guid.NewGuid().ToString();
+        factory.TacticusApi.ConfigurePlayerRejection(token, upstream);
+
+        await AssertKeyRejectedAsync(
+            token, null, HttpStatusCode.ServiceUnavailable, KeyRejectionReason.UpstreamUnavailable);
+    }
+
     [Fact]
     public async Task AKeySubmittedWithAUserIdInUseIsReportedAsInUse()
     {
@@ -146,18 +158,19 @@ public sealed class ProductEventsTests(PlannerApiFactory factory) : IClassFixtur
     }
 
     [Theory]
-    [InlineData(false, HttpStatusCode.OK, KeyRejectionReason.MissingScope)]
-    [InlineData(true, HttpStatusCode.ServiceUnavailable, KeyRejectionReason.UpstreamUnavailable)]
+    [InlineData(HttpStatusCode.Forbidden, HttpStatusCode.OK, KeyRejectionReason.MissingScope)]
+    [InlineData(HttpStatusCode.BadGateway, HttpStatusCode.ServiceUnavailable, KeyRejectionReason.UpstreamUnavailable)]
+    [InlineData(null, HttpStatusCode.ServiceUnavailable, KeyRejectionReason.UpstreamUnavailable)]
     public async Task AKeyRejectedInTheV1ImportIsReportedWithItsReason(
-        bool timesOut, HttpStatusCode expectedStatus, KeyRejectionReason reason)
+        HttpStatusCode? upstream, HttpStatusCode expectedStatus, KeyRejectionReason reason)
     {
         var client = await GoalsTestHelpers.CreateProvisionedClientAsync(factory);
         var analyticsId = await AnalyticsIdAsync(client);
         var token = Guid.NewGuid().ToString();
-        if (timesOut)
-            factory.TacticusApi.ConfigurePlayerTimeout(token);
+        if (upstream is { } status)
+            factory.TacticusApi.ConfigurePlayerRejection(token, status, FakeTacticusApi.MissingScopeBody);
         else
-            factory.TacticusApi.ConfigurePlayerRejection(token, HttpStatusCode.Forbidden, FakeTacticusApi.MissingScopeBody);
+            factory.TacticusApi.ConfigurePlayerTimeout(token);
         var username = factory.V1Client.ConfigureProfile(new TacticusV1Profile(token, null));
 
         var response = await client.PostAsJsonAsync(

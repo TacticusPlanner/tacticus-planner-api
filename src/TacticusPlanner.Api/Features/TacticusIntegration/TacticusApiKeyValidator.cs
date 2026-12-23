@@ -1,6 +1,6 @@
-using System.Runtime.ExceptionServices;
 using Refit;
 using TacticusPlanner.Api.Features.Analytics;
+using TacticusPlanner.Api.Http;
 using TacticusPlanner.TacticusApi;
 
 namespace TacticusPlanner.Api.Features.TacticusIntegration;
@@ -30,12 +30,12 @@ public sealed class TacticusApiKeyValidator(ITacticusApi tacticusApi)
         catch (Exception exception) when (!cancellationToken.IsCancellationRequested
             && exception is ApiExceptionBase or HttpRequestException or TaskCanceledException)
         {
-            return Rejected(KeyRejectionReason.UpstreamUnavailable, ExceptionDispatchInfo.Capture(exception));
+            return Rejected(KeyRejectionReason.UpstreamUnavailable, new UpstreamUnavailableException(exception));
         }
 
         // The format is only a reason for a failure, never a check of its own, so a key Tacticus accepts is always
         // saved, whatever it looks like.
-        TacticusApiKeyValidationResult Rejected(KeyRejectionReason reason, ExceptionDispatchInfo? upstreamFailure = null) =>
+        TacticusApiKeyValidationResult Rejected(KeyRejectionReason reason, UpstreamUnavailableException? upstreamFailure = null) =>
             new(
                 Player: null,
                 Guid.TryParseExact(tacticusApiKey, "D", out _) ? reason : KeyRejectionReason.Malformed,
@@ -45,13 +45,13 @@ public sealed class TacticusApiKeyValidator(ITacticusApi tacticusApi)
 
 /// <summary>
 /// The player a valid key belongs to, or, when <see cref="Player"/> is null, why the key was rejected.
-/// <see cref="UpstreamFailure"/> is set when Tacticus failed instead of answering: the caller rethrows it once it has
-/// reported the reason, so the request still fails as an upstream error and not as a bad key.
+/// <see cref="UpstreamFailure"/> is set when Tacticus failed instead of answering: the caller throws it once it has
+/// reported the reason, so the request fails with a 503 and not as a bad key.
 /// </summary>
 public sealed record TacticusApiKeyValidationResult(
     TacticusApiKeyPlayer? Player,
     KeyRejectionReason RejectionReason = KeyRejectionReason.None,
-    ExceptionDispatchInfo? UpstreamFailure = null
+    UpstreamUnavailableException? UpstreamFailure = null
 );
 
 public sealed record TacticusApiKeyPlayer(string Name, int PowerLevel);

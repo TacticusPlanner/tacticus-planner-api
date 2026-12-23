@@ -258,7 +258,8 @@ public sealed class ImportV1ProfileEndpoint : Endpoint<ImportV1ProfileRequest, I
                 profileId,
                 new TacticusAccountConnected(
                     ConnectionSource.V1Import, ConnectionOutcome.Rejected, !hadKey, validation.RejectionReason));
-            validation.UpstreamFailure?.Throw();
+            if (validation.UpstreamFailure is { } upstreamFailure)
+                throw upstreamFailure;
             return new PersonalKeyImportResult(
                 new ImportPartResult(ImportPartStatus.Failed, "personal_api_key_invalid", "The imported personal API key could not be validated."),
                 null,
