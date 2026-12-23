@@ -28,7 +28,8 @@ public sealed partial class GuildRaidStatusService(
     public static readonly TimeSpan CooldownWindow = TimeSpan.FromMinutes(1);
 
     /// <summary>
-    /// Pure read: always returns the latest persisted observation and never calls upstream.
+    /// Pure read: returns the latest persisted observation and never calls upstream. An observation today's catalog
+    /// can't project counts as never observed: clients answer that with a refresh, which replaces it.
     /// </summary>
     public async Task<GuildRaidRefreshResult> GetAsync(Guild guild, CancellationToken ct)
     {
@@ -38,7 +39,8 @@ public sealed partial class GuildRaidStatusService(
             return new GuildRaidRefreshResult.NeverObserved();
         }
 
-        return Project(retained, guild, FreshnessOf(retained.SyncState, observedAt));
+        return TryProjectRetained(retained, guild, FreshnessOf(retained.SyncState, observedAt))
+            ?? (GuildRaidRefreshResult)new GuildRaidRefreshResult.NeverObserved();
     }
 
     /// <summary>
@@ -64,7 +66,7 @@ public sealed partial class GuildRaidStatusService(
             return retained.SyncState.ObservedAt is not { } observedAt
                 ? new GuildRaidRefreshResult.Unavailable(
                     "A Guild Raid refresh was attempted less than a minute ago and has not produced a status yet. Retry shortly.")
-                : Project(retained, guild, FreshnessOf(retained.SyncState, observedAt));
+                : ProjectRetainedOrUnavailable(retained, guild, FreshnessOf(retained.SyncState, observedAt));
         }
 
         return await DoRefreshAsync(guild, retained, ct);
@@ -107,13 +109,15 @@ public sealed partial class GuildRaidStatusService(
             LogUpstreamUnavailable(logger, exception, guild.Id);
             return retained?.SyncState.ObservedAt is null
                 ? new GuildRaidRefreshResult.Unavailable("The Tacticus Guild Raid API is currently unavailable.")
-                : Project(retained, guild, GuildRaidFreshness.Stale);
+                : ProjectRetainedOrUnavailable(retained, guild, GuildRaidFreshness.Stale);
         }
 
         try
         {
             var persisted = await PersistAsync(guild.Id, response, attemptedAt, ct);
-            var result = Project(persisted, guild, GuildRaidFreshness.Fresh);
+            // Projected first: the ended-season read clears the change tracker. An observation that can't be projected
+            // is saved all the same, so the follow-ups still run.
+            var result = ProjectFresh(persisted, guild);
             await RunFollowUpsAsync(guild, persisted.SyncState.ActiveSeasonId is not null, ct);
             return result;
         }
@@ -123,7 +127,7 @@ public sealed partial class GuildRaidStatusService(
             var converged = await LoadRetainedAsync(guild.Id, ct);
             return converged?.SyncState.ObservedAt is not { } convergedObservedAt
                 ? new GuildRaidRefreshResult.Unavailable("The Guild Raid observation could not be persisted.")
-                : Project(converged, guild, FreshnessOf(converged.SyncState, convergedObservedAt));
+                : ProjectRetainedOrUnavailable(converged, guild, FreshnessOf(converged.SyncState, convergedObservedAt));
         }
         catch (InvalidOperationException exception)
         {
@@ -170,19 +174,11 @@ public sealed partial class GuildRaidStatusService(
         await db.SaveChangesAsync(ct);
     }
 
-    private GuildRaidRefreshResult Project(
-        RetainedObservation retained,
-        Guild guild,
-        GuildRaidFreshness freshness)
+    private GuildRaidRefreshResult ProjectFresh(RetainedObservation persisted, Guild guild)
     {
         try
         {
-            return new GuildRaidRefreshResult.Success(GuildRaidStatusProjector.Project(
-                retained.SyncState,
-                retained.Season,
-                catalogProvider.Current,
-                guild.LastSyncSucceededAt!.Value,
-                freshness));
+            return Project(persisted, guild, GuildRaidFreshness.Fresh);
         }
         catch (InvalidOperationException exception)
         {
@@ -190,6 +186,46 @@ public sealed partial class GuildRaidStatusService(
             return new GuildRaidRefreshResult.Rejected(exception.Message);
         }
     }
+
+    private GuildRaidRefreshResult ProjectRetainedOrUnavailable(
+        RetainedObservation retained,
+        Guild guild,
+        GuildRaidFreshness freshness) =>
+        TryProjectRetained(retained, guild, freshness)
+            ?? (GuildRaidRefreshResult)new GuildRaidRefreshResult.Unavailable(
+                "The saved Guild Raid status is outdated and could not be refreshed yet. Retry shortly.");
+
+    /// <summary>
+    /// Null when the retained observation no longer fits the catalog, which happens when a game update changes the
+    /// season configs: only a refresh can replace it.
+    /// </summary>
+    private GuildRaidRefreshResult.Success? TryProjectRetained(
+        RetainedObservation retained,
+        Guild guild,
+        GuildRaidFreshness freshness)
+    {
+        try
+        {
+            return Project(retained, guild, freshness);
+        }
+        catch (InvalidOperationException exception)
+        {
+            LogRetainedObservationOutdated(logger, exception, guild.Id);
+            return null;
+        }
+    }
+
+    /// <exception cref="InvalidOperationException">The observation doesn't fit the current catalog.</exception>
+    private GuildRaidRefreshResult.Success Project(
+        RetainedObservation observation,
+        Guild guild,
+        GuildRaidFreshness freshness) =>
+        new(GuildRaidStatusProjector.Project(
+            observation.SyncState,
+            observation.Season,
+            catalogProvider.Current,
+            guild.LastSyncSucceededAt!.Value,
+            freshness));
 
     [LoggerMessage(
         EventId = 1,
@@ -220,11 +256,26 @@ public sealed partial class GuildRaidStatusService(
     private static partial void LogObservationRejected(ILogger logger, Exception exception, GuildId guildId);
 
     [LoggerMessage(
+        EventId = 6,
+        Level = LogLevel.Warning,
+        Message = "The retained Guild Raid observation of guild {GuildId} no longer fits the game catalog; a refresh replaces it."
+    )]
+    private static partial void LogRetainedObservationOutdated(ILogger logger, Exception exception, GuildId guildId);
+
+    [LoggerMessage(
         EventId = 5,
         Level = LogLevel.Warning,
         Message = "The players of guild {GuildId}'s Guild Raid hits could not be recorded; the next save retries."
     )]
     private static partial void LogPlayersNotRecorded(ILogger logger, Exception exception, GuildId guildId);
+
+    [LoggerMessage(
+        EventId = 7,
+        Level = LogLevel.Warning,
+        Message = "Skipped {SkippedCount} of {HitCount} Guild Raid hits of guild {GuildId}: they don't fit season config {SeasonConfigId}."
+    )]
+    private static partial void LogHitsSkipped(
+        ILogger logger, int skippedCount, int hitCount, GuildId guildId, string seasonConfigId);
 
     private async Task<RetainedObservation?> LoadRetainedAsync(GuildId guildId, CancellationToken ct)
     {
@@ -241,7 +292,7 @@ public sealed partial class GuildRaidStatusService(
             season = await db.GuildRaidSeasons.AsNoTracking().FirstOrDefaultAsync(entity => entity.Id == seasonId, ct);
             if (season is not null)
             {
-                foreach (var attack in await LoadProjectedAttacksAsync(seasonId, ct))
+                foreach (var attack in await LoadProjectedAttacksAsync(season, ct))
                 {
                     season.Attacks.Add(attack);
                 }
@@ -253,23 +304,20 @@ public sealed partial class GuildRaidStatusService(
 
     /// <summary>
     /// The attacks <see cref="GuildRaidStatusProjector"/> actually reads, instead of the whole season: the latest
-    /// boss attack (current position), the latest defeated boss attack (observation cutoff), and the latest attack
-    /// after that cutoff for every encounter identity, so a busy encounter can never hide a sparse one. Ties on
+    /// boss attack that fits the season config (current position), the latest such defeated one (observation cutoff),
+    /// and the latest attack after that cutoff for every encounter identity, so a busy encounter can never hide a sparse one. Ties on
     /// <c>CompletedAt</c> resolve by id, and the result is ordered the same way, so the projection equals the
     /// one over the full retained season.
     /// </summary>
-    private async Task<List<GuildRaidAttack>> LoadProjectedAttacksAsync(GuildRaidSeasonId seasonId, CancellationToken ct)
+    private async Task<List<GuildRaidAttack>> LoadProjectedAttacksAsync(GuildRaidSeason season, CancellationToken ct)
     {
-        var attacks = db.GuildRaidAttacks.AsNoTracking().Where(attack => attack.GuildRaidSeasonId == seasonId);
+        var attacks = db.GuildRaidAttacks.AsNoTracking().Where(attack => attack.GuildRaidSeasonId == season.Id);
         var bossAttacks = attacks.Where(attack => attack.EncounterType == GuildRaidEncounterType.Boss);
-        var latestBoss = await bossAttacks
-            .OrderByDescending(attack => attack.CompletedAt).ThenByDescending(attack => attack.Id)
-            .FirstOrDefaultAsync(ct);
+        var latestBoss = await LatestFittingBossAsync(bossAttacks, season.SeasonConfigId, ct);
         var latestDefeated = latestBoss is { RemainingHp: 0 }
             ? latestBoss
-            : await bossAttacks.Where(attack => attack.RemainingHp == 0)
-                .OrderByDescending(attack => attack.CompletedAt).ThenByDescending(attack => attack.Id)
-                .FirstOrDefaultAsync(ct);
+            : await LatestFittingBossAsync(
+                bossAttacks.Where(attack => attack.RemainingHp == 0), season.SeasonConfigId, ct);
         DateTimeOffset? cutoff = latestDefeated?.CompletedAt;
 
         var latestPerEncounter = await attacks
@@ -285,6 +333,30 @@ public sealed partial class GuildRaidStatusService(
             .DistinctBy(attack => attack.Id)
             .OrderBy(attack => attack.CompletedAt).ThenBy(attack => attack.Id)
             .ToList();
+    }
+
+    /// <summary>
+    /// The latest boss attack that fits the season config, or the latest of all when none does, so that the
+    /// projection sees there were hits. Reads one row per boss position, never the whole season.
+    /// </summary>
+    private async Task<GuildRaidAttack?> LatestFittingBossAsync(
+        IQueryable<GuildRaidAttack> bossAttacks,
+        string seasonConfigId,
+        CancellationToken ct)
+    {
+        var latestPerPosition = await bossAttacks
+            .GroupBy(attack => new { attack.Difficulty, attack.Set, attack.EncounterIndex, attack.UnitSetId })
+            .Select(group => group
+                .OrderByDescending(attack => attack.CompletedAt).ThenByDescending(attack => attack.Id)
+                .First())
+            .ToListAsync(ct);
+        var latestFirst = latestPerPosition
+            .OrderByDescending(attack => attack.CompletedAt).ThenByDescending(attack => attack.Id)
+            .ToList();
+        var fitting = catalogProvider.Current.RaidBossesView.Seasons.TryGetValue(seasonConfigId, out var config)
+            ? latestFirst.FirstOrDefault(attack => GuildRaidStatusProjector.FitsConfig(config, attack))
+            : null;
+        return fitting ?? latestFirst.FirstOrDefault();
     }
 
     private async Task<RetainedObservation> PersistAsync(
@@ -370,12 +442,23 @@ public sealed partial class GuildRaidStatusService(
         season.ObservedAt = observedAt;
 
         var existingAttacks = season.Attacks.ToDictionary(attack => attack.ContentHash, StringComparer.Ordinal);
+        var skipped = 0;
+        var fittingBossHits = 0;
+        string? skippedBoss = null;
         foreach (var entry in response.Entries)
         {
             GuildRaidEntryNormalizer.Validate(entry);
             var contentHash = GuildRaidEntryNormalizer.BuildContentHash(entry);
             var (unitSetId, explicitProgressionIndex) = GuildRaidEntryNormalizer.ParseUnitId(entry.UnitId);
-            var progressionIndex = ResolveProgressionIndex(config, entry, unitSetId, explicitProgressionIndex);
+            if (ResolveProgressionIndex(config, entry, unitSetId, explicitProgressionIndex) is not { } progressionIndex)
+            {
+                // Made before a game update moved this encounter. The ended-season read stores it later from its own data.
+                skipped++;
+                skippedBoss = entry.EncounterType == EncounterType.Boss ? unitSetId : skippedBoss;
+                continue;
+            }
+
+            fittingBossHits += entry.EncounterType == EncounterType.Boss ? 1 : 0;
             if (existingAttacks.TryGetValue(contentHash, out var existingAttack))
             {
                 existingAttack.ProgressionIndex = progressionIndex;
@@ -387,6 +470,18 @@ public sealed partial class GuildRaidStatusService(
                 entry, unitSetId, progressionIndex, contentHash, hashService);
             season.Attacks.Add(attack);
             existingAttacks.Add(contentHash, attack);
+        }
+
+        if (skipped > 0)
+        {
+            LogHitsSkipped(logger, skipped, response.Entries.Count, guildId, response.SeasonConfigId);
+        }
+
+        if (skippedBoss is not null && fittingBossHits == 0)
+        {
+            // Saving it would show the raid at its first boss.
+            throw new InvalidOperationException(
+                $"No Guild Raid boss hit the Tacticus API returned fits the season config; the last one was on '{skippedBoss}'.");
         }
 
         state.State = GuildRaidObservationState.Active;
@@ -411,7 +506,8 @@ public sealed partial class GuildRaidStatusService(
         state.EndedSeasonNotFoundCount = 0;
     }
 
-    private static int ResolveProgressionIndex(
+    /// <returns>Null when the season config doesn't have the hit's encounter at that position and progression.</returns>
+    private static int? ResolveProgressionIndex(
         GameCatalogRaidBossSeasonView config,
         GuildRaidEntry entry,
         string unitSetId,
@@ -425,18 +521,10 @@ public sealed partial class GuildRaidStatusService(
             .Where(set => set.Set == entry.Set)
             .SelectMany(set => set.Encounters)
             .FirstOrDefault(candidate => candidate.EncounterIndex == entry.EncounterIndex
-                && candidate.UnitSetId == unitSetId)
-            ?? throw new InvalidOperationException(
-                $"The Tacticus API returned Guild Raid encounter '{unitSetId}' outside its season config position.");
-
-        if (explicitProgressionIndex is { } sourceProgressionIndex
-            && sourceProgressionIndex != encounter.ProgressionIndex)
-        {
-            throw new InvalidOperationException(
-                $"The Tacticus API returned Guild Raid progression '{sourceProgressionIndex}' where the season config expects '{encounter.ProgressionIndex}'.");
-        }
-
-        return encounter.ProgressionIndex;
+                && candidate.UnitSetId == unitSetId);
+        return explicitProgressionIndex is null || explicitProgressionIndex == encounter?.ProgressionIndex
+            ? encounter?.ProgressionIndex
+            : null;
     }
 
     private sealed record RetainedObservation(GuildRaidSyncState SyncState, GuildRaidSeason? Season);

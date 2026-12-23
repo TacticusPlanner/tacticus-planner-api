@@ -13,7 +13,7 @@ namespace TacticusPlanner.Api.Features.Guilds;
 
 /// <summary>
 /// Turns upstream Guild Raid entries into stored attacks, shared by the live refresh (which resolves progression
-/// from the catalog and rejects a malformed entry) and past-season capture (which skips it).
+/// from the catalog, skips a hit outside it and rejects a malformed entry) and past-season capture (which skips it).
 /// </summary>
 internal static class GuildRaidEntryNormalizer
 {

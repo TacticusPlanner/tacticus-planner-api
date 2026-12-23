@@ -18,8 +18,8 @@ public sealed class GetMyGuildRaidStatusEndpoint : EndpointWithoutRequest<GuildR
                 + "endpoint never calls the upstream Guild Raid API; use POST guild/raid-status/refresh to force a sync.";
             summary.Response<GuildRaidStatusResponse>(StatusCodes.Status200OK, "Current Guild Raid status.");
             summary.Response(StatusCodes.Status404NotFound, "The authenticated profile has not been provisioned.");
-            summary.Response(StatusCodes.Status409Conflict, "Guild access, synchronization, token, or a prior observation is not ready.");
-            summary.Response(StatusCodes.Status502BadGateway, "The retained Guild Raid observation could not be projected.");
+            summary.Response(StatusCodes.Status409Conflict, "Guild access, synchronization or token is not ready, or there "
+                + "is no observation the current game catalog can show: force a refresh.");
         });
     }
 
@@ -52,11 +52,8 @@ public sealed class GetMyGuildRaidStatusEndpoint : EndpointWithoutRequest<GuildR
                 await Send.OkAsync(success.Response, ct);
                 break;
             case GuildRaidRefreshResult.NeverObserved:
+                // The web client matches this exact text to start its automatic refresh; other 409s don't.
                 await ConflictAsync("The linked guild has no Guild Raid status observation yet.", ct);
-                break;
-            case GuildRaidRefreshResult.Rejected rejected:
-                AddError(rejected.Message);
-                await Send.ErrorsAsync(StatusCodes.Status502BadGateway, ct);
                 break;
         }
     }
