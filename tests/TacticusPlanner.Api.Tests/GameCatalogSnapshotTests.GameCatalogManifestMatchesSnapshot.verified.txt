@@ -1,5 +1,5 @@
 ﻿{
-  version: 1.45.68.3243+3fd39ff6e081,
+  version: 1.45.68.3243+ee164f08cdae,
   schemaHash: fcb15010e07863066cd6e6321ab9bbef2f9eaff32bcf8b89caeb955192cf1a81,
   gameVersion: 1.45.68.3243,
   sourceHash: {time-dependent},
@@ -126,7 +126,7 @@
     },
     {
       key: npc-tiers,
-      hash: ec763d993361e7260cf7ecaee5f19039d610766651aa2491d83909d97e3e0747,
+      hash: 43d80b6690dbed615fe9ccea9abfaa36d22365e7390a212d4886683ac137add9,
       url: /api/v1/game-catalog/npc-tiers/{envelopeHash}
     },
     {
