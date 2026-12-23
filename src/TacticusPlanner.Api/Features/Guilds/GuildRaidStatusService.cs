@@ -28,7 +28,8 @@ public sealed partial class GuildRaidStatusService(
     public static readonly TimeSpan CooldownWindow = TimeSpan.FromMinutes(1);
 
     /// <summary>
-    /// Pure read: always returns the latest persisted observation and never calls upstream.
+    /// Pure read: returns the latest persisted observation and never calls upstream. An observation today's catalog
+    /// can't project counts as never observed: clients answer that with a refresh, which replaces it.
     /// </summary>
     public async Task<GuildRaidRefreshResult> GetAsync(Guild guild, CancellationToken ct)
     {
@@ -38,7 +39,8 @@ public sealed partial class GuildRaidStatusService(
             return new GuildRaidRefreshResult.NeverObserved();
         }
 
-        return Project(retained, guild, FreshnessOf(retained.SyncState, observedAt));
+        return TryProjectRetained(retained, guild, FreshnessOf(retained.SyncState, observedAt))
+            ?? (GuildRaidRefreshResult)new GuildRaidRefreshResult.NeverObserved();
     }
 
     /// <summary>
@@ -64,7 +66,7 @@ public sealed partial class GuildRaidStatusService(
             return retained.SyncState.ObservedAt is not { } observedAt
                 ? new GuildRaidRefreshResult.Unavailable(
                     "A Guild Raid refresh was attempted less than a minute ago and has not produced a status yet. Retry shortly.")
-                : Project(retained, guild, FreshnessOf(retained.SyncState, observedAt));
+                : ProjectRetainedOrUnavailable(retained, guild, FreshnessOf(retained.SyncState, observedAt));
         }
 
         return await DoRefreshAsync(guild, retained, ct);
@@ -107,7 +109,7 @@ public sealed partial class GuildRaidStatusService(
             LogUpstreamUnavailable(logger, exception, guild.Id);
             return retained?.SyncState.ObservedAt is null
                 ? new GuildRaidRefreshResult.Unavailable("The Tacticus Guild Raid API is currently unavailable.")
-                : Project(retained, guild, GuildRaidFreshness.Stale);
+                : ProjectRetainedOrUnavailable(retained, guild, GuildRaidFreshness.Stale);
         }
 
         try
@@ -123,7 +125,7 @@ public sealed partial class GuildRaidStatusService(
             var converged = await LoadRetainedAsync(guild.Id, ct);
             return converged?.SyncState.ObservedAt is not { } convergedObservedAt
                 ? new GuildRaidRefreshResult.Unavailable("The Guild Raid observation could not be persisted.")
-                : Project(converged, guild, FreshnessOf(converged.SyncState, convergedObservedAt));
+                : ProjectRetainedOrUnavailable(converged, guild, FreshnessOf(converged.SyncState, convergedObservedAt));
         }
         catch (InvalidOperationException exception)
         {
@@ -170,26 +172,45 @@ public sealed partial class GuildRaidStatusService(
         await db.SaveChangesAsync(ct);
     }
 
-    private GuildRaidRefreshResult Project(
+    private GuildRaidRefreshResult ProjectRetainedOrUnavailable(
+        RetainedObservation retained,
+        Guild guild,
+        GuildRaidFreshness freshness) =>
+        TryProjectRetained(retained, guild, freshness)
+            ?? (GuildRaidRefreshResult)new GuildRaidRefreshResult.Unavailable(
+                "The saved Guild Raid status is outdated and could not be refreshed yet. Retry shortly.");
+
+    /// <summary>
+    /// Null when the retained observation no longer fits the catalog, which happens when a game update changes the
+    /// season configs: only a refresh can replace it.
+    /// </summary>
+    private GuildRaidRefreshResult.Success? TryProjectRetained(
         RetainedObservation retained,
         Guild guild,
         GuildRaidFreshness freshness)
     {
         try
         {
-            return new GuildRaidRefreshResult.Success(GuildRaidStatusProjector.Project(
-                retained.SyncState,
-                retained.Season,
-                catalogProvider.Current,
-                guild.LastSyncSucceededAt!.Value,
-                freshness));
+            return Project(retained, guild, freshness);
         }
         catch (InvalidOperationException exception)
         {
-            LogObservationRejected(logger, exception, guild.Id);
-            return new GuildRaidRefreshResult.Rejected(exception.Message);
+            LogRetainedObservationOutdated(logger, exception, guild.Id);
+            return null;
         }
     }
+
+    /// <exception cref="InvalidOperationException">The observation doesn't fit the current catalog.</exception>
+    private GuildRaidRefreshResult.Success Project(
+        RetainedObservation observation,
+        Guild guild,
+        GuildRaidFreshness freshness) =>
+        new(GuildRaidStatusProjector.Project(
+            observation.SyncState,
+            observation.Season,
+            catalogProvider.Current,
+            guild.LastSyncSucceededAt!.Value,
+            freshness));
 
     [LoggerMessage(
         EventId = 1,
@@ -218,6 +239,13 @@ public sealed partial class GuildRaidStatusService(
         Message = "The Guild Raid observation of guild {GuildId} could not be persisted or projected."
     )]
     private static partial void LogObservationRejected(ILogger logger, Exception exception, GuildId guildId);
+
+    [LoggerMessage(
+        EventId = 6,
+        Level = LogLevel.Warning,
+        Message = "The retained Guild Raid observation of guild {GuildId} no longer fits the game catalog; a refresh replaces it."
+    )]
+    private static partial void LogRetainedObservationOutdated(ILogger logger, Exception exception, GuildId guildId);
 
     [LoggerMessage(
         EventId = 5,

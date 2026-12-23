@@ -84,8 +84,12 @@ internal sealed class FakeTacticusApi : ITacticusApi
         };
     }
 
-    public void ConfigureGuildRaidResponse(string guildApiToken, GuildRaidResponse response) =>
+    /// <summary>Also ends an outage set by <see cref="ConfigureGuildRaidUnavailable"/>.</summary>
+    public void ConfigureGuildRaidResponse(string guildApiToken, GuildRaidResponse response)
+    {
         GuildRaidResponsesByToken[guildApiToken] = response;
+        GuildRaidUnavailableTokens.TryRemove(guildApiToken, out _);
+    }
 
     public void ConfigureGuildRaidRejection(string guildApiToken, HttpStatusCode statusCode) =>
         GuildRaidRejectionsByToken[guildApiToken] = statusCode;

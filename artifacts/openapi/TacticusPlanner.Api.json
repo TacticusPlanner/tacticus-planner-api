@@ -6605,17 +6605,7 @@
             }
           },
           "409": {
-            "description": "Guild access, synchronization, token, or a prior observation is not ready.",
-            "content": {
-              "application/problem+json": {
-                "schema": {
-                  "$ref": "#/components/schemas/ApiProblem"
-                }
-              }
-            }
-          },
-          "502": {
-            "description": "The retained Guild Raid observation could not be projected.",
+            "description": "Guild access, synchronization or token is not ready, or there is no observation the current game catalog can show: force a refresh.",
             "content": {
               "application/problem+json": {
                 "schema": {
