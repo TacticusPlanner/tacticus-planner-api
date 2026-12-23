@@ -114,11 +114,32 @@ public sealed class GoalTargetValidationService(PlannerDbContext db, IGameCatalo
             .FirstOrDefaultAsync(ct);
     }
 
+    /// <summary>The spec a goal is created from: its config with older starts raised, and, when one was, a snapshot
+    /// that matches them. The material lists sent with it cover levels the unit already has and the API doesn't
+    /// calculate them, so they are dropped (as for an imported V1 goal).</summary>
+    public static CombinedGoalSpec RaiseStarts(CombinedGoalSpec spec, PlayerUnits units)
+    {
+        var config = RaiseStarts(spec.Config, units);
+        if (config == spec.Config)
+            return spec;
+
+        var unit = (PlayerBaseUnitRecord?)units.Character ?? units.Mow;
+        return spec with
+        {
+            Config = config,
+            Snapshot = spec.Snapshot is null ? null : new CreateGoalSnapshotRequest(
+                units.Character?.Rank,
+                unit?.ProgressionIndex,
+                unit?.Abilities.ElementAtOrDefault(0)?.Level,
+                unit?.Abilities.ElementAtOrDefault(1)?.Level),
+        };
+    }
+
     /// <summary>The config a goal is created with: a start below the unit's current synced level is raised to it.
     /// The client fills its starts from the roster it cached, which can be older than the one stored here (another
     /// device or the Link app synced since). An ability track the goal leaves alone keeps its end at the raised
     /// start.</summary>
-    public static CreateGoalConfigRequest RaiseStarts(CreateGoalConfigRequest config, PlayerUnits units)
+    private static CreateGoalConfigRequest RaiseStarts(CreateGoalConfigRequest config, PlayerUnits units)
     {
         var unit = (PlayerBaseUnitRecord?)units.Character ?? units.Mow;
         return config with

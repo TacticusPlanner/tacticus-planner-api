@@ -81,6 +81,54 @@ public sealed class CreateGoalStaleStartTests(PlannerApiFactory factory) : IClas
             StringComparison.Ordinal);
     }
 
+    [Fact]
+    public async Task ARaisedStartReplacesTheOldSnapshot()
+    {
+        var client = await ProvisionAsync();
+        var snapshot = new CreateGoalSnapshotRequest(
+            UnitRank.Silver3, UnitProgression.EpicRedOneStar, 29, 24, [new("upgHpC001", 3)], [new("upgHpC001", 1)]);
+
+        var raised = await client.CreateGoalAsync(Goal(GoalType.Ability, new CreateGoalConfigRequest(
+            Ability: new AbilityTargetRequest(29, 35, 24, 24))) with { Snapshot = snapshot });
+
+        Assert.Equal(UnitRank.Gold1, raised.Snapshot!.InitialRank);
+        Assert.Equal(UnitProgression.EpicRedTwoStars, raised.Snapshot.InitialProgression);
+        Assert.Equal(30, raised.Snapshot.InitialActiveAbilityLevel);
+        Assert.Equal(25, raised.Snapshot.InitialPassiveAbilityLevel);
+        Assert.Empty(raised.Snapshot.InitialRequirement);
+        Assert.Empty(raised.Snapshot.InitialInventoryContribution);
+
+        // A start the roster agrees with keeps the snapshot it was sent with.
+        var current = await client.CreateGoalAsync(Goal(GoalType.Ability, new CreateGoalConfigRequest(
+            Ability: new AbilityTargetRequest(30, 34, 25, 25))) with { Snapshot = snapshot });
+
+        Assert.Equal(new GoalSnapshotResourceResponse("upgHpC001", 3), Assert.Single(current.Snapshot!.InitialRequirement));
+    }
+
+    [Fact]
+    public async Task AbilityMilestonesTheUnitHasPassedOnOneTrackAreRejected()
+    {
+        var client = await ProvisionAsync();
+
+        // Active is at 30 already, so both steps are left with only passive 25 to 28.
+        var response = await client.PostGoalAsync(new CreateCombinedGoalsRequest(
+            GoalEntityType.Character,
+            CharacterId,
+            null,
+            [
+                new CombinedGoalSpec(GoalType.Ability, new CreateGoalConfigRequest(
+                    Ability: new AbilityTargetRequest(27, 28, 24, 28)), []),
+                new CombinedGoalSpec(GoalType.Ability, new CreateGoalConfigRequest(
+                    Ability: new AbilityTargetRequest(27, 30, 24, 28)), [0]),
+            ]));
+
+        Assert.Equal(HttpStatusCode.BadRequest, response.StatusCode);
+        Assert.Contains(
+            "same target",
+            await response.Content.ReadAsStringAsync(TestContext.Current.CancellationToken),
+            StringComparison.Ordinal);
+    }
+
     private static CreateGoalRequest Goal(GoalType goalType, CreateGoalConfigRequest config) =>
         new(GoalEntityType.Character, CharacterId, goalType, config, null);
 

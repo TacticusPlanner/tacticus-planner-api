@@ -64,9 +64,9 @@ public sealed class CreateCombinedGoalsEndpoint
 
         // One roster read for every spec in the request.
         var units = await targetValidation.LoadUnitsAsync(profileId, req.EntityId.Trim(), ct);
-        // What gets validated and stored: each spec's config with a start older than the roster raised to it.
-        var configs = req.Goals
-            .Select(spec => GoalTargetValidationService.RaiseStarts(spec.Config, units))
+        // What gets validated and stored: each spec with a start older than the roster raised to it.
+        var specs = req.Goals
+            .Select(spec => GoalTargetValidationService.RaiseStarts(spec, units))
             .ToList();
         var parsedGoalTypes = new List<GoalType>(req.Goals.Count);
         // Each spec's transitive dependency closure, computed in one forward pass — DependsOnIndex is
@@ -113,13 +113,21 @@ public sealed class CreateCombinedGoalsEndpoint
             }
 
             if (targetValidation.Validate(
-                units, entityType, req.EntityId.Trim(), goalType, configs[i], effectiveProgressionFloor)
+                units, entityType, req.EntityId.Trim(), goalType, specs[i].Config, effectiveProgressionFloor)
                 is { } targetError)
             {
                 AddError(targetError);
                 await Send.ErrorsAsync(StatusCodes.Status400BadRequest, ct);
                 return;
             }
+        }
+
+        if (RaisedToOneTarget(req.Goals, specs))
+        {
+            AddError(request => request.Goals,
+                "The unit's synced levels are above the starts in this request, which leaves two of its goals with the same target.");
+            await Send.ErrorsAsync(StatusCodes.Status400BadRequest, ct);
+            return;
         }
 
         List<Project> targetProjects;
@@ -155,8 +163,8 @@ public sealed class CreateCombinedGoalsEndpoint
             Id = GoalId.From(Guid.CreateVersion7()),
             ProfileId = profileId,
             Status = status,
-            Config = GoalMapper.MapConfig(configs[i]),
-            Snapshot = GoalMapper.MapSnapshot(spec.Snapshot),
+            Config = GoalMapper.MapConfig(specs[i].Config),
+            Snapshot = GoalMapper.MapSnapshot(specs[i].Snapshot),
             Notes = spec.Notes,
             LinkedGoalIds = spec.LinkedGoalIds ?? [],
         }).ToList();
@@ -201,7 +209,7 @@ public sealed class CreateCombinedGoalsEndpoint
                     var roots = closures[i].Append(i).SelectMany(index => req.Goals[index].DependsOnGoalIds ?? []);
                     var floor = AscensionFloor.Max(inRequestFloor, AscensionFloor.Reachable(roots, unitGoals));
                     if (targetValidation.Validate(
-                        units, entityType, req.EntityId.Trim(), parsedGoalTypes[i], configs[i], floor)
+                        units, entityType, req.EntityId.Trim(), parsedGoalTypes[i], specs[i].Config, floor)
                         is { } targetError)
                     {
                         AddError(targetError);
@@ -269,6 +277,20 @@ public sealed class CreateCombinedGoalsEndpoint
             await Send.OkAsync(
                 new CreateCombinedGoalsResponse(goals.Select(goal => Map.ToDetail(goal, projectIds)).ToList()), ct);
         }, ct);
+    }
+
+    /// <summary>Whether raising the starts gave two goals of the request one target key that they didn't share as
+    /// sent: two Ability milestones that differ only on a track the unit has since passed. The slot check would
+    /// report it as a conflict with a goal that was never saved.</summary>
+    private static bool RaisedToOneTarget(List<CombinedGoalSpec> sent, List<CombinedGoalSpec> raised)
+    {
+        var sentKeys = sent.Select(TargetKey).ToList();
+        var raisedKeys = raised.Select(TargetKey).ToList();
+        return raisedKeys.Where((key, i) => Enumerable.Range(0, i)
+            .Any(earlier => raisedKeys[earlier] == key && sentKeys[earlier] != sentKeys[i])).Any();
+
+        static (GoalType, string?) TargetKey(CombinedGoalSpec spec) =>
+            (spec.GoalType, GoalTargetKey.For(spec.GoalType, GoalMapper.MapConfig(spec.Config)));
     }
 }
 
