@@ -1,6 +1,6 @@
 ﻿{
-  version: 1.45.68.3243+ee164f08cdae,
-  schemaHash: fcb15010e07863066cd6e6321ab9bbef2f9eaff32bcf8b89caeb955192cf1a81,
+  version: 1.45.68.3243+acace14055d9,
+  schemaHash: f9609285f0b33933b761cc45da47f245722f8f9931ff08cded26f660e8a78fa7,
   gameVersion: 1.45.68.3243,
   sourceHash: {time-dependent},
   datasets: [
@@ -31,7 +31,7 @@
     },
     {
       key: characters,
-      hash: 483407fbfd62ebc6026161f0d67b50bcbc8bc78b4fd4be3698deb19e953dae8c,
+      hash: 8161428e29b6dc9b6379d48233e213bff368e8713be6c3c647ca5c7352aa8ddd,
       url: /api/v1/game-catalog/characters/{envelopeHash}
     },
     {
