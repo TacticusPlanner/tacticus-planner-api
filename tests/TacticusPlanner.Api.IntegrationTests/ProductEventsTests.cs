@@ -136,7 +136,35 @@ public sealed class ProductEventsTests(PlannerApiFactory factory) : IClassFixtur
             [new GoalArchived(GoalType.Rank, GoalEntityType.Character, DaysBucket.UnderOne)],
             factory.Analytics.GetReported<GoalArchived>(analyticsId));
         Assert.Equal(
-            [new GoalDeleted(GoalType.Rank, GoalEntityType.Character, GoalStatus.Paused, DaysBucket.UnderOne)],
+            [
+                new GoalDeleted(GoalType.Rank, GoalEntityType.Character, GoalStatus.Paused, DaysBucket.UnderOne,
+                    GoalAttainment.Unknown, GoalDeleteSource.Unknown),
+            ],
+            factory.Analytics.GetReported<GoalDeleted>(analyticsId));
+    }
+
+    [Theory]
+    [InlineData("?attainment=Reached&source=ReachedCard", GoalAttainment.Reached, GoalDeleteSource.ReachedCard)]
+    [InlineData("?attainment=NotReached&source=Bulk", GoalAttainment.NotReached, GoalDeleteSource.Bulk)]
+    [InlineData("", GoalAttainment.Unknown, GoalDeleteSource.Unknown)]
+    // A client newer than the API: analytics values never fail the delete.
+    [InlineData("?attainment=Abandoned&source=Shortcut", GoalAttainment.Unknown, GoalDeleteSource.Unknown)]
+    public async Task AGoalDeleteReportsItsAttainmentAndSource(
+        string query, GoalAttainment attainment, GoalDeleteSource source)
+    {
+        var client = await GoalsTestHelpers.CreateProvisionedClientAsync(factory);
+        var analyticsId = await AnalyticsIdAsync(client);
+        var goal = await client.CreateGoalAsync(Rank(3));
+
+        var response = await client.DeleteAsync($"/api/v1/goals/{goal.GoalId}{query}", Ct);
+
+        Assert.Equal(HttpStatusCode.NoContent, response.StatusCode);
+        Assert.Equal(HttpStatusCode.NotFound, (await client.GetAsync($"/api/v1/goals/{goal.GoalId}", Ct)).StatusCode);
+        Assert.Equal(
+            [
+                new GoalDeleted(GoalType.Rank, GoalEntityType.Character, GoalStatus.Active, DaysBucket.UnderOne,
+                    attainment, source),
+            ],
             factory.Analytics.GetReported<GoalDeleted>(analyticsId));
     }
 
