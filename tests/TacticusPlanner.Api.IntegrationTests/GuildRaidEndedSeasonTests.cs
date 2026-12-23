@@ -271,6 +271,32 @@ public sealed class GuildRaidEndedSeasonTests(PlannerApiFactory factory) : IClas
     }
 
     [Fact]
+    public async Task EndedSeasonIsReadThoughTheSavedLiveObservationCannotBeShown()
+    {
+        var guild = await RegisterAsync();
+        await StoreSeasonAsync(guild, Ended, Entry());
+        factory.TacticusApi.ConfigureGuildRaidSeasonRejection(guild.Token, Ended, HttpStatusCode.NotFound);
+        await ActivateAsync(guild, Active);
+        // A game update moved the boss of the only stored live hit, and Tacticus returns no hits to replace it.
+        await using (var db = Db())
+        {
+            await db.GuildRaidAttacks
+                .Where(attack => attack.Season!.GuildId == guild.Id && attack.Season.SeasonNumber == Active)
+                .ExecuteUpdateAsync(set => set.SetProperty(attack => attack.UnitSetId, "guildBossMoved"), Ct);
+        }
+
+        var live = Season(Active);
+        live.SeasonConfigId = LiveConfigId();
+        factory.TacticusApi.ConfigureGuildRaidResponse(guild.Token, live);
+        await MoveAttemptBackAsync(guild);
+        await ExpireRefreshCooldownAsync(guild);
+
+        Assert.Equal(HttpStatusCode.BadGateway, (await guild.Client.PostAsync(RefreshPath, null, Ct)).StatusCode);
+
+        Assert.Equal([Ended, Ended], factory.TacticusApi.GuildRaidSeasonCalls(guild.Token));
+    }
+
+    [Fact]
     public async Task ThirdNotFoundGivesTheSeasonUpAndKeepsItsHits()
     {
         var guild = await RegisterAsync();
@@ -443,6 +469,10 @@ public sealed class GuildRaidEndedSeasonTests(PlannerApiFactory factory) : IClas
         response.EnsureSuccessStatusCode();
         return await response.Content.ReadAsStringAsync(Ct);
     }
+
+    private string LiveConfigId() =>
+        factory.Services.GetRequiredService<IGameCatalogProvider>().Current.RaidBossesView.Seasons
+            .Keys.Order(StringComparer.Ordinal).First();
 
     private void ConfigureLive(TestGuild guild, int number)
     {

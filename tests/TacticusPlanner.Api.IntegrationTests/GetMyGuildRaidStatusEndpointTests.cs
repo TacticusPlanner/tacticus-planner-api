@@ -336,8 +336,7 @@ public sealed class GetMyGuildRaidStatusEndpointTests(PlannerApiFactory factory)
         await UpdateSeasonAsync(ready.Tag, season =>
         {
             var hit = season.Attacks.Single();
-            hit.UnitSetId = "GuildBossMovedByAGameUpdate";
-            hit.ContentHash = "before-the-update";
+            MoveBoss(hit);
             hit.CompletedAt = hit.CompletedAt.AddHours(-1);
         });
 
@@ -358,6 +357,52 @@ public sealed class GetMyGuildRaidStatusEndpointTests(PlannerApiFactory factory)
         factory.TacticusApi.ConfigureGuildRaidResponse(ready.Token, BuildActiveResponse());
         Assert.Equal(GuildRaidFreshness.Fresh, (await PostRefreshAsync(ready.Client))!.Freshness);
         Assert.Equal(HttpStatusCode.OK, (await ready.Client.GetAsync(StatusPath, ct)).StatusCode);
+    }
+
+    [Theory]
+    [InlineData(true)]
+    [InlineData(false)]
+    public async Task RefreshRecoversThoughTheLatestBossHitIsOnAMovedBoss(bool stillReturned)
+    {
+        var ct = TestContext.Current.CancellationToken;
+        var ready = await RegisterAsync();
+        factory.TacticusApi.ConfigureGuildRaidResponse(ready.Token, BuildActiveResponse());
+        await PostRefreshAsync(ready.Client);
+        await UpdateSeasonAsync(ready.Tag, season => MoveBoss(season.Attacks.Single()));
+        Assert.Equal(HttpStatusCode.Conflict, (await ready.Client.GetAsync(StatusPath, ct)).StatusCode);
+
+        // The only hit that fits is older than the one on the moved boss.
+        var response = BuildActiveResponse();
+        var fitting = response.Entries.Single();
+        fitting.CompletedOn -= 3600;
+        if (stillReturned)
+        {
+            var moved = BuildActiveResponse().Entries.Single();
+            moved.UnitId = "GuildBossMovedByAGameUpdate:1";
+            response.Entries.Add(moved);
+        }
+
+        factory.TacticusApi.ConfigureGuildRaidResponse(ready.Token, response);
+        await ExpireCooldownAsync(ready.Tag);
+        var refreshed = await PostRefreshAsync(ready.Client);
+
+        Assert.Equal(GuildRaidFreshness.Fresh, refreshed!.Freshness);
+        Assert.Equal(fitting.RemainingHp, refreshed.Season!.Boss.RemainingHp);
+        var read = await ready.Client.GetFromJsonAsync<GuildRaidStatusResponse>(StatusPath, ct);
+        Assert.Equal(await JsonContent(refreshed), await JsonContent(read!));
+    }
+
+    [Fact]
+    public async Task RefreshWhoseBossHitsAllMissTheConfigIsBadGatewayAndSavesNothing()
+    {
+        var ct = TestContext.Current.CancellationToken;
+        var ready = await RegisterAsync();
+        var response = BuildActiveResponse();
+        response.Entries.Single().UnitId = "GuildBossMovedByAGameUpdate:1";
+        factory.TacticusApi.ConfigureGuildRaidResponse(ready.Token, response);
+
+        Assert.Equal(HttpStatusCode.BadGateway, (await ready.Client.PostAsync(RefreshPath, null, ct)).StatusCode);
+        Assert.Equal(HttpStatusCode.Conflict, (await ready.Client.GetAsync(StatusPath, ct)).StatusCode);
     }
 
     [Fact]
@@ -607,6 +652,12 @@ public sealed class GetMyGuildRaidStatusEndpointTests(PlannerApiFactory factory)
         var response = await client.PostAsync(RefreshPath, null, TestContext.Current.CancellationToken);
         response.EnsureSuccessStatusCode();
         return await response.Content.ReadFromJsonAsync<GuildRaidStatusResponse>(TestContext.Current.CancellationToken);
+    }
+
+    private static void MoveBoss(GuildRaidAttack hit)
+    {
+        hit.UnitSetId = "GuildBossMovedByAGameUpdate";
+        hit.ContentHash = "before-the-update";
     }
 
     private async Task UpdateSeasonAsync(string tag, Action<GuildRaidSeason> update)
