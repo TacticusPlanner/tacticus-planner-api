@@ -54,7 +54,8 @@ internal sealed class GuildRaidScenario
         string[]? Heroes = null,
         string? MachineOfWar = null,
         int Tier = 3,
-        int Set = 0);
+        int Set = 0,
+        DateTimeOffset? StartedAt = null);
 
     /// <summary>Registers a guild led by a new account, with one new account per role in <paramref name="roles"/>.
     /// Only the Leader is verified (by the key).</summary>
@@ -160,7 +161,8 @@ internal sealed class GuildRaidScenario
                 MaxHp = 1_000_000,
                 DamageDealt = hit.Damage,
                 DamageType = hit.DamageType,
-                CompletedOn = completedOn++,
+                StartedOn = hit.StartedAt?.ToUnixTimeSeconds(),
+                CompletedOn = hit.StartedAt?.AddMinutes(2).ToUnixTimeSeconds() ?? completedOn++,
                 HeroDetails = [.. (hit.Heroes ?? ["titus", "calgar", "tigurius", "eliphas", "ragnar"])
                     .Select(unit => new GuildRaidUnit { UnitId = unit, Power = 100_000 })],
                 MachineOfWarDetails = hit.MachineOfWar is { } mow ? new GuildRaidUnit { UnitId = mow, Power = 50_000 } : null,

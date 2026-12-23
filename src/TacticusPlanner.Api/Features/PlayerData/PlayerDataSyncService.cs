@@ -140,7 +140,7 @@ public sealed partial class PlayerDataSyncService(
 
         try
         {
-            return await WriteAsync(profileId, stored, transformed, syncedAt, integration, postWrite, ct);
+            return await WriteAsync(profileId, apiKey, stored, transformed, syncedAt, integration, postWrite, ct);
         }
         catch (DbUpdateException exception) when (stored is null && IsSnapshotPrimaryKeyConflict(exception))
         {
@@ -157,7 +157,7 @@ public sealed partial class PlayerDataSyncService(
             }
 
             integration = await LoadIntegrationAsync(profileId, attemptedAt, ct);
-            return await WriteAsync(profileId, stored, transformed, syncedAt, integration, postWrite, ct);
+            return await WriteAsync(profileId, apiKey, stored, transformed, syncedAt, integration, postWrite, ct);
         }
     }
 
@@ -181,10 +181,26 @@ public sealed partial class PlayerDataSyncService(
         return integration;
     }
 
+    /// <summary>Data fetched with a key that was replaced during the fetch may be another player's, so it is not stored as
+    /// the current key's. The row lock keeps the key until the sync commits.</summary>
+    private async Task RequireSameKeyAsync(ProfileId profileId, string apiKey, CancellationToken ct)
+    {
+        var current = await db.TacticusIntegrations
+            .FromSqlRaw("SELECT * FROM tacticus_integrations WHERE id = {0} FOR UPDATE", profileId.Value)
+            .AsNoTracking()
+            .Select(entity => entity.TacticusApiKey)
+            .SingleOrDefaultAsync(ct);
+        if (current != apiKey)
+        {
+            throw new DbUpdateConcurrencyException("The Tacticus API key changed during the sync.");
+        }
+    }
+
     /// <summary>The snapshot write, run records, the post-write step and success metadata in one transaction: any failure, including a
     /// revision conflict, rolls all of it back.</summary>
     private async Task<PlayerDataSyncResult> WriteAsync(
         ProfileId profileId,
+        string apiKey,
         StoredSnapshot? stored,
         PlayerDataTransformResult transformed,
         DateTimeOffset syncedAt,
@@ -196,6 +212,7 @@ public sealed partial class PlayerDataSyncService(
         return await strategy.ExecuteAsync(async () =>
         {
             await using var transaction = await db.Database.BeginTransactionAsync(ct);
+            await RequireSameKeyAsync(profileId, apiKey, ct);
             PlayerDataSnapshotEntity snapshot;
             if (stored is null)
             {

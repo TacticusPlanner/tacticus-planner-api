@@ -68,6 +68,32 @@ public sealed class GuildRaidStatusProjectorTests(GameCatalogApiFactory factory)
     }
 
     [Fact]
+    public void LastDefeatedIsTheLatestKilledMainBoss()
+    {
+        var (configId, config) = FirstConfig();
+        var tier = config.Tiers[0];
+        var season = Season(configId);
+        season.Attacks.Add(Attack(tier.Sets[0], tier, Boss(tier.Sets[0]), 5, 100, ObservedAt.AddMinutes(-9)));
+        Assert.Null(Project(season, catalog).Season!.LastDefeated);
+
+        season.Attacks.Add(Attack(tier.Sets[0], tier, Boss(tier.Sets[0]), 0, 100, ObservedAt.AddMinutes(-8)));
+        season.Attacks.Add(Attack(tier.Sets[1], tier, Boss(tier.Sets[1]), 0, 100, ObservedAt.AddMinutes(-5)));
+        var expected = new GuildRaidLastDefeatedResponse(
+            Boss(tier.Sets[1]).UnitSetId, (GuildRaidDifficulty)tier.Tier, 1, ObservedAt.AddMinutes(-5));
+        var killed = Project(season, catalog).Season!;
+        Assert.True(killed.Boss.IsUpcoming);
+        Assert.Equal(expected, killed.LastDefeated);
+
+        // A dead prime and a hit on the next boss don't change it.
+        var next = tier.Sets[2];
+        season.Attacks.Add(Attack(next, tier, next.Encounters.First(encounter => encounter.EncounterType != "Boss"), 0, 100, ObservedAt.AddMinutes(-3)));
+        season.Attacks.Add(Attack(next, tier, Boss(next), 50, 100, ObservedAt.AddMinutes(-2)));
+        var fighting = Project(season, catalog).Season!;
+        Assert.False(fighting.Boss.IsUpcoming);
+        Assert.Equal(expected, fighting.LastDefeated);
+    }
+
+    [Fact]
     public void LoopedAttackMatchesItsConfigTierByDifficultyNotRawTier()
     {
         var (configId, config) = FirstConfig();

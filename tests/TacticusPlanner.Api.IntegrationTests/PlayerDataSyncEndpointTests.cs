@@ -371,6 +371,28 @@ public sealed class PlayerDataSyncEndpointTests(PlannerApiFactory factory) : ICl
     }
 
     [Fact]
+    public async Task ASyncWhoseKeyWasReplacedMeanwhileStoresNothing()
+    {
+        var ct = TestContext.Current.CancellationToken;
+        var subject = NewSubject();
+        var client = await CreateProvisionedClientAsync(subject);
+        await ConfigureTacticusKeyAsync(client, FakeTacticusApi.ValidKey);
+        (await client.PostAsync(SyncPath, null, ct)).EnsureSuccessStatusCode();
+        var revision = await GetRevisionAsync(subject);
+        var hold = factory.TacticusApi.HoldNextPlayerCall(FakeTacticusApi.ValidKey);
+        var slow = client.PostAsync(SyncPath, null, ct);
+        await hold.Reached.Task.WaitAsync(TimeSpan.FromSeconds(30), ct);
+
+        await ConfigureTacticusKeyAsync(client, FakeTacticusApi.ValidKeyV2);
+        var replacedAt = (await GetStoredStateAsync(subject)).LastSucceededAt;
+        hold.Release.SetResult();
+
+        Assert.Equal(HttpStatusCode.Conflict, (await slow).StatusCode);
+        Assert.Equal(revision, await GetRevisionAsync(subject));
+        Assert.Equal(replacedAt, (await GetStoredStateAsync(subject)).LastSucceededAt);
+    }
+
+    [Fact]
     public async Task RacingFirstInsertsWithDifferentContentLeaveOneWinnerAndAConflict()
     {
         var ct = TestContext.Current.CancellationToken;
