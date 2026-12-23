@@ -15237,7 +15237,8 @@
           "battleFatigueFleeChanceOverkill",
           "traitVariables",
           "staminaShopTiers",
-          "eliteCampaignMinPowerLevel"
+          "eliteCampaignMinPowerLevel",
+          "maxStaminaByPowerLevel"
         ],
         "type": "object",
         "properties": {
@@ -15306,6 +15307,9 @@
           "eliteCampaignMinPowerLevel": {
             "type": "integer",
             "format": "int32"
+          },
+          "maxStaminaByPowerLevel": {
+            "$ref": "#/components/schemas/IReadOnlyListOfInt32"
           }
         }
       },

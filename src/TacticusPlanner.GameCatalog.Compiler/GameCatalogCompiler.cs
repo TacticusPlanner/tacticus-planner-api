@@ -81,6 +81,7 @@ public static class GameCatalogCompiler
         var chests = LoadDatamine<Dictionary<string, JsonElement>>(GameCatalogDenormalizer.DatamineChestsPath);
         var globalValuesViews = GameCatalogDenormalizer.ReadDatamineGlobalValues(
             LoadDatamine<DatamineGlobalValues>(GameCatalogDenormalizer.DatamineGlobalValuesPath),
+            LoadDatamine<DataminePlayer>(GameCatalogDenormalizer.DataminePlayerPath),
             LoadDatamine<List<string>>(GameCatalogDenormalizer.DatamineStaminaShopTiersPath),
             shopProducts);
         var progressionRulesViews = GameCatalogDenormalizer.ReadDatamineProgressionRules(
