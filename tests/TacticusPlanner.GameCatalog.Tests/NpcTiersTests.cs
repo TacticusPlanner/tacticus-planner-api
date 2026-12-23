@@ -74,16 +74,16 @@ public sealed class NpcTiersTests
             ["darkaNpc3Terminator"] = "B",
             ["thousNpc1PinkHorror"] = "C",
             ["deathNpc3Nurglings"] = "C",
-            // Provisional Lysander, Farsight and Uthar tiers (judged from stats, abilities and traits, not yet fitted).
+            // Lysander, refitted to run 2's clear results (Dec 2026); Ork Boy and Grot Tank went back to D.
+            ["templNpc1Initiate"] = "B",
+            ["templNpc2Neophyte"] = "B",
+            // Judged from stats, abilities and traits. Lysander's results fit theirs; Farsight and Uthar are not fitted yet.
             ["templNpc4Aggressor"] = "B",
             ["blackNpc2Terminator"] = "B",
             ["admecNpc1Vanguard"] = "B",
             ["astraNpc4Mortar"] = "B",
             ["tauNpc2DroneSniper"] = "B",
             ["tauNpc5StealthSuit"] = "B",
-            ["orksNpc2OrkBoy"] = "C",
-            ["orksNpc3GrotTank"] = "C",
-            ["templNpc2Neophyte"] = "C",
             ["templNpc3InitiatePyreblaster"] = "C",
             ["blackNpc4Havoc"] = "C",
             ["admecNpc3Electropriest"] = "C",
