@@ -56,6 +56,32 @@ public enum ConnectionSource
     Sync,
 }
 
+/// <summary>Whether a goal's target was reached when it was deleted. The server doesn't compute attainment, so this
+/// is the client's answer.</summary>
+public enum GoalAttainment
+{
+    /// <summary>The client didn't say, or couldn't tell (player data not loaded or synced, an archived goal).</summary>
+    Unknown,
+    Reached,
+    NotReached,
+}
+
+/// <summary>The control a goal was deleted from.</summary>
+public enum GoalDeleteSource
+{
+    /// <summary>The client didn't say.</summary>
+    Unknown,
+
+    /// <summary>The goal's own row or card menu.</summary>
+    RowMenu,
+
+    /// <summary>The Delete button a reached goal's card shows.</summary>
+    ReachedCard,
+
+    /// <summary>The bulk delete of selected goals; one event per goal.</summary>
+    Bulk,
+}
+
 public enum ConnectionOutcome
 {
     Ok,
@@ -211,8 +237,11 @@ public sealed record GoalArchived(GoalType GoalType, GoalEntityType EntityType, 
 }
 
 /// <summary>A goal was deleted on its own (not as part of deleting its project). <see cref="Status"/> is the status
-/// it had.</summary>
-public sealed record GoalDeleted(GoalType GoalType, GoalEntityType EntityType, GoalStatus Status, DaysBucket DaysOpen)
+/// it had. <see cref="Attainment"/> and <see cref="Source"/> are what the client said, so a reached goal that was
+/// cleared can be told from an abandoned one, and a single delete from a bulk one.</summary>
+public sealed record GoalDeleted(
+    GoalType GoalType, GoalEntityType EntityType, GoalStatus Status, DaysBucket DaysOpen,
+    GoalAttainment Attainment, GoalDeleteSource Source)
     : ProductEvent
 {
     public override string EventName => "goal_deleted";
@@ -221,6 +250,8 @@ public sealed record GoalDeleted(GoalType GoalType, GoalEntityType EntityType, G
     {
         var properties = GoalCompleted.GoalEnded(GoalType, EntityType, DaysOpen);
         properties["status"] = Snake(Status);
+        properties["attainment"] = Snake(Attainment);
+        properties["source"] = Snake(Source);
         return properties;
     }
 }
