@@ -13171,6 +13171,12 @@
           },
           "abilities": {
             "$ref": "#/components/schemas/IReadOnlyListOfGameCatalogUnitAbility"
+          },
+          "addedInVersion": {
+            "type": [
+              "null",
+              "string"
+            ]
           }
         }
       },

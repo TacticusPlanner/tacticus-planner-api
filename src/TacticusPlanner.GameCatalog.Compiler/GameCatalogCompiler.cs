@@ -175,7 +175,9 @@ public static class GameCatalogCompiler
         // ---- build denormalized served datasets ------------------------------------------------
         var characterViews = GameCatalogDenormalizer.BuildCharacters(
             unitsByFaction, equipmentByType, campaignGroups, dropChances, summonsByUnit, abilitiesByUnit,
-            GameCatalogDenormalizer.PlaceholderUpgradeIds(upgradesByRarity));
+            GameCatalogDenormalizer.PlaceholderUpgradeIds(upgradesByRarity),
+            GameCatalogDenormalizer.ReadCharacterAddedVersions(
+                LoadDataset<Dictionary<string, string?>>(GameCatalogDatasets.CharacterAddedVersions), unitsByFaction));
         var characterByNpc = GameCatalogDenormalizer.ReadNpcCharacters(
             LoadDataset<Dictionary<string, string?>>(GameCatalogDatasets.NpcCharacters), npcsByFaction, unitsByFaction);
         var npcList = GameCatalogDenormalizer.BuildNpcs(npcsByFaction, characterByNpc);

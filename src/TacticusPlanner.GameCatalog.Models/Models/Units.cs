@@ -102,7 +102,11 @@ public sealed record GameCatalogCharacterView(
     // none, optional, conditional or forced: see GameCatalogUnitSummons.
     string Summons,
     // The active then passive abilities with their curated roles and target: see GameCatalogUnitAbility.
-    IReadOnlyList<GameCatalogUnitAbility> Abilities
+    IReadOnlyList<GameCatalogUnitAbility> Abilities,
+    // The game version ("1.45") whose files first held the character, comparable with the manifest's gameVersion;
+    // null, and omitted from the served JSON, for one from 1.43 or earlier.
+    [property: JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
+    string? AddedInVersion = null
 );
 
 /// <summary>
