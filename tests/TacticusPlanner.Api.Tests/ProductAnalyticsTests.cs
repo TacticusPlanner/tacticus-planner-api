@@ -105,7 +105,7 @@ public sealed class ProductAnalyticsTests
         ProductEvent[] events =
         [
             new AccountSetupCompleted(SetupStep.TacticusKey),
-            new TacticusAccountConnected(ConnectionSource.V1Import, ConnectionOutcome.Rejected, IsFirst: true),
+            new TacticusAccountConnected(ConnectionSource.V1Import, ConnectionOutcome.Rejected, IsFirst: true, KeyRejectionReason.InUse),
             new PlayerDataSynced(ConnectionSource.Sync, SyncOutcome.UpstreamUnavailable, IsFirst: false),
             new GoalCreated(GoalType.Rank, GoalEntityType.Mow, IsFirst: true, IsInSet: false, IsPaused: false),
             new GoalCompleted(GoalType.Ascension, GoalEntityType.Character, DaysBucket.SevenToTwentyNine),
@@ -138,6 +138,7 @@ public sealed class ProductAnalyticsTests
         Assert.Equal("v1_import", connected["source"]);
         Assert.Equal("ok", connected["outcome"]);
         Assert.Equal(true, connected["is_first"]);
+        Assert.DoesNotContain("reason", connected.Keys);
 
         var deleted = new GoalDeleted(GoalType.Unlock, GoalEntityType.Character, GoalStatus.Archived, DaysBucket.ThirtyToEightyNine)
             .ToProperties();
@@ -147,6 +148,21 @@ public sealed class ProductAnalyticsTests
         Assert.Equal("thirty_to_eighty_nine", deleted["days_open"]);
 
         Assert.Equal("tacticus_key", new AccountSetupCompleted(SetupStep.TacticusKey).ToProperties()["last_step"]);
+    }
+
+    [Theory]
+    [InlineData(KeyRejectionReason.Malformed, "malformed")]
+    [InlineData(KeyRejectionReason.Refused, "refused")]
+    [InlineData(KeyRejectionReason.MissingScope, "missing_scope")]
+    [InlineData(KeyRejectionReason.InUse, "in_use")]
+    [InlineData(KeyRejectionReason.UpstreamUnavailable, "upstream_unavailable")]
+    public void ARejectedKeyCarriesItsReason(KeyRejectionReason reason, string expected)
+    {
+        var rejected = new TacticusAccountConnected(
+            ConnectionSource.Settings, ConnectionOutcome.Rejected, IsFirst: true, reason).ToProperties();
+
+        Assert.Equal("rejected", rejected["outcome"]);
+        Assert.Equal(expected, rejected["reason"]);
     }
 
     [Theory]

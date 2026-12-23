@@ -4,6 +4,7 @@ using TacticusPlanner.Api.Features.CurrentUser;
 using TacticusPlanner.Api.Features.Goals;
 using TacticusPlanner.Api.Features.Projects;
 using TacticusPlanner.Api.Features.TacticusIntegration;
+using TacticusPlanner.Api.Features.V1Import;
 using TacticusPlanner.Domain.Goals;
 using TacticusPlanner.Domain.Projects;
 
@@ -70,21 +71,124 @@ public sealed class ProductEventsTests(PlannerApiFactory factory) : IClassFixtur
             factory.Analytics.GetReported<AccountSetupCompleted>(analyticsId));
     }
 
+    [Theory]
+    [InlineData(HttpStatusCode.Forbidden, FakeTacticusApi.UnknownKeyBody, KeyRejectionReason.Refused)]
+    [InlineData(HttpStatusCode.Forbidden, FakeTacticusApi.MissingScopeBody, KeyRejectionReason.MissingScope)]
+    [InlineData(HttpStatusCode.Forbidden, "<html>Forbidden</html>", KeyRejectionReason.Refused)]
+    [InlineData(HttpStatusCode.Forbidden, null, KeyRejectionReason.Refused)]
+    [InlineData(HttpStatusCode.NotFound, null, KeyRejectionReason.Refused)]
+    public async Task ARejectedKeyIsReportedWithTacticusReason(
+        HttpStatusCode upstream, string? body, KeyRejectionReason reason)
+    {
+        var token = Guid.NewGuid().ToString();
+        factory.TacticusApi.ConfigurePlayerRejection(token, upstream, body);
+
+        await AssertKeyRejectedAsync(token, null, HttpStatusCode.BadRequest, reason);
+    }
+
     [Fact]
-    public async Task ARejectedKeyIsReportedAsRejected()
+    public async Task ARejectedKeyThatIsNotAGuidIsReportedAsMalformed()
+    {
+        var token = $"not-a-key-{Guid.NewGuid()}";
+        factory.TacticusApi.ConfigurePlayerRejection(token, HttpStatusCode.Forbidden, FakeTacticusApi.UnknownKeyBody);
+
+        await AssertKeyRejectedAsync(token, null, HttpStatusCode.BadRequest, KeyRejectionReason.Malformed);
+    }
+
+    [Fact]
+    public async Task AKeyWithNoPlayerIsReportedAsRefused() =>
+        await AssertKeyRejectedAsync(Guid.NewGuid().ToString(), null, HttpStatusCode.BadRequest, KeyRejectionReason.Refused);
+
+    [Fact]
+    public async Task AKeyThatCouldNotBeCheckedIsReportedAsUpstreamUnavailable()
+    {
+        var token = Guid.NewGuid().ToString();
+        factory.TacticusApi.ConfigurePlayerTimeout(token);
+
+        await AssertKeyRejectedAsync(
+            token, null, HttpStatusCode.ServiceUnavailable, KeyRejectionReason.UpstreamUnavailable);
+    }
+
+    [Fact]
+    public async Task AKeySubmittedWithAUserIdInUseIsReportedAsInUse()
+    {
+        var userId = Guid.NewGuid().ToString();
+        var other = await GoalsTestHelpers.CreateProvisionedClientAsync(factory);
+        var token = await ConnectKeyAsync(other);
+        (await other.PutAsJsonAsync(
+            "/api/v1/account/tacticus-integration", new UpdateTacticusIntegrationRequest(null, userId), Ct))
+            .EnsureSuccessStatusCode();
+
+        var analyticsId = await AssertKeyRejectedAsync(token, userId, HttpStatusCode.Conflict, KeyRejectionReason.InUse);
+        Assert.Empty(factory.Analytics.GetReported<AccountSetupCompleted>(analyticsId));
+    }
+
+    [Fact]
+    public async Task AUserIdInUseWithoutANewKeyReportsNoKeySubmission()
+    {
+        var userId = Guid.NewGuid().ToString();
+        var other = await GoalsTestHelpers.CreateProvisionedClientAsync(factory);
+        await ConnectKeyAsync(other);
+        (await other.PutAsJsonAsync(
+            "/api/v1/account/tacticus-integration", new UpdateTacticusIntegrationRequest(null, userId), Ct))
+            .EnsureSuccessStatusCode();
+        var client = await GoalsTestHelpers.CreateProvisionedClientAsync(factory);
+        var analyticsId = await AnalyticsIdAsync(client);
+        await ConnectKeyAsync(client);
+
+        var response = await client.PutAsJsonAsync(
+            "/api/v1/account/tacticus-integration", new UpdateTacticusIntegrationRequest(null, userId), Ct);
+
+        Assert.Equal(HttpStatusCode.Conflict, response.StatusCode);
+        Assert.Equal(
+            [new TacticusAccountConnected(ConnectionSource.Settings, ConnectionOutcome.Ok, IsFirst: true)],
+            factory.Analytics.GetReported<TacticusAccountConnected>(analyticsId));
+    }
+
+    [Theory]
+    [InlineData(false, HttpStatusCode.OK, KeyRejectionReason.MissingScope)]
+    [InlineData(true, HttpStatusCode.ServiceUnavailable, KeyRejectionReason.UpstreamUnavailable)]
+    public async Task AKeyRejectedInTheV1ImportIsReportedWithItsReason(
+        bool timesOut, HttpStatusCode expectedStatus, KeyRejectionReason reason)
     {
         var client = await GoalsTestHelpers.CreateProvisionedClientAsync(factory);
         var analyticsId = await AnalyticsIdAsync(client);
-        var token = $"refused-{Guid.NewGuid()}";
-        factory.TacticusApi.ConfigurePlayerRejection(token, HttpStatusCode.Forbidden);
+        var token = Guid.NewGuid().ToString();
+        if (timesOut)
+            factory.TacticusApi.ConfigurePlayerTimeout(token);
+        else
+            factory.TacticusApi.ConfigurePlayerRejection(token, HttpStatusCode.Forbidden, FakeTacticusApi.MissingScopeBody);
+        var username = factory.V1Client.ConfigureProfile(new TacticusV1Profile(token, null));
+
+        var response = await client.PostAsJsonAsync(
+            "/api/v1/account/v1-import",
+            new ImportV1ProfileRequest(
+                username,
+                FakeTacticusV1Client.ValidPassword,
+                new ImportV1Selection(true, false, false, false, false, false)),
+            Ct);
+
+        Assert.Equal(expectedStatus, response.StatusCode);
+        Assert.Equal(
+            [new TacticusAccountConnected(ConnectionSource.V1Import, ConnectionOutcome.Rejected, IsFirst: true, reason)],
+            factory.Analytics.GetReported<TacticusAccountConnected>(analyticsId));
+    }
+
+    /// <summary>Submits a first key on a new account and returns its analytics id.</summary>
+    private async Task<string> AssertKeyRejectedAsync(
+        string token, string? userId, HttpStatusCode expectedStatus, KeyRejectionReason reason)
+    {
+        var client = await GoalsTestHelpers.CreateProvisionedClientAsync(factory);
+        var analyticsId = await AnalyticsIdAsync(client);
 
         var response = await client.PutAsJsonAsync(
-            "/api/v1/account/tacticus-integration", new UpdateTacticusIntegrationRequest(token, null), Ct);
+            "/api/v1/account/tacticus-integration", new UpdateTacticusIntegrationRequest(token, userId), Ct);
 
-        Assert.Equal(HttpStatusCode.BadRequest, response.StatusCode);
+        Assert.Equal(expectedStatus, response.StatusCode);
         Assert.Equal(
-            [new TacticusAccountConnected(ConnectionSource.Settings, ConnectionOutcome.Rejected, IsFirst: true)],
+            [new TacticusAccountConnected(ConnectionSource.Settings, ConnectionOutcome.Rejected, IsFirst: true, reason)],
             factory.Analytics.GetReported<TacticusAccountConnected>(analyticsId));
+        return analyticsId;
     }
 
     [Fact]

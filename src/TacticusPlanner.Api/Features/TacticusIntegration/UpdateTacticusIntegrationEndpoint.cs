@@ -5,6 +5,7 @@ using TacticusPlanner.Api.Features.Auth;
 using TacticusPlanner.Api.Features.CurrentUser;
 using TacticusPlanner.Api.Features.UpstreamRateLimiting;
 using TacticusPlanner.Api.Http;
+using TacticusPlanner.Domain.Profiles;
 using TacticusPlanner.Persistence;
 using TacticusPlanner.Persistence.Encryption;
 using TacticusIntegrationEntity = TacticusPlanner.Domain.Profiles.TacticusIntegration;
@@ -85,17 +86,17 @@ public sealed class UpdateTacticusIntegrationEndpoint
         if (newApiKey is not null)
         {
             var validation = await Resolve<TacticusApiKeyValidator>().ValidateAsync(newApiKey, ct);
-            if (validation is null)
+            if (validation.Player is not { } player)
             {
-                Resolve<ProductEventReporter>().Report(
-                    profileId, new TacticusAccountConnected(ConnectionSource.Settings, ConnectionOutcome.Rejected, !hadKey));
+                ReportRejectedKey(profileId, !hadKey, validation.RejectionReason);
+                validation.UpstreamFailure?.Throw();
                 AddError(request => request.TacticusApiKey, "The Tacticus API key could not be validated.");
                 await Send.ErrorsAsync(StatusCodes.Status400BadRequest, ct);
                 return;
             }
 
-            playerName = validation.PlayerName;
-            powerLevel = validation.PowerLevel;
+            playerName = player.Name;
+            powerLevel = player.PowerLevel;
 
             if (integration is null)
             {
@@ -126,6 +127,9 @@ public sealed class UpdateTacticusIntegrationEndpoint
         }
         catch (DbUpdateException exception) when (TacticusUserIdAssignment.IsConflict(exception))
         {
+            // The conflict discards a key submitted in the same request too.
+            if (newApiKey is not null)
+                ReportRejectedKey(profileId, !hadKey, KeyRejectionReason.InUse);
             await this.SendProblemAsync(
                 StatusCodes.Status409Conflict,
                 ct,
@@ -158,6 +162,11 @@ public sealed class UpdateTacticusIntegrationEndpoint
             profile.TacticusUserId?.Value
         ), ct);
     }
+
+    private void ReportRejectedKey(ProfileId profileId, bool isFirst, KeyRejectionReason reason) =>
+        Resolve<ProductEventReporter>().Report(
+            profileId,
+            new TacticusAccountConnected(ConnectionSource.Settings, ConnectionOutcome.Rejected, isFirst, reason));
 
     private static string? Normalize(string? value)
     {

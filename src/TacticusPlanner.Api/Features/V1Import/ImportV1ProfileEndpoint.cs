@@ -252,10 +252,13 @@ public sealed class ImportV1ProfileEndpoint : Endpoint<ImportV1ProfileRequest, I
         var integration = await db.TacticusIntegrations.FirstOrDefaultAsync(entity => entity.Id == profileId, ct);
         var hadKey = integration?.TacticusApiKey is not null;
         var reporter = Resolve<ProductEventReporter>();
-        if (validation is null)
+        if (validation.Player is not { } player)
         {
             reporter.Report(
-                profileId, new TacticusAccountConnected(ConnectionSource.V1Import, ConnectionOutcome.Rejected, !hadKey));
+                profileId,
+                new TacticusAccountConnected(
+                    ConnectionSource.V1Import, ConnectionOutcome.Rejected, !hadKey, validation.RejectionReason));
+            validation.UpstreamFailure?.Throw();
             return new PersonalKeyImportResult(
                 new ImportPartResult(ImportPartStatus.Failed, "personal_api_key_invalid", "The imported personal API key could not be validated."),
                 null,
@@ -299,8 +302,8 @@ public sealed class ImportV1ProfileEndpoint : Endpoint<ImportV1ProfileRequest, I
 
         return new PersonalKeyImportResult(
             new ImportPartResult(ImportPartStatus.Imported, null, null),
-            validation.PlayerName,
-            validation.PowerLevel
+            player.Name,
+            player.PowerLevel
         );
     }
 

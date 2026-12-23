@@ -60,8 +60,30 @@ public enum ConnectionOutcome
 {
     Ok,
 
-    /// <summary>The Tacticus API did not accept the key or returned no player for it.</summary>
+    /// <summary>The key was not saved; <see cref="KeyRejectionReason"/> says why.</summary>
     Rejected,
+}
+
+/// <summary>Why a submitted Tacticus key was not saved.</summary>
+public enum KeyRejectionReason
+{
+    /// <summary>The key was saved. Not reported.</summary>
+    None,
+
+    /// <summary>The key could not be validated and is not a GUID, the format of every Tacticus key.</summary>
+    Malformed,
+
+    /// <summary>Tacticus does not know the key (never valid, revoked or replaced), or returned no player for it.</summary>
+    Refused,
+
+    /// <summary>Tacticus knows the key, but it lacks the Player scope.</summary>
+    MissingScope,
+
+    /// <summary>The key was submitted with a Tacticus user id another profile already uses, so neither was saved.</summary>
+    InUse,
+
+    /// <summary>Tacticus failed or timed out, so the key could not be checked.</summary>
+    UpstreamUnavailable,
 }
 
 public enum SyncOutcome
@@ -141,18 +163,30 @@ public sealed record AccountSetupCompleted(SetupStep LastStep) : ProductEvent
         new Dictionary<string, object> { ["last_step"] = Snake(LastStep) };
 }
 
-/// <summary>A new Tacticus key was submitted. <see cref="IsFirst"/> when the account had no key before.</summary>
-public sealed record TacticusAccountConnected(ConnectionSource Source, ConnectionOutcome Outcome, bool IsFirst)
+/// <summary>A new Tacticus key was submitted. <see cref="IsFirst"/> when the account had no key before;
+/// <see cref="Reason"/> is reported only for a rejected key.</summary>
+public sealed record TacticusAccountConnected(
+    ConnectionSource Source,
+    ConnectionOutcome Outcome,
+    bool IsFirst,
+    KeyRejectionReason Reason = KeyRejectionReason.None)
     : ProductEvent
 {
     public override string EventName => "tacticus_account_connected";
 
-    public override IReadOnlyDictionary<string, object> ToProperties() => new Dictionary<string, object>
+    public override IReadOnlyDictionary<string, object> ToProperties()
     {
-        ["source"] = Snake(Source),
-        ["outcome"] = Snake(Outcome),
-        ["is_first"] = IsFirst,
-    };
+        var properties = new Dictionary<string, object>
+        {
+            ["source"] = Snake(Source),
+            ["outcome"] = Snake(Outcome),
+            ["is_first"] = IsFirst,
+        };
+        if (Reason != KeyRejectionReason.None)
+            properties["reason"] = Snake(Reason);
+
+        return properties;
+    }
 }
 
 /// <summary>The account's first successful player-data sync, or any failed one.</summary>
