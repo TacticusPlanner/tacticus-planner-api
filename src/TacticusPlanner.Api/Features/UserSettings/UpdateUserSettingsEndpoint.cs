@@ -143,8 +143,6 @@ public sealed class UpdateUserSettingsValidator : Validator<UpdateUserSettingsRe
 
 public sealed class XpIncomeCalculatorValidator : AbstractValidator<XpIncomeCalculator>
 {
-    private const int MaxEnergyPerDay = 10_000;
-
     public XpIncomeCalculatorValidator()
     {
         RuleFor(answers => answers.ArenaLeague).IsInEnum();
@@ -153,8 +151,8 @@ public sealed class XpIncomeCalculatorValidator : AbstractValidator<XpIncomeCalc
         RuleFor(answers => answers.ExtraRaidBosses).InclusiveBetween(0, XpIncomeCalculator.MaxExtraRaidBosses);
         RuleFor(answers => answers.RaidLoops).InclusiveBetween(0, XpIncomeCalculator.MaxRaidLoops);
         RuleFor(answers => answers.ExtraBossesAfterLoops).InclusiveBetween(0, XpIncomeCalculator.MaxExtraRaidBosses);
-        RuleFor(answers => answers.EliteEnergyPerDay).InclusiveBetween(0, MaxEnergyPerDay);
-        RuleFor(answers => answers.NonEliteEnergyPerDay).InclusiveBetween(0, MaxEnergyPerDay);
+        RuleFor(answers => answers.EliteEnergyPerDay).InclusiveBetween(0, XpIncomeCalculator.MaxEnergyPerDay);
+        RuleFor(answers => answers.NonEliteEnergyPerDay).InclusiveBetween(0, XpIncomeCalculator.MaxEnergyPerDay);
         RuleFor(answers => answers.CrusadeBooksPerWeek).InclusiveBetween(0, XpIncomeCalculator.MaxCrusadeBooksPerWeek);
         RuleFor(answers => answers.OtherXpPerWeek).InclusiveBetween(0, UserSettingsData.MaxXpPerDay);
     }

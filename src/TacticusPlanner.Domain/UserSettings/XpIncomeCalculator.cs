@@ -35,6 +35,7 @@ public sealed record XpIncomeCalculator
     public const int MaxRaidLoops = 50;
     public const int MaxExtraRaidBosses = 6;
     public const int MaxCrusadeBooksPerWeek = 4;
+    public const int MaxEnergyPerDay = 960;
 
     public required XpArenaLeague ArenaLeague { get; init; }
 

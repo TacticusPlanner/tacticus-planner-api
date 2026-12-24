@@ -4,6 +4,7 @@ using TacticusPlanner.Api.Features.UserSettings;
 using RaidCampaignType = TacticusPlanner.Domain.UserSettings.RaidCampaignType;
 using RaidLocation = TacticusPlanner.Domain.UserSettings.RaidLocation;
 using RaidMaterial = TacticusPlanner.Domain.UserSettings.RaidMaterial;
+using XpIncomeCalculator = TacticusPlanner.Domain.UserSettings.XpIncomeCalculator;
 
 namespace TacticusPlanner.Api.IntegrationTests;
 
@@ -215,6 +216,8 @@ public sealed class UserSettingsEndpointTests(PlannerApiFactory factory) : IClas
             new(-1, null),
             new(null, GoalsTestHelpers.XpAnswers(raidLoops: -1)),
             new(null, GoalsTestHelpers.XpAnswers() with { CrusadeBooksPerWeek = 5 }),
+            new(null, GoalsTestHelpers.XpAnswers() with { EliteEnergyPerDay = XpIncomeCalculator.MaxEnergyPerDay + 1 }),
+            new(null, GoalsTestHelpers.XpAnswers() with { NonEliteEnergyPerDay = XpIncomeCalculator.MaxEnergyPerDay + 1 }),
         ];
 
         foreach (var xpIncome in invalid)
