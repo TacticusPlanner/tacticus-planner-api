@@ -106,6 +106,9 @@ public sealed record StagingTransferProject
 
     public ProjectType Type { get; init; }
 
+    /// <summary>Account when the bundle predates it.</summary>
+    public ProjectRaidOrder RaidOrder { get; init; }
+
     public ProjectTargetKind? TargetKind { get; init; }
 
     public string? TargetEventId { get; init; }

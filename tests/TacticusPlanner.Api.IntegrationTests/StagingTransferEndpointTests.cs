@@ -96,6 +96,7 @@ public sealed class StagingTransferEndpointTests : IAsyncDisposable
         Assert.Single(projects, entity => entity.Type == ProjectType.Default);
         var project = Assert.Single(projects, entity => entity.Type == ProjectType.Custom);
         Assert.Equal("Prod project", project.Name);
+        Assert.Equal(ProjectRaidOrder.Combined, project.RaidOrder);
         Assert.Equal(
             [parent.Id, child.Id],
             project.ProjectGoals.OrderBy(link => link.CreatedAt).Select(link => link.GoalId).ToList());
@@ -347,6 +348,7 @@ public sealed class StagingTransferEndpointTests : IAsyncDisposable
             Name = "Prod project",
             Status = ProjectStatus.Active,
             Type = ProjectType.Custom,
+            RaidOrder = ProjectRaidOrder.Combined,
         };
         var linkedAt = DateTimeOffset.UtcNow;
         project.ProjectGoals.Add(new ProjectGoal { ProjectId = project.Id, GoalId = parent.Id, CreatedAt = linkedAt });
