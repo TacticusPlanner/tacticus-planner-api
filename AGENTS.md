@@ -86,6 +86,8 @@ Run `dotnet format TacticusPlanner.slnx` before committing; CI verifies with
 
 Keep production persistence identical in tests and deployment: no alternate providers or test-driven transaction/locking bypasses. Seed complete relational graphs instead of weakening constraints. The integration host retains production pooling, execution strategy, interceptors, and migration startup. See README for lifecycle, isolation, and Docker troubleshooting.
 
+CI runs `TacticusPlanner.GameCatalog.Tests` in a job of its own ("Catalog tests" in `_build-api.yml`) and every other test project in "Build and test", so a new test project is picked up without a workflow change. Coverage settings live in `tests/coverage.runsettings`.
+
 New catalog data/denormalization logic belongs in `TacticusPlanner.GameCatalog.Tests`, including the public catalog manifest snapshot when its shape changes.
 
 ## Configuration & Security
