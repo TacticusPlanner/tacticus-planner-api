@@ -99,6 +99,7 @@ public sealed class StagingTransferExporter(PlannerDbContext db, TimeProvider ti
                 Color = project.Color,
                 Status = project.Status,
                 Type = project.Type,
+                RaidOrder = project.RaidOrder,
                 TargetKind = project.TargetKind,
                 TargetEventId = project.TargetEventId,
                 TargetRun = project.TargetRun,

@@ -19,7 +19,7 @@ public sealed class UpdateProjectEndpoint : Endpoint<UpdateProjectRequest, Proje
         Summary(summary =>
         {
             summary.Summary = "Updates or archives a project.";
-            summary.Description = "An absent or null target clears it; archiving keeps it.";
+            summary.Description = "An absent or null target clears it; archiving keeps it. An absent or null raidOrder keeps the stored one.";
             summary.Response<ProjectSummaryResponse>(StatusCodes.Status200OK);
             summary.Response(StatusCodes.Status409Conflict,
                 "projectRevisionStale or defaultProjectCannotBeArchived; current is the project as it stands.");
@@ -76,6 +76,7 @@ public sealed class UpdateProjectEndpoint : Endpoint<UpdateProjectRequest, Proje
         project.Description = string.IsNullOrWhiteSpace(req.Description) ? null : req.Description.Trim();
         project.Color = string.IsNullOrWhiteSpace(req.Color) ? null : req.Color.Trim();
         project.Status = status;
+        project.RaidOrder = req.RaidOrder ?? project.RaidOrder;
         ProjectTargets.Apply(project, req.Target);
 
         try
@@ -106,13 +107,15 @@ public sealed class UpdateProjectEndpoint : Endpoint<UpdateProjectRequest, Proje
             Map.ToSummary(current, await db.GoalIdsAsync(current.Id, ct)), ct);
 }
 
+/// <param name="RaidOrder">How raids for the project's goals are ordered. Null leaves it as it is.</param>
 public sealed record UpdateProjectRequest(
     string Name,
     string? Description,
     string? Color,
     [property: JsonRequired] ProjectStatus Status,
     long Revision,
-    ProjectTargetDto? Target = null
+    ProjectTargetDto? Target = null,
+    ProjectRaidOrder? RaidOrder = null
 );
 
 public sealed class UpdateProjectValidator : Validator<UpdateProjectRequest>
@@ -121,6 +124,7 @@ public sealed class UpdateProjectValidator : Validator<UpdateProjectRequest>
     {
         RuleFor(request => request.Name).NotEmpty();
         RuleFor(request => request.Revision).GreaterThanOrEqualTo(0);
+        RuleFor(request => request.RaidOrder).IsInEnum();
         RuleFor(request => request.Target!.EventId)
             .MaximumLength(ProjectValidation.MaxTargetEventIdLength)
             .OverridePropertyName("target.eventId")
