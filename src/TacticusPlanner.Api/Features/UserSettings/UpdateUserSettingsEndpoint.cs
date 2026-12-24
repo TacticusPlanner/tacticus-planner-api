@@ -9,6 +9,7 @@ using TacticusPlanner.Persistence;
 using RaidLocation = TacticusPlanner.Domain.UserSettings.RaidLocation;
 using UserSettingsData = TacticusPlanner.Domain.UserSettings.UserSettingsData;
 using UserSettingsEntity = TacticusPlanner.Domain.UserSettings.UserSettings;
+using XpIncomeCalculator = TacticusPlanner.Domain.UserSettings.XpIncomeCalculator;
 
 namespace TacticusPlanner.Api.Features.UserSettings;
 
@@ -50,6 +51,7 @@ public sealed class UpdateUserSettingsEndpoint
             return;
         }
 
+        var xpIncome = req.XpIncome ?? new XpIncome(settings.Settings.XpPerDay, settings.Settings.XpIncomeCalculator);
         settings.Settings = new UserSettingsData
         {
             DailyEnergy = req.DailyEnergy,
@@ -64,6 +66,8 @@ public sealed class UpdateUserSettingsEndpoint
             ExcludedRaidLocations = req.ExcludedRaidLocations is null
                 ? settings.Settings.ExcludedRaidLocations
                 : UserSettingsData.ToStoredLocations(req.ExcludedRaidLocations),
+            XpPerDay = xpIncome.XpPerDay,
+            XpIncomeCalculator = xpIncome.Calculator,
         };
 
         // A nested owned-JSON property mutation isn't always picked up by snapshot change detection on
@@ -106,13 +110,16 @@ public sealed class UpdateUserSettingsEndpoint
 /// Null keeps the stored set, like <paramref name="Preferences"/>.</param>
 /// <param name="ExcludedRaidLocations">The raid locations no plan may use (replaces the stored set; an empty list
 /// allows every location). Null keeps the stored set, like <paramref name="Preferences"/>.</param>
+/// <param name="XpIncome">The XP the player earns (replaces the typed amount and the calculator answers together).
+/// Null keeps both, like <paramref name="Preferences"/>.</param>
 public sealed record UpdateUserSettingsRequest(
     int DailyEnergy,
     [property: JsonRequired] XpBookRarity XpBookRarity,
     long Revision,
     UserPreference[]? Preferences = null,
     LegendaryEventTilePart[]? LegendaryEventTileHidden = null,
-    RaidLocation[]? ExcludedRaidLocations = null);
+    RaidLocation[]? ExcludedRaidLocations = null,
+    XpIncome? XpIncome = null);
 
 public sealed class UpdateUserSettingsValidator : Validator<UpdateUserSettingsRequest>
 {
@@ -124,6 +131,31 @@ public sealed class UpdateUserSettingsValidator : Validator<UpdateUserSettingsRe
         RuleForEach(request => request.ExcludedRaidLocations)
             .Must(location => Enum.IsDefined(location.Material) && Enum.IsDefined(location.CampaignType))
             .WithMessage("An excluded raid location must name a known material and campaign type.");
+        RuleFor(request => request.XpIncome!.XpPerDay)
+            .InclusiveBetween(0, UserSettingsData.MaxXpPerDay)
+            .When(request => request.XpIncome is not null);
+        RuleFor(request => request.XpIncome!.Calculator!)
+            .SetValidator(new XpIncomeCalculatorValidator())
+            .When(request => request.XpIncome?.Calculator is not null);
         RuleFor(request => request.Revision).GreaterThanOrEqualTo(0);
+    }
+}
+
+public sealed class XpIncomeCalculatorValidator : AbstractValidator<XpIncomeCalculator>
+{
+    private const int MaxEnergyPerDay = 10_000;
+
+    public XpIncomeCalculatorValidator()
+    {
+        RuleFor(answers => answers.ArenaLeague).IsInEnum();
+        RuleFor(answers => answers.RaidClearRarity).IsInEnum();
+        RuleFor(answers => answers.IncursionLevel).IsInEnum();
+        RuleFor(answers => answers.ExtraRaidBosses).InclusiveBetween(0, XpIncomeCalculator.MaxExtraRaidBosses);
+        RuleFor(answers => answers.RaidLoops).InclusiveBetween(0, XpIncomeCalculator.MaxRaidLoops);
+        RuleFor(answers => answers.ExtraBossesAfterLoops).InclusiveBetween(0, XpIncomeCalculator.MaxExtraRaidBosses);
+        RuleFor(answers => answers.EliteEnergyPerDay).InclusiveBetween(0, MaxEnergyPerDay);
+        RuleFor(answers => answers.NonEliteEnergyPerDay).InclusiveBetween(0, MaxEnergyPerDay);
+        RuleFor(answers => answers.CrusadeBooksPerWeek).InclusiveBetween(0, XpIncomeCalculator.MaxCrusadeBooksPerWeek);
+        RuleFor(answers => answers.OtherXpPerWeek).InclusiveBetween(0, UserSettingsData.MaxXpPerDay);
     }
 }

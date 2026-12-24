@@ -338,7 +338,8 @@ public sealed record CreateGoalConfigRequest(
     List<CampaignBattleId>? FarmingLocationIds = null,
     FarmingStrategy? FarmingStrategy = null,
     List<AcquisitionSourceRequest>? AcquisitionSources = null,
-    UpgradeTargetRequest? Upgrade = null
+    UpgradeTargetRequest? Upgrade = null,
+    bool ManualXp = false
 );
 
 /// <summary>One selected shard acquisition source (plan: multi-select Campaigns/Onslaught/Shops picker).

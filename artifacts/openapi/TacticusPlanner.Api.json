@@ -11662,6 +11662,10 @@
                 "$ref": "#/components/schemas/UpgradeTargetRequest"
               }
             ]
+          },
+          "manualXp": {
+            "type": "boolean",
+            "default": false
           }
         }
       },
@@ -19617,7 +19621,8 @@
           "farmingLocationIds",
           "farmingStrategy",
           "acquisitionSources",
-          "upgrade"
+          "upgrade",
+          "manualXp"
         ],
         "type": "object",
         "properties": {
@@ -19681,6 +19686,10 @@
                 "$ref": "#/components/schemas/UpgradeTargetResponse"
               }
             ]
+          },
+          "manualXp": {
+            "type": "boolean",
+            "default": false
           }
         }
       },
@@ -25725,6 +25734,12 @@
             "items": {
               "$ref": "#/components/schemas/AcquisitionSourceRequest"
             }
+          },
+          "manualXp": {
+            "type": [
+              "null",
+              "boolean"
+            ]
           }
         }
       },
@@ -26472,6 +26487,16 @@
             "items": {
               "$ref": "#/components/schemas/RaidLocation"
             }
+          },
+          "xpIncome": {
+            "oneOf": [
+              {
+                "type": "null"
+              },
+              {
+                "$ref": "#/components/schemas/XpIncome"
+              }
+            ]
           }
         }
       },
@@ -26667,7 +26692,8 @@
           "preferences",
           "revision",
           "legendaryEventTileHidden",
-          "excludedRaidLocations"
+          "excludedRaidLocations",
+          "xpIncome"
         ],
         "type": "object",
         "properties": {
@@ -26690,6 +26716,9 @@
           },
           "excludedRaidLocations": {
             "$ref": "#/components/schemas/RaidLocationArray"
+          },
+          "xpIncome": {
+            "$ref": "#/components/schemas/XpIncome"
           }
         }
       },
@@ -26961,7 +26990,131 @@
           }
         }
       },
+      "XpArenaLeague": {
+        "enum": [
+          "None",
+          "HonorGuard",
+          "Captain",
+          "ChapterMaster"
+        ],
+        "type": "string"
+      },
       "XpBookRarity": {
+        "enum": [
+          "Common",
+          "Uncommon",
+          "Rare",
+          "Epic",
+          "Legendary",
+          "Mythic"
+        ],
+        "type": "string"
+      },
+      "XpIncome": {
+        "required": [
+          "xpPerDay",
+          "calculator"
+        ],
+        "type": "object",
+        "properties": {
+          "xpPerDay": {
+            "type": [
+              "null",
+              "integer"
+            ],
+            "format": "int32"
+          },
+          "calculator": {
+            "oneOf": [
+              {
+                "type": "null"
+              },
+              {
+                "$ref": "#/components/schemas/XpIncomeCalculator"
+              }
+            ]
+          }
+        }
+      },
+      "XpIncomeCalculator": {
+        "required": [
+          "arenaLeague",
+          "loopsRaids",
+          "raidClearRarity",
+          "extraRaidBosses",
+          "raidLoops",
+          "extraBossesAfterLoops",
+          "buysBooksFromRogueTrader",
+          "hasBlueStarMow",
+          "incursionLevel",
+          "onslaughtsMythicWinged",
+          "eliteEnergyPerDay",
+          "nonEliteEnergyPerDay",
+          "crusadeBooksPerWeek",
+          "otherXpPerWeek"
+        ],
+        "type": "object",
+        "properties": {
+          "arenaLeague": {
+            "$ref": "#/components/schemas/XpArenaLeague"
+          },
+          "loopsRaids": {
+            "type": "boolean"
+          },
+          "raidClearRarity": {
+            "$ref": "#/components/schemas/XpRaidRarity"
+          },
+          "extraRaidBosses": {
+            "type": "integer",
+            "format": "int32"
+          },
+          "raidLoops": {
+            "type": "integer",
+            "format": "int32"
+          },
+          "extraBossesAfterLoops": {
+            "type": "integer",
+            "format": "int32"
+          },
+          "buysBooksFromRogueTrader": {
+            "type": "boolean"
+          },
+          "hasBlueStarMow": {
+            "type": "boolean"
+          },
+          "incursionLevel": {
+            "$ref": "#/components/schemas/XpIncursionLevel"
+          },
+          "onslaughtsMythicWinged": {
+            "type": "boolean"
+          },
+          "eliteEnergyPerDay": {
+            "type": "integer",
+            "format": "int32"
+          },
+          "nonEliteEnergyPerDay": {
+            "type": "integer",
+            "format": "int32"
+          },
+          "crusadeBooksPerWeek": {
+            "type": "integer",
+            "format": "int32"
+          },
+          "otherXpPerWeek": {
+            "type": "integer",
+            "format": "int32"
+          }
+        }
+      },
+      "XpIncursionLevel": {
+        "enum": [
+          "Legendary10",
+          "Legendary12",
+          "Mythic"
+        ],
+        "type": "string"
+      },
+      "XpRaidRarity": {
         "enum": [
           "Common",
           "Uncommon",

@@ -20,6 +20,7 @@ public sealed class UserSettingsData
 {
     public const int DefaultDailyEnergy = 288;
     public const string DefaultXpBookRarity = "Legendary";
+    public const int MaxXpPerDay = 100_000_000;
 
     public static readonly IReadOnlySet<int> SupportedDailyEnergy =
         new HashSet<int> { 288, 378, 438, 538, 638, 738, 838, 938 };
@@ -48,6 +49,13 @@ public sealed class UserSettingsData
     /// default, and a row saved before this field existed) allows every location. Read and written through
     /// <see cref="ExcludedLocations"/>.</summary>
     public List<string>? ExcludedRaidLocations { get; set; }
+
+    /// <summary>The XP a day the player typed, zero to count none. Null (the default, and a row saved before this field
+    /// existed) means it comes from <see cref="XpIncomeCalculator"/>, or is not known when that is null too.</summary>
+    public int? XpPerDay { get; set; }
+
+    /// <summary>The player's saved XP income calculator answers; null until they save some.</summary>
+    public XpIncomeCalculator? XpIncomeCalculator { get; set; }
 
     /// <summary>The preferences with the legacy <see cref="WatchAds"/> folded in.</summary>
     public UserPreferences EffectivePreferences =>

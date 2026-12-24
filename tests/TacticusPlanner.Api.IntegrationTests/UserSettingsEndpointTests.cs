@@ -168,6 +168,65 @@ public sealed class UserSettingsEndpointTests(PlannerApiFactory factory) : IClas
     }
 
     [Fact]
+    public async Task XpIncomeIsSavedAsAWholeAndKeptByOlderClients()
+    {
+        var client = await GoalsTestHelpers.CreateProvisionedClientAsync(factory);
+        var ct = TestContext.Current.CancellationToken;
+        var initial = await GetAsync();
+        Assert.Equal(new XpIncome(null, null), initial.XpIncome);
+        var answers = GoalsTestHelpers.XpAnswers(raidLoops: 2);
+
+        await PutAsync(new XpIncome(null, answers));
+        Assert.Equal(new XpIncome(null, answers), (await GetAsync()).XpIncome);
+
+        // An older client that sends no XP income keeps it.
+        await PutAsync(null);
+        Assert.Equal(new XpIncome(null, answers), (await GetAsync()).XpIncome);
+
+        var changed = answers with { RaidLoops = 5 };
+        await PutAsync(new XpIncome(25_000, changed));
+        Assert.Equal(new XpIncome(25_000, changed), (await GetAsync()).XpIncome);
+
+        await PutAsync(new XpIncome(null, null));
+        Assert.Equal(new XpIncome(null, null), (await GetAsync()).XpIncome);
+
+        async Task<UserSettingsResponse> GetAsync() =>
+            (await client.GetFromJsonAsync<UserSettingsResponse>("/api/v1/settings", ct))!;
+
+        async Task PutAsync(XpIncome? xpIncome)
+        {
+            var response = await client.PutAsJsonAsync(
+                "/api/v1/settings",
+                new UpdateUserSettingsRequest(
+                    288, XpBookRarity.Legendary, (await GetAsync()).Revision, XpIncome: xpIncome),
+                ct);
+            response.EnsureSuccessStatusCode();
+        }
+    }
+
+    [Fact]
+    public async Task PutRejectsAnXpIncomeOutOfRange()
+    {
+        var client = await GoalsTestHelpers.CreateProvisionedClientAsync(factory);
+        var ct = TestContext.Current.CancellationToken;
+        var initial = (await client.GetFromJsonAsync<UserSettingsResponse>("/api/v1/settings", ct))!;
+        XpIncome[] invalid =
+        [
+            new(-1, null),
+            new(null, GoalsTestHelpers.XpAnswers(raidLoops: -1)),
+            new(null, GoalsTestHelpers.XpAnswers() with { CrusadeBooksPerWeek = 5 }),
+        ];
+
+        foreach (var xpIncome in invalid)
+        {
+            var response = await client.PutAsJsonAsync(
+                "/api/v1/settings",
+                new UpdateUserSettingsRequest(288, XpBookRarity.Legendary, initial.Revision, XpIncome: xpIncome), ct);
+            Assert.Equal(HttpStatusCode.BadRequest, response.StatusCode);
+        }
+    }
+
+    [Fact]
     public async Task HiddenTilePartsAreSavedApartFromPreferencesAndKeptByOlderClients()
     {
         var client = await GoalsTestHelpers.CreateProvisionedClientAsync(factory);

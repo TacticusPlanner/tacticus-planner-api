@@ -314,6 +314,24 @@ public sealed class V1GoalImportEndpointTests(PlannerApiFactory factory) : IClas
     }
 
     [Fact]
+    public async Task ManuallyFarmXpIsCarriedOntoTheRankGoal()
+    {
+        var (client, subject) = await CreateProvisionedClientAsync();
+        await SeedPlayerDataSnapshotAsync(subject, [Character(CharacterId, xpLevel: 60)]);
+
+        var body = await ImportGoalsAsync(
+            client,
+            [
+                RankGoal("r-manual", CharacterId, 1, UnitRank.Bronze1) with { ManuallyFarmXp = true },
+                RankGoal("r-books", CharacterId, 2, UnitRank.Silver1),
+            ],
+            automaticPrerequisites: false);
+
+        Assert.True((await GetGoalAsync(client, GoalIdOf(body, "r-manual"))).Config.ManualXp);
+        Assert.False((await GetGoalAsync(client, GoalIdOf(body, "r-books"))).Config.ManualXp);
+    }
+
+    [Fact]
     public async Task DistinctRankTargetsImportAsSeparateMilestonesWithTheirOwnNotesInV1Order()
     {
         var (client, subject) = await CreateProvisionedClientAsync();

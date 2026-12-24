@@ -275,7 +275,8 @@ public sealed class V1GoalImportService(
                         "The target rank is at or below the character's current rank."));
                 }
                 config = new CreateGoalConfigRequest(Rank: new RankTargetRequest(
-                    currentRank, false, 0, targetRank, sourceGoal.RankPoint5 ?? false, sourceGoal.RankAppliedUpgrades ?? 0));
+                    currentRank, false, 0, targetRank, sourceGoal.RankPoint5 ?? false, sourceGoal.RankAppliedUpgrades ?? 0),
+                    ManualXp: sourceGoal.ManuallyFarmXp ?? false);
                 if (sourceGoal.UpgradesRarity is { Count: > 0 } upgradesRarity)
                 {
                     // A rarity-filtered Rank goal is a pre-farm, not a rank-up: it becomes an Upgrade goal, so it
