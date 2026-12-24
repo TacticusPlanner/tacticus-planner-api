@@ -98,12 +98,13 @@ internal static class LinkGuildWarSync
             SyncedAt = now,
         };
 
-        var items = new List<(LinkGuildWarAttack Item, Mapped Mapped)>();
-        foreach (var item in section.Attacks)
-        {
-            if (Map(item, war, facts, season) is { } mapped)
-                items.Add((item, mapped));
-        }
+        List<(LinkGuildWarAttack Item, Mapped Mapped)> items =
+        [
+            .. section.Attacks
+                .Select(item => (Item: item, Mapped: Map(item, war, facts, season)))
+                .Where(entry => entry.Mapped is not null)
+                .Select(entry => (entry.Item, entry.Mapped!)),
+        ];
 
         var matches = GuildWarRules.MatchFound(war, [.. items.Select(entry => new GuildWarFoundAttack(
             entry.Item.Key, entry.Item.ZoneId, entry.Item.Slot, entry.Item.Row, entry.Item.Column, entry.Mapped.Result,
@@ -159,10 +160,10 @@ internal static class LinkGuildWarSync
     /// the rules when the player edits them.</summary>
     private static void FitToSeason(GuildWar war, GuildWarSeasonFacts season)
     {
-        foreach (var attack in war.Attacks)
+        foreach (var (attack, enemy) in war.Attacks
+                     .Where(attack => attack.Enemy is not null)
+                     .Select(attack => (attack, attack.Enemy!)))
         {
-            if (attack.Enemy is not { } enemy)
-                continue;
             var fitted = new GuildWarEnemy
             {
                 Characters = [.. enemy.Characters.Select(Copy)],
