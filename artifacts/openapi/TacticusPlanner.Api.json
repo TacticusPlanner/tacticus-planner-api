@@ -8518,7 +8518,7 @@
           "Link"
         ],
         "summary": "Writes the parsed sections of the player's game file into the manual overrides.",
-        "description": "For each section sent, replaces the override records it covers: Incursion stars of each MoW in the section, battle progress of the regular campaigns in the section, and the Onslaught position of each alliance in the section. A section whose hash matches the last sync, or that comes from an older file, writes nothing.",
+        "description": "For each section sent, replaces the override records it covers: Incursion stars of each MoW in the section, battle progress of the regular campaigns in the section, and the Onslaught position of each alliance in the section. A guildWar section finds or starts the game's war, keeps the file's tokens and used units on it and upserts the attacks it shows. A section whose hash matches the last sync, or that comes from an older file, writes nothing.",
         "operationId": "TacticusPlannerApiFeaturesLinkSyncLinkSyncEndpoint",
         "requestBody": {
           "content": {
@@ -21607,7 +21607,8 @@
           "notes",
           "previousAttackId",
           "row",
-          "column"
+          "column",
+          "source"
         ],
         "type": "object",
         "properties": {
@@ -21701,6 +21702,12 @@
               "integer"
             ],
             "format": "int32"
+          },
+          "source": {
+            "type": [
+              "null",
+              "string"
+            ]
           }
         }
       },
@@ -21901,7 +21908,8 @@
           "endedAt",
           "tokensUsed",
           "deployedUnitIds",
-          "attacks"
+          "attacks",
+          "sync"
         ],
         "type": "object",
         "properties": {
@@ -21940,6 +21948,46 @@
           },
           "attacks": {
             "$ref": "#/components/schemas/IReadOnlyListOfGuildWarAttackResponse"
+          },
+          "sync": {
+            "oneOf": [
+              {
+                "type": "null"
+              },
+              {
+                "$ref": "#/components/schemas/GuildWarSyncResponse"
+              }
+            ]
+          }
+        }
+      },
+      "GuildWarSyncResponse": {
+        "required": [
+          "gameWarId",
+          "endsAt",
+          "tokensUsed",
+          "usedUnitIds",
+          "syncedAt"
+        ],
+        "type": "object",
+        "properties": {
+          "gameWarId": {
+            "type": "string"
+          },
+          "endsAt": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "tokensUsed": {
+            "type": "integer",
+            "format": "int32"
+          },
+          "usedUnitIds": {
+            "$ref": "#/components/schemas/IReadOnlyListOfString"
+          },
+          "syncedAt": {
+            "type": "string",
+            "format": "date-time"
           }
         }
       },
@@ -23203,6 +23251,24 @@
           "$ref": "#/components/schemas/LinkCampaignGroup"
         }
       },
+      "IReadOnlyListOfLinkGuildWarAttack": {
+        "type": "array",
+        "items": {
+          "$ref": "#/components/schemas/LinkGuildWarAttack"
+        }
+      },
+      "IReadOnlyListOfLinkGuildWarBuff": {
+        "type": "array",
+        "items": {
+          "$ref": "#/components/schemas/LinkGuildWarBuff"
+        }
+      },
+      "IReadOnlyListOfLinkGuildWarEnemyUnit": {
+        "type": "array",
+        "items": {
+          "$ref": "#/components/schemas/LinkGuildWarEnemyUnit"
+        }
+      },
       "IReadOnlyListOfLinkIncursionLevel": {
         "type": "array",
         "items": {
@@ -23856,6 +23922,242 @@
           }
         }
       },
+      "LinkGuildWarAttack": {
+        "required": [
+          "key",
+          "result",
+          "zoneId",
+          "row",
+          "column",
+          "slot",
+          "attackedAt",
+          "characters",
+          "mow",
+          "lostUnitIds",
+          "enemy"
+        ],
+        "type": "object",
+        "properties": {
+          "key": {
+            "type": "string"
+          },
+          "result": {
+            "type": "string"
+          },
+          "zoneId": {
+            "type": "string"
+          },
+          "row": {
+            "type": "integer",
+            "format": "int32"
+          },
+          "column": {
+            "type": "integer",
+            "format": "int32"
+          },
+          "slot": {
+            "type": "integer",
+            "format": "int32"
+          },
+          "attackedAt": {
+            "type": [
+              "null",
+              "string"
+            ],
+            "format": "date-time"
+          },
+          "characters": {
+            "type": [
+              "null",
+              "array"
+            ],
+            "items": {
+              "$ref": "#/components/schemas/LinkGuildWarUnit"
+            }
+          },
+          "mow": {
+            "oneOf": [
+              {
+                "type": "null"
+              },
+              {
+                "$ref": "#/components/schemas/LinkGuildWarUnit"
+              }
+            ]
+          },
+          "lostUnitIds": {
+            "type": [
+              "null",
+              "array"
+            ],
+            "items": {
+              "type": "string"
+            }
+          },
+          "enemy": {
+            "$ref": "#/components/schemas/LinkGuildWarEnemy"
+          }
+        }
+      },
+      "LinkGuildWarBuff": {
+        "required": [
+          "id",
+          "count"
+        ],
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string"
+          },
+          "count": {
+            "type": "integer",
+            "format": "int32"
+          }
+        }
+      },
+      "LinkGuildWarEnemy": {
+        "required": [
+          "characters",
+          "mow",
+          "buffs",
+          "boardId"
+        ],
+        "type": "object",
+        "properties": {
+          "characters": {
+            "$ref": "#/components/schemas/IReadOnlyListOfLinkGuildWarEnemyUnit"
+          },
+          "mow": {
+            "oneOf": [
+              {
+                "type": "null"
+              },
+              {
+                "$ref": "#/components/schemas/LinkGuildWarEnemyUnit"
+              }
+            ]
+          },
+          "buffs": {
+            "$ref": "#/components/schemas/IReadOnlyListOfLinkGuildWarBuff"
+          },
+          "boardId": {
+            "type": [
+              "null",
+              "string"
+            ]
+          }
+        }
+      },
+      "LinkGuildWarEnemyUnit": {
+        "required": [
+          "unitId",
+          "progressionIndex",
+          "rank",
+          "healthMax",
+          "killed"
+        ],
+        "type": "object",
+        "properties": {
+          "unitId": {
+            "type": "string"
+          },
+          "progressionIndex": {
+            "type": "integer",
+            "format": "int32"
+          },
+          "rank": {
+            "type": [
+              "null",
+              "integer"
+            ],
+            "format": "int32"
+          },
+          "healthMax": {
+            "type": [
+              "null",
+              "integer"
+            ],
+            "format": "int32"
+          },
+          "killed": {
+            "type": [
+              "null",
+              "boolean"
+            ]
+          }
+        }
+      },
+      "LinkGuildWarSection": {
+        "required": [
+          "hash",
+          "gameWarId",
+          "seasonId",
+          "startsOn",
+          "endsOn",
+          "battlefieldLevel",
+          "tokensLeft",
+          "usedUnitIds",
+          "attacks"
+        ],
+        "type": "object",
+        "properties": {
+          "hash": {
+            "type": "string"
+          },
+          "gameWarId": {
+            "type": "string"
+          },
+          "seasonId": {
+            "type": "string"
+          },
+          "startsOn": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "endsOn": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "battlefieldLevel": {
+            "type": "integer",
+            "format": "int32"
+          },
+          "tokensLeft": {
+            "type": "integer",
+            "format": "int32"
+          },
+          "usedUnitIds": {
+            "$ref": "#/components/schemas/IReadOnlyListOfString"
+          },
+          "attacks": {
+            "$ref": "#/components/schemas/IReadOnlyListOfLinkGuildWarAttack"
+          }
+        }
+      },
+      "LinkGuildWarUnit": {
+        "required": [
+          "unitId",
+          "progressionIndex",
+          "rank"
+        ],
+        "type": "object",
+        "properties": {
+          "unitId": {
+            "type": "string"
+          },
+          "progressionIndex": {
+            "type": "integer",
+            "format": "int32"
+          },
+          "rank": {
+            "type": [
+              "null",
+              "integer"
+            ],
+            "format": "int32"
+          }
+        }
+      },
       "LinkIncursionLevel": {
         "required": [
           "nodeIndex",
@@ -24030,7 +24332,8 @@
         "required": [
           "incursion",
           "campaigns",
-          "onslaught"
+          "onslaught",
+          "guildWar"
         ],
         "type": "object",
         "properties": {
@@ -24055,6 +24358,16 @@
             ]
           },
           "onslaught": {
+            "oneOf": [
+              {
+                "type": "null"
+              },
+              {
+                "$ref": "#/components/schemas/LinkSyncSectionResult"
+              }
+            ]
+          },
+          "guildWar": {
             "oneOf": [
               {
                 "type": "null"
@@ -24101,6 +24414,16 @@
               },
               {
                 "$ref": "#/components/schemas/LinkOnslaughtSection"
+              }
+            ]
+          },
+          "guildWar": {
+            "oneOf": [
+              {
+                "type": "null"
+              },
+              {
+                "$ref": "#/components/schemas/LinkGuildWarSection"
               }
             ]
           }

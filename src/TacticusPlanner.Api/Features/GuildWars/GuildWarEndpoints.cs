@@ -429,6 +429,8 @@ public sealed class UpdateGuildWarAttackEndpoint : Endpoint<UpdateGuildWarAttack
                     return (UpdateOutcome.NotFound, null, null);
                 if (attack.Revision != req.Revision)
                     return (UpdateOutcome.Stale, current, null);
+                if (!GuildWarRules.LineupFits(draft.Lineup, attack))
+                    return (UpdateOutcome.LineupEmpty, current, null);
                 if (GuildWarRules.Evaluate(draft, current, attack, facts) is { } code)
                     return (UpdateOutcome.RulesBroken, current, code);
 
@@ -437,6 +439,8 @@ public sealed class UpdateGuildWarAttackEndpoint : Endpoint<UpdateGuildWarAttack
                 attack.ZoneId = draft.ZoneId;
                 attack.Slot = draft.Slot;
                 attack.Lineup = draft.Lineup;
+                // The player owns the lineup from now on: a Link sync no longer replaces it.
+                attack.LineupFromSync = false;
                 attack.Result = req.Result;
                 attack.LostUnitIds = req.LostUnitIds?.ToList();
                 attack.Notes = GuildWarProblems.NormalizedNotes(req.Notes);
@@ -462,6 +466,10 @@ public sealed class UpdateGuildWarAttackEndpoint : Endpoint<UpdateGuildWarAttack
             case UpdateOutcome.RulesBroken:
                 await GuildWarProblems.SendRuleBrokenAsync(this, broken!.Value, ct);
                 return;
+            case UpdateOutcome.LineupEmpty:
+                AddError(new ValidationFailure("characters", GuildWarFieldsValidation.LineupSizeMessage));
+                await Send.ErrorsAsync(StatusCodes.Status400BadRequest, ct);
+                return;
             default:
                 await Send.OkAsync(GuildWarResponse.From(war!), ct);
                 return;
@@ -474,6 +482,7 @@ public sealed class UpdateGuildWarAttackEndpoint : Endpoint<UpdateGuildWarAttack
         NotFound,
         Stale,
         RulesBroken,
+        LineupEmpty,
     }
 }
 

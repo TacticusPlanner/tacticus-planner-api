@@ -60,6 +60,7 @@ public sealed class StagingTransferEndpointTests : IAsyncDisposable
         var staleGoalIds = await GoalsTestHelpers.SeedRankGoalsAsync(target, targetSubject, 2, GoalStatus.Completed);
         await SeedStaleEventShopPlansAsync(targetSubject);
         var staleTeamIds = await SeedStaleTeamsAsync(targetSubject);
+        await SeedStaleLinkSyncStateAsync(targetSubject);
 
         var codeResponse = await sourceClient.PostAsync("/api/v1/account/staging-transfer-code", null, Ct);
         codeResponse.EnsureSuccessStatusCode();
@@ -161,6 +162,26 @@ public sealed class StagingTransferEndpointTests : IAsyncDisposable
 
         var overrides = await db.PlayerDataOverrides.IgnoreQueryFilters().AsNoTracking().FirstAsync(entity => entity.Id == profile.Id, Ct);
         Assert.Equal("Xenos", Assert.Single(overrides.OnslaughtProgressOverrides).Alliance);
+
+        // The current war's last Link sync is kept; the staging sync state described the replaced data, so it is gone.
+        Assert.Equal(("guild_war_1", 12), (wars[1].GameWarId, wars[1].Sync!.TokensUsed));
+        Assert.Equal(["ultraCalgar"], wars[1].Sync!.UnitIds);
+        Assert.False(await db.LinkSyncStates.IgnoreQueryFilters().AnyAsync(entity => entity.Id == profile.Id, Ct));
+    }
+
+    /// <summary>A staging Link sync state the import must clear: it describes the wars and overrides it replaces.</summary>
+    private async Task SeedStaleLinkSyncStateAsync(string subject)
+    {
+        using var scope = target.Services.CreateScope();
+        var db = scope.ServiceProvider.GetRequiredService<PlannerDbContext>();
+        var profileId = (await db.Profiles.IgnoreQueryFilters().FirstAsync(entity => entity.Subject == subject, Ct)).Id;
+        db.LinkSyncStates.Add(new LinkSyncState
+        {
+            Id = profileId,
+            SyncedAt = DateTimeOffset.UtcNow,
+            FileWrittenAt = DateTimeOffset.UtcNow,
+        });
+        await db.SaveChangesAsync(Ct);
     }
 
     [Fact]
@@ -417,6 +438,14 @@ public sealed class StagingTransferEndpointTests : IAsyncDisposable
         var ended = GuildWar.Start(profileId, "guildWarSeasonA", 4, warStartedAt);
         ended.EndedAt = warStartedAt.AddDays(7);
         var current = GuildWar.Start(profileId, "guildWarSeasonB", 5, warStartedAt.AddDays(7));
+        current.GameWarId = "guild_war_1";
+        current.Sync = new GuildWarSync
+        {
+            EndsAt = warStartedAt.AddDays(9),
+            TokensUsed = 12,
+            UnitIds = ["ultraCalgar"],
+            SyncedAt = warStartedAt.AddDays(8),
+        };
         db.GuildWars.AddRange(ended, current);
         GuildWarAttack SeedAttack(GuildWar war, string zoneId, int minutes, string characterId) => new()
         {
