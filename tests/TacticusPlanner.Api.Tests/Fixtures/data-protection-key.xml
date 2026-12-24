@@ -1,0 +1,14 @@
+<key id="f07bd00b-0f29-4ffd-b500-b4706260ca83" version="1">
+  <creationDate>2026-12-22T22:59:49.9980519Z</creationDate>
+  <activationDate>2026-12-22T22:59:49.9980519Z</activationDate>
+  <expirationDate>2027-03-22T22:59:49.9980519Z</expirationDate>
+  <descriptor deserializerType="Microsoft.AspNetCore.DataProtection.AuthenticatedEncryption.ConfigurationModel.AuthenticatedEncryptorDescriptorDeserializer, Microsoft.AspNetCore.DataProtection, Version=10.0.0.0, Culture=neutral, PublicKeyToken=adb9793829ddae60">
+    <descriptor>
+      <encryption algorithm="AES_256_CBC" />
+      <validation algorithm="HMACSHA256" />
+      <encryptedSecret decryptorType="TacticusPlanner.Persistence.Encryption.ColumnKeyXmlDecryptor, TacticusPlanner.Persistence, Version=1.0.0.0, Culture=neutral, PublicKeyToken=null" xmlns="http://schemas.asp.net/2015/03/dataProtection">
+        <encryptedKey xmlns="">tpenc:2:v1:FdrPCbhtyfPsby7z:ZqfqGBVmXz129gDCRFTfkQ:LCGmKERfM9hDalYvPo7B0U1pWonA1HBnk5clkUyY43ynEIl6LM9dcUKPb_3tlxCT2zHM8nfmw7rVq4LVIZL4J5aHeFFHCbl-j_0ldhWwIR90IiCMM5R1wsqnwxNk7Wzp17oiOBnd2dTVAfWIxTkqPPn-gOnlNjoyQf8bRo6r3_KkAjhmImK-ki_j9ZEun8hmh-xzcQdyBKBH7TtMqyu4_i2hFCfomucTHCY4Ok7IajW455LuSV5WA89O6hJpm87UFRimBQ9BZ8WYStCCoQ2iOYjH5Vm3XDKLUGQR-7Hr3lo6aGWgvddxTZKgAVcjcCKWvBEePpn8dW5Go8HyR4G3pjnRozBjoaTR_DJ_hEcE</encryptedKey>
+      </encryptedSecret>
+    </descriptor>
+  </descriptor>
+</key>

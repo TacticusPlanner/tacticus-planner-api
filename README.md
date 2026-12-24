@@ -189,6 +189,11 @@ do not commit secrets.
 | `Analytics__ProjectToken` | PostHog project token (public — identifies the project, not a secret) |
 | `Analytics__HostUrl` | PostHog ingestion host (public); must be `https://us.i.posthog.com` in every environment |
 | `Analytics__IdentityKey` | **Secret.** Base64 32-byte HMAC key deriving each account's pseudonymous analytics id. Never rotate — rotating it re-keys every analytics identity |
+| `SignIn__ClientId` | The web app's (SPA) registration. With `ClientSecret`, players can sign in through the API and keep a session cookie; empty accepts bearer tokens only |
+| `SignIn__ClientSecret` | **Secret.** A client secret of that registration |
+| `SignIn__ApiScope` | The API's delegated scope, `api://…/access_as_user` |
+| `SignIn__ApiBaseUrl` | Public address of this API; `<it>/api/v1/auth/callback` must be a **Web** redirect URI of the registration |
+| `SignIn__WebAppUrl` | Origin of the web app, the only place a sign-in returns to |
 | `ExternalIdentity__TenantId` | Entra External ID tenant id. With `ClientId`, enables deleting the caller's sign-in account on purge; empty keeps the no-op deleter |
 | `ExternalIdentity__ClientId` | App registration (the Web API one) holding Microsoft Graph `User.DeleteRestore.All` (application, admin-consented) |
 | `ExternalIdentity__ManagedIdentityClientId` | Client id of the user-assigned managed identity the app registration trusts through a federated credential (audience `api://AzureADTokenExchange`) |
@@ -240,6 +245,9 @@ Use user-secrets for local identity values:
 dotnet user-secrets set "Authentication:Authority" "<ciam-authority>" --project src/TacticusPlanner.Api
 dotnet user-secrets set "Authentication:Audience" "<aud-claim-from-local-api-access-token>" --project src/TacticusPlanner.Api
 ```
+
+To sign in through the API locally, as staging and production do, also set the five `SignIn` values (`ApiBaseUrl`
+`http://localhost:5100`, `WebAppUrl` `http://localhost:5173`). Without them the web app signs players in itself.
 
 Local development uses the dedicated local identity registrations and API
 audience while calling the locally hosted API. For Microsoft Entra v2.0 access
