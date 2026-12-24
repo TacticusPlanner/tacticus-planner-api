@@ -87,6 +87,7 @@ public sealed class GuildWarAttackConfiguration : IEntityTypeConfiguration<Guild
         builder.Property(entity => entity.Row).HasColumnName("grid_row");
         builder.Property(entity => entity.Column).HasColumnName("grid_column");
         builder.Property(entity => entity.SourceKey).HasMaxLength(GuildWarValidation.MaxIdLength);
+        builder.Property(entity => entity.LineupFromSync).IsRequired();
         builder.Property(entity => entity.CreatedAt).IsRequired();
         builder.Property(entity => entity.UpdatedAt).IsRequired();
 

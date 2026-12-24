@@ -442,6 +442,10 @@ namespace TacticusPlanner.Persistence.Migrations
                         .HasColumnType("timestamp with time zone")
                         .HasColumnName("created_at");
 
+                    b.Property<bool>("LineupFromSync")
+                        .HasColumnType("boolean")
+                        .HasColumnName("lineup_from_sync");
+
                     b.PrimitiveCollection<List<string>>("LostUnitIds")
                         .HasColumnType("text[]")
                         .HasColumnName("lost_unit_ids");

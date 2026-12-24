@@ -47,6 +47,9 @@ public sealed class EntityMetadataInterceptor(TimeProvider timeProvider)
                 continue;
             }
 
+            // Read before UpdatedAt is set below, so only the writer's own changes count.
+            var revisionChange = entry.State == EntityState.Added || ChangesRevisionedValues(entry);
+
             if (entry.Entity is BaseEntity entity)
             {
                 if (entry.State == EntityState.Added)
@@ -57,13 +60,29 @@ public sealed class EntityMetadataInterceptor(TimeProvider timeProvider)
                 entity.UpdatedAt = now;
             }
 
-            if (entry.Entity is IRevisionedEntity revisionedEntity)
+            if (entry.Entity is IRevisionedEntity revisionedEntity && revisionChange)
             {
                 revisionedEntity.Revision = entry.State == EntityState.Added
                     ? 1
                     : revisionedEntity.Revision + 1;
             }
         }
+    }
+
+    /// <summary>
+    /// Whether a modified entry changes anything its revision guards: false when every changed property is marked
+    /// <see cref="OutsideRevisionAttribute"/> (a background sync's counts), true otherwise, including an owned
+    /// entity's change (which only flags the owner's <c>UpdatedAt</c> or revision).
+    /// </summary>
+    private static bool ChangesRevisionedValues(EntityEntry entry)
+    {
+        var changed = entry.Properties
+            .Where(property => property.IsModified
+                && property.Metadata.Name is not (nameof(BaseEntity.UpdatedAt) or nameof(IRevisionedEntity.Revision)))
+            .ToArray();
+        return changed.Length == 0
+            || changed.Any(property =>
+                property.Metadata.PropertyInfo?.IsDefined(typeof(OutsideRevisionAttribute), inherit: true) != true);
     }
 
     /// <summary>

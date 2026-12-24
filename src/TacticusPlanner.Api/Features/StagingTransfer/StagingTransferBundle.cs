@@ -270,4 +270,7 @@ public sealed record StagingTransferGuildWarAttack
 
     /// <summary>Where a Link sync found the attack; null for one logged by hand.</summary>
     public string? SourceKey { get; init; }
+
+    /// <summary>Whether the lineup came from the game file (a sync keeps it up to date).</summary>
+    public bool LineupFromSync { get; init; }
 }

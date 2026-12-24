@@ -13,7 +13,7 @@ using TacticusPlanner.Persistence;
 namespace TacticusPlanner.Persistence.Migrations
 {
     [DbContext(typeof(PlannerDbContext))]
-    [Migration("20261224162838_AddGuildWarLinkSync")]
+    [Migration("20261224202942_AddGuildWarLinkSync")]
     partial class AddGuildWarLinkSync
     {
         /// <inheritdoc />
@@ -444,6 +444,10 @@ namespace TacticusPlanner.Persistence.Migrations
                     b.Property<DateTimeOffset>("CreatedAt")
                         .HasColumnType("timestamp with time zone")
                         .HasColumnName("created_at");
+
+                    b.Property<bool>("LineupFromSync")
+                        .HasColumnType("boolean")
+                        .HasColumnName("lineup_from_sync");
 
                     b.PrimitiveCollection<List<string>>("LostUnitIds")
                         .HasColumnType("text[]")

@@ -43,6 +43,13 @@ namespace TacticusPlanner.Persistence.Migrations
                 type: "text[]",
                 nullable: true);
 
+            migrationBuilder.AddColumn<bool>(
+                name: "lineup_from_sync",
+                table: "guild_war_attacks",
+                type: "boolean",
+                nullable: false,
+                defaultValue: false);
+
             migrationBuilder.AddColumn<string>(
                 name: "source_key",
                 table: "guild_war_attacks",
@@ -95,6 +102,10 @@ namespace TacticusPlanner.Persistence.Migrations
             migrationBuilder.DropColumn(
                 name: "synced_unit_ids",
                 table: "guild_wars");
+
+            migrationBuilder.DropColumn(
+                name: "lineup_from_sync",
+                table: "guild_war_attacks");
 
             migrationBuilder.DropColumn(
                 name: "source_key",

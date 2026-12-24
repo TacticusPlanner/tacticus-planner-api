@@ -284,6 +284,7 @@ public sealed class StagingTransferImporter(PlannerDbContext db, TimeProvider ti
                     Row = attack.Row,
                     Column = attack.Column,
                     SourceKey = attack.SourceKey,
+                    LineupFromSync = attack.LineupFromSync,
                 });
             }
         }

@@ -51,9 +51,10 @@ internal static class LinkGuildWarSync
         var war = wars.FirstOrDefault(war => war.GameWarId == section.GameWarId);
         if (war is null)
         {
-            if (current is not null && current.GameWarId is null && Adoptable(current, section))
+            if (current is not null && current.GameWarId is null && Adoptable(current, section, season))
             {
                 war = current;
+                FitToSeason(war, season);
             }
             else if (current is not null && current.StartedAt > section.EndsOn)
             {
@@ -75,6 +76,8 @@ internal static class LinkGuildWarSync
             }
         }
 
+        // Only a real change is saved, and the synced counts stay out of the war's revision, so an editor the player
+        // has open does not go stale on every sync.
         war.GameWarId = section.GameWarId;
         war.SeasonId = section.SeasonId;
         war.BattlefieldLevel = section.BattlefieldLevel;
@@ -82,87 +85,146 @@ internal static class LinkGuildWarSync
         war.SyncedTokensUsed = Math.Clamp(season.MaxAttempts - section.TokensLeft, 0, season.MaxAttempts);
         war.SyncedUnitIds = [.. section.UsedUnitIds.Distinct(StringComparer.Ordinal)];
         war.SyncedAt = now;
-        if (db.Entry(war).State != EntityState.Added)
-            db.Entry(war).State = EntityState.Modified;
 
-        var written = 0;
-        var skipped = 0;
-        var claimed = new HashSet<GuildWarAttackId>();
+        var items = new List<(LinkGuildWarAttack Item, Mapped Mapped)>();
         foreach (var item in section.Attacks)
         {
-            if (Map(item, war, facts, season) is not { } mapped)
+            if (Map(item, war, facts, season) is { } mapped)
+                items.Add((item, mapped));
+        }
+
+        var matches = Match(war, items);
+        for (var index = 0; index < items.Count; index++)
+        {
+            var (item, mapped) = items[index];
+            if (matches[index] is { } existing)
             {
-                skipped++;
+                Update(existing, item, mapped, now);
                 continue;
             }
 
-            var existing = war.Attacks.FirstOrDefault(attack => attack.SourceKey == item.Key)
-                ?? Adoptable(war, item, mapped, claimed);
-            if (existing is null)
+            var attack = new GuildWarAttack
             {
-                var attack = new GuildWarAttack
-                {
-                    Id = GuildWarAttackId.From(Guid.CreateVersion7()),
-                    WarId = war.Id,
-                    ProfileId = profileId,
-                    AttackedAt = AttackedAt(item.AttackedAt ?? fileWrittenAt, now),
-                    Lineup = mapped.Lineup,
-                    LostUnitIds = mapped.LostUnitIds,
-                };
-                Apply(attack, item, mapped);
-                war.Attacks.Add(attack);
-                db.GuildWarAttacks.Add(attack);
-                claimed.Add(attack.Id);
-            }
-            else
-            {
-                var fromSync = existing.SourceKey is not null;
-                Apply(existing, item, mapped);
-                // A lineup logged by hand has the roster's levels; the file only knows ranks, so it fills a lineup
-                // only when there is none.
-                if (mapped.Lineup.Characters.Count > 0 && (fromSync || existing.Lineup.Characters.Count == 0))
-                {
-                    existing.Lineup = mapped.Lineup;
-                    existing.LostUnitIds = mapped.LostUnitIds;
-                }
-
-                if (fromSync && item.AttackedAt is { } attackedAt)
-                    existing.AttackedAt = AttackedAt(attackedAt, now);
-                db.Entry(existing).State = EntityState.Modified;
-                claimed.Add(existing.Id);
-            }
-
-            written++;
+                Id = GuildWarAttackId.From(Guid.CreateVersion7()),
+                WarId = war.Id,
+                ProfileId = profileId,
+                AttackedAt = AttackedAt(item.AttackedAt ?? fileWrittenAt, now),
+                Lineup = mapped.Lineup,
+                LostUnitIds = mapped.LostUnitIds,
+                LineupFromSync = mapped.Lineup.UnitIds().Any(),
+            };
+            Apply(attack, item, mapped);
+            war.Attacks.Add(attack);
+            db.GuildWarAttacks.Add(attack);
         }
 
-        return new Outcome(true, written, skipped);
+        return new Outcome(true, items.Count, section.Attacks.Count - items.Count);
     }
 
-    /// <summary>A war logged by hand that started around the game's war and has no attack from before it.</summary>
-    private static bool Adoptable(GuildWar war, LinkGuildWarSection section) =>
+    /// <summary>A war logged by hand that started around the game's war and has no attack from before it. A war of
+    /// another season is adopted only when every attack's zone is in the game's season.</summary>
+    private static bool Adoptable(GuildWar war, LinkGuildWarSection section, GuildWarSeasonFacts season) =>
         war.StartedAt >= section.StartsOn - AdoptWindow
         && war.StartedAt <= section.EndsOn
-        && war.Attacks.All(attack => attack.AttackedAt >= section.StartsOn - GuildWarValidation.MaxAttackedAtSkew);
+        && war.Attacks.All(attack => attack.AttackedAt >= section.StartsOn - GuildWarValidation.MaxAttackedAtSkew)
+        && (war.SeasonId == section.SeasonId || war.Attacks.All(attack => season.ZoneIds.Contains(attack.ZoneId)));
 
-    /// <summary>
-    /// A hand-logged attack of the war that is this file attack: same zone and result, the same cell or none, and
-    /// either a shared lineup unit or the same slot. One that shares units wins over one that only shares the slot.
-    /// </summary>
-    private static GuildWarAttack? Adoptable(
-        GuildWar war, LinkGuildWarAttack item, Mapped mapped, HashSet<GuildWarAttackId> claimed)
+    /// <summary>Drops the buffs and board the game's season lacks from an adopted war's attacks, so they still pass
+    /// the rules when the player edits them.</summary>
+    private static void FitToSeason(GuildWar war, GuildWarSeasonFacts season)
     {
-        var candidates = war.OrderedAttacks()
-            .Where(attack => attack.SourceKey is null
-                && !claimed.Contains(attack.Id)
-                && attack.ZoneId == item.ZoneId
-                && attack.Result == mapped.Result
-                && (attack.Row is null || (attack.Row == item.Row && attack.Column == item.Column)))
-            .ToList();
-        var units = mapped.Lineup.UnitIds().ToHashSet(StringComparer.Ordinal);
-        return candidates.FirstOrDefault(attack => attack.Lineup.UnitIds().Any(units.Contains))
-            ?? candidates.FirstOrDefault(attack => attack.Slot == item.Slot);
+        foreach (var attack in war.Attacks)
+        {
+            if (attack.Enemy is not { } enemy)
+                continue;
+            var fitted = new GuildWarEnemy
+            {
+                Characters = [.. enemy.Characters.Select(Copy)],
+                Mow = enemy.Mow is { } mow ? Copy(mow) : null,
+                Buffs = [.. enemy.Buffs.Where(buff => season.BuffIds.Contains(buff.Id)).Select(Copy)],
+                BoardId = enemy.BoardId is { } boardId && season.BoardIds.Contains(boardId) ? boardId : null,
+            };
+            if (!enemy.SameAs(fitted))
+                attack.Enemy = fitted;
+        }
     }
 
+    /// <summary>
+    /// The war's attack each file attack updates, or null to add one. First the attack it wrote before (same key).
+    /// Then a hand-logged attack on the same zone (and cell, when noted) with the same result or none yet that shares
+    /// a lineup unit, matched for every file attack before any slot match. Last the same slot (and result, or none),
+    /// only when one of the two lineups is empty, since nothing else tells them apart.
+    /// </summary>
+    private static GuildWarAttack?[] Match(GuildWar war, List<(LinkGuildWarAttack Item, Mapped Mapped)> items)
+    {
+        var matches = new GuildWarAttack?[items.Count];
+        var claimed = new HashSet<GuildWarAttackId>();
+        for (var index = 0; index < items.Count; index++)
+        {
+            var key = items[index].Item.Key;
+            if (war.Attacks.FirstOrDefault(attack => attack.SourceKey == key) is { } synced && claimed.Add(synced.Id))
+                matches[index] = synced;
+        }
+
+        var handLogged = war.OrderedAttacks().Where(attack => attack.SourceKey is null).ToList();
+        for (var index = 0; index < items.Count; index++)
+        {
+            var (item, mapped) = items[index];
+            var units = mapped.Lineup.UnitIds().ToHashSet(StringComparer.Ordinal);
+            if (matches[index] is not null || units.Count == 0)
+                continue;
+            matches[index] = Claim(handLogged, claimed, attack => SameTarget(attack, item)
+                && (attack.Result is null || attack.Result == mapped.Result)
+                && attack.Lineup.UnitIds().Any(units.Contains));
+        }
+
+        for (var index = 0; index < items.Count; index++)
+        {
+            var (item, mapped) = items[index];
+            if (matches[index] is not null)
+                continue;
+            var fileLineupEmpty = !mapped.Lineup.UnitIds().Any();
+            matches[index] = Claim(handLogged, claimed, attack => SameTarget(attack, item)
+                && (attack.Result is null || attack.Result == mapped.Result)
+                && attack.Slot == item.Slot
+                && (fileLineupEmpty || !attack.Lineup.UnitIds().Any()));
+        }
+
+        return matches;
+    }
+
+    private static GuildWarAttack? Claim(
+        List<GuildWarAttack> attacks, HashSet<GuildWarAttackId> claimed, Func<GuildWarAttack, bool> predicate)
+    {
+        var attack = attacks.FirstOrDefault(attack => !claimed.Contains(attack.Id) && predicate(attack));
+        if (attack is not null)
+            claimed.Add(attack.Id);
+        return attack;
+    }
+
+    private static bool SameTarget(GuildWarAttack attack, LinkGuildWarAttack item) =>
+        attack.ZoneId == item.ZoneId && (attack.Row is null || (attack.Row == item.Row && attack.Column == item.Column));
+
+    /// <summary>
+    /// Updates an attack the file shows. The lineup, lost units and time follow the file only while the lineup came
+    /// from it (or there is none): one the player logged or saved has the roster's levels and stays as it is.
+    /// </summary>
+    private static void Update(GuildWarAttack attack, LinkGuildWarAttack item, Mapped mapped, DateTimeOffset now)
+    {
+        Apply(attack, item, mapped);
+        if (!mapped.Lineup.UnitIds().Any() || !(attack.LineupFromSync || !attack.Lineup.UnitIds().Any()))
+            return;
+
+        if (!attack.Lineup.SameAs(mapped.Lineup))
+            attack.Lineup = mapped.Lineup;
+        attack.LostUnitIds = mapped.LostUnitIds;
+        attack.LineupFromSync = true;
+        if (item.AttackedAt is { } attackedAt)
+            attack.AttackedAt = AttackedAt(attackedAt, now);
+    }
+
+    /// <summary>Sets what the file knows of the target and result. Assigning an equal value changes nothing, so an
+    /// attack the file shows as before keeps its revision.</summary>
     private static void Apply(GuildWarAttack attack, LinkGuildWarAttack item, Mapped mapped)
     {
         attack.SourceKey = item.Key;
@@ -172,7 +234,75 @@ internal static class LinkGuildWarSync
         attack.Result = mapped.Result;
         attack.Row = item.Row;
         attack.Column = item.Column;
-        attack.Enemy = mapped.Enemy;
+        var enemy = MergeEnemy(attack.Enemy, mapped.Enemy);
+        if (attack.Enemy is null || !attack.Enemy.SameAs(enemy))
+            attack.Enemy = enemy;
+    }
+
+    // The stored enemy's units and buffs are tracked as owned by it: a new enemy gets copies, never the same objects.
+    private static GuildWarEnemyUnit Copy(GuildWarEnemyUnit unit) => new()
+    {
+        UnitId = unit.UnitId,
+        Rarity = unit.Rarity,
+        Rank = unit.Rank,
+        State = unit.State,
+        HealthLeft = unit.HealthLeft,
+        HealthMax = unit.HealthMax,
+    };
+
+    private static GuildWarEnemyBuff Copy(GuildWarEnemyBuff buff) => new() { Id = buff.Id, Count = buff.Count };
+
+    /// <summary>
+    /// The file's enemy over what was noted: units, rarities, ranks, kills, buffs and board from the file; the noted
+    /// state and Health of a unit the file shows alive (it has neither), and the noted units, buffs or board where the
+    /// file has none.
+    /// </summary>
+    private static GuildWarEnemy MergeEnemy(GuildWarEnemy? noted, GuildWarEnemy file)
+    {
+        if (noted is null)
+            return file;
+        return new GuildWarEnemy
+        {
+            Characters = file.Characters.Count == 0
+                ? [.. noted.Characters.Select(Copy)]
+                : [.. file.Characters.Select(unit =>
+                    MergeUnit(noted.Characters.FirstOrDefault(old => old.UnitId == unit.UnitId), unit))],
+            Mow = file.Mow is null
+                ? noted.Mow is { } mow ? Copy(mow) : null
+                : MergeUnit(noted.Mow?.UnitId == file.Mow.UnitId ? noted.Mow : null, file.Mow),
+            Buffs = file.Buffs.Count == 0 ? [.. noted.Buffs.Select(Copy)] : file.Buffs,
+            BoardId = file.BoardId ?? noted.BoardId,
+        };
+    }
+
+    private static GuildWarEnemyUnit MergeUnit(GuildWarEnemyUnit? noted, GuildWarEnemyUnit file)
+    {
+        if (noted is null)
+            return file;
+        if (file.State is null)
+        {
+            return new GuildWarEnemyUnit
+            {
+                UnitId = file.UnitId,
+                Rarity = file.Rarity ?? noted.Rarity,
+                Rank = file.Rank ?? noted.Rank,
+                State = noted.State,
+                HealthLeft = noted.HealthLeft,
+                HealthMax = noted.HealthMax,
+            };
+        }
+
+        // Killed: it ended on 0 of the file's maximum, or of the noted one.
+        var max = file.HealthMax ?? noted.HealthMax;
+        return new GuildWarEnemyUnit
+        {
+            UnitId = file.UnitId,
+            Rarity = file.Rarity ?? noted.Rarity,
+            Rank = file.Rank ?? noted.Rank,
+            State = file.State,
+            HealthLeft = max is null ? null : file.HealthLeft ?? 0,
+            HealthMax = max,
+        };
     }
 
     private static DateTimeOffset AttackedAt(DateTimeOffset value, DateTimeOffset now) =>

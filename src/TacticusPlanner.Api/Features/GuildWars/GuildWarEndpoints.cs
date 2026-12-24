@@ -437,6 +437,8 @@ public sealed class UpdateGuildWarAttackEndpoint : Endpoint<UpdateGuildWarAttack
                 attack.ZoneId = draft.ZoneId;
                 attack.Slot = draft.Slot;
                 attack.Lineup = draft.Lineup;
+                // The player owns the lineup from now on: a Link sync no longer replaces it.
+                attack.LineupFromSync = false;
                 attack.Result = req.Result;
                 attack.LostUnitIds = req.LostUnitIds?.ToList();
                 attack.Notes = GuildWarProblems.NormalizedNotes(req.Notes);

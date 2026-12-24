@@ -37,18 +37,23 @@ public class GuildWar : BaseEntity<GuildWarId>, IRevisionedEntity
 
     /// <summary>The game's id of this war (the live event's <c>liveEventId</c>) once a Link sync matched it; null for a
     /// war only logged by hand (<c>link-sync</c>, "A Guild War section syncs the live war").</summary>
+    [OutsideRevision]
     public string? GameWarId { get; set; }
 
     /// <summary>When the game ends this war, from the last sync; null when never synced.</summary>
+    [OutsideRevision]
     public DateTimeOffset? GameWarEndsAt { get; set; }
 
     /// <summary>Tokens the game file said were used at the last sync; null when never synced.</summary>
+    [OutsideRevision]
     public int? SyncedTokensUsed { get; set; }
 
     /// <summary>Units the game file said were used at the last sync (characters and MoWs); null when never synced.</summary>
+    [OutsideRevision]
     public List<string>? SyncedUnitIds { get; set; }
 
     /// <summary>When a Link sync last wrote this war; null when never synced.</summary>
+    [OutsideRevision]
     public DateTimeOffset? SyncedAt { get; set; }
 
     public virtual Profile? Profile { get; set; }
@@ -137,6 +142,10 @@ public class GuildWarAttack : BaseEntity<GuildWarAttackId>, IRevisionedEntity
     /// the war; null for an attack only logged by hand. A sync updates the attack with the same key.</summary>
     public string? SourceKey { get; set; }
 
+    /// <summary>Whether the lineup (and its lost units and time) came from the game file: a sync keeps such a lineup
+    /// up to date, and never touches one the player logged or saved (any attack update clears this).</summary>
+    public bool LineupFromSync { get; set; }
+
     public virtual GuildWar? War { get; set; }
 }
 
@@ -149,6 +158,12 @@ public sealed class GuildWarLineup
 
     public IEnumerable<string> UnitIds() =>
         Mow is null ? Characters.Select(unit => unit.UnitId) : [.. Characters.Select(unit => unit.UnitId), Mow.UnitId];
+
+    /// <summary>Whether <paramref name="other"/> holds the same units with the same progression and levels.</summary>
+    public bool SameAs(GuildWarLineup other) =>
+        Characters.Count == other.Characters.Count
+        && Characters.Zip(other.Characters).All(pair => pair.First.SameAs(pair.Second))
+        && (Mow is null ? other.Mow is null : other.Mow is not null && Mow.SameAs(other.Mow));
 }
 
 /// <summary>A lineup unit as the player had it: progression, rank (null for a MoW), XP level and ability levels.</summary>
@@ -163,6 +178,13 @@ public sealed class GuildWarLineupUnit
     public int XpLevel { get; set; }
 
     public List<int> AbilityLevels { get; set; } = [];
+
+    public bool SameAs(GuildWarLineupUnit other) =>
+        UnitId == other.UnitId
+        && Progression == other.Progression
+        && Rank == other.Rank
+        && XpLevel == other.XpLevel
+        && AbilityLevels.SequenceEqual(other.AbilityLevels);
 }
 
 /// <summary>What the player saw on the other side: optional, every field optional.</summary>
@@ -178,6 +200,15 @@ public sealed class GuildWarEnemy
 
     /// <summary>A board id of the season's map pool.</summary>
     public string? BoardId { get; set; }
+
+    /// <summary>Whether <paramref name="other"/> notes the same units, buffs and board.</summary>
+    public bool SameAs(GuildWarEnemy other) =>
+        BoardId == other.BoardId
+        && Characters.Count == other.Characters.Count
+        && Characters.Zip(other.Characters).All(pair => pair.First.SameAs(pair.Second))
+        && (Mow is null ? other.Mow is null : other.Mow is not null && Mow.SameAs(other.Mow))
+        && Buffs.Count == other.Buffs.Count
+        && Buffs.Zip(other.Buffs).All(pair => pair.First.Id == pair.Second.Id && pair.First.Count == pair.Second.Count);
 }
 
 public sealed class GuildWarEnemyUnit
@@ -196,6 +227,14 @@ public sealed class GuildWarEnemyUnit
 
     /// <summary>The unit's maximum Health on the result screen; null when not noted.</summary>
     public int? HealthMax { get; set; }
+
+    public bool SameAs(GuildWarEnemyUnit other) =>
+        UnitId == other.UnitId
+        && Rarity == other.Rarity
+        && Rank == other.Rank
+        && State == other.State
+        && HealthLeft == other.HealthLeft
+        && HealthMax == other.HealthMax;
 }
 
 /// <summary>An active buff and how many of the enemy's zones gave it (each adds a level, and the levels stack).</summary>

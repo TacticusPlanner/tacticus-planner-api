@@ -164,6 +164,160 @@ public sealed class LinkSyncGuildWarTests(PlannerApiFactory factory) : IClassFix
         Assert.NotNull(attack.Enemy);
     }
 
+    private static async Task<GuildWarResponse> LogAsync(
+        HttpClient client, string zoneId, string unitId, GuildWarAttackResult? result, GuildWarEnemyDto? enemy = null,
+        int slot = 3) =>
+        await OkWarAsync(await client.PostAsJsonAsync(AttacksUrl, new CreateGuildWarAttackRequest(
+            zoneId, slot, [Unit(unitId)], null, result, null, enemy, null, null, null, null, null), Ct));
+
+    private static UpdateGuildWarAttackRequest Edit(GuildWarAttackResponse attack, string? notes = null,
+        IReadOnlyList<GuildWarLineupUnitDto>? characters = null) =>
+        new(attack.ZoneId, attack.Slot, characters ?? attack.Characters, attack.Mow, attack.Result, attack.LostUnitIds,
+            attack.Enemy, notes ?? attack.Notes, attack.Revision, attack.PreviousAttackId, attack.Row, attack.Column);
+
+    [Fact]
+    public async Task AHandLoggedLineupStaysAsItIsOnEveryLaterSync()
+    {
+        var client = await ClientAsync();
+        await OkWarAsync(await client.PostAsJsonAsync(WarsUrl, new StartGuildWarRequest(Season, 5, null), Ct));
+        await LogAsync(client, "Armoury", "ultraCalgar", GuildWarAttackResult.Won);
+
+        await SyncAsync(client, Section(attacks: [Win(lineup: ["ultraCalgar"])]));
+        await SyncAsync(client, Section(hash: "g2", attacks: [Win(lineup: ["ultraCalgar", "ultraTitus"], lost: ["ultraTitus"])]),
+            FileTime.AddMinutes(30));
+
+        var attack = Assert.Single((await CurrentAsync(client))!.Attacks);
+        Assert.Equal(["ultraCalgar"], attack.Characters.Select(unit => unit.UnitId));
+        Assert.Equal(40, attack.Characters[0].XpLevel);
+        Assert.Null(attack.LostUnitIds);
+    }
+
+    [Fact]
+    public async Task ALineupThePlayerSavesOnASyncedAttackStaysAsItIs()
+    {
+        var client = await ClientAsync();
+        await SyncAsync(client, Section(attacks: [Win(lineup: ["ultraCalgar"])]));
+        var war = (await CurrentAsync(client))!;
+        var synced = Assert.Single(war.Attacks);
+        Assert.Equal(0, synced.Characters[0].XpLevel);
+
+        await OkWarAsync(await client.PutAsJsonAsync($"{WarsUrl}/{war.Id}/attacks/{synced.Id}",
+            Edit(synced, characters: [Unit("ultraCalgar")]), Ct));
+        await SyncAsync(client, Section(hash: "g2", attacks: [Win(lineup: ["ultraCalgar", "ultraTitus"])]),
+            FileTime.AddMinutes(30));
+
+        var attack = Assert.Single((await CurrentAsync(client))!.Attacks);
+        Assert.Equal(["ultraCalgar"], attack.Characters.Select(unit => unit.UnitId));
+        Assert.Equal(40, attack.Characters[0].XpLevel);
+    }
+
+    [Fact]
+    public async Task AHandLoggedAttackIsMatchedByItsUnitsBeforeAnyAttackOnTheSameSlot()
+    {
+        var client = await ClientAsync();
+        await OkWarAsync(await client.PostAsJsonAsync(WarsUrl, new StartGuildWarRequest(Season, 5, null), Ct));
+        var manual = Assert.Single((await LogAsync(client, "Armoury", "ultraTitus", GuildWarAttackResult.Won)).Attacks);
+
+        await SyncAsync(client, Section(attacks:
+        [
+            Win("slot:armoury:0:3", lineup: ["ultraCalgar"]),
+            Win("slot:armoury:1:3", lineup: ["ultraTitus"]),
+        ]));
+
+        var war = (await CurrentAsync(client))!;
+        Assert.Equal(2, war.Attacks.Count);
+        var titus = war.Attacks.Single(attack => attack.Id == manual.Id);
+        Assert.Equal(("ultraTitus", 40), (titus.Characters[0].UnitId, titus.Characters[0].XpLevel));
+        var calgar = war.Attacks.Single(attack => attack.Id != manual.Id);
+        Assert.Equal("ultraCalgar", calgar.Characters[0].UnitId);
+    }
+
+    [Fact]
+    public async Task AHandLoggedAttackWithNoResultIsAdoptedNotRepeated()
+    {
+        var client = await ClientAsync();
+        await OkWarAsync(await client.PostAsJsonAsync(WarsUrl, new StartGuildWarRequest(Season, 5, null), Ct));
+        var manual = Assert.Single((await LogAsync(client, "Armoury", "ultraCalgar", null)).Attacks);
+
+        await SyncAsync(client, Section(attacks: [Win(lineup: ["ultraCalgar"])]));
+
+        var attack = Assert.Single((await CurrentAsync(client))!.Attacks);
+        Assert.Equal((manual.Id, GuildWarAttackResult.Won), (attack.Id, attack.Result));
+    }
+
+    [Fact]
+    public async Task EnemyNotesTheFileLacksAreKept()
+    {
+        var client = await ClientAsync();
+        await OkWarAsync(await client.PostAsJsonAsync(WarsUrl, new StartGuildWarRequest(Season, 5, null), Ct));
+        await LogAsync(client, "Armoury", "ultraCalgar", GuildWarAttackResult.Lost, new GuildWarEnemyDto(
+            [new("ultraCalgar", null, null, GuildWarEnemyUnitState.Damaged, 1200, 5000)], null, null, null, []));
+        var loss = Win(lineup: ["ultraCalgar"], lost: ["ultraCalgar"]) with { Result = "lost", Enemy = Enemy(killed: false) };
+
+        await SyncAsync(client, Section(attacks: [loss]));
+        await SyncAsync(client, Section(hash: "g2", attacks: [loss]), FileTime.AddMinutes(30));
+
+        var enemy = Assert.Single((await CurrentAsync(client))!.Attacks).Enemy!;
+        var calgar = enemy.Characters.Single(unit => unit.UnitId == "ultraCalgar");
+        Assert.Equal((GuildWarRarity.Epic, GuildWarEnemyUnitState.Damaged, 1200, 5000),
+            (calgar.Rarity!.Value, calgar.State!.Value, calgar.HealthLeft!.Value, calgar.HealthMax!.Value));
+        Assert.Null(enemy.Characters.Single(unit => unit.UnitId == "ultraTitus").State);
+        Assert.Equal("LHE_Desert_03", enemy.BoardId);
+    }
+
+    [Fact]
+    public async Task ASyncThatChangesOnlyTheCountsKeepsEveryRevision()
+    {
+        var client = await ClientAsync();
+        await SyncAsync(client, Section(attacks: [Win(lineup: ["ultraCalgar"])]));
+        var before = (await CurrentAsync(client))!;
+
+        await SyncAsync(client, Section(hash: "g2", tokensLeft: 6, used: ["ultraCalgar", "ultraTitus"],
+            attacks: [Win(lineup: ["ultraCalgar"])]), FileTime.AddMinutes(30));
+
+        var after = (await CurrentAsync(client))!;
+        Assert.Equal(4, after.TokensUsed);
+        Assert.Equal(before.Revision, after.Revision);
+        Assert.Equal(Assert.Single(before.Attacks).Revision, Assert.Single(after.Attacks).Revision);
+        // The attack is still editable with the revision the player loaded.
+        await OkWarAsync(await client.PutAsJsonAsync($"{WarsUrl}/{after.Id}/attacks/{before.Attacks[0].Id}",
+            Edit(before.Attacks[0], notes: "kept"), Ct));
+    }
+
+    [Fact]
+    public async Task AWarOfAnotherSeasonIsAdoptedWithoutBoardsItsSeasonLacks()
+    {
+        var client = await ClientAsync();
+        await OkWarAsync(await client.PostAsJsonAsync(WarsUrl, new StartGuildWarRequest("guildWarSeasonA", 5, null), Ct));
+        var logged = await LogAsync(client, "Bunker1", "ultraTitus", GuildWarAttackResult.Won,
+            new GuildWarEnemyDto([], null, null, "C1_23", [new("EnvFortified_Local", 1)]), slot: 0);
+
+        await SyncAsync(client, Section());
+
+        var war = (await CurrentAsync(client))!;
+        Assert.Equal((logged.Id, Season), (war.Id, war.SeasonId));
+        var bunker = war.Attacks.Single(attack => attack.ZoneId == "Bunker1");
+        Assert.Null(bunker.Enemy!.BoardId);
+        Assert.Equal([new GuildWarEnemyBuffDto("EnvFortified_Local", 1)], bunker.Enemy.Buffs);
+        await OkWarAsync(await client.PutAsJsonAsync($"{WarsUrl}/{war.Id}/attacks/{bunker.Id}",
+            Edit(bunker, notes: "still editable"), Ct));
+    }
+
+    [Fact]
+    public async Task AWarWithZonesTheGamesSeasonLacksIsNotAdopted()
+    {
+        var client = await ClientAsync();
+        var logged = await OkWarAsync(await client.PostAsJsonAsync(WarsUrl, new StartGuildWarRequest("guildWarSeasonD", 5, null), Ct));
+        await LogAsync(client, "ComsStation", "ultraTitus", GuildWarAttackResult.Won, slot: 0);
+
+        await SyncAsync(client, Section());
+
+        var war = (await CurrentAsync(client))!;
+        Assert.NotEqual(logged.Id, war.Id);
+        var past = (await client.GetFromJsonAsync<PastGuildWarsResponse>(WarsUrl, Ct))!;
+        Assert.Equal("guildWarSeasonD", past.Items.Single(item => item.Id == logged.Id).SeasonId);
+    }
+
     [Fact]
     public async Task ANewGameWarEndsTheCurrentOneAndAnOldFileCannotEndALaterWar()
     {

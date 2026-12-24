@@ -11,7 +11,7 @@
 
 ### Requirement: A war logged by hand is adopted
 
-When no war has the section's `gameWarId`, the section SHALL write the current war if it has no game id, started no earlier than 2 days before `startsOn` and no later than `endsOn`, and has no attack from before `startsOn`.
+When no war has the section's `gameWarId`, the section SHALL write the current war if it has no game id, started no earlier than 2 days before `startsOn` and no later than `endsOn`, and has no attack from before `startsOn`. A war of another season SHALL be adopted only when the section's season has every attack's zone, and its attacks SHALL lose the buffs and board that season lacks.
 
 #### Scenario: Started during prep
 
@@ -29,12 +29,17 @@ When no war has the section's `gameWarId` and the current war can't be adopted, 
 
 ### Requirement: Attacks from the file are upserted
 
-Each entry of `attacks` SHALL update the war's attack with the same `key`. Else it SHALL update a hand-logged attack of the same zone and result, in the same cell or none, that shares a lineup unit or else has the same slot. Else it SHALL create an attack. These attacks SHALL be served with `source: "link"`. The player's lineup comes only when the file's battle log still has the battle.
+Each entry of `attacks` SHALL update the war's attack with the same `key`. Else it SHALL update a hand-logged attack of the same zone, in the same cell or none, with the same result or none: one sharing a lineup unit (matched for every entry first), else one on the same slot when either lineup is empty. Else it SHALL create an attack. These attacks SHALL be served with `source: "link"`.
 
 #### Scenario: A hand-logged win is not duplicated
 
 - **WHEN** a profile logged a win on Armoury slot 3 with `ultraCalgar` and syncs a win on Armoury slot 3 whose lineup holds `ultraCalgar`
 - **THEN** the war has one attack, served with `source: "link"`
+
+#### Scenario: Units before slots
+
+- **WHEN** a profile logged a win on Armoury slot 3 with `ultraTitus` and syncs wins on both halves' slot 3, with `ultraCalgar` and with `ultraTitus`
+- **THEN** the logged attack is the `ultraTitus` win and a new attack holds `ultraCalgar`
 
 ### Requirement: An attack takes the file's target and enemy
 
@@ -45,14 +50,37 @@ An attack from the file SHALL take its zone, slot, cell, result and the rarity c
 - **WHEN** a section holds a win on Armoury and one on a zone the season lacks
 - **THEN** the section reports `written: 1`, `skipped: 1`
 
+### Requirement: Enemy notes the file lacks stay
+
+An update from the file SHALL keep the enemy details it has no value for: the noted state and Health of a unit it shows alive, and the noted units, buffs or board when it has none.
+
+#### Scenario: A damaged defender
+
+- **WHEN** a profile logged a loss noting `ultraCalgar` damaged to 1200 of 5000, then syncs that loss where `ultraCalgar` survived
+- **THEN** `ultraCalgar` is still damaged to 1200 of 5000, with the file's rarity
+
 ### Requirement: Hand-logged lineups and notes stay
 
-The file's lineup SHALL fill an attack the sync wrote, or a hand-logged one with no lineup, and SHALL leave a hand-logged lineup as it is. Notes SHALL stay. Hand-logged writes SHALL keep their rules.
+The file's lineup, lost units and time SHALL fill an attack with no lineup and follow the file while the lineup came from it. A lineup the player logged, or saved with an attack update, SHALL stay as it is on every later sync. Notes SHALL stay. Hand-logged writes SHALL keep their rules.
 
 #### Scenario: A later file updates the same attack
 
 - **WHEN** a profile syncs a win with no lineup, then a newer file where the battle log has its lineup
 - **THEN** the same attack now holds that lineup and its lost units
+
+#### Scenario: A logged lineup outlives later files
+
+- **WHEN** a profile logged a win with `ultraCalgar` at level 40, then syncs two files showing that win with other units
+- **THEN** the attack still holds `ultraCalgar` at level 40
+
+### Requirement: A sync keeps the revisions it does not change
+
+A sync SHALL change an attack's revision only when it changes that attack, and the war's only when it changes the season or level: the synced counts SHALL NOT change the war's revision.
+
+#### Scenario: Only the counts changed
+
+- **WHEN** a newer file changes only the tokens left and used units
+- **THEN** the war and its attacks keep their revisions
 
 ### Requirement: Synced counts are served on the war
 
