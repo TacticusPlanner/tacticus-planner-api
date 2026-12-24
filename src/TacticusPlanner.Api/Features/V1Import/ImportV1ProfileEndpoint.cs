@@ -42,7 +42,7 @@ public sealed class ImportV1ProfileEndpoint : Endpoint<ImportV1ProfileRequest, I
                 + "teams2 as personal teams, after the existing ones and within the team limit, keeping each team as V1 "
                 + "had it even when it breaks a team rule; it skips teams an earlier run imported (even renamed ones) and "
                 + "names already taken, and reports one outcome per V1 team in teamOutcomes. The planningSettings part "
-                + "sets the account's daily energy to V1's, or to the closest supported amount.";
+                + "sets the account's daily energy (or the closest supported amount), raid order and raid locations to V1's.";
             summary.Response(StatusCodes.Status429TooManyRequests, UpstreamRateLimit.ResponseDescription);
         });
     }
@@ -519,7 +519,7 @@ public sealed record ImportV1Selection(
     bool RosterSnapshots = false,
     // V1 teams (teams2), stored as personal teams. Off unless asked for.
     bool Teams = false,
-    // V1 daily energy (dailyRaidsPreferences), stored in the account settings. Off unless asked for.
+    // V1 raid settings (dailyRaidsPreferences), stored in the account settings. Off unless asked for.
     bool PlanningSettings = false
 );
 

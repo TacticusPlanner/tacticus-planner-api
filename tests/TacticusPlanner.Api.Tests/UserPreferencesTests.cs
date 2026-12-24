@@ -27,6 +27,30 @@ public sealed class UserPreferencesTests
     }
 
     [Fact]
+    public void RaidOrderAndFewerRaidsKeepTheirStoredBits()
+    {
+        Assert.Equal(16L, (long)UserSettingsResponse.ToFlags([UserPreference.PlanCombineGoals]));
+        Assert.Equal(32L, (long)UserSettingsResponse.ToFlags([UserPreference.PlanFewerRaids]));
+    }
+
+    [Fact]
+    public void ExcludedRaidLocationsKeepTheirStoredFormAndDropUnknownOnes()
+    {
+        var stored = UserSettingsData.ToStoredLocations(
+        [
+            new RaidLocation(RaidMaterial.Shard, RaidCampaignType.Early),
+            new RaidLocation(RaidMaterial.Epic, RaidCampaignType.Mirror),
+            new RaidLocation(RaidMaterial.Epic, RaidCampaignType.Mirror),
+        ]);
+
+        Assert.Equal(["Epic:Mirror", "Shard:Early"], stored);
+        Assert.Equal(
+            [new RaidLocation(RaidMaterial.Epic, RaidCampaignType.Mirror)],
+            new UserSettingsData { ExcludedRaidLocations = ["Epic:Mirror", "Epic:Moon", "7:Elite", "Epic"] }.ExcludedLocations());
+        Assert.Empty(new UserSettingsData().ExcludedLocations());
+    }
+
+    [Fact]
     public void ToListDropsBitsNoPreferenceNames()
     {
         var flags = UserPreferences.LegendaryEventSkipDailyAds | (UserPreferences)(1L << 40);

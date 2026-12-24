@@ -1,5 +1,8 @@
 using TacticusPlanner.Api.Features.UserSettings;
 using TacticusPlanner.Api.Features.V1Import;
+using RaidCampaignType = TacticusPlanner.Domain.UserSettings.RaidCampaignType;
+using RaidLocation = TacticusPlanner.Domain.UserSettings.RaidLocation;
+using RaidMaterial = TacticusPlanner.Domain.UserSettings.RaidMaterial;
 
 namespace TacticusPlanner.Api.IntegrationTests;
 
@@ -54,6 +57,42 @@ public sealed class V1PlanningSettingsImportEndpointTests(PlannerApiFactory fact
         var part = await ImportAsync(client, V1PlanningSettingsImportData.Valid(338));
 
         Assert.Equal((ImportPartStatus.Imported, "daily_energy_adjusted"), (part.Status, part.Code));
+        Assert.Equal(378, (await SettingsAsync(client)).DailyEnergy);
+    }
+
+    [Fact]
+    public async Task RaidOrderAndLocationsReplaceTheAccountsOnlyWhenV1SavedThem()
+    {
+        var client = await ClientAsync();
+        var epicMirror = new RaidLocation(RaidMaterial.Epic, RaidCampaignType.Mirror);
+
+        await ImportAsync(client, V1PlanningSettingsImportData.Valid(
+            288, combineGoals: true, new V1LocationStrategy(false, false, [epicMirror])));
+        var custom = await SettingsAsync(client);
+        Assert.Equal([UserPreference.PlanCombineGoals], custom.Preferences);
+        Assert.Equal([epicMirror], custom.ExcludedRaidLocations);
+
+        await ImportAsync(client, V1PlanningSettingsImportData.Valid(288));
+        var kept = await SettingsAsync(client);
+        Assert.Equal([UserPreference.PlanCombineGoals], kept.Preferences);
+        Assert.Equal([epicMirror], kept.ExcludedRaidLocations);
+
+        await ImportAsync(client, V1PlanningSettingsImportData.Valid(
+            288, combineGoals: false, new V1LocationStrategy(true, false, [])));
+        var fewest = await SettingsAsync(client);
+        Assert.Equal([UserPreference.PlanFewerRaids], fewest.Preferences);
+        Assert.Empty(fewest.ExcludedRaidLocations);
+    }
+
+    [Fact]
+    public async Task AllLocationsIsReportedAsNotSupported()
+    {
+        var client = await ClientAsync();
+
+        var part = await ImportAsync(client, V1PlanningSettingsImportData.Valid(
+            338, locations: new V1LocationStrategy(false, true, [])));
+
+        Assert.Equal((ImportPartStatus.Imported, "all_locations_not_supported"), (part.Status, part.Code));
         Assert.Equal(378, (await SettingsAsync(client)).DailyEnergy);
     }
 

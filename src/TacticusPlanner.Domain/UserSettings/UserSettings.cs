@@ -44,9 +44,26 @@ public sealed class UserSettingsData
     /// reads as <see cref="LegendaryEventTileParts.None"/>: every part shown).</summary>
     public LegendaryEventTileParts LegendaryEventTileHidden { get; set; }
 
+    /// <summary>The raid locations no plan may use, as <see cref="RaidLocation.ToStored"/> values. Null or empty (the
+    /// default, and a row saved before this field existed) allows every location. Read and written through
+    /// <see cref="ExcludedLocations"/>.</summary>
+    public List<string>? ExcludedRaidLocations { get; set; }
+
     /// <summary>The preferences with the legacy <see cref="WatchAds"/> folded in.</summary>
     public UserPreferences EffectivePreferences =>
         WatchAds == false ? Preferences | UserPreferences.LegendaryEventSkipDailyAds : Preferences;
+
+    /// <summary>The excluded raid locations, each once, by material then campaign type; a stored value this version
+    /// doesn't know is dropped.</summary>
+    public IReadOnlyList<RaidLocation> ExcludedLocations() =>
+        [.. InOrder((ExcludedRaidLocations ?? []).Select(RaidLocation.FromStored).OfType<RaidLocation>())];
+
+    /// <summary>The stored form of a set of excluded raid locations.</summary>
+    public static List<string> ToStoredLocations(IEnumerable<RaidLocation> locations) =>
+        [.. InOrder(locations).Select(location => location.ToStored())];
+
+    private static IEnumerable<RaidLocation> InOrder(IEnumerable<RaidLocation> locations) =>
+        locations.Distinct().OrderBy(location => location.Material).ThenBy(location => location.CampaignType);
 }
 
 /// <summary>On/off account preferences, stored as a bitmask. Every flag is off by default, so a preference
@@ -70,6 +87,14 @@ public enum UserPreferences : long
     /// <summary>Raid plans and farming estimates leave out battles the player can't raid yet (fewer than 3
     /// medals). The API only stores the choice; the client plans.</summary>
     PlanRaidableOnly = 1L << 3,
+
+    /// <summary>Every plan farms the materials of all goals as one list instead of goal by goal in priority
+    /// order.</summary>
+    PlanCombineGoals = 1L << 4,
+
+    /// <summary>Among locations that cost the same energy per item, every plan farms only the ones that take the
+    /// fewest raids.</summary>
+    PlanFewerRaids = 1L << 5,
 }
 
 /// <summary>The parts of a Legendary Event unit tile (V1's "Unit tile view"), stored as a bitmask of the parts the

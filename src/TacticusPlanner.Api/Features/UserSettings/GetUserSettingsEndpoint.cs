@@ -4,6 +4,7 @@ using TacticusPlanner.Api.Features.Auth;
 using TacticusPlanner.Api.Http;
 using TacticusPlanner.Persistence;
 using LegendaryEventTileParts = TacticusPlanner.Domain.UserSettings.LegendaryEventTileParts;
+using RaidLocation = TacticusPlanner.Domain.UserSettings.RaidLocation;
 using UserPreferences = TacticusPlanner.Domain.UserSettings.UserPreferences;
 using UserSettingsData = TacticusPlanner.Domain.UserSettings.UserSettingsData;
 using UserSettingsEntity = TacticusPlanner.Domain.UserSettings.UserSettings;
@@ -67,6 +68,12 @@ public enum UserPreference
 
     /// <inheritdoc cref="UserPreferences.PlanRaidableOnly"/>
     PlanRaidableOnly,
+
+    /// <inheritdoc cref="UserPreferences.PlanCombineGoals"/>
+    PlanCombineGoals,
+
+    /// <inheritdoc cref="UserPreferences.PlanFewerRaids"/>
+    PlanFewerRaids,
 }
 
 /// <summary>A part of a Legendary Event unit tile (a <see cref="LegendaryEventTileParts"/> flag); listed in
@@ -88,12 +95,15 @@ public enum LegendaryEventTilePart
 /// none).</param>
 /// <param name="LegendaryEventTileHidden">The Legendary Event unit tile parts the player hides, each once, in
 /// declaration order (default none: every part shows).</param>
+/// <param name="ExcludedRaidLocations">The raid locations no plan may use, each once, by material then campaign type
+/// (default none: every location is allowed).</param>
 public sealed record UserSettingsResponse(
     int DailyEnergy,
     XpBookRarity XpBookRarity,
     UserPreference[] Preferences,
     long Revision,
-    LegendaryEventTilePart[] LegendaryEventTileHidden)
+    LegendaryEventTilePart[] LegendaryEventTileHidden,
+    RaidLocation[] ExcludedRaidLocations)
 {
     public static UserSettingsResponse From(UserSettingsEntity settings) =>
         new(
@@ -101,7 +111,8 @@ public sealed record UserSettingsResponse(
             NormalizeXpBookRarity(settings.Settings.XpBookRarity),
             ToList(settings.Settings.EffectivePreferences),
             settings.Revision,
-            ToTileList(settings.Settings.LegendaryEventTileHidden));
+            ToTileList(settings.Settings.LegendaryEventTileHidden),
+            [.. settings.Settings.ExcludedLocations()]);
 
     private static readonly (LegendaryEventTilePart Part, LegendaryEventTileParts Flag)[] TileBits =
         Enum.GetValues<LegendaryEventTilePart>()
@@ -124,6 +135,8 @@ public sealed record UserSettingsResponse(
         (UserPreference.LegendaryEventSkipDailyAds, UserPreferences.LegendaryEventSkipDailyAds),
         (UserPreference.GuildRaidHideReadiness, UserPreferences.GuildRaidHideReadiness),
         (UserPreference.PlanRaidableOnly, UserPreferences.PlanRaidableOnly),
+        (UserPreference.PlanCombineGoals, UserPreferences.PlanCombineGoals),
+        (UserPreference.PlanFewerRaids, UserPreferences.PlanFewerRaids),
     ];
 
     /// <summary>The bitmask's preferences in declaration order; a bit no preference names is dropped.</summary>
