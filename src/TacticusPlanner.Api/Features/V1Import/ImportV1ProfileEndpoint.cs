@@ -41,7 +41,8 @@ public sealed class ImportV1ProfileEndpoint : Endpoint<ImportV1ProfileRequest, I
                 + "imported; it reports one outcome per V1 snapshot in rosterSnapshotOutcomes. The teams part imports V1 "
                 + "teams2 as personal teams, after the existing ones and within the team limit, keeping each team as V1 "
                 + "had it even when it breaks a team rule; it skips teams an earlier run imported (even renamed ones) and "
-                + "names already taken, and reports one outcome per V1 team in teamOutcomes.";
+                + "names already taken, and reports one outcome per V1 team in teamOutcomes. The planningSettings part "
+                + "sets the account's daily energy to V1's, or to the closest supported amount.";
             summary.Response(StatusCodes.Status429TooManyRequests, UpstreamRateLimit.ResponseDescription);
         });
     }
@@ -129,6 +130,10 @@ public sealed class ImportV1ProfileEndpoint : Endpoint<ImportV1ProfileRequest, I
             ? await Resolve<V1TeamImportService>().ImportAsync(profileId.Value, v1.Teams, ct)
             : new V1TeamImportResult(ImportPartResult.NotSelected(), []);
 
+        var planningSettings = selection.PlanningSettings
+            ? await Resolve<V1PlanningSettingsImport>().ImportAsync(profileId.Value, v1.PlanningSettings, ct)
+            : ImportPartResult.NotSelected();
+
         await Send.OkAsync(new ImportV1ProfileResponse(
             userId,
             personalKey.Part,
@@ -145,6 +150,7 @@ public sealed class ImportV1ProfileEndpoint : Endpoint<ImportV1ProfileRequest, I
             RosterSnapshotOutcomes = rosterSnapshots.Outcomes,
             Teams = teams.Part,
             TeamOutcomes = teams.Outcomes,
+            PlanningSettings = planningSettings,
             ImportProjectId = goalResult.ProjectId,
             ProfileId = profileId.Value.Value,
             PlayerName = personalKey.PlayerName,
@@ -512,7 +518,9 @@ public sealed record ImportV1Selection(
     // V1 roster snapshots (rosterSnapshots), stored as V1Import personal snapshots. Off unless asked for.
     bool RosterSnapshots = false,
     // V1 teams (teams2), stored as personal teams. Off unless asked for.
-    bool Teams = false
+    bool Teams = false,
+    // V1 daily energy (dailyRaidsPreferences), stored in the account settings. Off unless asked for.
+    bool PlanningSettings = false
 );
 
 public sealed record ImportV1ProfileRequest(string? Username, string? Password, ImportV1Selection? Import);
@@ -556,6 +564,9 @@ public sealed record ImportV1ProfileResponse(
     /// <summary>One outcome per processed V1 team, in V1 priority order, when <c>teams</c> was selected.</summary>
     [JsonRequired]
     public IReadOnlyList<V1TeamOutcome> TeamOutcomes { get; init; } = [];
+
+    [JsonRequired]
+    public ImportPartResult PlanningSettings { get; init; } = ImportPartResult.NotSelected();
 
     /// <summary>The project this run's imported goals went into; null when it created no goals.</summary>
     [JsonRequired]
