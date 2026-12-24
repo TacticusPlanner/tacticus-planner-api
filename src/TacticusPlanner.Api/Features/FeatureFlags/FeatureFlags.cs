@@ -10,7 +10,4 @@ namespace TacticusPlanner.Api.Features.FeatureFlags;
 /// </remarks>
 public static class FeatureFlags
 {
-    /// <summary>New sign-ins go through the API and get a session (<c>sign-in-sessions</c>). Off, they stay in the
-    /// browser; sessions already started keep working. Needs the <c>SignIn</c> settings.</summary>
-    public const string SignInSessions = "SignInSessions";
 }

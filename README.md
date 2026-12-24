@@ -246,8 +246,8 @@ dotnet user-secrets set "Authentication:Authority" "<ciam-authority>" --project 
 dotnet user-secrets set "Authentication:Audience" "<aud-claim-from-local-api-access-token>" --project src/TacticusPlanner.Api
 ```
 
-To try sessions locally, also set the five `SignIn` values (`ApiBaseUrl` `http://localhost:5100`, `WebAppUrl`
-`http://localhost:5173`) and turn the flag on with `FeatureManagement:SignInSessions` = `true`.
+To sign in through the API locally, as staging and production do, also set the five `SignIn` values (`ApiBaseUrl`
+`http://localhost:5100`, `WebAppUrl` `http://localhost:5173`). Without them the web app signs players in itself.
 
 Local development uses the dedicated local identity registrations and API
 audience while calling the locally hosted API. For Microsoft Entra v2.0 access

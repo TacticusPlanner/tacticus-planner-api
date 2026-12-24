@@ -8,7 +8,7 @@
 
 - [x] 2.1 Add the `SignIn` options, the cookie and OpenID Connect schemes, and the scheme selection by header.
 - [x] 2.2 Build the session identity from the validated access token.
-- [x] 2.3 Add `auth/login`, `auth/session` and `auth/logout`, the outcome redirects, and the `SignInSessions` flag.
+- [x] 2.3 Add `auth/login`, `auth/session` and `auth/logout`, and the outcome redirects.
 - [x] 2.4 Allow credentials in CORS and vary private responses by cookie.
 - [x] 2.5 End the account's sessions on purge.
 

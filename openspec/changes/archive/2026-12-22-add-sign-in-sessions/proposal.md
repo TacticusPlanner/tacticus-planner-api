@@ -10,7 +10,7 @@ The web app signs in as a public single-page client, and Entra ends those refres
 - Sessions and the Data Protection keys live in the planner database.
 - Every endpoint accepts either the session cookie or the bearer token used today. A cookie counts only when the request also carries the `X-Planner-Session` header, which other sites cannot send.
 - Deleting the planner account ends all of its sessions.
-- Starting a sign-in through the API is behind the `SignInSessions` feature flag.
+- Signing in through the API works wherever `SignIn` is configured; `auth/session` says whether it is.
 
 Out of scope: "Sign out everywhere" and a list of signed-in devices (decided Dec 22: later).
 

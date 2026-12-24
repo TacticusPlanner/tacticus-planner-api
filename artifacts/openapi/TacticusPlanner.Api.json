@@ -565,7 +565,7 @@
             }
           },
           "404": {
-            "description": "Signing in through the API is turned off here.",
+            "description": "Signing in through the API is not set up here.",
             "content": {
               "application/problem+json": {
                 "schema": {
@@ -614,7 +614,7 @@
         "tags": [
           "Auth"
         ],
-        "summary": "Reads who is signed in with a session cookie.",
+        "summary": "Reads who is signed in with a session cookie, and whether signing in through the API is set up.",
         "description": "Send credentials and the X-Planner-Session header; without them the answer is a null session.",
         "operationId": "TacticusPlannerApiFeaturesAuthSessionsGetSessionEndpoint",
         "responses": {
@@ -25323,7 +25323,8 @@
       },
       "SessionResponse": {
         "required": [
-          "session"
+          "session",
+          "canSignIn"
         ],
         "type": "object",
         "properties": {
@@ -25336,6 +25337,9 @@
                 "$ref": "#/components/schemas/SessionAccountResponse"
               }
             ]
+          },
+          "canSignIn": {
+            "type": "boolean"
           }
         }
       },

@@ -73,7 +73,6 @@ public sealed class SignInApi : IAsyncDisposable
             builder.UseSetting("SignIn:ApiScope", "api://planner/access_as_user");
             builder.UseSetting("SignIn:ApiBaseUrl", "https://api.example");
             builder.UseSetting("SignIn:WebAppUrl", WebApp);
-            builder.UseSetting("FeatureManagement:SignInSessions", "true");
             foreach (var (key, value) in settings)
             {
                 builder.UseSetting(key, value);
