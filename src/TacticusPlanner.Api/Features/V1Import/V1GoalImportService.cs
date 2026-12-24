@@ -712,9 +712,12 @@ public sealed class V1GoalImportService(
                 var last = ranks.MaxBy(rank => (rank.End, rank.EndPointFive ? 1 : 0, rank.EndAppliedUpgrades))!;
                 survivor = ordered[0] with
                 {
-                    Config = new CreateGoalConfigRequest(Rank: new RankTargetRequest(
-                        first.Start, first.StartPointFive, first.StartAppliedUpgrades,
-                        last.End, last.EndPointFive, last.EndAppliedUpgrades)),
+                    Config = new CreateGoalConfigRequest(
+                        Rank: new RankTargetRequest(
+                            first.Start, first.StartPointFive, first.StartAppliedUpgrades,
+                            last.End, last.EndPointFive, last.EndAppliedUpgrades),
+                        // Off by default in V1, so on is something the player chose.
+                        ManualXp: ordered.Any(goal => goal.Config.ManualXp)),
                     Notes = JoinNotes(ordered),
                     InDailyPlanning = inDailyPlanning,
                 };

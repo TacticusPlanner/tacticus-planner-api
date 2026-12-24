@@ -47,6 +47,7 @@ public sealed class V1PlanningSettingsReadTests
                 new RaidLocation(RaidMaterial.Common, RaidCampaignType.Early),
             ],
             data.Locations!.Excluded);
+        Assert.True(data.Locations.Custom);
     }
 
     [Fact]
@@ -94,6 +95,12 @@ public sealed class V1PlanningSettingsReadTests
         var income = ReadXpIncome("""{ "manualCodicesPerDay": 2.5, "defaultCodexToUse": 3, "arenaLeague": 0 }""");
 
         Assert.Equal(new V1XpIncome(6_250, null, "Epic"), income);
+    }
+
+    [Fact]
+    public void AChangedBookRarityAloneIsRead()
+    {
+        Assert.Equal(new V1XpIncome(null, null, "Epic"), ReadXpIncome("""{ "defaultCodexToUse": 3 }"""));
     }
 
     [Fact]
