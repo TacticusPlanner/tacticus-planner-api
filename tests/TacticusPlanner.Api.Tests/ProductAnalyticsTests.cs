@@ -5,6 +5,7 @@ using ModelContextProtocol.Server;
 using TacticusPlanner.Api.Features.Analytics;
 using TacticusPlanner.Api.Features.Mcp;
 using TacticusPlanner.Domain.Goals;
+using Xunit.Sdk;
 
 namespace TacticusPlanner.Api.Tests;
 
@@ -114,9 +115,9 @@ public sealed class ProductAnalyticsTests
         Assert.NotEmpty(tools);
         Assert.All(tools, name =>
         {
-            var tool = ToolCallReporting.ToolOf(name);
-            Assert.True(tool is not null, $"Add {name} to {nameof(AiAppTool)}.");
-            Assert.Equal(name, new AiAppToolCalled(AiApp.Claude, tool.Value, AiAppToolOutcome.Ok).ToProperties()["tool"]);
+            var tool = ToolCallReporting.ToolOf(name)
+                ?? throw FailException.ForFailure($"Add {name} to {nameof(AiAppTool)}.");
+            Assert.Equal(name, new AiAppToolCalled(AiApp.Claude, tool, AiAppToolOutcome.Ok).ToProperties()["tool"]);
         });
     }
 
