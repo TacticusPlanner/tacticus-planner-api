@@ -254,6 +254,11 @@ public sealed class StagingTransferImporter(PlannerDbContext db, TimeProvider ti
         {
             var war = GuildWar.Start(profileId, source.SeasonId, source.BattlefieldLevel, source.StartedAt);
             war.EndedAt = source.EndedAt ?? (ReferenceEquals(source, current) ? null : current!.StartedAt);
+            war.GameWarId = source.GameWarId;
+            war.GameWarEndsAt = source.GameWarEndsAt;
+            war.SyncedTokensUsed = source.SyncedTokensUsed;
+            war.SyncedUnitIds = source.SyncedUnitIds;
+            war.SyncedAt = source.SyncedAt;
             db.GuildWars.Add(war);
             var ids = source.Attacks.Select(_ => GuildWarAttackId.From(Guid.CreateVersion7())).ToList();
             foreach (var (attack, index) in source.Attacks.Select((attack, index) => (attack, index)))
@@ -278,6 +283,7 @@ public sealed class StagingTransferImporter(PlannerDbContext db, TimeProvider ti
                         : null,
                     Row = attack.Row,
                     Column = attack.Column,
+                    SourceKey = attack.SourceKey,
                 });
             }
         }

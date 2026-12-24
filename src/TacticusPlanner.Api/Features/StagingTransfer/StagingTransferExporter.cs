@@ -185,7 +185,13 @@ public sealed class StagingTransferExporter(PlannerDbContext db, TimeProvider ti
                         : null,
                     Row = attack.Row,
                     Column = attack.Column,
+                    SourceKey = attack.SourceKey,
                 }).ToList(),
+                GameWarId = war.GameWarId,
+                GameWarEndsAt = war.GameWarEndsAt,
+                SyncedTokensUsed = war.SyncedTokensUsed,
+                SyncedUnitIds = war.SyncedUnitIds,
+                SyncedAt = war.SyncedAt,
             }).ToList(),
         };
     }

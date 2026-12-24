@@ -35,6 +35,22 @@ public class GuildWar : BaseEntity<GuildWarId>, IRevisionedEntity
 
     public List<GuildWarAttack> Attacks { get; set; } = [];
 
+    /// <summary>The game's id of this war (the live event's <c>liveEventId</c>) once a Link sync matched it; null for a
+    /// war only logged by hand (<c>link-sync</c>, "A Guild War section syncs the live war").</summary>
+    public string? GameWarId { get; set; }
+
+    /// <summary>When the game ends this war, from the last sync; null when never synced.</summary>
+    public DateTimeOffset? GameWarEndsAt { get; set; }
+
+    /// <summary>Tokens the game file said were used at the last sync; null when never synced.</summary>
+    public int? SyncedTokensUsed { get; set; }
+
+    /// <summary>Units the game file said were used at the last sync (characters and MoWs); null when never synced.</summary>
+    public List<string>? SyncedUnitIds { get; set; }
+
+    /// <summary>When a Link sync last wrote this war; null when never synced.</summary>
+    public DateTimeOffset? SyncedAt { get; set; }
+
     public virtual Profile? Profile { get; set; }
 
     public static GuildWar Start(ProfileId profileId, string seasonId, int battlefieldLevel, DateTimeOffset now) => new()
@@ -53,6 +69,19 @@ public class GuildWar : BaseEntity<GuildWarId>, IRevisionedEntity
     /// <summary>Every unit of every attack, each attack's characters then its MoW, in attack order (design D7).</summary>
     public IReadOnlyList<string> DeployedUnitIds() =>
         [.. OrderedAttacks().SelectMany(attack => attack.Lineup.UnitIds())];
+
+    /// <summary>The tokens used as served: the attacks, or the synced count when the game file said more.</summary>
+    public int TokensUsed() => Math.Max(Attacks.Count, SyncedTokensUsed ?? 0);
+
+    /// <summary>The deployed units as served: <see cref="DeployedUnitIds"/>, then the synced units no attack holds.</summary>
+    public IReadOnlyList<string> ServedDeployedUnitIds()
+    {
+        var deployed = DeployedUnitIds();
+        if (SyncedUnitIds is not { Count: > 0 } synced)
+            return deployed;
+        var seen = deployed.ToHashSet(StringComparer.Ordinal);
+        return [.. deployed, .. synced.Where(seen.Add)];
+    }
 }
 
 /// <summary>
@@ -103,6 +132,10 @@ public class GuildWarAttack : BaseEntity<GuildWarAttackId>, IRevisionedEntity
 
     /// <summary>The attacked zone's column, 0 (left) to 2; null when not recorded.</summary>
     public int? Column { get; set; }
+
+    /// <summary>Where a Link sync found this attack in the game file (its cleared slot or battle log entry), unique in
+    /// the war; null for an attack only logged by hand. A sync updates the attack with the same key.</summary>
+    public string? SourceKey { get; set; }
 
     public virtual GuildWar? War { get; set; }
 }

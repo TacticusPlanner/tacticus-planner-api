@@ -42,6 +42,7 @@ public enum LinkSyncSection
     Incursion,
     Campaigns,
     Onslaught,
+    GuildWar,
 }
 
 /// <summary>The last write of one section.</summary>

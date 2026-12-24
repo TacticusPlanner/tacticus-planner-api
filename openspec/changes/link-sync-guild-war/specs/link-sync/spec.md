@@ -1,0 +1,73 @@
+## ADDED Requirements
+
+### Requirement: A Guild War section syncs the live war
+
+`POST link/sync` SHALL accept a `guildWar` section (shape in the contract) with unit ids and numbers only, never player ids or names. It SHALL write the war that has its `gameWarId` (the game's `liveEventId`). The war SHALL take the section's season and level and keep `gameWarId`, `endsOn`, tokens used (the season's attempts minus `tokensLeft`), `usedUnitIds` and the sync time, under the profile lock.
+
+#### Scenario: First sync of a war
+
+- **WHEN** a profile with no war syncs `guild_war_20261211_0140` with 7 of 10 tokens left and 3 used units
+- **THEN** `GET guild-wars/current` returns a war started at `startsOn` with `tokensUsed` 3, those 3 units deployed and `sync.gameWarId` `guild_war_20261211_0140`
+
+### Requirement: A war logged by hand is adopted
+
+When no war has the section's `gameWarId`, the section SHALL write the current war if it has no game id, started no earlier than 2 days before `startsOn` and no later than `endsOn`, and has no attack from before `startsOn`.
+
+#### Scenario: Started during prep
+
+- **WHEN** a profile started a war by hand during the war's prep and logged a win, then syncs the war
+- **THEN** that war gets the game id and keeps its attack
+
+### Requirement: A new game war ends the current one
+
+When no war has the section's `gameWarId` and the current war can't be adopted, the section SHALL end the current war and start the game's war at `startsOn`. A current war that started after `endsOn` SHALL NOT be ended: the section then writes nothing.
+
+#### Scenario: The next war
+
+- **WHEN** a profile whose current war is `guild_war_A` syncs `guild_war_B`
+- **THEN** `guild_war_A` ends and `guild_war_B` is current
+
+### Requirement: Attacks from the file are upserted
+
+Each entry of `attacks` SHALL update the war's attack with the same `key`. Else it SHALL update a hand-logged attack of the same zone and result, in the same cell or none, that shares a lineup unit or else has the same slot. Else it SHALL create an attack. These attacks SHALL be served with `source: "link"`. The player's lineup comes only when the file's battle log still has the battle.
+
+#### Scenario: A hand-logged win is not duplicated
+
+- **WHEN** a profile logged a win on Armoury slot 3 with `ultraCalgar` and syncs a win on Armoury slot 3 whose lineup holds `ultraCalgar`
+- **THEN** the war has one attack, served with `source: "link"`
+
+### Requirement: An attack takes the file's target and enemy
+
+An attack from the file SHALL take its zone, slot, cell, result and the rarity cap of its slot, and the enemy: each unit's rarity from its progression, a killed unit's Health as 0 of its maximum, the season's buffs with their counts, and the board when the season's pool holds it. An entry whose zone or slot the season lacks at the level SHALL be skipped and counted; unknown units, buffs and boards SHALL be left out.
+
+#### Scenario: An unknown zone
+
+- **WHEN** a section holds a win on Armoury and one on a zone the season lacks
+- **THEN** the section reports `written: 1`, `skipped: 1`
+
+### Requirement: Hand-logged lineups and notes stay
+
+The file's lineup SHALL fill an attack the sync wrote, or a hand-logged one with no lineup, and SHALL leave a hand-logged lineup as it is. Notes SHALL stay. Hand-logged writes SHALL keep their rules.
+
+#### Scenario: A later file updates the same attack
+
+- **WHEN** a profile syncs a win with no lineup, then a newer file where the battle log has its lineup
+- **THEN** the same attack now holds that lineup and its lost units
+
+### Requirement: Synced counts are served on the war
+
+`GuildWarResponse` SHALL carry `sync` (`gameWarId`, `endsAt`, `tokensUsed`, `usedUnitIds`, `syncedAt`), null for a war never synced. `tokensUsed` SHALL be the larger of the attack count and the synced count, and `deployedUnitIds` SHALL list the attacks' units, then the synced units no attack holds.
+
+#### Scenario: More tokens than logged attacks
+
+- **WHEN** the file says 5 tokens were used and the war has 2 attacks
+- **THEN** `tokensUsed` is 5
+
+### Requirement: The Guild War section follows the section rules
+
+The `guildWar` section SHALL report `unchanged` and `olderThanLastSync` like the other sections and appear as `guildWar` in `GET link/sync`. A season or level the catalog does not serve SHALL write nothing, report every attack skipped, and not be recorded. A malformed section (a result other than `won` or `lost`, a cell, slot, progression or rank out of range, duplicate keys, units or buffs) SHALL be rejected with 400.
+
+#### Scenario: An unknown season
+
+- **WHEN** a profile with no war syncs a section naming a season the catalog lacks
+- **THEN** the section reports `written: 0` and every attack skipped, the profile has no war, and `GET link/sync` answers 204

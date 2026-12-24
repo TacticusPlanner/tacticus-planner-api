@@ -227,6 +227,17 @@ public sealed record StagingTransferGuildWar
     public DateTimeOffset? EndedAt { get; init; }
 
     public List<StagingTransferGuildWarAttack> Attacks { get; init; } = [];
+
+    /// <summary>The Link sync fields (<c>link-sync</c>); null on a war only logged by hand.</summary>
+    public string? GameWarId { get; init; }
+
+    public DateTimeOffset? GameWarEndsAt { get; init; }
+
+    public int? SyncedTokensUsed { get; init; }
+
+    public List<string>? SyncedUnitIds { get; init; }
+
+    public DateTimeOffset? SyncedAt { get; init; }
 }
 
 public sealed record StagingTransferGuildWarAttack
@@ -256,4 +267,7 @@ public sealed record StagingTransferGuildWarAttack
     public int? Row { get; init; }
 
     public int? Column { get; init; }
+
+    /// <summary>Where a Link sync found the attack; null for one logged by hand.</summary>
+    public string? SourceKey { get; init; }
 }

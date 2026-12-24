@@ -18,7 +18,7 @@ namespace TacticusPlanner.Persistence.Migrations
         {
 #pragma warning disable 612, 618
             modelBuilder
-                .HasAnnotation("ProductVersion", "10.0.15")
+                .HasAnnotation("ProductVersion", "10.0.16")
                 .HasAnnotation("Relational:MaxIdentifierLength", 63);
 
             NpgsqlModelBuilderExtensions.UseIdentityByDefaultColumns(modelBuilder);
@@ -360,6 +360,15 @@ namespace TacticusPlanner.Persistence.Migrations
                         .HasColumnType("timestamp with time zone")
                         .HasColumnName("ended_at");
 
+                    b.Property<DateTimeOffset?>("GameWarEndsAt")
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("game_war_ends_at");
+
+                    b.Property<string>("GameWarId")
+                        .HasMaxLength(64)
+                        .HasColumnType("character varying(64)")
+                        .HasColumnName("game_war_id");
+
                     b.Property<Guid>("ProfileId")
                         .HasColumnType("uuid")
                         .HasColumnName("profile_id");
@@ -379,6 +388,18 @@ namespace TacticusPlanner.Persistence.Migrations
                         .HasColumnType("timestamp with time zone")
                         .HasColumnName("started_at");
 
+                    b.Property<DateTimeOffset?>("SyncedAt")
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("synced_at");
+
+                    b.Property<int?>("SyncedTokensUsed")
+                        .HasColumnType("integer")
+                        .HasColumnName("synced_tokens_used");
+
+                    b.PrimitiveCollection<List<string>>("SyncedUnitIds")
+                        .HasColumnType("text[]")
+                        .HasColumnName("synced_unit_ids");
+
                     b.Property<DateTimeOffset>("UpdatedAt")
                         .HasColumnType("timestamp with time zone")
                         .HasColumnName("updated_at");
@@ -390,6 +411,11 @@ namespace TacticusPlanner.Persistence.Migrations
                         .IsUnique()
                         .HasDatabaseName("ux_guild_wars_profile_id_current")
                         .HasFilter("ended_at IS NULL");
+
+                    b.HasIndex("ProfileId", "GameWarId")
+                        .IsUnique()
+                        .HasDatabaseName("ux_guild_wars_profile_id_game_war_id")
+                        .HasFilter("game_war_id IS NOT NULL");
 
                     b.HasIndex("ProfileId", "StartedAt", "Id")
                         .IsDescending(false, true, true)
@@ -457,6 +483,11 @@ namespace TacticusPlanner.Persistence.Migrations
                         .HasColumnType("integer")
                         .HasColumnName("slot");
 
+                    b.Property<string>("SourceKey")
+                        .HasMaxLength(64)
+                        .HasColumnType("character varying(64)")
+                        .HasColumnName("source_key");
+
                     b.Property<DateTimeOffset>("UpdatedAt")
                         .HasColumnType("timestamp with time zone")
                         .HasColumnName("updated_at");
@@ -482,6 +513,11 @@ namespace TacticusPlanner.Persistence.Migrations
 
                     b.HasIndex("WarId")
                         .HasDatabaseName("ix_guild_war_attacks_war_id");
+
+                    b.HasIndex("WarId", "SourceKey")
+                        .IsUnique()
+                        .HasDatabaseName("ux_guild_war_attacks_war_id_source_key")
+                        .HasFilter("source_key IS NOT NULL");
 
                     b.ToTable("guild_war_attacks", (string)null);
                 });
