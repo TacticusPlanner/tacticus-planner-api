@@ -47,6 +47,7 @@ public sealed class V1PlanningSettingsReadTests
                 new RaidLocation(RaidMaterial.Common, RaidCampaignType.Early),
             ],
             data.Locations!.Excluded);
+        Assert.True(data.Locations.Custom);
     }
 
     [Fact]

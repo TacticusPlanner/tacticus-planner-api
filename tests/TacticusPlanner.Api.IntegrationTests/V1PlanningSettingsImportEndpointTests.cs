@@ -97,6 +97,18 @@ public sealed class V1PlanningSettingsImportEndpointTests(PlannerApiFactory fact
     }
 
     [Fact]
+    public async Task CustomIsReportedAsUsingLeastEnergy()
+    {
+        var client = await ClientAsync();
+
+        var part = await ImportAsync(client, V1PlanningSettingsImportData.Valid(
+            338, locations: new V1LocationStrategy(false, false, [], Custom: true)));
+
+        Assert.Equal((ImportPartStatus.Imported, "custom_uses_least_energy"), (part.Status, part.Code));
+        Assert.Equal(378, (await SettingsAsync(client)).DailyEnergy);
+    }
+
+    [Fact]
     public async Task MissingAndInvalidEnergyLeaveTheAccountAlone()
     {
         var client = await ClientAsync();

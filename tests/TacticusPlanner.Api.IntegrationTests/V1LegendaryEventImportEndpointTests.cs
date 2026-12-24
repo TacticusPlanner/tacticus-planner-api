@@ -10,6 +10,9 @@ using TacticusPlanner.Domain.PlayerData.Chunks;
 using TacticusPlanner.GameCatalog;
 using TacticusPlanner.GameCatalog.Models;
 using TacticusPlanner.Persistence;
+using RaidCampaignType = TacticusPlanner.Domain.UserSettings.RaidCampaignType;
+using RaidLocation = TacticusPlanner.Domain.UserSettings.RaidLocation;
+using RaidMaterial = TacticusPlanner.Domain.UserSettings.RaidMaterial;
 using TacticusApiPlayer = TacticusPlanner.TacticusApi.Models.Player;
 
 namespace TacticusPlanner.Api.IntegrationTests;
@@ -608,7 +611,8 @@ public sealed class V1LegendaryEventImportEndpointTests(PlannerApiFactory factor
         var initial = (await client.GetFromJsonAsync<UserSettingsResponse>("/api/v1/settings", Ct))!;
         var saved = await client.PutAsJsonAsync("/api/v1/settings", new UpdateUserSettingsRequest(
             438, XpBookRarity.Epic, initial.Revision, [UserPreference.GuildRaidHideReadiness],
-            [LegendaryEventTilePart.Rarity, LegendaryEventTilePart.Relic]), Ct);
+            [LegendaryEventTilePart.Rarity, LegendaryEventTilePart.Relic],
+            [new RaidLocation(RaidMaterial.Epic, RaidCampaignType.Mirror)]), Ct);
         saved.EnsureSuccessStatusCode();
         var json = """
             {"viewPreferences": {
@@ -626,6 +630,7 @@ public sealed class V1LegendaryEventImportEndpointTests(PlannerApiFactory factor
             [LegendaryEventTilePart.Name, LegendaryEventTilePart.RankShading, LegendaryEventTilePart.Relic],
             settings.LegendaryEventTileHidden);
         Assert.Equal([UserPreference.GuildRaidHideReadiness], settings.Preferences);
+        Assert.Equal([new RaidLocation(RaidMaterial.Epic, RaidCampaignType.Mirror)], settings.ExcludedRaidLocations);
         Assert.Equal((438, XpBookRarity.Epic, initial.Revision + 2), (settings.DailyEnergy, settings.XpBookRarity, settings.Revision));
     }
 
