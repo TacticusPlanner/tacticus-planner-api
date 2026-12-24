@@ -277,9 +277,10 @@ It needs the `SignIn` settings and the `ConnectedApps` feature flag; without eit
 OAuth metadata answer 404. There is nothing else to configure.
 
 - **Apps** are listed in `ConnectedApp.All`. To add one, copy its client id and redirect addresses from the metadata
-  document its vendor publishes.
+  document its vendor publishes, and add it to `AiApp` for analytics.
 - **Tools** are classes in `Features/Mcp`. A tool reads through `PlannerDbContext`, whose query filters keep it to the
   player who connected the app. Return names and short rows; the model has no catalog to look an id up in.
+  Add each tool to `AiAppTool`, so `ai_app_tool_called` reports its use.
 
 To try it locally, set up sessions as above, turn on `FeatureManagement:ConnectedApps`, then:
 

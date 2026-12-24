@@ -33,6 +33,7 @@ public static class DependencyInjection
             })
             // Any replica can answer any call.
             .WithHttpTransport(options => options.Stateless = true)
+            .WithRequestFilters(filters => filters.AddCallToolFilter(ToolCallReporting.Filter))
             .WithTools<RosterTool>(json);
         return services;
     }

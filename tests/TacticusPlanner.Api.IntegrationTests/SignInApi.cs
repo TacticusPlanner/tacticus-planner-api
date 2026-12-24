@@ -36,6 +36,8 @@ public sealed class SignInApi : IAsyncDisposable
     private readonly WebApplicationFactory<Program> host;
     private string? nonce;
 
+    internal RecordingProductAnalytics Analytics => factory.Analytics;
+
     public SignInApi(params (string Key, string Value)[] settings)
     {
         var configuration = new OpenIdConnectConfiguration

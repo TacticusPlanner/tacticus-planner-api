@@ -25,6 +25,9 @@ public sealed class AppKeyAuthenticationHandler(
     /// <summary>Holds the id of the profile the app was connected to.</summary>
     public const string ProfileIdClaim = "profile_id";
 
+    /// <summary>Holds the <see cref="ConnectedApp.Id"/> of the app.</summary>
+    public const string AppIdClaim = "app_id";
+
     private const string Prefix = "Bearer ";
 
     /// <summary>How exact <see cref="AppConnection.LastUsedAt"/> is.</summary>
@@ -58,7 +61,8 @@ public sealed class AppKeyAuthenticationHandler(
                 setters => setters.SetProperty(connection => connection.LastUsedAt, now), Context.RequestAborted);
         }
 
-        var identity = new ClaimsIdentity([new Claim(ProfileIdClaim, found.ProfileId.Value.ToString())], Scheme.Name);
+        var identity = new ClaimsIdentity(
+            [new Claim(ProfileIdClaim, found.ProfileId.Value.ToString()), new Claim(AppIdClaim, found.AppId)], Scheme.Name);
         return AuthenticateResult.Success(new AuthenticationTicket(new ClaimsPrincipal(identity), Scheme.Name));
     }
 

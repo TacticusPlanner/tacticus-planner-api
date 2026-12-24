@@ -12,6 +12,7 @@
 
 - [x] 3.1 Add `/mcp` with key authentication, protected resource metadata, current profile and per-profile limit.
 - [x] 3.2 Add `get_roster`.
+- [x] 3.3 Report connections, disconnections and tool calls to analytics.
 
 ## 4. Tests and docs
 

@@ -8,6 +8,7 @@ Players want their AI app to read their planner data instead of pasting it in (R
 - New endpoints under `/api/v1/connected-apps`: read and answer an approval request, list the connected apps, disconnect one.
 - `/mcp`: an MCP server inside this API with one read-only tool, `get_roster`.
 - Deleting the planner account disconnects every app.
+- Three analytics events (`ai_app_connected`, `ai_app_disconnected`, `ai_app_tool_called`) say how many players connect an app and leave again, and which tools are used and fail, which decides the next tools to build.
 - Everything is behind the `ConnectedApps` feature flag and needs the `SignIn` settings. No new Azure resource, setting or secret.
 
 Out of scope: more tools, write access, ChatGPT and Codex, and tokens for scripts (#271).
@@ -22,6 +23,7 @@ Out of scope: more tools, write access, ChatGPT and Codex, and tokens for script
 ### Modified Capabilities
 
 - `account-purge`: deleting the account disconnects its apps.
+- `product-analytics-events`: the use of connected apps is reported.
 
 ## Impact
 

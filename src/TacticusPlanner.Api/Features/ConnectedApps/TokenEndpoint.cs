@@ -3,6 +3,7 @@ using System.Security.Cryptography;
 using System.Text;
 using Microsoft.EntityFrameworkCore;
 using Npgsql;
+using TacticusPlanner.Api.Features.Analytics;
 using TacticusPlanner.Domain.ConnectedApps;
 using TacticusPlanner.Domain.Profiles;
 using TacticusPlanner.Persistence;
@@ -16,7 +17,12 @@ public static class TokenEndpoint
     private const int KeySize = 32;
 
     public static async Task<IResult> HandleAsync(
-        HttpContext http, ConnectCodes codes, PlannerDbContext db, TimeProvider time, CancellationToken ct)
+        HttpContext http,
+        ConnectCodes codes,
+        PlannerDbContext db,
+        TimeProvider time,
+        ProductEventReporter events,
+        CancellationToken ct)
     {
         http.Response.Headers.CacheControl = "no-store";
         if (!http.Request.HasFormContentType)
@@ -66,6 +72,7 @@ public static class TokenEndpoint
             return Error("invalid_grant");
         }
 
+        events.Report(ProfileId.From(code.ProfileId), new AiAppConnected(connectedApp.ReportedAs));
         return Results.Json(new Dictionary<string, string>
         {
             ["access_token"] = key,

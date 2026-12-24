@@ -3,6 +3,7 @@ using System.Text.Json;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.DependencyInjection;
+using TacticusPlanner.Api.Features.Analytics;
 using TacticusPlanner.Api.Features.ConnectedApps;
 using TacticusPlanner.Domain.ConnectedApps;
 
@@ -196,6 +197,24 @@ public sealed class ConnectedAppsTests : IAsyncDisposable
         // The next connection clears it.
         await api.ConnectAsync(browser);
         Assert.Single(await StoredAsync());
+    }
+
+    [Fact]
+    public async Task ConnectingAndDisconnectingAreReported()
+    {
+        var (browser, _) = await api.PlayerAsync();
+        await api.RedeemAsync(new(await ConnectedAppsApi.ApprovedAsync(browser)) { ["code_verifier"] = "wrong" });
+        await api.ConnectAsync(browser);
+        await api.ConnectAsync(browser, ConnectedAppsApi.ClaudeCode);
+
+        await browser.DeleteAsync("/api/v1/connected-apps/claude", Ct);
+        await browser.DeleteAsync("/api/v1/connected-apps/claude", Ct);
+        await browser.DeleteAsync("/api/v1/connected-apps/unknown", Ct);
+
+        Assert.Equal(
+            [new AiAppConnected(AiApp.Claude), new AiAppConnected(AiApp.ClaudeCode)],
+            await api.ReportedAsync<AiAppConnected>(browser));
+        Assert.Equal([new AiAppDisconnected(AiApp.Claude)], await api.ReportedAsync<AiAppDisconnected>(browser));
     }
 
     [Fact]

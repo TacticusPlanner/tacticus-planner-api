@@ -1,5 +1,6 @@
 using FastEndpoints;
 using Microsoft.EntityFrameworkCore;
+using TacticusPlanner.Api.Features.Analytics;
 using TacticusPlanner.Api.Features.Auth;
 using TacticusPlanner.Api.Http;
 using TacticusPlanner.Domain.ConnectedApps;
@@ -83,15 +84,20 @@ public sealed class DisconnectAppEndpoint : Endpoint<DisconnectAppRequest>
 
     public override async Task HandleAsync(DisconnectAppRequest req, CancellationToken ct)
     {
-        if (ProcessorState<CurrentUserState>().ProfileId is null)
+        if (ProcessorState<CurrentUserState>().ProfileId is not { } profileId)
         {
             await this.SendNotFoundProblemAsync(ct);
             return;
         }
 
-        await Resolve<PlannerDbContext>().AppConnections
+        var ended = await Resolve<PlannerDbContext>().AppConnections
             .Where(connection => connection.AppId == req.Id)
             .ExecuteDeleteAsync(ct);
+        if (ended > 0 && ConnectedApp.All.FirstOrDefault(app => app.Id == req.Id) is { } connectedApp)
+        {
+            Resolve<ProductEventReporter>().Report(profileId, new AiAppDisconnected(connectedApp.ReportedAs));
+        }
+
         await Send.NoContentAsync(ct);
     }
 }

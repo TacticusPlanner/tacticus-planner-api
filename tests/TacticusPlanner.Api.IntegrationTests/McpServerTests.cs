@@ -1,6 +1,7 @@
 using System.Net;
 using System.Net.Http.Headers;
 using System.Text.Json;
+using TacticusPlanner.Api.Features.Analytics;
 using TacticusPlanner.Domain.PlayerData;
 using TacticusPlanner.Domain.PlayerData.Chunks;
 using TacticusPlanner.Domain.Profiles;
@@ -131,6 +132,26 @@ public sealed class McpServerTests : IAsyncDisposable
 
         Assert.True(isError);
         Assert.Contains("Unknown minRank 'Platinum1'. Use one of: Stone1, Stone2,", message, StringComparison.Ordinal);
+    }
+
+    [Fact]
+    public async Task ToolCallsAreReported()
+    {
+        var (browser, profileId) = await api.PlayerAsync();
+        var key = await api.ConnectAsync(browser, ConnectedAppsApi.ClaudeCode);
+
+        await api.CallToolAsync(key, "get_roster");
+        await SeedRosterAsync(profileId);
+        await api.CallToolAsync(key, "get_roster");
+        await api.CallToolAsync(key, "get_roster", new { minRank = "Platinum1" });
+        await api.CallToolAsync(key, "get_roster", new { name = new { not = "text" } });
+        await ConnectedAppsApi.CallAsync(api.App, key, "tools/call", new { name = "no_such_tool", arguments = new { } });
+        await api.CallAsync(key);
+
+        Assert.Equal(
+            new[] { AiAppToolOutcome.Refused, AiAppToolOutcome.Ok, AiAppToolOutcome.Refused, AiAppToolOutcome.Failed }
+                .Select(outcome => new AiAppToolCalled(AiApp.ClaudeCode, AiAppTool.GetRoster, outcome)),
+            await api.ReportedAsync<AiAppToolCalled>(browser));
     }
 
     private Task<int> SeedRosterAsync(ProfileId profileId) => api.SignIn.WithDbAsync(async db =>

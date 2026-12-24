@@ -60,6 +60,12 @@ A small middleware answers 404 for `/mcp`, `/oauth/token` and the OAuth metadata
 
 The anonymous token endpoint has no per-client limit: every player's Claude arrives from the same few addresses, so one would lock players out together.
 
+### Tool calls are reported in one place
+
+Every call is the same `POST /mcp` to the request logs, so a filter around the tools reports which one ran and how it ended. A tool says it can't help by throwing `McpException`, which is how `refused` differs from `failed`. Arguments and results are never reported.
+
+Expected volume is about 32,000 events a month (160 players, 200 calls each), 3% of PostHog's free plan, so there is no sampling yet.
+
 ## Migration plan
 
 1. The API deploys with the flag off; the table stays empty.

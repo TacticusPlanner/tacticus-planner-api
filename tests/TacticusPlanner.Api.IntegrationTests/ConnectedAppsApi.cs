@@ -6,6 +6,7 @@ using System.Security.Cryptography;
 using System.Text;
 using System.Text.Json;
 using Microsoft.AspNetCore.WebUtilities;
+using TacticusPlanner.Api.Features.Analytics;
 using TacticusPlanner.Api.Features.ConnectedApps;
 using TacticusPlanner.Api.Features.CurrentUser;
 using TacticusPlanner.Domain.Profiles;
@@ -39,6 +40,13 @@ public sealed class ConnectedAppsApi(params (string Key, string Value)[] setting
         await SignIn.SignInAsync(browser);
         var account = await browser.GetFromJsonAsync<CurrentUserResponse>("/api/v1/account", Ct);
         return (browser, ProfileId.From(account!.ApplicationUserId));
+    }
+
+    /// <summary>What analytics was told about the player.</summary>
+    internal async Task<IReadOnlyList<T>> ReportedAsync<T>(HttpClient browser) where T : ProductEvent
+    {
+        var account = await browser.GetFromJsonAsync<CurrentUserResponse>("/api/v1/account", Ct);
+        return SignIn.Analytics.GetReported<T>(account!.AnalyticsId);
     }
 
     public static Dictionary<string, string?> Request(ConnectedApp app, string? redirectUri = null) => new()

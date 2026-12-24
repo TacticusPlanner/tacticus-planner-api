@@ -1,6 +1,9 @@
+using System.Reflection;
 using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.DependencyInjection;
+using ModelContextProtocol.Server;
 using TacticusPlanner.Api.Features.Analytics;
+using TacticusPlanner.Api.Features.Mcp;
 using TacticusPlanner.Domain.Goals;
 
 namespace TacticusPlanner.Api.Tests;
@@ -100,6 +103,24 @@ public sealed class ProductAnalyticsTests
     }
 
     [Fact]
+    public void EveryMcpToolIsReportedUnderItsOwnName()
+    {
+        var tools = typeof(RosterTool).Assembly.GetTypes()
+            .SelectMany(type => type.GetMethods())
+            .Select(method => method.GetCustomAttribute<McpServerToolAttribute>()?.Name)
+            .OfType<string>()
+            .ToList();
+
+        Assert.NotEmpty(tools);
+        Assert.All(tools, name =>
+        {
+            var tool = ToolCallReporting.ToolOf(name);
+            Assert.True(tool is not null, $"Add {name} to {nameof(AiAppTool)}.");
+            Assert.Equal(name, new AiAppToolCalled(AiApp.Claude, tool.Value, AiAppToolOutcome.Ok).ToProperties()["tool"]);
+        });
+    }
+
+    [Fact]
     public void EventNamesAndPropertyKeysAreSnakeCase()
     {
         ProductEvent[] events =
@@ -114,6 +135,9 @@ public sealed class ProductAnalyticsTests
             new ProjectCreated(HasTarget: true, IsFirst: false),
             new ProjectArchived(HasTarget: false, CountBucket.TwoToFive, CompletedShare.Some, DaysBucket.OneToSix),
             new ProjectDeleted(HasTarget: false, CountBucket.None, CompletedShare.None, DaysBucket.UnderOne, HasDeletedGoals: true),
+            new AiAppConnected(AiApp.ClaudeCode),
+            new AiAppDisconnected(AiApp.Claude),
+            new AiAppToolCalled(AiApp.ClaudeCode, AiAppTool.GetRoster, AiAppToolOutcome.Refused),
         ];
 
         Assert.All(events, productEvent =>

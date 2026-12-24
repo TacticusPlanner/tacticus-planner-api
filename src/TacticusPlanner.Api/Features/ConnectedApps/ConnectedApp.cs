@@ -1,3 +1,5 @@
+using TacticusPlanner.Api.Features.Analytics;
+
 namespace TacticusPlanner.Api.Features.ConnectedApps;
 
 /// <summary>An AI app that may ask players to connect it (<c>connected-apps</c>).</summary>
@@ -6,10 +8,11 @@ namespace TacticusPlanner.Api.Features.ConnectedApps;
 /// <param name="ClientId">The address of the client metadata document its vendor publishes, which is what the app
 /// identifies itself with. The API never downloads it: check it by hand when adding an app.</param>
 /// <param name="RedirectUris">Where it may be sent back to, from that document.</param>
+/// <param name="ReportedAs">What analytics calls it.</param>
 /// <param name="AnyPort">It runs on the player's computer and listens on a port of its choice, which
 /// <paramref name="RedirectUris"/> leave out.</param>
 public sealed record ConnectedApp(
-    string Id, string Name, string ClientId, IReadOnlyList<string> RedirectUris, bool AnyPort = false)
+    string Id, string Name, string ClientId, IReadOnlyList<string> RedirectUris, AiApp ReportedAs, bool AnyPort = false)
 {
     /// <summary>Every app that may connect. Taking one off also ends its connections.</summary>
     public static IReadOnlyList<ConnectedApp> All { get; } =
@@ -18,12 +21,14 @@ public sealed record ConnectedApp(
             "claude",
             "Claude",
             "https://claude.ai/oauth/mcp-oauth-client-metadata",
-            ["https://claude.ai/api/mcp/auth_callback"]),
+            ["https://claude.ai/api/mcp/auth_callback"],
+            AiApp.Claude),
         new(
             "claude-code",
             "Claude Code",
             "https://claude.ai/oauth/claude-code-client-metadata",
             ["http://localhost/callback", "http://127.0.0.1/callback"],
+            AiApp.ClaudeCode,
             AnyPort: true),
     ];
 
