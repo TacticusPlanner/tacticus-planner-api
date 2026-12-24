@@ -31,7 +31,8 @@ public sealed class ImportV1ProfileValidator : Validator<ImportV1ProfileRequest>
                     || selection.CampaignEventProgress
                     || selection.LegendaryEventPlans
                     || selection.RosterSnapshots
-                    || selection.Teams))
+                    || selection.Teams
+                    || selection.PlanningSettings))
             .WithMessage("Select at least one V1 profile part to import.");
     }
 }

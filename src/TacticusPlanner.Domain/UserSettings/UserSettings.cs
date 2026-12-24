@@ -33,7 +33,7 @@ public sealed class UserSettingsData
 
     /// <summary>Legacy: whether the player watches the daily Legendary Event ad, from before
     /// <see cref="Preferences"/>. Only read (false reads as <see cref="UserPreferences.LegendaryEventSkipDailyAds"/>);
-    /// every write clears it.</summary>
+    /// every write clears it (<see cref="FoldLegacy"/>).</summary>
     public bool? WatchAds { get; set; }
 
     /// <summary>On/off account preferences as one bitmask (a row saved before this field existed reads as
@@ -44,9 +44,35 @@ public sealed class UserSettingsData
     /// reads as <see cref="LegendaryEventTileParts.None"/>: every part shown).</summary>
     public LegendaryEventTileParts LegendaryEventTileHidden { get; set; }
 
+    /// <summary>The raid locations no plan may use, as <see cref="RaidLocation.ToStored"/> values. Null or empty (the
+    /// default, and a row saved before this field existed) allows every location. Read and written through
+    /// <see cref="ExcludedLocations"/>.</summary>
+    public List<string>? ExcludedRaidLocations { get; set; }
+
     /// <summary>The preferences with the legacy <see cref="WatchAds"/> folded in.</summary>
     public UserPreferences EffectivePreferences =>
         WatchAds == false ? Preferences | UserPreferences.LegendaryEventSkipDailyAds : Preferences;
+
+    /// <summary>Moves the legacy <see cref="WatchAds"/> into <see cref="Preferences"/> and clears it. Every writer
+    /// calls this first and then sets only the properties it changes on this object, so what it doesn't know about
+    /// is kept.</summary>
+    public void FoldLegacy()
+    {
+        Preferences = EffectivePreferences;
+        WatchAds = null;
+    }
+
+    /// <summary>The excluded raid locations, each once, by material then campaign type; a stored value this version
+    /// doesn't know is dropped.</summary>
+    public IReadOnlyList<RaidLocation> ExcludedLocations() =>
+        [.. InOrder((ExcludedRaidLocations ?? []).Select(RaidLocation.FromStored).OfType<RaidLocation>())];
+
+    /// <summary>The stored form of a set of excluded raid locations.</summary>
+    public static List<string> ToStoredLocations(IEnumerable<RaidLocation> locations) =>
+        [.. InOrder(locations).Select(location => location.ToStored())];
+
+    private static IEnumerable<RaidLocation> InOrder(IEnumerable<RaidLocation> locations) =>
+        locations.Distinct().OrderBy(location => location.Material).ThenBy(location => location.CampaignType);
 }
 
 /// <summary>On/off account preferences, stored as a bitmask. Every flag is off by default, so a preference
@@ -66,6 +92,18 @@ public enum UserPreferences : long
 
     /// <summary>The player keeps their raid tokens and bomb readiness from their guild (off: shared).</summary>
     GuildRaidHideReadiness = 1L << 2,
+
+    /// <summary>Raid plans and farming estimates leave out battles the player can't raid yet (fewer than 3
+    /// medals). The API only stores the choice; the client plans.</summary>
+    PlanRaidableOnly = 1L << 3,
+
+    /// <summary>Every plan farms the materials of all goals as one list instead of goal by goal in priority
+    /// order.</summary>
+    PlanCombineGoals = 1L << 4,
+
+    /// <summary>Among locations that cost the same energy per item, every plan farms only the ones that take the
+    /// fewest raids.</summary>
+    PlanFewerRaids = 1L << 5,
 }
 
 /// <summary>The parts of a Legendary Event unit tile (V1's "Unit tile view"), stored as a bitmask of the parts the

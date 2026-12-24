@@ -19,6 +19,38 @@ public sealed class UserPreferencesTests
     }
 
     [Fact]
+    public void PlanRaidableOnlyKeepsItsStoredBit()
+    {
+        // Stored rows hold the number, so the bit must never move.
+        Assert.Equal(8L, (long)UserSettingsResponse.ToFlags([UserPreference.PlanRaidableOnly]));
+        Assert.Equal([UserPreference.PlanRaidableOnly], UserSettingsResponse.ToList((UserPreferences)8L));
+    }
+
+    [Fact]
+    public void RaidOrderAndFewerRaidsKeepTheirStoredBits()
+    {
+        Assert.Equal(16L, (long)UserSettingsResponse.ToFlags([UserPreference.PlanCombineGoals]));
+        Assert.Equal(32L, (long)UserSettingsResponse.ToFlags([UserPreference.PlanFewerRaids]));
+    }
+
+    [Fact]
+    public void ExcludedRaidLocationsKeepTheirStoredFormAndDropUnknownOnes()
+    {
+        var stored = UserSettingsData.ToStoredLocations(
+        [
+            new RaidLocation(RaidMaterial.Shard, RaidCampaignType.Early),
+            new RaidLocation(RaidMaterial.Epic, RaidCampaignType.Mirror),
+            new RaidLocation(RaidMaterial.Epic, RaidCampaignType.Mirror),
+        ]);
+
+        Assert.Equal(["Epic:Mirror", "Shard:Early"], stored);
+        Assert.Equal(
+            [new RaidLocation(RaidMaterial.Epic, RaidCampaignType.Mirror)],
+            new UserSettingsData { ExcludedRaidLocations = ["Epic:Mirror", "Epic:Moon", "7:Elite", "Epic"] }.ExcludedLocations());
+        Assert.Empty(new UserSettingsData().ExcludedLocations());
+    }
+
+    [Fact]
     public void ToListDropsBitsNoPreferenceNames()
     {
         var flags = UserPreferences.LegendaryEventSkipDailyAds | (UserPreferences)(1L << 40);
@@ -34,6 +66,23 @@ public sealed class UserPreferencesTests
             new UserSettingsData { WatchAds = false }.EffectivePreferences);
         Assert.Equal(UserPreferences.None, new UserSettingsData { WatchAds = true }.EffectivePreferences);
         Assert.Equal(UserPreferences.None, new UserSettingsData().EffectivePreferences);
+    }
+
+    [Fact]
+    public void AWriteMovesTheLegacyFieldAndKeepsTheRest()
+    {
+        var settings = new UserSettingsData
+        {
+            WatchAds = false,
+            Preferences = UserPreferences.PlanCombineGoals,
+            ExcludedRaidLocations = ["Epic:Mirror"],
+        };
+
+        settings.FoldLegacy();
+
+        Assert.Null(settings.WatchAds);
+        Assert.Equal(UserPreferences.PlanCombineGoals | UserPreferences.LegendaryEventSkipDailyAds, settings.Preferences);
+        Assert.Equal(["Epic:Mirror"], settings.ExcludedRaidLocations);
     }
 
     [Fact]
