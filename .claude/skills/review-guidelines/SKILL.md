@@ -89,6 +89,10 @@ These shape the schema for good, so raise them before the migration ships.
   an update of another profile-owned row placed before the profile lock, also
   when a later step of the same transaction takes that lock: account purge and
   key updates go profile first, so the reverse order can deadlock.
+- A row that both a sync and the player write records who wrote each part the
+  player can edit. A key that only says the sync matched the row is not enough:
+  flag a sync that uses it to decide it may overwrite. Rows a sync writes also
+  pass the rules the edit endpoint enforces, or the player can't save them again.
 - An entity's invariant (for example "verified only while it equals the
   linked profile") is written once, in Domain, as a member or expression the
   queries reuse. Flag a second copy in an endpoint or query.
