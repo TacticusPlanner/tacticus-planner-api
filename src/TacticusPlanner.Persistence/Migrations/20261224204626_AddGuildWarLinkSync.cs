@@ -1,6 +1,4 @@
-﻿using System;
-using System.Collections.Generic;
-using Microsoft.EntityFrameworkCore.Migrations;
+﻿using Microsoft.EntityFrameworkCore.Migrations;
 
 #nullable disable
 
@@ -12,12 +10,6 @@ namespace TacticusPlanner.Persistence.Migrations
         /// <inheritdoc />
         protected override void Up(MigrationBuilder migrationBuilder)
         {
-            migrationBuilder.AddColumn<DateTimeOffset>(
-                name: "game_war_ends_at",
-                table: "guild_wars",
-                type: "timestamp with time zone",
-                nullable: true);
-
             migrationBuilder.AddColumn<string>(
                 name: "game_war_id",
                 table: "guild_wars",
@@ -25,22 +17,10 @@ namespace TacticusPlanner.Persistence.Migrations
                 maxLength: 64,
                 nullable: true);
 
-            migrationBuilder.AddColumn<DateTimeOffset>(
-                name: "synced_at",
+            migrationBuilder.AddColumn<string>(
+                name: "sync",
                 table: "guild_wars",
-                type: "timestamp with time zone",
-                nullable: true);
-
-            migrationBuilder.AddColumn<int>(
-                name: "synced_tokens_used",
-                table: "guild_wars",
-                type: "integer",
-                nullable: true);
-
-            migrationBuilder.AddColumn<List<string>>(
-                name: "synced_unit_ids",
-                table: "guild_wars",
-                type: "text[]",
+                type: "jsonb",
                 nullable: true);
 
             migrationBuilder.AddColumn<bool>(
@@ -84,23 +64,11 @@ namespace TacticusPlanner.Persistence.Migrations
                 table: "guild_war_attacks");
 
             migrationBuilder.DropColumn(
-                name: "game_war_ends_at",
-                table: "guild_wars");
-
-            migrationBuilder.DropColumn(
                 name: "game_war_id",
                 table: "guild_wars");
 
             migrationBuilder.DropColumn(
-                name: "synced_at",
-                table: "guild_wars");
-
-            migrationBuilder.DropColumn(
-                name: "synced_tokens_used",
-                table: "guild_wars");
-
-            migrationBuilder.DropColumn(
-                name: "synced_unit_ids",
+                name: "sync",
                 table: "guild_wars");
 
             migrationBuilder.DropColumn(

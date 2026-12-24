@@ -40,21 +40,10 @@ public class GuildWar : BaseEntity<GuildWarId>, IRevisionedEntity
     [OutsideRevision]
     public string? GameWarId { get; set; }
 
-    /// <summary>When the game ends this war, from the last sync; null when never synced.</summary>
+    /// <summary>What the last Link sync said about this war; null when never synced. Written and read whole (jsonb),
+    /// and outside the war's revision, so an editor the player has open does not go stale on every sync.</summary>
     [OutsideRevision]
-    public DateTimeOffset? GameWarEndsAt { get; set; }
-
-    /// <summary>Tokens the game file said were used at the last sync; null when never synced.</summary>
-    [OutsideRevision]
-    public int? SyncedTokensUsed { get; set; }
-
-    /// <summary>Units the game file said were used at the last sync (characters and MoWs); null when never synced.</summary>
-    [OutsideRevision]
-    public List<string>? SyncedUnitIds { get; set; }
-
-    /// <summary>When a Link sync last wrote this war; null when never synced.</summary>
-    [OutsideRevision]
-    public DateTimeOffset? SyncedAt { get; set; }
+    public GuildWarSync? Sync { get; set; }
 
     public virtual Profile? Profile { get; set; }
 
@@ -76,17 +65,34 @@ public class GuildWar : BaseEntity<GuildWarId>, IRevisionedEntity
         [.. OrderedAttacks().SelectMany(attack => attack.Lineup.UnitIds())];
 
     /// <summary>The tokens used as served: the attacks, or the synced count when the game file said more.</summary>
-    public int TokensUsed() => Math.Max(Attacks.Count, SyncedTokensUsed ?? 0);
+    public int TokensUsed() => Math.Max(Attacks.Count, Sync?.TokensUsed ?? 0);
 
     /// <summary>The deployed units as served: <see cref="DeployedUnitIds"/>, then the synced units no attack holds.</summary>
     public IReadOnlyList<string> ServedDeployedUnitIds()
     {
         var deployed = DeployedUnitIds();
-        if (SyncedUnitIds is not { Count: > 0 } synced)
+        if (Sync?.UnitIds is not { Count: > 0 } synced)
             return deployed;
         var seen = deployed.ToHashSet(StringComparer.Ordinal);
         return [.. deployed, .. synced.Where(seen.Add)];
     }
+}
+
+/// <summary>The game file's view of a war at the last Link sync (<c>link-sync</c>, "A Guild War section syncs the live
+/// war").</summary>
+public sealed class GuildWarSync
+{
+    /// <summary>When the game ends the war.</summary>
+    public DateTimeOffset EndsAt { get; set; }
+
+    /// <summary>Tokens the file said were used.</summary>
+    public int TokensUsed { get; set; }
+
+    /// <summary>Units the file said were used (characters and MoWs).</summary>
+    public List<string> UnitIds { get; set; } = [];
+
+    /// <summary>When the sync wrote the war.</summary>
+    public DateTimeOffset SyncedAt { get; set; }
 }
 
 /// <summary>
@@ -149,7 +155,8 @@ public class GuildWarAttack : BaseEntity<GuildWarAttackId>, IRevisionedEntity
     public virtual GuildWar? War { get; set; }
 }
 
-/// <summary>The player's lineup: 1 to 5 characters and at most one MoW.</summary>
+/// <summary>The player's lineup: 1 to 5 characters and at most one MoW. Only an attack a Link sync found may have no
+/// characters (its battle had left the game's short log): see <see cref="GuildWarRules.LineupFits"/>.</summary>
 public sealed class GuildWarLineup
 {
     public List<GuildWarLineupUnit> Characters { get; set; } = [];

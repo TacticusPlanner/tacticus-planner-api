@@ -64,6 +64,9 @@ public sealed class StagingTransferImporter(PlannerDbContext db, TimeProvider ti
             await db.GuildWars.Where(entity => entity.ProfileId == profileId).ExecuteDeleteAsync(ct);
             await db.UserSettings.Where(entity => entity.Id == profileId).ExecuteDeleteAsync(ct);
             await db.PlayerDataOverrides.Where(entity => entity.Id == profileId).ExecuteDeleteAsync(ct);
+            // The last Link sync described the wars and overrides replaced here: without it, the next sync of the
+            // same file writes them again instead of answering "unchanged".
+            await db.LinkSyncStates.Where(entity => entity.Id == profileId).ExecuteDeleteAsync(ct);
 
             profile.GoalOrderRevision++;
             if (string.IsNullOrEmpty(profile.DisplayName) && !string.IsNullOrWhiteSpace(bundle.DisplayName))
@@ -255,10 +258,7 @@ public sealed class StagingTransferImporter(PlannerDbContext db, TimeProvider ti
             var war = GuildWar.Start(profileId, source.SeasonId, source.BattlefieldLevel, source.StartedAt);
             war.EndedAt = source.EndedAt ?? (ReferenceEquals(source, current) ? null : current!.StartedAt);
             war.GameWarId = source.GameWarId;
-            war.GameWarEndsAt = source.GameWarEndsAt;
-            war.SyncedTokensUsed = source.SyncedTokensUsed;
-            war.SyncedUnitIds = source.SyncedUnitIds;
-            war.SyncedAt = source.SyncedAt;
+            war.Sync = source.Sync;
             db.GuildWars.Add(war);
             var ids = source.Attacks.Select(_ => GuildWarAttackId.From(Guid.CreateVersion7())).ToList();
             foreach (var (attack, index) in source.Attacks.Select((attack, index) => (attack, index)))

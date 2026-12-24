@@ -189,10 +189,7 @@ public sealed class StagingTransferExporter(PlannerDbContext db, TimeProvider ti
                     LineupFromSync = attack.LineupFromSync,
                 }).ToList(),
                 GameWarId = war.GameWarId,
-                GameWarEndsAt = war.GameWarEndsAt,
-                SyncedTokensUsed = war.SyncedTokensUsed,
-                SyncedUnitIds = war.SyncedUnitIds,
-                SyncedAt = war.SyncedAt,
+                Sync = war.Sync,
             }).ToList(),
         };
     }

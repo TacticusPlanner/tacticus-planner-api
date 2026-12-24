@@ -352,6 +352,125 @@ public sealed class LinkSyncGuildWarTests(PlannerApiFactory factory) : IClassFix
     }
 
     [Fact]
+    public async Task AnEmptyWarStartedDuringTheGamesWarGivesWayToIt()
+    {
+        var client = await ClientAsync();
+        await SyncAsync(client, Section());
+        var first = (await CurrentAsync(client))!;
+        var started = await OkWarAsync(await client.PostAsJsonAsync(WarsUrl, new StartGuildWarRequest(Season, 5, first.Id), Ct));
+
+        await SyncAsync(client, Section(hash: "g2", tokensLeft: 6), FileTime.AddHours(1));
+
+        var current = (await CurrentAsync(client))!;
+        Assert.Equal((first.Id, 4), (current.Id, current.Sync!.TokensUsed));
+        var past = (await client.GetFromJsonAsync<PastGuildWarsResponse>(WarsUrl, Ct))!;
+        Assert.DoesNotContain(past.Items, war => war.Id == started.Id);
+    }
+
+    [Fact]
+    public async Task AWarWithAnAttackStartedDuringTheGamesWarStaysCurrent()
+    {
+        var client = await ClientAsync();
+        await SyncAsync(client, Section());
+        var first = (await CurrentAsync(client))!;
+        await OkWarAsync(await client.PostAsJsonAsync(WarsUrl, new StartGuildWarRequest(Season, 5, first.Id), Ct));
+        var logged = await LogAsync(client, "Bunker1", "ultraApothecary", GuildWarAttackResult.Lost);
+
+        await SyncAsync(client, Section(hash: "g2", tokensLeft: 6), FileTime.AddHours(1));
+
+        Assert.Equal(logged.Id, (await CurrentAsync(client))!.Id);
+    }
+
+    [Fact]
+    public async Task AWarOnlySyncLeavesTheOverridesAlone()
+    {
+        var client = await ClientAsync();
+
+        var first = await SyncAsync(client, Section());
+        // A new game war ends the current one, which saves before the rest of the sync.
+        var next = await SyncAsync(client, Section(hash: "g2", gameWarId: "guild_war_next", startsOn: Now.AddHours(-1)),
+            FileTime.AddHours(1));
+
+        Assert.Equal((0, 0), (first.Revision, next.Revision));
+        Assert.Equal("guild_war_next", (await CurrentAsync(client))!.Sync!.GameWarId);
+    }
+
+    [Fact]
+    public async Task ALevelTheCatalogLacksSkipsOnlyTheWar()
+    {
+        var client = await ClientAsync();
+        var request = Request(Section(level: 6)) with
+        {
+            Sections = new(null, null, new LinkOnslaughtSection("o1", [new("Imperial", 3)]), Section(level: 6)),
+        };
+
+        var response = await client.PostAsJsonAsync(SyncUrl, request, Ct);
+
+        Assert.True(response.IsSuccessStatusCode, await response.Content.ReadAsStringAsync(Ct));
+        var result = (await response.Content.ReadFromJsonAsync<LinkSyncResponse>(Ct))!;
+        Assert.Equal(new LinkSyncSectionResult("updated", 0, 1), result.Sections.GuildWar);
+        Assert.Equal("updated", result.Sections.Onslaught!.Status);
+        Assert.Null(await CurrentAsync(client));
+    }
+
+    [Fact]
+    public async Task AWinAfterALossOnTheSameSlotIsNotCreditedWithTheLossesKills()
+    {
+        var client = await ClientAsync();
+        var defenders = Enemy();
+        var loss = Win("slot:r2c1h0s3:1", lineup: ["ultraApothecary"], lost: ["ultraApothecary"]) with
+        {
+            Result = "lost",
+            AttackedAt = FileTime.AddHours(-2),
+            Enemy = defenders with { Characters = [defenders.Characters[0], defenders.Characters[1] with { Killed = false }] },
+        };
+
+        await SyncAsync(client, Section(attacks: [loss, Win(lineup: ["ultraCalgar"])]));
+        await SyncAsync(client, Section(hash: "g2", attacks: [loss, Win(lineup: ["ultraCalgar"])]), FileTime.AddMinutes(30));
+
+        var war = (await CurrentAsync(client))!;
+        var win = war.Attacks.Single(attack => attack.Result == GuildWarAttackResult.Won);
+        Assert.Equal(
+            [("ultraCalgar", GuildWarEnemyUnitState.KilledEarlier), ("ultraTitus", GuildWarEnemyUnitState.Killed)],
+            win.Enemy!.Characters.Select(unit => (unit.UnitId, unit.State!.Value)));
+        var lost = war.Attacks.Single(attack => attack.Result == GuildWarAttackResult.Lost);
+        Assert.Equal(GuildWarEnemyUnitState.Killed, lost.Enemy!.Characters[0].State);
+    }
+
+    [Fact]
+    public async Task ASyncedWinWithoutItsLineupCanBeEditedAndAHandLoggedAttackStillNeedsOne()
+    {
+        var client = await ClientAsync();
+        var war = await OkWarAsync(await client.PostAsJsonAsync(WarsUrl, new StartGuildWarRequest(Season, 5, null), Ct));
+        var manual = Assert.Single((await LogAsync(client, "Bunker1", "ultraApothecary", GuildWarAttackResult.Lost)).Attacks);
+        await SyncAsync(client, Section(attacks: [Win()]));
+        var synced = (await CurrentAsync(client))!.Attacks.Single(attack => attack.Source == "link");
+
+        var edited = await OkWarAsync(await client.PutAsJsonAsync($"{WarsUrl}/{war.Id}/attacks/{synced.Id}",
+            Edit(synced, notes: "from the game"), Ct));
+        var refused = await client.PutAsJsonAsync($"{WarsUrl}/{war.Id}/attacks/{manual.Id}", Edit(manual, characters: []), Ct);
+
+        Assert.Equal("from the game", edited.Attacks.Single(attack => attack.Id == synced.Id).Notes);
+        Assert.Equal(HttpStatusCode.BadRequest, refused.StatusCode);
+    }
+
+    [Fact]
+    public async Task AHandLoggedAttackOnAnotherZoneIsMatchedByItsUnits()
+    {
+        var client = await ClientAsync();
+        await OkWarAsync(await client.PostAsJsonAsync(WarsUrl, new StartGuildWarRequest(Season, 5, null), Ct));
+        var manual = Assert.Single((await LogAsync(client, "Bunker1", "ultraCalgar", GuildWarAttackResult.Lost, slot: 1)).Attacks);
+
+        await SyncAsync(client, Section(attacks: [Win(lineup: ["ultraCalgar"])]));
+
+        var war = (await CurrentAsync(client))!;
+        var attack = Assert.Single(war.Attacks);
+        Assert.Equal((manual.Id, "Armoury", 3, GuildWarAttackResult.Won), (attack.Id, attack.ZoneId, attack.Slot, attack.Result));
+        // The war stays editable: no unit is deployed twice.
+        await OkWarAsync(await client.PutAsJsonAsync($"{WarsUrl}/{war.Id}/attacks/{attack.Id}", Edit(attack, notes: "moved"), Ct));
+    }
+
+    [Fact]
     public async Task UnknownZonesAreSkippedAndAnUnknownSeasonWritesNothing()
     {
         var client = await ClientAsync();

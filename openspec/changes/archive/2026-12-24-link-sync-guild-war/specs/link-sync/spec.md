@@ -2,7 +2,7 @@
 
 ### Requirement: A Guild War section syncs the live war
 
-`POST link/sync` SHALL accept a `guildWar` section (shape in the contract) with unit ids and numbers only, never player ids or names. It SHALL write the war that has its `gameWarId` (the game's `liveEventId`). The war SHALL take the section's season and level and keep `gameWarId`, `endsOn`, tokens used (the season's attempts minus `tokensLeft`), `usedUnitIds` and the sync time, under the profile lock.
+`POST link/sync` SHALL accept a `guildWar` section (shape in the contract) with unit ids and numbers only, never player ids or names. It SHALL write the war that has its `gameWarId` (the game's `liveEventId`). The war SHALL take the section's season and level and keep `gameWarId`, `endsOn`, tokens used (the season's attempts minus `tokensLeft`), `usedUnitIds` and the sync time, under the profile lock. A sync whose only section is the war SHALL leave the overrides and their revision alone.
 
 #### Scenario: First sync of a war
 
@@ -27,9 +27,18 @@ When no war has the section's `gameWarId` and the current war can't be adopted, 
 - **WHEN** a profile whose current war is `guild_war_A` syncs `guild_war_B`
 - **THEN** `guild_war_A` ends and `guild_war_B` is current
 
+### Requirement: An empty war gives way to the game's live war
+
+When the war with the section's `gameWarId` has ended while `endsOn` is still ahead and tokens are left, and the current war has no game id and no attack, the section SHALL delete the current war and make the game's war current again. A current war with an attack SHALL stay current.
+
+#### Scenario: Start new war pressed during the war
+
+- **WHEN** a profile synced `guild_war_A`, pressed Start new war while it runs, logged nothing and syncs `guild_war_A` again
+- **THEN** `guild_war_A` is current again with the new counts, and the empty war is gone
+
 ### Requirement: Attacks from the file are upserted
 
-Each entry of `attacks` SHALL update the war's attack with the same `key`. Else it SHALL update a hand-logged attack of the same zone, in the same cell or none, with the same result or none: one sharing a lineup unit (matched for every entry first), else one on the same slot when either lineup is empty. Else it SHALL create an attack. These attacks SHALL be served with `source: "link"`.
+Each entry of `attacks` SHALL update the war's attack with the same `key`. Else it SHALL update an attack sharing a lineup unit, whatever its zone, cell or result, since a unit attacks once per war (matched for every entry first). Else, only when either lineup is empty, it SHALL update a hand-logged attack on the same zone (in the same cell or none) and slot with the same result or none. Else it SHALL create an attack. These attacks SHALL be served with `source: "link"`.
 
 #### Scenario: A hand-logged win is not duplicated
 
@@ -41,6 +50,11 @@ Each entry of `attacks` SHALL update the war's attack with the same `key`. Else 
 - **WHEN** a profile logged a win on Armoury slot 3 with `ultraTitus` and syncs wins on both halves' slot 3, with `ultraCalgar` and with `ultraTitus`
 - **THEN** the logged attack is the `ultraTitus` win and a new attack holds `ultraCalgar`
 
+#### Scenario: A win logged on the wrong zone
+
+- **WHEN** a profile logged a loss on Bunker1 slot 1 with `ultraCalgar` and syncs a win on Armoury slot 3 whose lineup holds `ultraCalgar`
+- **THEN** the war has one attack, a win on Armoury slot 3, and it can still be edited
+
 ### Requirement: An attack takes the file's target and enemy
 
 An attack from the file SHALL take its zone, slot, cell, result and the rarity cap of its slot, and the enemy: each unit's rarity from its progression, a killed unit's Health as 0 of its maximum, the season's buffs with their counts, and the board when the season's pool holds it. An entry whose zone or slot the season lacks at the level SHALL be skipped and counted; unknown units, buffs and boards SHALL be left out.
@@ -49,6 +63,15 @@ An attack from the file SHALL take its zone, slot, cell, result and the rarity c
 
 - **WHEN** a section holds a win on Armoury and one on a zone the season lacks
 - **THEN** the section reports `written: 1`, `skipped: 1`
+
+### Requirement: A kill an earlier attack made is not this attack's
+
+A defender that an earlier attack of the war on the same zone (in the same cell, when both are noted) and slot killed SHALL be `killedEarlier` on a later attack from the file, also when the file marks it killed. A unit noted `killedEarlier` SHALL stay so.
+
+#### Scenario: A win after a loss
+
+- **WHEN** a profile syncs a loss on Armoury slot 3 that killed `ultraCalgar`, and a later win on that slot where both defenders are dead
+- **THEN** the win shows `ultraCalgar` as `killedEarlier` and `ultraTitus` as `killed`
 
 ### Requirement: Enemy notes the file lacks stay
 
@@ -72,6 +95,15 @@ The file's lineup, lost units and time SHALL fill an attack with no lineup and f
 
 - **WHEN** a profile logged a win with `ultraCalgar` at level 40, then syncs two files showing that win with other units
 - **THEN** the attack still holds `ultraCalgar` at level 40
+
+### Requirement: A found attack may keep no lineup
+
+An update of an attack the file found SHALL accept no characters, since its battle may have left the file's log before the player saw the lineup. Every other attack SHALL keep 1 to 5 characters, else 400.
+
+#### Scenario: A note on a win without its lineup
+
+- **WHEN** a profile adds a note to a synced win that has no lineup, and saves a hand-logged attack with no characters
+- **THEN** the note is saved, and the hand-logged attack answers 400
 
 ### Requirement: A sync keeps the revisions it does not change
 
@@ -99,3 +131,12 @@ The `guildWar` section SHALL report `unchanged` and `olderThanLastSync` like the
 
 - **WHEN** a profile with no war syncs a section naming a season the catalog lacks
 - **THEN** the section reports `written: 0` and every attack skipped, the profile has no war, and `GET link/sync` answers 204
+
+### Requirement: A new battlefield level skips only the war
+
+Any battlefield level from 0 up SHALL pass the shape check: a level the season lacks skips the war like an unknown season, and the other sections are still written.
+
+#### Scenario: A new battlefield level
+
+- **WHEN** a profile syncs a war at level 6, which the catalog lacks, with an Onslaught section
+- **THEN** the war section reports every attack skipped and the Onslaught section is written

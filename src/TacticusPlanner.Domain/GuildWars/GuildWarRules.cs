@@ -72,6 +72,18 @@ public sealed record GuildWarAttackDraft(
     int? Column = null
 );
 
+/// <summary>An attack as a Link sync found it in the game file: its key (stable across syncs), target, result and
+/// lineup units (none when the battle had left the file's short log).</summary>
+public sealed record GuildWarFoundAttack(
+    string Key,
+    string ZoneId,
+    int Slot,
+    int? Row,
+    int? Column,
+    GuildWarAttackResult Result,
+    IReadOnlyCollection<string> UnitIds
+);
+
 /// <summary>
 /// The one evaluator for attack writes (design D6, D7): the first rule an attack breaks, in the order of
 /// <see cref="GuildWarAttackRuleCode"/>, or null when it may be saved, plus the rarity cap of its target.
@@ -134,6 +146,83 @@ public static class GuildWarRules
         if (replacing is null && others.Count >= season!.MaxAttempts)
             return GuildWarAttackRuleCode.TokensSpent;
         return null;
+    }
+
+    /// <summary>Whether <paramref name="lineup"/> has enough characters: 1 to 5, or none on an attack a Link sync found
+    /// (<paramref name="replacing"/> has a source key), whose battle had left the game's log before the player could
+    /// see its lineup. A create always needs one.</summary>
+    public static bool LineupFits(GuildWarLineup lineup, GuildWarAttack? replacing) =>
+        lineup.Characters.Count <= GuildWarValidation.MaxLineupCharacters
+        && (lineup.Characters.Count >= 1 || replacing?.SourceKey is not null);
+
+    /// <summary>
+    /// The attack of <paramref name="war"/> each found attack is, or null for a new one (<c>link-sync</c>, "Attacks
+    /// the file shows are matched once"). First the attack with the same key. Then any attack sharing a lineup unit,
+    /// whatever its zone, cell or result: a unit attacks once per war, so that is the same attack (matching it keeps
+    /// the war free of a unit deployed twice). Last, only when one of the two lineups is empty, an attack logged by
+    /// hand on the same zone (and cell, when noted) and slot with the same result or none yet. Each attack is
+    /// matched at most once, and each pass runs for every found attack before the next.
+    /// </summary>
+    public static GuildWarAttack?[] MatchFound(GuildWar war, IReadOnlyList<GuildWarFoundAttack> found)
+    {
+        var matches = new GuildWarAttack?[found.Count];
+        var claimed = new HashSet<GuildWarAttackId>();
+        var attacks = war.OrderedAttacks().ToList();
+        for (var index = 0; index < found.Count; index++)
+        {
+            var key = found[index].Key;
+            matches[index] = Claim(attacks, claimed, attack => attack.SourceKey == key);
+        }
+
+        for (var index = 0; index < found.Count; index++)
+        {
+            var units = found[index].UnitIds;
+            if (matches[index] is null && units.Count > 0)
+                matches[index] = Claim(attacks, claimed, attack => attack.Lineup.UnitIds().Any(units.Contains));
+        }
+
+        for (var index = 0; index < found.Count; index++)
+        {
+            var item = found[index];
+            if (matches[index] is not null)
+                continue;
+            matches[index] = Claim(attacks, claimed, attack => attack.SourceKey is null
+                && attack.ZoneId == item.ZoneId
+                && attack.Slot == item.Slot
+                && (attack.Row is null || item.Row is null || (attack.Row == item.Row && attack.Column == item.Column))
+                && (attack.Result is null || attack.Result == item.Result)
+                && (item.UnitIds.Count == 0 || !attack.Lineup.UnitIds().Any()));
+        }
+
+        return matches;
+    }
+
+    private static GuildWarAttack? Claim(
+        List<GuildWarAttack> attacks, HashSet<GuildWarAttackId> claimed, Func<GuildWarAttack, bool> predicate)
+    {
+        var attack = attacks.FirstOrDefault(attack => !claimed.Contains(attack.Id) && predicate(attack));
+        if (attack is not null)
+            claimed.Add(attack.Id);
+        return attack;
+    }
+
+    /// <summary>The defenders of <paramref name="attack"/> that an earlier attack of <paramref name="war"/> on the same
+    /// zone (and cell, when both noted) and slot already killed: not this attack's kills.</summary>
+    public static IReadOnlySet<string> KilledEarlier(GuildWar war, GuildWarAttack attack)
+    {
+        var killed = new HashSet<string>(StringComparer.Ordinal);
+        foreach (var earlier in war.OrderedAttacks().TakeWhile(other => other.Id != attack.Id))
+        {
+            if (earlier.ZoneId != attack.ZoneId || earlier.Slot != attack.Slot || earlier.Enemy is not { } enemy
+                || (earlier.Row is not null && attack.Row is not null
+                    && (earlier.Row != attack.Row || earlier.Column != attack.Column)))
+                continue;
+            killed.UnionWith(enemy.Characters.Append(enemy.Mow)
+                .Where(unit => unit?.State is GuildWarEnemyUnitState.Killed or GuildWarEnemyUnitState.KilledEarlier)
+                .Select(unit => unit!.UnitId));
+        }
+
+        return killed;
     }
 
     /// <summary>Whether <paramref name="previousId"/> is another attack of <paramref name="war"/> whose own chain of

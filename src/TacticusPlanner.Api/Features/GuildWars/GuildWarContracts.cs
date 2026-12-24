@@ -34,15 +34,15 @@ public sealed record GuildWarResponse(
 /// units used, and when it synced. Null on a war only logged by hand.</summary>
 public sealed record GuildWarSyncResponse(
     string GameWarId,
-    DateTimeOffset? EndsAt,
+    DateTimeOffset EndsAt,
     int TokensUsed,
     IReadOnlyList<string> UsedUnitIds,
     DateTimeOffset SyncedAt
 )
 {
     public static GuildWarSyncResponse? From(GuildWar war) =>
-        war is { GameWarId: { } gameWarId, SyncedAt: { } syncedAt }
-            ? new(gameWarId, war.GameWarEndsAt, war.SyncedTokensUsed ?? 0, war.SyncedUnitIds ?? [], syncedAt)
+        war is { GameWarId: { } gameWarId, Sync: { } sync }
+            ? new(gameWarId, sync.EndsAt, sync.TokensUsed, sync.UnitIds, sync.SyncedAt)
             : null;
 }
 
@@ -270,14 +270,22 @@ internal static class GuildWarFieldsValidation
             .OverridePropertyName("battlefieldLevel");
     }
 
-    public static void ApplyAttack<T>(AbstractValidator<T> validator)
+    /// <summary>The message for a lineup with too few or too many characters.</summary>
+    public static readonly string LineupSizeMessage =
+        $"An attack has 1 to {GuildWarValidation.MaxLineupCharacters} characters; only an attack found by a Link sync may have none.";
+
+    /// <param name="validator">The request's validator.</param>
+    /// <param name="emptyLineupAllowed">Whether the shape may have no characters: an update, where
+    /// <see cref="GuildWarRules.LineupFits"/> then decides with the stored attack.</param>
+    public static void ApplyAttack<T>(AbstractValidator<T> validator, bool emptyLineupAllowed)
         where T : IGuildWarAttackFields
     {
+        var minCharacters = emptyLineupAllowed ? 0 : 1;
         validator.RuleFor(request => request.ZoneId).NotEmpty().MaximumLength(GuildWarValidation.MaxIdLength);
         validator.RuleFor(request => request.Slot).InclusiveBetween(0, GuildWarValidation.Slots - 1);
         validator.RuleFor(request => request.Characters).Cascade(CascadeMode.Stop).NotNull()
-            .Must(units => units.Count is >= 1 and <= GuildWarValidation.MaxLineupCharacters)
-            .WithMessage($"An attack has 1 to {GuildWarValidation.MaxLineupCharacters} characters.")
+            .Must(units => units.Count >= minCharacters && units.Count <= GuildWarValidation.MaxLineupCharacters)
+            .WithMessage(LineupSizeMessage)
             .Must(units => units.All(unit => ValidLineupUnit(unit) && unit.Rank is { } rank && Enum.IsDefined(rank)))
             .WithMessage("Each lineup character needs an id, a known progression and rank, an XP level and at most two ability levels in range.");
         validator.RuleFor(request => request.Mow).Must(mow => mow is null || (ValidLineupUnit(mow) && mow.Rank is null))
@@ -359,7 +367,7 @@ public sealed class CreateGuildWarAttackValidator : Validator<CreateGuildWarAtta
 {
     public CreateGuildWarAttackValidator()
     {
-        GuildWarFieldsValidation.ApplyAttack(this);
+        GuildWarFieldsValidation.ApplyAttack(this, emptyLineupAllowed: false);
         RuleFor(request => request.AttackedAt)
             .Must(attackedAt => attackedAt is null
                 || (attackedAt >= GuildWarValidation.MinAttackedAt
@@ -372,7 +380,7 @@ public sealed class UpdateGuildWarAttackValidator : Validator<UpdateGuildWarAtta
 {
     public UpdateGuildWarAttackValidator()
     {
-        GuildWarFieldsValidation.ApplyAttack(this);
+        GuildWarFieldsValidation.ApplyAttack(this, emptyLineupAllowed: true);
         RuleFor(request => request.Revision).GreaterThanOrEqualTo(0);
     }
 }

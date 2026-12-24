@@ -23,8 +23,9 @@ public sealed class GuildWarConfiguration : IEntityTypeConfiguration<GuildWar>
         builder.Property(entity => entity.StartedAt).IsRequired();
         builder.Property(entity => entity.CreatedAt).IsRequired();
         builder.Property(entity => entity.UpdatedAt).IsRequired();
+        // A column, since a sync looks the war up by it (the unique index below); the rest of the sync is one jsonb.
         builder.Property(entity => entity.GameWarId).HasMaxLength(GuildWarValidation.MaxIdLength);
-        builder.Property(entity => entity.SyncedUnitIds);
+        builder.OwnsOne(entity => entity.Sync, sync => sync.ToJson("sync"));
 
         builder.HasIndex(entity => entity.ProfileId)
             .IsUnique()

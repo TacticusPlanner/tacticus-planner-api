@@ -158,62 +158,10 @@ public sealed class LinkSyncEndpoint : Endpoint<LinkSyncRequest, LinkSyncRespons
         CancellationToken ct)
     {
         var req = write.Request;
-        var overrides = await db.PlayerDataOverrides.FirstOrDefaultAsync(entity => entity.Id == profileId, ct);
-        if (overrides is null)
-        {
-            overrides = new PlayerDataOverride { Id = profileId };
-            db.PlayerDataOverrides.Add(overrides);
-        }
-
+        // Added to the context only once the war is written: the war's own saves must not write it half-filled.
         var state = await db.LinkSyncStates.FirstOrDefaultAsync(entity => entity.Id == profileId, ct);
-        if (state is null)
-        {
-            state = new LinkSyncState { Id = profileId };
-            db.LinkSyncStates.Add(state);
-        }
-
-        LinkSyncSectionResult? incursionResult = null;
-        if (req.Sections.Incursion is { } incursionSection && write.Incursion is { } incursion)
-        {
-            incursionResult = Sync(state, write, LinkSyncSection.Incursion, incursionSection.Hash, incursion.Records.Count, incursion.Skipped, () =>
-            {
-                overrides.IncursionBattleProgressOverrides =
-                [
-                    .. (overrides.IncursionBattleProgressOverrides ?? [])
-                        .Where(record => !incursion.CoveredMowIds.Contains(record.MowId)),
-                    .. incursion.Records,
-                ];
-            });
-        }
-
-        LinkSyncSectionResult? campaignsResult = null;
-        if (req.Sections.Campaigns is { } campaignsSection && write.Campaigns is { } campaigns)
-        {
-            campaignsResult = Sync(state, write, LinkSyncSection.Campaigns, campaignsSection.Hash, campaigns.Records.Count, campaigns.Skipped, () =>
-            {
-                // Rows saved before the column existed hold NULL.
-                overrides.BattleProgressOverrides =
-                [
-                    .. (overrides.BattleProgressOverrides ?? [])
-                        .Where(record => !campaigns.CoveredBattleIds.Contains(record.BattleId)),
-                    .. campaigns.Records,
-                ];
-            });
-        }
-
-        LinkSyncSectionResult? onslaughtResult = null;
-        if (req.Sections.Onslaught is { } onslaughtSection && write.Onslaught is { } onslaught)
-        {
-            onslaughtResult = Sync(state, write, LinkSyncSection.Onslaught, onslaughtSection.Hash, onslaught.Count, 0, () =>
-            {
-                var alliances = onslaught.Select(record => record.Alliance).ToHashSet(StringComparer.OrdinalIgnoreCase);
-                overrides.OnslaughtProgressOverrides =
-                [
-                    .. (overrides.OnslaughtProgressOverrides ?? []).Where(record => !alliances.Contains(record.Alliance)),
-                    .. onslaught,
-                ];
-            });
-        }
+        var stateIsNew = state is null;
+        state ??= new LinkSyncState { Id = profileId };
 
         LinkSyncSectionResult? guildWarResult = null;
         var guildWarWrote = false;
@@ -235,6 +183,64 @@ public sealed class LinkSyncEndpoint : Endpoint<LinkSyncRequest, LinkSyncRespons
             }
         }
 
+        if (stateIsNew)
+            db.LinkSyncStates.Add(state);
+
+        // Loaded (or created) only for a section that writes into the overrides: a war-only sync leaves them alone.
+        PlayerDataOverride? overrides = null;
+        if (req.Sections.Incursion is not null || req.Sections.Campaigns is not null || req.Sections.Onslaught is not null)
+        {
+            overrides = await db.PlayerDataOverrides.FirstOrDefaultAsync(entity => entity.Id == profileId, ct);
+            if (overrides is null)
+            {
+                overrides = new PlayerDataOverride { Id = profileId };
+                db.PlayerDataOverrides.Add(overrides);
+            }
+        }
+
+        LinkSyncSectionResult? incursionResult = null;
+        if (overrides is not null && req.Sections.Incursion is { } incursionSection && write.Incursion is { } incursion)
+        {
+            incursionResult = Sync(state, write, LinkSyncSection.Incursion, incursionSection.Hash, incursion.Records.Count, incursion.Skipped, () =>
+            {
+                overrides.IncursionBattleProgressOverrides =
+                [
+                    .. (overrides.IncursionBattleProgressOverrides ?? [])
+                        .Where(record => !incursion.CoveredMowIds.Contains(record.MowId)),
+                    .. incursion.Records,
+                ];
+            });
+        }
+
+        LinkSyncSectionResult? campaignsResult = null;
+        if (overrides is not null && req.Sections.Campaigns is { } campaignsSection && write.Campaigns is { } campaigns)
+        {
+            campaignsResult = Sync(state, write, LinkSyncSection.Campaigns, campaignsSection.Hash, campaigns.Records.Count, campaigns.Skipped, () =>
+            {
+                // Rows saved before the column existed hold NULL.
+                overrides.BattleProgressOverrides =
+                [
+                    .. (overrides.BattleProgressOverrides ?? [])
+                        .Where(record => !campaigns.CoveredBattleIds.Contains(record.BattleId)),
+                    .. campaigns.Records,
+                ];
+            });
+        }
+
+        LinkSyncSectionResult? onslaughtResult = null;
+        if (overrides is not null && req.Sections.Onslaught is { } onslaughtSection && write.Onslaught is { } onslaught)
+        {
+            onslaughtResult = Sync(state, write, LinkSyncSection.Onslaught, onslaughtSection.Hash, onslaught.Count, 0, () =>
+            {
+                var alliances = onslaught.Select(record => record.Alliance).ToHashSet(StringComparer.OrdinalIgnoreCase);
+                overrides.OnslaughtProgressOverrides =
+                [
+                    .. (overrides.OnslaughtProgressOverrides ?? []).Where(record => !alliances.Contains(record.Alliance)),
+                    .. onslaught,
+                ];
+            });
+        }
+
         var overridesWrote = new[] { incursionResult, campaignsResult, onslaughtResult }
             .Any(result => result?.Status == LinkSyncSectionResult.Updated);
         var wrote = overridesWrote || guildWarWrote;
@@ -243,14 +249,17 @@ public sealed class LinkSyncEndpoint : Endpoint<LinkSyncRequest, LinkSyncRespons
             // Replacing only JSON-owned collections does not always mark the owner Modified; the revision
             // interceptor works on the owner, so make both writes explicit. A sync that only wrote the war leaves
             // the overrides (and their revision) alone.
-            if (!overridesWrote)
+            if (overrides is not null)
             {
-                if (db.Entry(overrides).State == EntityState.Added)
-                    db.Entry(overrides).State = EntityState.Detached;
-            }
-            else if (db.Entry(overrides).State != EntityState.Added)
-            {
-                db.Entry(overrides).State = EntityState.Modified;
+                if (!overridesWrote)
+                {
+                    if (db.Entry(overrides).State == EntityState.Added)
+                        db.Entry(overrides).State = EntityState.Detached;
+                }
+                else if (db.Entry(overrides).State != EntityState.Added)
+                {
+                    db.Entry(overrides).State = EntityState.Modified;
+                }
             }
 
             state.SyncedAt = write.Now;
@@ -274,9 +283,13 @@ public sealed class LinkSyncEndpoint : Endpoint<LinkSyncRequest, LinkSyncRespons
             db.ChangeTracker.Clear();
         }
 
+        var revision = overrides is not null && db.Entry(overrides).State != EntityState.Detached
+            ? overrides.Revision
+            : await db.PlayerDataOverrides.Where(entity => entity.Id == profileId)
+                .Select(entity => entity.Revision).FirstOrDefaultAsync(ct);
         return new LinkSyncResponse(
             write.Now,
-            overrides.Revision,
+            revision,
             new LinkSyncSectionResults(incursionResult, campaignsResult, onslaughtResult, guildWarResult));
     }
 
@@ -455,7 +468,8 @@ public sealed class LinkSyncValidator : Validator<LinkSyncRequest>
             section.RuleFor(value => value.SeasonId).NotEmpty().MaximumLength(GuildWarValidation.MaxIdLength);
             section.RuleFor(value => value.StartsOn).NotEqual(default(DateTimeOffset));
             section.RuleFor(value => value.EndsOn).GreaterThan(value => value.StartsOn);
-            section.RuleFor(value => value.BattlefieldLevel).InclusiveBetween(0, MaxBattlefieldLevel);
+            // The upper bound is the season's own levels: a level the catalog lacks skips the war, not the whole sync.
+            section.RuleFor(value => value.BattlefieldLevel).GreaterThanOrEqualTo(0);
             section.RuleFor(value => value.TokensLeft).InclusiveBetween(0, MaxTokens);
             section.RuleFor(value => value.UsedUnitIds).NotNull();
             section.RuleFor(value => value.UsedUnitIds).Must(ids => ids.Count <= MaxUsedUnits && Unique(ids))
@@ -524,7 +538,6 @@ public sealed class LinkSyncValidator : Validator<LinkSyncRequest>
         }).When(request => request.Sections?.GuildWar is not null);
     }
 
-    private const int MaxBattlefieldLevel = 5;
     private const int MaxTokens = 100;
     private const int MaxUsedUnits = 200;
     private const int MaxAttacks = 100;

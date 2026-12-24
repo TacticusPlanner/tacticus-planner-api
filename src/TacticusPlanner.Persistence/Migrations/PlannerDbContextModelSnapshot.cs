@@ -360,10 +360,6 @@ namespace TacticusPlanner.Persistence.Migrations
                         .HasColumnType("timestamp with time zone")
                         .HasColumnName("ended_at");
 
-                    b.Property<DateTimeOffset?>("GameWarEndsAt")
-                        .HasColumnType("timestamp with time zone")
-                        .HasColumnName("game_war_ends_at");
-
                     b.Property<string>("GameWarId")
                         .HasMaxLength(64)
                         .HasColumnType("character varying(64)")
@@ -387,18 +383,6 @@ namespace TacticusPlanner.Persistence.Migrations
                     b.Property<DateTimeOffset>("StartedAt")
                         .HasColumnType("timestamp with time zone")
                         .HasColumnName("started_at");
-
-                    b.Property<DateTimeOffset?>("SyncedAt")
-                        .HasColumnType("timestamp with time zone")
-                        .HasColumnName("synced_at");
-
-                    b.Property<int?>("SyncedTokensUsed")
-                        .HasColumnType("integer")
-                        .HasColumnName("synced_tokens_used");
-
-                    b.PrimitiveCollection<List<string>>("SyncedUnitIds")
-                        .HasColumnType("text[]")
-                        .HasColumnName("synced_unit_ids");
 
                     b.Property<DateTimeOffset>("UpdatedAt")
                         .HasColumnType("timestamp with time zone")
@@ -1876,7 +1860,35 @@ namespace TacticusPlanner.Persistence.Migrations
                         .IsRequired()
                         .HasConstraintName("fk_guild_wars_profiles_profile_id");
 
+                    b.OwnsOne("TacticusPlanner.Domain.GuildWars.GuildWarSync", "Sync", b1 =>
+                        {
+                            b1.Property<Guid>("GuildWarId");
+
+                            b1.Property<DateTimeOffset>("EndsAt");
+
+                            b1.Property<DateTimeOffset>("SyncedAt");
+
+                            b1.Property<int>("TokensUsed");
+
+                            b1.PrimitiveCollection<string>("UnitIds")
+                                .IsRequired();
+
+                            b1.HasKey("GuildWarId");
+
+                            b1.ToTable("guild_wars");
+
+                            b1
+                                .ToJson("sync")
+                                .HasColumnType("jsonb");
+
+                            b1.WithOwner()
+                                .HasForeignKey("GuildWarId")
+                                .HasConstraintName("fk_guild_wars_guild_wars_id");
+                        });
+
                     b.Navigation("Profile");
+
+                    b.Navigation("Sync");
                 });
 
             modelBuilder.Entity("TacticusPlanner.Domain.GuildWars.GuildWarAttack", b =>
