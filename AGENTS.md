@@ -103,7 +103,10 @@ persisted. Authentication is the default authorization policy; `/health/*`
 and OpenAPI/`/docs` endpoints are intentionally anonymous; routes under
 `/api/v1` require the delegated `access_as_user` scope. The one deliberate
 exception is public share reads (`/api/v1/shared/**`, spec `share-links`):
-anonymous but token-gated, rate-limited per client, and `no-store`.
+anonymous but token-gated, rate-limited per client, and `no-store`. Outside
+`/api/v1`, `/oauth/token` and the OAuth metadata are anonymous as the protocol
+requires, and `/mcp` (spec `mcp-server`) accepts only the keys issued there to
+connected AI apps.
 
 ## Database Migrations
 

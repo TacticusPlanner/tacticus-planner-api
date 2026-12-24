@@ -1,3 +1,4 @@
+using System.Globalization;
 using System.Text.RegularExpressions;
 using FastEndpoints;
 using FluentValidation.Results;
@@ -104,6 +105,16 @@ public static partial class ApiProblems
 
     [GeneratedRegex(@"Path: \$\.([A-Za-z0-9_\.\[\]]+)")]
     private static partial Regex JsonPath();
+
+    /// <summary>A 429 that says when to try again.</summary>
+    public static Task WriteRateLimitedAsync(HttpContext http, int retryAfterSeconds)
+    {
+        http.Response.Headers.RetryAfter = retryAfterSeconds.ToString(CultureInfo.InvariantCulture);
+        return WriteAsync(
+            http,
+            StatusCodes.Status429TooManyRequests,
+            detail: $"Too many requests. Try again in {retryAfterSeconds} seconds.");
+    }
 
     /// <summary>Writes a problem through the shared problem-details service.</summary>
     public static async Task WriteAsync(

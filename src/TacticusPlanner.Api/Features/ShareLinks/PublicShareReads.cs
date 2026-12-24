@@ -1,4 +1,3 @@
-using System.Globalization;
 using System.Net;
 using Microsoft.Extensions.Primitives;
 using TacticusPlanner.Api.Http;
@@ -25,9 +24,7 @@ public static class PublicShareReads
         if (retryAfter is not { } seconds)
             return true;
 
-        http.Response.Headers.RetryAfter = seconds.ToString(CultureInfo.InvariantCulture);
-        await ApiProblems.WriteAsync(
-            http, StatusCodes.Status429TooManyRequests, detail: $"Too many requests. Try again in {seconds} seconds.");
+        await ApiProblems.WriteRateLimitedAsync(http, seconds);
         return false;
     }
 

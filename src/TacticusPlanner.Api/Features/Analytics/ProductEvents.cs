@@ -337,3 +337,57 @@ public sealed record ProjectDeleted(
         return properties;
     }
 }
+
+/// <summary>An AI app that players can connect (<c>connected-apps</c>).</summary>
+public enum AiApp
+{
+    Claude,
+    ClaudeCode,
+}
+
+/// <summary>A tool of the MCP server; its snake_case name is the tool's name.</summary>
+public enum AiAppTool
+{
+    GetRoster,
+}
+
+public enum AiAppToolOutcome
+{
+    Ok,
+
+    /// <summary>The tool answered why it can't help: a wrong filter value, or nothing synced yet.</summary>
+    Refused,
+
+    Failed,
+}
+
+/// <summary>An AI app got access to a player's data: the player approved it and it collected its key.</summary>
+public sealed record AiAppConnected(AiApp App) : ProductEvent
+{
+    public override string EventName => "ai_app_connected";
+
+    public override IReadOnlyDictionary<string, object> ToProperties() =>
+        new Dictionary<string, object> { ["app"] = Snake(App) };
+}
+
+/// <summary>A player disconnected an AI app. Access that ends because the app went unused is not reported.</summary>
+public sealed record AiAppDisconnected(AiApp App) : ProductEvent
+{
+    public override string EventName => "ai_app_disconnected";
+
+    public override IReadOnlyDictionary<string, object> ToProperties() =>
+        new Dictionary<string, object> { ["app"] = Snake(App) };
+}
+
+/// <summary>An AI app called a tool for the player it is connected to.</summary>
+public sealed record AiAppToolCalled(AiApp App, AiAppTool Tool, AiAppToolOutcome Outcome) : ProductEvent
+{
+    public override string EventName => "ai_app_tool_called";
+
+    public override IReadOnlyDictionary<string, object> ToProperties() => new Dictionary<string, object>
+    {
+        ["app"] = Snake(App),
+        ["tool"] = Snake(Tool),
+        ["outcome"] = Snake(Outcome),
+    };
+}
