@@ -57,25 +57,25 @@ jobs:
       - name: Test API with coverage
         run: >
           dotnet test tests/TacticusPlanner.Api.Tests/TacticusPlanner.Api.Tests.csproj
-          --configuration Release --no-build --collect:"XPlat Code Coverage"
+          --configuration Release --no-build --settings tests/coverage.runsettings
           --logger trx --results-directory ./coverage/api
 
       - name: Test API integration with coverage
         run: >
           dotnet test tests/TacticusPlanner.Api.IntegrationTests/TacticusPlanner.Api.IntegrationTests.csproj
-          --configuration Release --no-build --collect:"XPlat Code Coverage"
+          --configuration Release --no-build --settings tests/coverage.runsettings
           --logger trx --results-directory ./coverage/api-integration
 
       - name: Test persistence integration with coverage
         run: >
           dotnet test tests/TacticusPlanner.Persistence.IntegrationTests/TacticusPlanner.Persistence.IntegrationTests.csproj
-          --configuration Release --no-build --collect:"XPlat Code Coverage"
+          --configuration Release --no-build --settings tests/coverage.runsettings
           --logger trx --results-directory ./coverage/persistence
 
       - name: Test GameCatalog with coverage
         run: >
           dotnet test tests/TacticusPlanner.GameCatalog.Tests/TacticusPlanner.GameCatalog.Tests.csproj
-          --configuration Release --no-build --collect:"XPlat Code Coverage"
+          --configuration Release --no-build --settings tests/coverage.runsettings
           --logger trx --results-directory ./coverage/game-catalog
 
       - name: Resolve coverage file paths
