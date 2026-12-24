@@ -56,7 +56,7 @@ public static partial class AcquisitionSourceRules
         if (sources is null || sources.Count == 0) return null;
 
         if (goalType is GoalType.Unlock or GoalType.Ascension)
-            return ShardSourceError(sources, goalType, entityType, regularShardBattleIds, mythicShardBattleIds, knownShopIds);
+            return ShardSourceError(sources, goalType, regularShardBattleIds, mythicShardBattleIds, knownShopIds);
 
         var takesMythicMaterials = goalType switch
         {
@@ -89,7 +89,6 @@ public static partial class AcquisitionSourceRules
     private static string? ShardSourceError(
         IReadOnlyList<AcquisitionSourceRequest> sources,
         GoalType goalType,
-        GoalEntityType entityType,
         IReadOnlySet<string> regularShardBattleIds,
         IReadOnlySet<string> mythicShardBattleIds,
         IReadOnlySet<string> knownShopIds)
@@ -115,14 +114,11 @@ public static partial class AcquisitionSourceRules
                     break;
 
                 case AcquisitionSourceKind.Shop:
-                    if (entityType != GoalEntityType.Character)
-                        return "Shop acquisition sources are only available for Character goals.";
-
                     if ((source.Ids ?? []).Any(id => !knownShopIds.Contains(id.Split(':', 2)[0])))
                         return "A shop acquisition source names an unknown shop.";
 
                     if ((source.Ids ?? []).Any(id => MythicMaterialIds.All.Contains(id.Split(':', 2)[1])))
-                        return "Only character-shard shop offers are valid for this goal.";
+                        return "Only unit-shard shop offers are valid for this goal.";
 
                     break;
             }

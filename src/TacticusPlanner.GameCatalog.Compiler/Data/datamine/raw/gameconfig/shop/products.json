@@ -11431,6 +11431,17 @@
       "amount": 250
     }
   },
+  "product_webstore_homescreen_free": {
+    "productType": "product",
+    "iconType": "productSprite",
+    "rewards": [
+      "gems:250"
+    ],
+    "cost": {
+      "type": "gems",
+      "amount": 0
+    }
+  },
   "product_loyalty_program_daily_s": {
     "productType": "product",
     "iconType": "productSprite",

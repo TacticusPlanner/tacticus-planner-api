@@ -796,7 +796,7 @@
         "SpawnPointGroups": [
           {
             "TeamWithPlayerIndex": 0,
-            "MachineOfWarPosition": 0,
+            "MachineOfWarPosition": 2,
             "SpawnPoints": [
               {
                 "Column": 6,
@@ -847,7 +847,7 @@
           },
           {
             "TeamWithPlayerIndex": 1,
-            "MachineOfWarPosition": 0,
+            "MachineOfWarPosition": 1,
             "SpawnPoints": [
               {
                 "Column": 5,

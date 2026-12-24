@@ -4,6 +4,9 @@
     <!-- Unlocked: test projects get packages transitively through src projects, and Dependabot
          only refreshes the lock file of the project that references a package directly. -->
     <RestorePackagesWithLockFile>false</RestorePackagesWithLockFile>
+    <!-- CI tests this project in a job of its own (_build-api.yml), so the job that tests the rest of the
+         solution leaves it out. A new test project needs no such switch: the solution run includes it. -->
+    <IsTestProject Condition="'$(SkipCatalogTests)' == 'true'">false</IsTestProject>
   </PropertyGroup>
   <ItemGroup>
     <PackageReference Include="coverlet.collector">

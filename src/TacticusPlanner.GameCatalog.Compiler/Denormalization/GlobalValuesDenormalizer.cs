@@ -9,11 +9,15 @@ internal static partial class GameCatalogDenormalizer
     /// <summary>Raw path of the datamine file most global-values fields are read from.</summary>
     public const string DatamineGlobalValuesPath = "gameconfig/globalValues.json";
 
+    /// <summary>Raw path of the datamine player rules: the energy cap at each Power Level.</summary>
+    public const string DataminePlayerPath = "gameconfig/player.json";
+
     /// <summary>Raw path of the datamine list of energy-shop product ids, in purchase order.</summary>
     public const string DatamineStaminaShopTiersPath = "gameconfig/shop/staminaShopTiers.json";
 
     /// <summary>
-    /// Builds the single global-values record from the datamine <c>globalValues.json</c> and the energy shop ladder
+    /// Builds the single global-values record from the datamine <c>globalValues.json</c>, the energy cap of each Power
+    /// Level (<c>player.json</c> <c>powerLevelsConfig</c>, positive and never falling) and the energy shop ladder
     /// (<c>staminaShopTiers.json</c> product ids resolved in <c>products.json</c>). Every stamina and team-size value
     /// must be positive, the team sizes ordered, and both battle-fatigue chances 0-100; each tier's product must give
     /// <c>stamina:N</c> (and optionally <c>raidTicket:N</c>) for a gem cost.
@@ -21,6 +25,7 @@ internal static partial class GameCatalogDenormalizer
     /// <exception cref="InvalidOperationException">A value is missing or out of range, or a tier is unmappable.</exception>
     public static IReadOnlyList<GameCatalogGlobalValues> ReadDatamineGlobalValues(
         DatamineGlobalValues values,
+        DataminePlayer player,
         IReadOnlyList<string> staminaShopTiers,
         IReadOnlyDictionary<string, JsonElement> products)
     {
@@ -60,9 +65,24 @@ internal static partial class GameCatalogDenormalizer
             staminaShopTiers.Count > 0
                 ? staminaShopTiers.Select(productId => ReadStaminaShopTier(productId, products)).ToArray()
                 : throw Invalid("the stamina shop has no tiers."),
-            Positive(values.PowerLevelNeededToUnlockEliteCampaign?.PowerLevel, "powerLevelNeededToUnlockEliteCampaign.PowerLevel"));
+            Positive(values.PowerLevelNeededToUnlockEliteCampaign?.PowerLevel, "powerLevelNeededToUnlockEliteCampaign.PowerLevel"),
+            ReadEnergyCaps(player));
 
         return [record];
+    }
+
+    private static int[] ReadEnergyCaps(DataminePlayer player)
+    {
+        var caps = (player.PowerLevelsConfig ?? []).Select(level => level.MaxStamina ?? 0).ToArray();
+        for (var index = 0; index < caps.Length; index++)
+        {
+            if (caps[index] <= 0 || (index > 0 && caps[index] < caps[index - 1]))
+            {
+                throw Invalid($"the energy cap of Power Level {index + 1} must be positive and not below the level before; found {caps[index]}.");
+            }
+        }
+
+        return caps.Length > 0 ? caps : throw Invalid("'powerLevelsConfig' has no levels.");
     }
 
     private static GameCatalogStaminaShopTier ReadStaminaShopTier(

@@ -102,12 +102,17 @@ The system SHALL report `account_setup_completed` once per account, when the acc
 
 ### Requirement: Tacticus key submissions are reported
 
-The system SHALL report `tacticus_account_connected` for every Tacticus API key submitted through the account settings or the V1 import, with `source` (`settings`, `v1_import`), `outcome` (`ok`, `rejected`) and `is_first`, true when the account had no key before.
+The system SHALL report `tacticus_account_connected` for every Tacticus API key submitted through the account settings or the V1 import, with `source` (`settings`, `v1_import`), `outcome` (`ok`, `rejected`) and `is_first`, true when the account had no key before. The event SHALL NOT contain any part of the key.
 
 #### Scenario: A key is rejected
 
 - **WHEN** a caller submits a Tacticus API key that the Tacticus API does not accept
 - **THEN** `tacticus_account_connected` is reported with `outcome` `rejected`
+
+#### Scenario: Only the user id conflicts
+
+- **WHEN** a caller changes only their Tacticus user id to one another profile uses
+- **THEN** no `tacticus_account_connected` event is reported
 
 ### Requirement: First and failed player-data syncs are reported
 
@@ -125,7 +130,9 @@ The system SHALL report `player_data_synced` for an account's first successful p
 
 ### Requirement: Goal outcomes are reported
 
-The system SHALL report `goal_created` for each created goal (`goal_type`, `entity_type`, `is_first`, `is_in_set`, `is_paused`), `goal_completed` when a goal becomes Completed, `goal_archived` when a goal that was not Completed becomes Archived, and `goal_deleted` when a goal is deleted on its own (with its prior `status`). Completed, archived and deleted goals SHALL carry `days_open`.
+The system SHALL report `goal_created` for each created goal (`goal_type`, `entity_type`, `is_first`, `is_in_set`, `is_paused`), `goal_completed` when a goal becomes Completed, `goal_archived` when a goal that was not Completed becomes Archived, and `goal_deleted` when a goal is deleted on its own (with its prior `status`, `attainment` and `source`). Completed, archived and deleted goals SHALL carry `days_open`.
+
+`attainment` SHALL be `reached`, `not_reached` or `unknown`, and `source` SHALL be `row_menu`, `reached_card`, `bulk` or `unknown`, both as the client gave them on the delete request. A missing or unrecognised value SHALL be reported as `unknown` and SHALL NOT change the request's outcome.
 
 #### Scenario: Archiving a completed goal
 
@@ -136,6 +143,16 @@ The system SHALL report `goal_created` for each created goal (`goal_type`, `enti
 
 - **WHEN** a caller creates several linked goals in one request on an account with no goals
 - **THEN** one `goal_created` event is reported per goal, each with `is_in_set` true, and only the first with `is_first` true
+
+#### Scenario: Deleting a reached goal from its card
+
+- **WHEN** a caller deletes a goal with `attainment` `Reached` and `source` `ReachedCard`
+- **THEN** one `goal_deleted` event is reported with `attainment` `reached` and `source` `reached_card`
+
+#### Scenario: Deleting without saying why
+
+- **WHEN** a caller deletes a goal with neither `attainment` nor `source`, or with a value the system doesn't know
+- **THEN** the goal is deleted, the response is 204, and `goal_deleted` is reported with `unknown` in place of each missing or unrecognised value
 
 ### Requirement: Project outcomes are reported
 
@@ -154,3 +171,32 @@ Every property of an event the system reports SHALL be a boolean or a value from
 
 - **WHEN** the system reports a project with 3 goals
 - **THEN** its `goal_count` is `two_to_five`, never the number 3
+
+### Requirement: Rejected Tacticus keys carry a reason
+
+A `tacticus_account_connected` event with `outcome` `rejected` SHALL carry `reason`, one of `malformed`, `refused`, `missing_scope`, `in_use` or `upstream_unavailable`. An event with `outcome` `ok` SHALL NOT carry `reason`. A key that fails validation and is not a GUID SHALL be `malformed`, whatever Tacticus answered.
+
+#### Scenario: Tacticus does not know the key
+
+- **WHEN** a caller submits a key in the GUID format and Tacticus does not accept it (unknown, revoked or replaced) or returns no player for it
+- **THEN** the event's `reason` is `refused`
+
+#### Scenario: A key without the Player scope
+
+- **WHEN** a caller submits a key that Tacticus knows but refuses for lacking the scope to read player data
+- **THEN** the event's `reason` is `missing_scope`
+
+#### Scenario: A value that is not a key
+
+- **WHEN** a caller submits a value that is not a GUID and Tacticus does not accept it
+- **THEN** the event's `reason` is `malformed`
+
+#### Scenario: A key sent with a user id in use
+
+- **WHEN** a caller submits a valid key together with a Tacticus user id another profile uses, so neither is saved
+- **THEN** the event's `reason` is `in_use`
+
+#### Scenario: Tacticus is unavailable
+
+- **WHEN** Tacticus fails or times out while a submitted key is checked
+- **THEN** the request fails with 503 and the event's `reason` is `upstream_unavailable`

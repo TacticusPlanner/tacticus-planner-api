@@ -1154,6 +1154,109 @@
           "BackwallReplacement": 0,
           "BackwallOffset": 0.0
         }
+      },
+      {
+        "SpawnPointGroups": [
+          {
+            "TeamWithPlayerIndex": 0,
+            "MachineOfWarPosition": 0,
+            "SpawnPoints": [
+              {
+                "Column": 0,
+                "Row": 0,
+                "Direction": 0,
+                "Room": -1,
+                "SpawnPointType": 0,
+                "Tag": "",
+                "SecondarySpawn": 0
+              },
+              {
+                "Column": 1,
+                "Row": 0,
+                "Direction": 0,
+                "Room": -1,
+                "SpawnPointType": 0,
+                "Tag": "",
+                "SecondarySpawn": 0
+              },
+              {
+                "Column": 2,
+                "Row": 0,
+                "Direction": 0,
+                "Room": -1,
+                "SpawnPointType": 0,
+                "Tag": "",
+                "SecondarySpawn": 0
+              }
+            ]
+          },
+          {
+            "TeamWithPlayerIndex": 1,
+            "MachineOfWarPosition": 0,
+            "SpawnPoints": [
+              {
+                "Column": 0,
+                "Row": 3,
+                "Direction": 3,
+                "Room": -1,
+                "SpawnPointType": 0,
+                "Tag": "",
+                "SecondarySpawn": 0
+              },
+              {
+                "Column": 1,
+                "Row": 6,
+                "Direction": 3,
+                "Room": -1,
+                "SpawnPointType": 0,
+                "Tag": "",
+                "SecondarySpawn": 0
+              },
+              {
+                "Column": 4,
+                "Row": 4,
+                "Direction": 3,
+                "Room": -1,
+                "SpawnPointType": 0,
+                "Tag": "",
+                "SecondarySpawn": 0
+              },
+              {
+                "Column": 1,
+                "Row": 3,
+                "Direction": 3,
+                "Room": -1,
+                "SpawnPointType": 0,
+                "Tag": "",
+                "SecondarySpawn": 0
+              },
+              {
+                "Column": 3,
+                "Row": 3,
+                "Direction": 3,
+                "Room": -1,
+                "SpawnPointType": 0,
+                "Tag": "",
+                "SecondarySpawn": 0
+              }
+            ]
+          }
+        ],
+        "TileEffectSpawnPoints": [],
+        "GameModeTiles": [],
+        "OverrideDeploymentCameraZ": 0,
+        "DeploymentCameraZ": 0,
+        "OverrideSettings": {
+          "OverrideTheme": 0,
+          "OverrideVignette": 0,
+          "VignetteTheme": 0,
+          "OverrideFog": 0,
+          "FogTheme": 0,
+          "AmbientVFX": 0,
+          "PropOverrideBehaviour": 0,
+          "BackwallReplacement": 0,
+          "BackwallOffset": 0.0
+        }
       }
     ],
     "BossPlatforms": [],
