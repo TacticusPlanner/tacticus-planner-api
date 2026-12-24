@@ -1,3 +1,4 @@
+using System.Text.Json.Serialization;
 using FastEndpoints;
 using Microsoft.EntityFrameworkCore;
 using TacticusPlanner.Api.Features.Auth;
@@ -8,6 +9,7 @@ using RaidLocation = TacticusPlanner.Domain.UserSettings.RaidLocation;
 using UserPreferences = TacticusPlanner.Domain.UserSettings.UserPreferences;
 using UserSettingsData = TacticusPlanner.Domain.UserSettings.UserSettingsData;
 using UserSettingsEntity = TacticusPlanner.Domain.UserSettings.UserSettings;
+using XpIncomeCalculator = TacticusPlanner.Domain.UserSettings.XpIncomeCalculator;
 
 namespace TacticusPlanner.Api.Features.UserSettings;
 
@@ -91,19 +93,29 @@ public enum LegendaryEventTilePart
     Relic,
 }
 
+/// <summary>The XP a player earns, which dates the levels their goals need.</summary>
+/// <param name="XpPerDay">The XP a day the player typed, zero to count none. Null means the calculator's answers
+/// decide, or that the income is not known when there are none.</param>
+/// <param name="Calculator">The saved calculator answers; kept while <paramref name="XpPerDay"/> is used.</param>
+public sealed record XpIncome(
+    [property: JsonRequired] int? XpPerDay,
+    [property: JsonRequired] XpIncomeCalculator? Calculator);
+
 /// <param name="Preferences">The account preferences that are on, each once, in declaration order (default
 /// none).</param>
 /// <param name="LegendaryEventTileHidden">The Legendary Event unit tile parts the player hides, each once, in
 /// declaration order (default none: every part shows).</param>
 /// <param name="ExcludedRaidLocations">The raid locations no plan may use, each once, by material then campaign type
 /// (default none: every location is allowed).</param>
+/// <param name="XpIncome">The XP the player earns (default empty: not known).</param>
 public sealed record UserSettingsResponse(
     int DailyEnergy,
     XpBookRarity XpBookRarity,
     UserPreference[] Preferences,
     long Revision,
     LegendaryEventTilePart[] LegendaryEventTileHidden,
-    RaidLocation[] ExcludedRaidLocations)
+    RaidLocation[] ExcludedRaidLocations,
+    XpIncome XpIncome)
 {
     public static UserSettingsResponse From(UserSettingsEntity settings) =>
         new(
@@ -112,7 +124,8 @@ public sealed record UserSettingsResponse(
             ToList(settings.Settings.EffectivePreferences),
             settings.Revision,
             ToTileList(settings.Settings.LegendaryEventTileHidden),
-            [.. settings.Settings.ExcludedLocations()]);
+            [.. settings.Settings.ExcludedLocations()],
+            new XpIncome(settings.Settings.XpPerDay, settings.Settings.XpIncomeCalculator));
 
     private static readonly (LegendaryEventTilePart Part, LegendaryEventTileParts Flag)[] TileBits =
         Enum.GetValues<LegendaryEventTilePart>()

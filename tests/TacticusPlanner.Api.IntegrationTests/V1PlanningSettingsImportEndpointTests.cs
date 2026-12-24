@@ -61,6 +61,31 @@ public sealed class V1PlanningSettingsImportEndpointTests(PlannerApiFactory fact
     }
 
     [Fact]
+    public async Task XpIncomeReplacesTheAccountsOnlyWhenV1HasOne()
+    {
+        var client = await ClientAsync();
+        var answers = GoalsTestHelpers.XpAnswers(raidLoops: 3);
+
+        await ImportAsync(client, V1PlanningSettingsImportData.Valid(288, xpIncome: new V1XpIncome(null, answers, "Epic")));
+        var calculated = await SettingsAsync(client);
+        Assert.Equal(new XpIncome(null, answers), calculated.XpIncome);
+        Assert.Equal(XpBookRarity.Epic, calculated.XpBookRarity);
+
+        // V1 has books per day typed and an untouched calculator: the account keeps its answers.
+        await ImportAsync(client, V1PlanningSettingsImportData.Valid(288, xpIncome: new V1XpIncome(5_000, null, "Epic")));
+        Assert.Equal(new XpIncome(5_000, answers), (await SettingsAsync(client)).XpIncome);
+
+        await ImportAsync(client, V1PlanningSettingsImportData.Valid(288));
+        Assert.Equal(new XpIncome(5_000, answers), (await SettingsAsync(client)).XpIncome);
+
+        // Only the book rarity was changed in V1.
+        await ImportAsync(client, V1PlanningSettingsImportData.Valid(288, xpIncome: new V1XpIncome(null, null, "Rare")));
+        var rarityOnly = await SettingsAsync(client);
+        Assert.Equal(new XpIncome(5_000, answers), rarityOnly.XpIncome);
+        Assert.Equal(XpBookRarity.Rare, rarityOnly.XpBookRarity);
+    }
+
+    [Fact]
     public async Task RaidOrderAndLocationsReplaceTheAccountsOnlyWhenV1SavedThem()
     {
         var client = await ClientAsync();

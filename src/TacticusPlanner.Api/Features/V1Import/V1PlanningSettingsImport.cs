@@ -14,16 +14,18 @@ namespace TacticusPlanner.Api.Features.V1Import;
 /// <param name="DailyEnergy">V1's daily energy as V1 stored it, before it is matched to a V2 tier.</param>
 /// <param name="CombineGoals">V1's farm order "By total materials" (false: "By goals priority").</param>
 /// <param name="Locations">V1's location strategy.</param>
+/// <param name="XpIncome">V1's XP income; null when the player never set it.</param>
 public sealed record V1PlanningSettingsImportData(
-    bool IsPresent, double? DailyEnergy, bool? CombineGoals = null, V1LocationStrategy? Locations = null)
+    bool IsPresent, double? DailyEnergy, bool? CombineGoals = null, V1LocationStrategy? Locations = null,
+    V1XpIncome? XpIncome = null)
 {
     public static V1PlanningSettingsImportData Missing() => new(false, null);
 
     public static V1PlanningSettingsImportData Invalid() => new(true, null);
 
     public static V1PlanningSettingsImportData Valid(
-        double dailyEnergy, bool? combineGoals = null, V1LocationStrategy? locations = null) =>
-        new(true, dailyEnergy, combineGoals, locations);
+        double dailyEnergy, bool? combineGoals = null, V1LocationStrategy? locations = null, V1XpIncome? xpIncome = null) =>
+        new(true, dailyEnergy, combineGoals, locations, xpIncome);
 }
 
 /// <param name="FewerRaids">V1's "Least energy, fewest raid tickets".</param>
@@ -34,12 +36,13 @@ public sealed record V1LocationStrategy(
     bool FewerRaids, bool AllLocations, IReadOnlyList<RaidLocation> Excluded, bool Custom = false);
 
 /// <summary>The <c>planningSettings</c> part of the V1 import: V1 <c>dailyRaidsPreferences</c> (daily energy, farm
-/// order and location strategy) onto the account's planning settings, keeping every other setting.</summary>
+/// order and location strategy) and <c>xpIncome</c> onto the account's planning settings, keeping every other setting.</summary>
 public sealed class V1PlanningSettingsImport(PlannerDbContext db)
 {
-    /// <summary>Reads V1 <c>dailyRaidsPreferences</c>. No blob, or one without a daily energy, is missing; a daily
-    /// energy that is not a positive number is invalid.</summary>
-    internal static V1PlanningSettingsImportData Read(JsonElement? dailyRaidsPreferences)
+    /// <summary>Reads V1 <c>dailyRaidsPreferences</c> and <c>xpIncome</c>. No raid preferences, or ones without a daily
+    /// energy, are missing; a daily energy that is not a positive number is invalid.</summary>
+    internal static V1PlanningSettingsImportData Read(
+        JsonElement? dailyRaidsPreferences, JsonElement? xpIncome = null)
     {
         if (dailyRaidsPreferences is not { ValueKind: not JsonValueKind.Null and not JsonValueKind.Undefined } preferences)
             return V1PlanningSettingsImportData.Missing();
@@ -49,7 +52,8 @@ public sealed class V1PlanningSettingsImport(PlannerDbContext db)
             return V1PlanningSettingsImportData.Missing();
 
         return energy.ValueKind == JsonValueKind.Number && energy.TryGetDouble(out var value) && value > 0
-            ? V1PlanningSettingsImportData.Valid(value, ReadCombineGoals(preferences), ReadLocations(preferences))
+            ? V1PlanningSettingsImportData.Valid(
+                value, ReadCombineGoals(preferences), ReadLocations(preferences), V1XpIncomeReader.Read(xpIncome))
             : V1PlanningSettingsImportData.Invalid();
     }
 
@@ -144,6 +148,15 @@ public sealed class V1PlanningSettingsImport(PlannerDbContext db)
         {
             SetPreference(settings.Settings, UserPreferences.PlanFewerRaids, locations.FewerRaids);
             settings.Settings.ExcludedRaidLocations = UserSettingsData.ToStoredLocations(locations.Excluded);
+        }
+
+        if (source.XpIncome is { } xpIncome)
+        {
+            // With neither, V1 only says which book to count in.
+            if (xpIncome is not { XpPerDay: null, Calculator: null })
+                settings.Settings.XpPerDay = xpIncome.XpPerDay;
+            settings.Settings.XpIncomeCalculator = xpIncome.Calculator ?? settings.Settings.XpIncomeCalculator;
+            settings.Settings.XpBookRarity = xpIncome.BookRarity;
         }
 
         // Same as the settings PUT: a nested owned-JSON change isn't always detected, so mark it Modified to bump

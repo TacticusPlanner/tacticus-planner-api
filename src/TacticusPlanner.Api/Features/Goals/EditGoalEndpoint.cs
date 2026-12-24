@@ -167,11 +167,13 @@ public sealed class UpdateGoalTargetValidator : AbstractValidator<UpdateGoalTarg
     }
 }
 
+/// <param name="ManualXp">Whether the player levels the character without XP books. Null leaves it as it is.</param>
 public sealed record UpdateGoalRequest(
     string? Notes,
     List<CampaignBattleId>? FarmingLocationIds,
     FarmingStrategy? FarmingStrategy = null,
-    List<AcquisitionSourceRequest>? AcquisitionSources = null
+    List<AcquisitionSourceRequest>? AcquisitionSources = null,
+    bool? ManualXp = null
 );
 
 public sealed class UpdateGoalValidator : AbstractValidator<UpdateGoalRequest>

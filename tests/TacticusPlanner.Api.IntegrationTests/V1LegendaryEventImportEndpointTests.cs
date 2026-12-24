@@ -612,7 +612,8 @@ public sealed class V1LegendaryEventImportEndpointTests(PlannerApiFactory factor
         var saved = await client.PutAsJsonAsync("/api/v1/settings", new UpdateUserSettingsRequest(
             438, XpBookRarity.Epic, initial.Revision, [UserPreference.GuildRaidHideReadiness],
             [LegendaryEventTilePart.Rarity, LegendaryEventTilePart.Relic],
-            [new RaidLocation(RaidMaterial.Epic, RaidCampaignType.Mirror)]), Ct);
+            [new RaidLocation(RaidMaterial.Epic, RaidCampaignType.Mirror)],
+            new XpIncome(5_000, GoalsTestHelpers.XpAnswers())), Ct);
         saved.EnsureSuccessStatusCode();
         var json = """
             {"viewPreferences": {
@@ -631,6 +632,7 @@ public sealed class V1LegendaryEventImportEndpointTests(PlannerApiFactory factor
             settings.LegendaryEventTileHidden);
         Assert.Equal([UserPreference.GuildRaidHideReadiness], settings.Preferences);
         Assert.Equal([new RaidLocation(RaidMaterial.Epic, RaidCampaignType.Mirror)], settings.ExcludedRaidLocations);
+        Assert.Equal(new XpIncome(5_000, GoalsTestHelpers.XpAnswers()), settings.XpIncome);
         Assert.Equal((438, XpBookRarity.Epic, initial.Revision + 2), (settings.DailyEnergy, settings.XpBookRarity, settings.Revision));
     }
 
