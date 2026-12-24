@@ -2,7 +2,7 @@
 
 ### Requirement: V1's manually farmed XP is carried onto Rank goals
 
-A V1 Rank goal with `manuallyFarmXp` on SHALL import as a Rank goal with `manualXp` true. Any other imported goal SHALL have it false.
+A V1 Rank goal with `manuallyFarmXp` on SHALL import as a Rank goal with `manualXp` true. Duplicates that merge into one Rank goal SHALL have it true when any of them has it on. Any other imported goal SHALL have it false.
 
 #### Scenario: Manually farmed Rank goal
 

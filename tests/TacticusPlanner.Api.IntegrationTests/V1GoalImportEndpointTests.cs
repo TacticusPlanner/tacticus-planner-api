@@ -265,7 +265,7 @@ public sealed class V1GoalImportEndpointTests(PlannerApiFactory factory) : IClas
             client,
             [
                 RankGoal("r-first", CharacterId, 1, UnitRank.Bronze1, notes: "first"),
-                RankGoal("r-second", CharacterId, 2, UnitRank.Bronze1, notes: "second"),
+                RankGoal("r-second", CharacterId, 2, UnitRank.Bronze1, notes: "second") with { ManuallyFarmXp = true },
             ],
             automaticPrerequisites: false);
 
@@ -280,6 +280,7 @@ public sealed class V1GoalImportEndpointTests(PlannerApiFactory factory) : IClas
         Assert.Equal((int)UnitRank.Bronze1, goal.Config.Rank!.End);
         Assert.Contains("first", goal.Notes);
         Assert.Contains("second", goal.Notes);
+        Assert.True(goal.Config.ManualXp);
     }
 
     [Fact]

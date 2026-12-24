@@ -6,7 +6,7 @@ namespace TacticusPlanner.Api.Features.V1Import;
 /// <param name="XpPerDay">V1's books per day as XP; null when V1 has none typed.</param>
 /// <param name="Calculator">V1's answers about where the books come from; null when they are all still V1's
 /// defaults.</param>
-/// <param name="BookRarity">The XP book V1 counts in.</param>
+/// <param name="BookRarity">The XP book V1 counts in; the only thing the player set when both others are null.</param>
 public sealed record V1XpIncome(int? XpPerDay, XpIncomeCalculator? Calculator, string BookRarity);
 
 /// <summary>Reads V1 <c>xpIncome</c>. V1 counts books of the player's chosen rarity where V2 stores XP.</summary>
@@ -77,7 +77,7 @@ internal static class V1XpIncomeReader
         };
         var xpPerDay = ToXp(ReadNumber(source, "manualCodicesPerDay", 0, 0, UserSettingsData.MaxXpPerDay));
 
-        return xpPerDay == 0 && calculator == Untouched
+        return xpPerDay == 0 && calculator == Untouched && rarity == LegendaryRarity
             ? null
             : new V1XpIncome(
                 xpPerDay == 0 ? null : xpPerDay,

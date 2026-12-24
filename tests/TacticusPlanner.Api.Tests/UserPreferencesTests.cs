@@ -69,6 +69,23 @@ public sealed class UserPreferencesTests
     }
 
     [Fact]
+    public void AWriteMovesTheLegacyFieldAndKeepsTheRest()
+    {
+        var settings = new UserSettingsData
+        {
+            WatchAds = false,
+            Preferences = UserPreferences.PlanCombineGoals,
+            ExcludedRaidLocations = ["Epic:Mirror"],
+        };
+
+        settings.FoldLegacy();
+
+        Assert.Null(settings.WatchAds);
+        Assert.Equal(UserPreferences.PlanCombineGoals | UserPreferences.LegendaryEventSkipDailyAds, settings.Preferences);
+        Assert.Equal(["Epic:Mirror"], settings.ExcludedRaidLocations);
+    }
+
+    [Fact]
     public void EveryTilePartHasItsOwnBit()
     {
         var parts = Enum.GetValues<LegendaryEventTilePart>();

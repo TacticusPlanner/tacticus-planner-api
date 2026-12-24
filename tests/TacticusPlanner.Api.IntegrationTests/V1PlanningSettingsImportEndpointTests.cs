@@ -77,6 +77,12 @@ public sealed class V1PlanningSettingsImportEndpointTests(PlannerApiFactory fact
 
         await ImportAsync(client, V1PlanningSettingsImportData.Valid(288));
         Assert.Equal(new XpIncome(5_000, answers), (await SettingsAsync(client)).XpIncome);
+
+        // Only the book rarity was changed in V1.
+        await ImportAsync(client, V1PlanningSettingsImportData.Valid(288, xpIncome: new V1XpIncome(null, null, "Rare")));
+        var rarityOnly = await SettingsAsync(client);
+        Assert.Equal(new XpIncome(5_000, answers), rarityOnly.XpIncome);
+        Assert.Equal(XpBookRarity.Rare, rarityOnly.XpBookRarity);
     }
 
     [Fact]
@@ -112,6 +118,18 @@ public sealed class V1PlanningSettingsImportEndpointTests(PlannerApiFactory fact
             338, locations: new V1LocationStrategy(false, true, [])));
 
         Assert.Equal((ImportPartStatus.Imported, "all_locations_not_supported"), (part.Status, part.Code));
+        Assert.Equal(378, (await SettingsAsync(client)).DailyEnergy);
+    }
+
+    [Fact]
+    public async Task CustomIsReportedAsUsingLeastEnergy()
+    {
+        var client = await ClientAsync();
+
+        var part = await ImportAsync(client, V1PlanningSettingsImportData.Valid(
+            338, locations: new V1LocationStrategy(false, false, [], Custom: true)));
+
+        Assert.Equal((ImportPartStatus.Imported, "custom_uses_least_energy"), (part.Status, part.Code));
         Assert.Equal(378, (await SettingsAsync(client)).DailyEnergy);
     }
 

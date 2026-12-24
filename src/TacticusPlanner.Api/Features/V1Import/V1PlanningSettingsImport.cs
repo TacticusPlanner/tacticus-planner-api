@@ -31,7 +31,9 @@ public sealed record V1PlanningSettingsImportData(
 /// <param name="FewerRaids">V1's "Least energy, fewest raid tickets".</param>
 /// <param name="AllLocations">V1's "All locations", which V2 doesn't offer.</param>
 /// <param name="Excluded">What V1's "Custom" matrix leaves out; empty for every other strategy.</param>
-public sealed record V1LocationStrategy(bool FewerRaids, bool AllLocations, IReadOnlyList<RaidLocation> Excluded);
+/// <param name="Custom">V1's "Custom", which raids every allowed location; V2 raids the cheapest of them.</param>
+public sealed record V1LocationStrategy(
+    bool FewerRaids, bool AllLocations, IReadOnlyList<RaidLocation> Excluded, bool Custom = false);
 
 /// <summary>The <c>planningSettings</c> part of the V1 import: V1 <c>dailyRaidsPreferences</c> (daily energy, farm
 /// order and location strategy) and <c>xpIncome</c> onto the account's planning settings, keeping every other setting.</summary>
@@ -73,7 +75,7 @@ public sealed class V1PlanningSettingsImport(PlannerDbContext db)
         {
             0 or 1 => new V1LocationStrategy(false, false, []),
             2 => new V1LocationStrategy(false, true, []),
-            3 => new V1LocationStrategy(false, false, ReadExcluded(preferences)),
+            3 => new V1LocationStrategy(false, false, ReadExcluded(preferences), Custom: true),
             4 => new V1LocationStrategy(true, false, []),
             _ => null,
         };
@@ -138,6 +140,7 @@ public sealed class V1PlanningSettingsImport(PlannerDbContext db)
         }
 
         var tier = NearestTier(v1Energy);
+        settings.Settings.FoldLegacy();
         settings.Settings.DailyEnergy = tier;
         if (source.CombineGoals is { } combineGoals)
             SetPreference(settings.Settings, UserPreferences.PlanCombineGoals, combineGoals);
@@ -149,7 +152,9 @@ public sealed class V1PlanningSettingsImport(PlannerDbContext db)
 
         if (source.XpIncome is { } xpIncome)
         {
-            settings.Settings.XpPerDay = xpIncome.XpPerDay;
+            // With neither, V1 only says which book to count in.
+            if (xpIncome is not { XpPerDay: null, Calculator: null })
+                settings.Settings.XpPerDay = xpIncome.XpPerDay;
             settings.Settings.XpIncomeCalculator = xpIncome.Calculator ?? settings.Settings.XpIncomeCalculator;
             settings.Settings.XpBookRarity = xpIncome.BookRarity;
         }
@@ -175,6 +180,13 @@ public sealed class V1PlanningSettingsImport(PlannerDbContext db)
             return new ImportPartResult(
                 ImportPartStatus.Imported, "all_locations_not_supported",
                 "The V1 strategy All locations isn't available, so plans use the locations with the least energy.");
+        }
+
+        if (source.Locations is { Custom: true })
+        {
+            return new ImportPartResult(
+                ImportPartStatus.Imported, "custom_uses_least_energy",
+                "V1's Custom strategy raids every allowed location; plans here use the allowed locations with the least energy.");
         }
 
         return tier == v1Energy

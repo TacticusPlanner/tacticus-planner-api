@@ -51,24 +51,22 @@ public sealed class UpdateUserSettingsEndpoint
             return;
         }
 
-        var xpIncome = req.XpIncome ?? new XpIncome(settings.Settings.XpPerDay, settings.Settings.XpIncomeCalculator);
-        settings.Settings = new UserSettingsData
+        // A null field is one the client doesn't know, so the stored value stays.
+        var stored = settings.Settings;
+        stored.FoldLegacy();
+        stored.DailyEnergy = req.DailyEnergy;
+        stored.XpBookRarity = req.XpBookRarity.ToString();
+        if (req.Preferences is not null)
+            stored.Preferences = UserSettingsResponse.ToFlags(req.Preferences);
+        if (req.LegendaryEventTileHidden is not null)
+            stored.LegendaryEventTileHidden = UserSettingsResponse.ToTileFlags(req.LegendaryEventTileHidden);
+        if (req.ExcludedRaidLocations is not null)
+            stored.ExcludedRaidLocations = UserSettingsData.ToStoredLocations(req.ExcludedRaidLocations);
+        if (req.XpIncome is not null)
         {
-            DailyEnergy = req.DailyEnergy,
-            XpBookRarity = req.XpBookRarity.ToString(),
-            // The legacy WatchAds folds into the bitmask on this first write and is cleared.
-            Preferences = req.Preferences is null
-                ? settings.Settings.EffectivePreferences
-                : UserSettingsResponse.ToFlags(req.Preferences),
-            LegendaryEventTileHidden = req.LegendaryEventTileHidden is null
-                ? settings.Settings.LegendaryEventTileHidden
-                : UserSettingsResponse.ToTileFlags(req.LegendaryEventTileHidden),
-            ExcludedRaidLocations = req.ExcludedRaidLocations is null
-                ? settings.Settings.ExcludedRaidLocations
-                : UserSettingsData.ToStoredLocations(req.ExcludedRaidLocations),
-            XpPerDay = xpIncome.XpPerDay,
-            XpIncomeCalculator = xpIncome.Calculator,
-        };
+            stored.XpPerDay = req.XpIncome.XpPerDay;
+            stored.XpIncomeCalculator = req.XpIncome.Calculator;
+        }
 
         // A nested owned-JSON property mutation isn't always picked up by snapshot change detection on
         // its owning entity — force Modified explicitly so EntityMetadataInterceptor reliably bumps
