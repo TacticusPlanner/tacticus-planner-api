@@ -70,8 +70,7 @@ public sealed class LinkSyncEndpoint : Endpoint<LinkSyncRequest, LinkSyncRespons
 
     public override async Task HandleAsync(LinkSyncRequest req, CancellationToken ct)
     {
-        var profileId = ProcessorState<CurrentUserState>().ProfileId;
-        if (profileId is null)
+        if (ProcessorState<CurrentUserState>().ProfileId is not { } profileId)
         {
             await this.SendNotFoundProblemAsync(ct);
             return;
@@ -103,10 +102,10 @@ public sealed class LinkSyncEndpoint : Endpoint<LinkSyncRequest, LinkSyncRespons
                 // War writes hold the profile lock, like every Guild War endpoint, so the one-current-war index and the
                 // attacks hold under concurrency.
                 var response = req.Sections.GuildWar is null
-                    ? await ApplyAsync(db, profileId.Value, write, ct)
+                    ? await ApplyAsync(db, profileId, write, ct)
                     : await db.ExecuteProfileLockedAsync(async transaction =>
                     {
-                        var locked = await ApplyAsync(db, profileId.Value, write, ct);
+                        var locked = await ApplyAsync(db, profileId, write, ct);
                         await transaction.CommitAsync(ct);
                         return locked;
                     }, ct);
