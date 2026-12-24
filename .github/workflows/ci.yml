@@ -97,7 +97,8 @@ jobs:
       - name: Download test results
         uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
         with:
-          name: api-test-results
+          # One folder per job: api-test-results and api-test-results-catalog.
+          pattern: api-test-results*
           path: TestResults
 
       # The solution-level test run puts each project's coverage in a GUID folder; the copy the .trx
@@ -107,7 +108,7 @@ jobs:
         id: coverage-files
         shell: bash
         run: |
-          for trx in TestResults/*.trx; do
+          for trx in TestResults/*/*.trx; do
             case "$(grep -m1 -oE 'storage="[^"]+\.dll"' "$trx" | head -1)" in
               *tacticusplanner.api.tests.dll*) label=api ;;
               *tacticusplanner.api.integrationtests.dll*) label=api-integration ;;
@@ -117,7 +118,7 @@ jobs:
             esac
             root=$(grep -m1 -oE 'runDeploymentRoot="[^"]+"' "$trx" | head -1 | cut -d'"' -f2)
             href=$(grep -m1 -oE '<A href="[^"]*coverage\.cobertura[^"]*\.xml"' "$trx" | head -1 | cut -d'"' -f2)
-            file="TestResults/$root/In/$href"
+            file="$(dirname "$trx")/$root/In/$href"
             [ -n "$root" ] && [ -n "$href" ] && [ -f "$file" ] && echo "$label=$file" >> "$GITHUB_OUTPUT"
           done
           for label in api api-integration persistence game-catalog; do
@@ -179,9 +180,10 @@ jobs:
 
   release-scripts:
     name: Release scripts (${{ matrix.os }})
-    # Gated per step, not with a job-level `if`: a skipped matrix job reports one check named
-    # "Release scripts (${{ matrix.os }})", so per-OS required checks would never report.
+    # Skipped as a whole so it takes no runner. These must not become required checks: a skipped
+    # matrix job reports one check named "Release scripts (${{ matrix.os }})", never the per-OS names.
     needs: changes
+    if: needs.changes.outputs.release-scripts == 'true'
     strategy:
       fail-fast: false
       matrix:
@@ -190,15 +192,12 @@ jobs:
     timeout-minutes: 5
     steps:
       - name: Check out code
-        if: needs.changes.outputs.release-scripts == 'true'
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
 
       - name: Set up Node
-        if: needs.changes.outputs.release-scripts == 'true'
         uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
         with:
           node-version: 24
 
       - name: Test release scripts
-        if: needs.changes.outputs.release-scripts == 'true'
         run: node --test "scripts/release/*.test.mjs"

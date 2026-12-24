@@ -1,4 +1,5 @@
 using System.Net;
+using System.Text.Json;
 using Refit;
 
 namespace TacticusPlanner.Api.Features.TacticusIntegration;
@@ -22,4 +23,28 @@ public static class TacticusApiKeyRejection
 
     public static bool IsKeyRejected(ApiException exception) =>
         exception.StatusCode is HttpStatusCode.Unauthorized or HttpStatusCode.Forbidden;
+
+    /// <summary>
+    /// Whether Tacticus knows the key but it lacks the call's scope. Both refusals are a 403 and only the body tells
+    /// them apart: a missing scope is the game API's own <c>{"type":"FORBIDDEN","code":2}</c>, an unknown key its
+    /// gateway's <c>{"status":403,"error":"Forbidden","message":"Access Denied",…}</c>, which has no <c>type</c>.
+    /// </summary>
+    public static bool IsMissingScope(ApiException exception)
+    {
+        if (exception.StatusCode != HttpStatusCode.Forbidden || string.IsNullOrWhiteSpace(exception.Content))
+            return false;
+
+        try
+        {
+            using var body = JsonDocument.Parse(exception.Content);
+            return body.RootElement.ValueKind == JsonValueKind.Object
+                && body.RootElement.TryGetProperty("type", out var type)
+                && type.ValueKind == JsonValueKind.String
+                && type.GetString() == "FORBIDDEN";
+        }
+        catch (JsonException)
+        {
+            return false;
+        }
+    }
 }

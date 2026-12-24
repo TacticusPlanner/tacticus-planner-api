@@ -25,8 +25,9 @@ on:
         default: true
 
 jobs:
-  # Format runs beside the build so a PR waits for the slower job, not for both in a row. "Build API"
-  # at the end only collects the results: it keeps the required check name the ruleset already lists.
+  # Format and the catalog tests run beside the build so a PR waits for the slowest job, not for all
+  # of them in a row. "Build API" at the end only collects the results: it keeps the required check
+  # name the ruleset already lists.
   format:
     name: Format
     if: ${{ !inputs.skip && inputs.run-validation }}
@@ -95,8 +96,12 @@ jobs:
       - name: Check OpenAPI document is current
         run: git diff --exit-code -- artifacts/openapi
 
+      # Every test project except the catalog tests, which the job below runs (SkipCatalogTests is read
+      # by that project's csproj).
       - name: Test
-        run: dotnet test TacticusPlanner.slnx --configuration Release --no-build --collect:"XPlat Code Coverage" --logger trx --results-directory TestResults
+        run: >
+          dotnet test TacticusPlanner.slnx --configuration Release --no-build -p:SkipCatalogTests=true
+          --settings tests/coverage.runsettings --logger trx --results-directory TestResults
 
       - name: Retain test results
         if: always()
@@ -110,9 +115,51 @@ jobs:
         if: ${{ inputs.build-image }}
         run: docker build --file src/TacticusPlanner.Api/Dockerfile --tag tacticus-planner-api:${{ github.sha }} .
 
+  # The catalog tests keep every core busy for the whole run, so beside the other test projects they
+  # slowed all of them down. They need neither Docker nor the rest of the solution.
+  catalog-tests:
+    name: Catalog tests
+    if: ${{ !inputs.skip }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    permissions:
+      contents: read
+    steps:
+      - name: Check out code
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          ref: ${{ inputs.ref || github.ref }}
+          persist-credentials: false
+
+      - name: Set up .NET
+        uses: actions/setup-dotnet@0f4a354dd5547a28c70b7853dbd95d5b67886e73 # v6.1.0
+        with:
+          global-json-file: global.json
+          cache: true
+          cache-dependency-path: "**/packages.lock.json"
+
+      - name: Restore locked dependencies
+        run: dotnet restore tests/TacticusPlanner.GameCatalog.Tests --locked-mode
+
+      - name: Build
+        run: dotnet build tests/TacticusPlanner.GameCatalog.Tests --configuration Release --no-restore
+
+      - name: Test
+        run: >
+          dotnet test tests/TacticusPlanner.GameCatalog.Tests --configuration Release --no-build
+          --settings tests/coverage.runsettings --logger trx --results-directory TestResults
+
+      - name: Retain test results
+        if: always()
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: api-test-results-catalog
+          path: TestResults/
+          if-no-files-found: ignore
+
   build:
     name: Build API
-    needs: [format, test]
+    needs: [format, test, catalog-tests]
     # always() so a failed job above reports here as a failure instead of skipping this check (a
     # skipped required check counts as passing). With skip set, nothing ran and this skips too.
     if: ${{ always() && !inputs.skip }}
@@ -130,7 +177,7 @@ jobs:
             echo "::error::A Build API job failed; see the jobs above."
             exit 1
           fi
-          if [ "$(echo "$RESULTS" | jq -r '.test.result')" != "success" ]; then
-            echo "::error::Build and test did not run."
+          if echo "$RESULTS" | jq -e '[.test.result, ."catalog-tests".result] | any(. != "success")' > /dev/null; then
+            echo "::error::Build and test or Catalog tests did not run."
             exit 1
           fi

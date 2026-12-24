@@ -1101,24 +1101,6 @@
                 "SecondarySpawn": 0
               },
               {
-                "Column": 4,
-                "Row": 2,
-                "Direction": 3,
-                "Room": -1,
-                "SpawnPointType": 0,
-                "Tag": "",
-                "SecondarySpawn": 0
-              },
-              {
-                "Column": 5,
-                "Row": 3,
-                "Direction": 3,
-                "Room": -1,
-                "SpawnPointType": 0,
-                "Tag": "",
-                "SecondarySpawn": 0
-              },
-              {
                 "Column": 0,
                 "Row": 8,
                 "Direction": 3,
@@ -1130,6 +1112,24 @@
               {
                 "Column": 6,
                 "Row": 7,
+                "Direction": 3,
+                "Room": -1,
+                "SpawnPointType": 0,
+                "Tag": "",
+                "SecondarySpawn": 0
+              },
+              {
+                "Column": 4,
+                "Row": 2,
+                "Direction": 3,
+                "Room": -1,
+                "SpawnPointType": 0,
+                "Tag": "",
+                "SecondarySpawn": 0
+              },
+              {
+                "Column": 5,
+                "Row": 3,
                 "Direction": 3,
                 "Room": -1,
                 "SpawnPointType": 0,

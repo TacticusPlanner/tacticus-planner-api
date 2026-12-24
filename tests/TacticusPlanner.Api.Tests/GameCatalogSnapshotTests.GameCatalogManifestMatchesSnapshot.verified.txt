@@ -1,7 +1,7 @@
 ﻿{
-  version: 1.45.61.3235+87322e33f21c,
-  schemaHash: ce233e564bbc660201d384597e64ba9673846f9f8932f89b6cbcce42ff3002a0,
-  gameVersion: 1.45.61.3235,
+  version: 1.45.68.3243+acace14055d9,
+  schemaHash: f9609285f0b33933b761cc45da47f245722f8f9931ff08cded26f660e8a78fa7,
+  gameVersion: 1.45.68.3243,
   sourceHash: {time-dependent},
   datasets: [
     {
@@ -11,7 +11,7 @@
     },
     {
       key: battle-boards,
-      hash: 460b838c03ce1088775e933860226c93e9260d633aa4261f73ffa40436a94129,
+      hash: 9d1a1e7c0578c963a336335265f2c4f9e5e0f61c79935a73af1e8b6b89221130,
       url: /api/v1/game-catalog/battle-boards/{envelopeHash}
     },
     {
@@ -31,7 +31,7 @@
     },
     {
       key: characters,
-      hash: 483407fbfd62ebc6026161f0d67b50bcbc8bc78b4fd4be3698deb19e953dae8c,
+      hash: 8161428e29b6dc9b6379d48233e213bff368e8713be6c3c647ca5c7352aa8ddd,
       url: /api/v1/game-catalog/characters/{envelopeHash}
     },
     {
@@ -51,7 +51,7 @@
     },
     {
       key: event-shops,
-      hash: e93ebc32c1eaa8494b9e1338094c6cdbbf1d3adbc20f9c4d79f78b3639de8bdc,
+      hash: 99c7b7b53dc9911bdc0956c64b7d74175015a462abd2540897f4f4ce45337c9a,
       url: /api/v1/game-catalog/event-shops/{envelopeHash}
     },
     {
@@ -66,7 +66,7 @@
     },
     {
       key: global-values,
-      hash: 10598409ba91c5b4a97ea785aed2c1777ff6c9d741d312da68f45d0648c55552,
+      hash: c3f2bd730c6463ce1747bef258d82576147c594864f8aeed5edb2ca709e289d9,
       url: /api/v1/game-catalog/global-values/{envelopeHash}
     },
     {
@@ -126,7 +126,7 @@
     },
     {
       key: npc-tiers,
-      hash: ec763d993361e7260cf7ecaee5f19039d610766651aa2491d83909d97e3e0747,
+      hash: 43d80b6690dbed615fe9ccea9abfaa36d22365e7390a212d4886683ac137add9,
       url: /api/v1/game-catalog/npc-tiers/{envelopeHash}
     },
     {
@@ -136,7 +136,7 @@
     },
     {
       key: offers,
-      hash: f787e8ef18ff242447b0d32933f1e9ffcc3197524dd712588fc5ba54133ef1fb,
+      hash: 5e1976ee8f11d9cdaa252a270aa982f61bae8119b6211180ffa82f2fcc79a532,
       url: /api/v1/game-catalog/offers/{envelopeHash}
     },
     {
@@ -156,7 +156,7 @@
     },
     {
       key: quest-events,
-      hash: dd6bff446134e58a7f31fd29f9a001f550cce08f515fcd44630299b77885d32a,
+      hash: 58ffccd25575854e7d495276488d8ce5aadf76a90d3d59d6030275c6cd974609,
       url: /api/v1/game-catalog/quest-events/{envelopeHash}
     },
     {

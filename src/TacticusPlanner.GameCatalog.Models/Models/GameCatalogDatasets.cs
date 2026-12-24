@@ -165,6 +165,14 @@ public static class GameCatalogDatasets
     public const string UnitSummons = "unit-summons";
 
     /// <summary>
+    /// Curated game version (<c>major.minor</c>) whose files first held each character, or <c>null</c> for one already
+    /// there in 1.43, the first version the datamine keeps. The game has no such field. Merged into the served
+    /// characters as <c>addedInVersion</c>; never served on its own. See
+    /// Denormalization/CharacterAddedVersionsDenormalizer.cs.
+    /// </summary>
+    public const string CharacterAddedVersions = "character-added-versions";
+
+    /// <summary>
     /// Curated NPC-to-character links the name match misses or gets wrong, keyed by NPC id: a character id links an
     /// NPC whose name differs from the character's (a boss titled after the hero), <c>null</c> unlinks a same-named
     /// NPC that is not the character. Merged into the served npcs as <c>characterId</c>; never served on its own. See
@@ -235,6 +243,7 @@ public static class GameCatalogDatasets
         CampaignCuration,
         LreCuration,
         UnitSummons,
+        CharacterAddedVersions,
         NpcCharacters,
         UnitAbilities,
         GuildRaidMetaComps,

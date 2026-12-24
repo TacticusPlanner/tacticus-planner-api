@@ -577,22 +577,35 @@ public sealed class GoalsEndpointTests(PlannerApiFactory factory) : IClassFixtur
         response.EnsureSuccessStatusCode();
     }
 
-    [Fact]
-    public async Task CreateMowUnlockGoalRejectsAShopSource()
+    // Every Machine of War's shards are in the Rogue Trader shop, and the web form preselects them.
+    [Theory]
+    [InlineData(GoalType.Unlock)]
+    [InlineData(GoalType.Ascension)]
+    public async Task CreateMowShardGoalAcceptsAShopSource(GoalType goalType)
     {
         var client = await GoalsTestHelpers.CreateProvisionedClientAsync(factory);
 
-        var response = await client.PostGoalAsync(new CreateGoalRequest(
+        var created = await client.CreateGoalAsync(new CreateGoalRequest(
                 GoalEntityType.Mow,
                 "astraOrdnanceBattery",
-                GoalType.Unlock,
+                goalType,
                 new CreateGoalConfigRequest(
-                    AcquisitionSources: [new AcquisitionSourceRequest(AcquisitionSourceKind.Shop, ["guild:shards_eldarFarseer"])]
+                    Progression: goalType == GoalType.Ascension
+                        ? new ProgressionTargetRequest(UnitProgression.CommonNone, UnitProgression.CommonOneStar)
+                        : null,
+                    AcquisitionSources:
+                    [
+                        new AcquisitionSourceRequest(AcquisitionSourceKind.Campaign, []),
+                        new AcquisitionSourceRequest(
+                            AcquisitionSourceKind.Shop, ["rogue-trader:shards_astraOrdnanceBattery"]),
+                    ]
                 ),
                 null
             ));
 
-        Assert.Equal(HttpStatusCode.BadRequest, response.StatusCode);
+        Assert.Equal(
+            ["rogue-trader:shards_astraOrdnanceBattery"],
+            created.Config.AcquisitionSources!.Single(source => source.Kind == AcquisitionSourceKind.Shop).Ids);
     }
 
     [Fact]

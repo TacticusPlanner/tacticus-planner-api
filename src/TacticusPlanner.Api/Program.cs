@@ -175,6 +175,8 @@ app.UseFastEndpoints(options =>
     options.Endpoints.RoutePrefix = "api/v1";
     options.Errors.ContentType = ApiProblems.ContentType;
     options.Errors.ResponseBuilder = ApiProblems.FromFailures;
+    options.Binding.ValueParserFor<GoalAttainment?>(ProductEventValueParser.Parse<GoalAttainment>);
+    options.Binding.ValueParserFor<GoalDeleteSource?>(ProductEventValueParser.Parse<GoalDeleteSource>);
 
     // Every endpoint defaults to the authenticated AccessAsUser policy; public endpoints (e.g. the static
     // game-catalog data) opt out with AllowAnonymous() in their own Configure(), which the authorization

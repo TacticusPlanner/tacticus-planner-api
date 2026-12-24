@@ -24,7 +24,7 @@ Left out: dynamic registration (anyone could register an app with any name), ref
 
 The metadata names the web app's `/connect` page as the authorization endpoint, so an app opens it directly with its request in the query. The page hands that query to the API unread. The API validates it for display and again when the player answers, and returns the app's address with the code, or with `access_denied`. The browser is therefore only ever sent to a listed address, and nothing is stored or sealed on the way in.
 
-The page works with either way of being signed in, so it does not depend on the `SignInSessions` rollout.
+The page works with either way of being signed in, so it does not depend on which one a player has.
 
 ### A code is a sealed record
 

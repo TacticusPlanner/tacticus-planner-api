@@ -37,8 +37,7 @@ A separate database on the same server was the Dec 4 plan. It would share the lo
 ## Migration plan
 
 1. Infra adds the client secret and settings; the Entra registration gets its Web redirect URI.
-2. The API deploys with the flag off. Nothing changes.
-3. The web app deploys. It asks for the flag when a sign-in starts, so each player moves at their next sign-in or automatic redirect.
-4. The flag goes on in staging, then production.
+2. The API deploys. Nothing changes for players yet.
+3. The web app deploys. It asks `auth/session` whether sign-in is configured when a sign-in starts, so each player moves at their next sign-in or automatic redirect.
 
-Rollback: turn the flag off. New sign-ins use the browser flow; existing sessions keep working.
+Staging goes first, with one sign-in by email and one with Google. There is no feature flag (decided Dec 24): a problem is fixed forward.

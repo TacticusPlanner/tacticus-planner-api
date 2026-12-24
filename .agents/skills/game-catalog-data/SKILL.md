@@ -87,6 +87,10 @@ restrictions); these are silently ignored on deserialize.
   `aoe`) from `Data/curated/unit-abilities.json`, and `attack` (`melee` / `ranged`, else null) from the ability's
   `attackRangeType`. Every unit's every active and passive ability must be curated, so a bump that adds a unit or
   changes its abilities fails until they are (`Denormalization/UnitAbilitiesDenormalizer.cs`).
+  Characters also serve `addedInVersion`, the game version (`major.minor`) whose files first held them, from
+  `Data/curated/character-added-versions.json` (`null`, and omitted when served, for 1.43 and earlier). Clients compare
+  it with the manifest's `gameVersion` to tell a new character. Every character must be listed, so a bump that adds
+  one fails until its version is recorded (`Denormalization/CharacterAddedVersionsDenormalizer.cs`).
 - **mows** is a plain array; the shared upgrade-cost ladder is its own dataset `mow-upgrade-costs`, keyed by the ability **level** it
   raises a MoW to (`level = rawIndex + 2`; level 1 is free). Levels past the game's ladder up to 65 are
   predicted (`predicted: true`, continuing the last step), and served MoW recipes are extended to level 65 by repeating

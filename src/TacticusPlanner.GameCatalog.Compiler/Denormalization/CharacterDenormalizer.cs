@@ -11,7 +11,8 @@ internal static partial class GameCatalogDenormalizer
         IReadOnlyList<GameCatalogDropChance> dropChances,
         IReadOnlyDictionary<string, string> summonsByUnit,
         IReadOnlyDictionary<string, IReadOnlyList<GameCatalogUnitAbility>> abilitiesByUnit,
-        IReadOnlySet<string> placeholderUpgradeIds)
+        IReadOnlySet<string> placeholderUpgradeIds,
+        IReadOnlyDictionary<string, string?> addedVersionByCharacter)
     {
         var dropChanceById = BuildDropChanceIndex(dropChances);
         var (rewardLocations, expectedGoldByBattle) = BuildRewardLocations(campaignGroups);
@@ -50,7 +51,8 @@ internal static partial class GameCatalogDenormalizer
                     BuildShardLocations(character.Id, rewardLocations, dropChanceById, expectedGoldByBattle),
                     BuildEligibleEquipment(character, faction.FactionId, equipmentByTypeName),
                     summonsByUnit.GetValueOrDefault(character.Id, GameCatalogUnitSummons.None),
-                    abilitiesByUnit.GetValueOrDefault(character.Id, [])));
+                    abilitiesByUnit.GetValueOrDefault(character.Id, []),
+                    addedVersionByCharacter.GetValueOrDefault(character.Id)));
             }
         }
 

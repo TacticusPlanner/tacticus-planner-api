@@ -208,6 +208,12 @@ public static class Extensions
                 // logs included, because the decision is made when a request starts. 50 sits above the busiest
                 // seconds while still capping ingestion during a traffic spike or bot flood.
                 options.TracesPerSecond = 50;
+                // Export every log, whatever its trace's sampling decision. The default filter keeps a log only when
+                // its trace flags equal Recorded exactly, and System.Diagnostics 11 (OpenTelemetry 1.21) also sets
+                // RandomTraceId, so from v2.6.0 nothing logged during a request reached AppTraces or AppExceptions
+                // (Azure.Monitor.OpenTelemetry.Exporter 1.8.3). Even with that fixed, a warning or error is worth
+                // keeping when its request was sampled out, and the log levels keep the volume low.
+                options.EnableTraceBasedLogsSampler = false;
             });
         }
     }

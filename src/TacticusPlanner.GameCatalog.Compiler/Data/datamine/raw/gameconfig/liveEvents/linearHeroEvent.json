@@ -841,8 +841,8 @@
                 "Score": 100
               },
               {
-                "ObjectiveType": "NotTrait",
-                "ObjectiveTarget": "BeastSlayer",
+                "ObjectiveType": "NotFaction",
+                "ObjectiveTarget": "Ultramarines",
                 "Score": 100
               }
             ]
@@ -879,7 +879,12 @@
             "Objectives": [
               {
                 "ObjectiveType": "NoDamageTakenByAnyHero",
-                "Score": 100
+                "Score": 80
+              },
+              {
+                "ObjectiveType": "NotFaction",
+                "ObjectiveTarget": "Ultramarines",
+                "Score": 20
               }
             ]
           },
@@ -914,7 +919,12 @@
             "Objectives": [
               {
                 "ObjectiveType": "NoDamageTakenByAnyHero",
-                "Score": 100
+                "Score": 80
+              },
+              {
+                "ObjectiveType": "NotFaction",
+                "ObjectiveTarget": "Ultramarines",
+                "Score": 20
               }
             ]
           }
@@ -957,8 +967,8 @@
                 "Score": 100
               },
               {
-                "ObjectiveType": "NotDamageType",
-                "ObjectiveTarget": "Blast",
+                "ObjectiveType": "NotFaction",
+                "ObjectiveTarget": "Ultramarines",
                 "Score": 100
               }
             ]
@@ -995,7 +1005,12 @@
               {
                 "ObjectiveType": "NotDamageType",
                 "ObjectiveTarget": "Bio",
-                "Score": 100
+                "Score": 80
+              },
+              {
+                "ObjectiveType": "NotFaction",
+                "ObjectiveTarget": "Ultramarines",
+                "Score": 20
               }
             ]
           },
@@ -1032,7 +1047,12 @@
               {
                 "ObjectiveType": "NotTrait",
                 "ObjectiveTarget": "Unstoppable",
-                "Score": 100
+                "Score": 80
+              },
+              {
+                "ObjectiveType": "NotFaction",
+                "ObjectiveTarget": "Ultramarines",
+                "Score": 20
               }
             ]
           }
@@ -1075,8 +1095,8 @@
                 "Score": 100
               },
               {
-                "ObjectiveType": "NotDamageType",
-                "ObjectiveTarget": "Piercing",
+                "ObjectiveType": "NotFaction",
+                "ObjectiveTarget": "Ultramarines",
                 "Score": 100
               }
             ]
@@ -1114,7 +1134,12 @@
               {
                 "ObjectiveType": "NotDamageType",
                 "ObjectiveTarget": "Projectile",
-                "Score": 100
+                "Score": 80
+              },
+              {
+                "ObjectiveType": "NotFaction",
+                "ObjectiveTarget": "Ultramarines",
+                "Score": 20
               }
             ]
           },
@@ -1151,7 +1176,12 @@
               {
                 "ObjectiveType": "NotTrait",
                 "ObjectiveTarget": "Psyker",
-                "Score": 100
+                "Score": 80
+              },
+              {
+                "ObjectiveType": "NotFaction",
+                "ObjectiveTarget": "Ultramarines",
+                "Score": 20
               }
             ]
           },
@@ -1187,7 +1217,12 @@
               {
                 "ObjectiveType": "NotDamageType",
                 "ObjectiveTarget": "Physical",
-                "Score": 100
+                "Score": 80
+              },
+              {
+                "ObjectiveType": "NotFaction",
+                "ObjectiveTarget": "Ultramarines",
+                "Score": 20
               }
             ]
           },
@@ -1225,7 +1260,12 @@
               {
                 "ObjectiveType": "NotDamageType",
                 "ObjectiveTarget": "Eviscerate",
-                "Score": 100
+                "Score": 80
+              },
+              {
+                "ObjectiveType": "NotFaction",
+                "ObjectiveTarget": "Ultramarines",
+                "Score": 20
               }
             ]
           }
@@ -1265,7 +1305,12 @@
               {
                 "ObjectiveType": "NotDamageType",
                 "ObjectiveTarget": "Bio",
-                "Score": 100
+                "Score": 80
+              },
+              {
+                "ObjectiveType": "NotFaction",
+                "ObjectiveTarget": "Ultramarines",
+                "Score": 20
               }
             ]
           },
@@ -1301,7 +1346,12 @@
               {
                 "ObjectiveType": "NotTrait",
                 "ObjectiveTarget": "Terrifying",
-                "Score": 100
+                "Score": 80
+              },
+              {
+                "ObjectiveType": "NotFaction",
+                "ObjectiveTarget": "Ultramarines",
+                "Score": 20
               }
             ]
           },
@@ -1339,7 +1389,12 @@
               {
                 "ObjectiveType": "NotTrait",
                 "ObjectiveTarget": "BeastSlayer",
-                "Score": 100
+                "Score": 80
+              },
+              {
+                "ObjectiveType": "NotFaction",
+                "ObjectiveTarget": "Ultramarines",
+                "Score": 20
               }
             ]
           }
@@ -1383,7 +1438,12 @@
               {
                 "ObjectiveType": "NotTrait",
                 "ObjectiveTarget": "Infiltrate",
-                "Score": 100
+                "Score": 80
+              },
+              {
+                "ObjectiveType": "NotFaction",
+                "ObjectiveTarget": "Ultramarines",
+                "Score": 20
               }
             ]
           },
@@ -1422,7 +1482,12 @@
               {
                 "ObjectiveType": "NotTrait",
                 "ObjectiveTarget": "CrushingStrike",
-                "Score": 100
+                "Score": 80
+              },
+              {
+                "ObjectiveType": "NotFaction",
+                "ObjectiveTarget": "Ultramarines",
+                "Score": 20
               }
             ]
           }
@@ -1465,7 +1530,12 @@
               {
                 "ObjectiveType": "NotTrait",
                 "ObjectiveTarget": "TeleportStrike",
-                "Score": 100
+                "Score": 80
+              },
+              {
+                "ObjectiveType": "NotFaction",
+                "ObjectiveTarget": "Ultramarines",
+                "Score": 20
               }
             ]
           }
@@ -1550,7 +1620,8 @@
     },
     "allowedFactions": [
       "Tyranids",
-      "Genestealers"
+      "Genestealers",
+      "Ultramarines"
     ],
     "scorePoints": {
       "pointsPerStar": 100,

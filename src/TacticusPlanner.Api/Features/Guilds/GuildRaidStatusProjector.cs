@@ -31,20 +31,27 @@ public static class GuildRaidStatusProjector
             throw new InvalidOperationException($"Unknown Guild Raid season config '{season.SeasonConfigId}'.");
         }
 
-        var positions = config.Tiers
-            .SelectMany((tier, tierIndex) => tier.Sets.Select((set, setIndex) => new Position(tier, set, tierIndex, setIndex)))
-            .ToArray();
+        var positions = PositionsOf(config);
         if (positions.Length == 0)
         {
             throw new InvalidOperationException($"Guild Raid season config '{season.SeasonConfigId}' has no sets.");
         }
 
-        var bossAttacks = season.Attacks
+        // A game update can move bosses while the season runs, so hits stored before it may fit no position any more.
+        var storedBossAttacks = season.Attacks
             .Where(attack => attack.EncounterType == GuildRaidEncounterType.Boss)
             .OrderBy(hit => hit.CompletedAt)
             .ToArray();
+        var bossAttacks = storedBossAttacks.Where(attack => FindPositionIndex(positions, attack) is not null).ToArray();
+        if (bossAttacks.Length == 0 && storedBossAttacks.Length > 0)
+        {
+            // Without this the season would look untouched, at its first boss.
+            throw new InvalidOperationException(
+                $"The latest Guild Raid boss '{storedBossAttacks[^1].UnitSetId}' is not in the season config, nor is any earlier one.");
+        }
+
         var latestBoss = bossAttacks.LastOrDefault();
-        var currentIndex = latestBoss is null ? 0 : FindPositionIndex(positions, latestBoss);
+        var currentIndex = latestBoss is null ? 0 : FindPositionIndex(positions, latestBoss)!.Value;
         var upcoming = latestBoss is null || latestBoss.RemainingHp == 0;
         DateTimeOffset? observationCutoff = null;
 
@@ -157,7 +164,15 @@ public static class GuildRaidStatusProjector
             modifiers);
     }
 
-    private static int FindPositionIndex(IReadOnlyList<Position> positions, GuildRaidAttack attack)
+    /// <summary>Whether the season config has this boss hit's position with the same boss.</summary>
+    public static bool FitsConfig(GameCatalogRaidBossSeasonView config, GuildRaidAttack bossAttack) =>
+        FindPositionIndex(PositionsOf(config), bossAttack) is not null;
+
+    private static Position[] PositionsOf(GameCatalogRaidBossSeasonView config) => config.Tiers
+        .SelectMany((tier, tierIndex) => tier.Sets.Select((set, setIndex) => new Position(tier, set, tierIndex, setIndex)))
+        .ToArray();
+
+    private static int? FindPositionIndex(IReadOnlyList<Position> positions, GuildRaidAttack attack)
     {
         for (var index = 0; index < positions.Count; index++)
         {
@@ -169,7 +184,7 @@ public static class GuildRaidStatusProjector
             }
         }
 
-        throw new InvalidOperationException($"The latest Guild Raid boss '{attack.UnitSetId}' is not in the season config.");
+        return null;
     }
 
     private static GameCatalogRaidBossStatStepView? StatStepAt(

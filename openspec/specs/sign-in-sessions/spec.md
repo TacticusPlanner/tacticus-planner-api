@@ -8,7 +8,7 @@ Players sign in through the API, which keeps them signed in with its own session
 
 ### Requirement: The API signs players in and starts a session
 
-While the `SignInSessions` flag is on and sign-in is configured, `GET /api/v1/auth/login` SHALL redirect the browser to the identity provider with the authorization code flow and PKCE. When the provider returns to `/api/v1/auth/callback`, the API SHALL redeem the code, validate the access token as it validates a bearer token, create a session with a new key for that token's issuer and subject, end the session the browser had before, set the session cookie, and redirect to the web app. While the flag is off or sign-in is not configured, `login` SHALL answer 404.
+While sign-in is configured, `GET /api/v1/auth/login` SHALL redirect the browser to the identity provider with the authorization code flow and PKCE. When the provider returns to `/api/v1/auth/callback`, the API SHALL redeem the code, validate the access token as it validates a bearer token, create a session with a new key for that token's issuer and subject, end the session the browser had before, set the session cookie, and redirect to the web app. Otherwise `login` SHALL answer 404.
 
 `login` SHALL accept `returnPath`, `prompt` (`login`, `create` or `none`) and `loginHint`. Any other `prompt` SHALL be ignored.
 
@@ -29,10 +29,10 @@ While the `SignInSessions` flag is on and sign-in is configured, `GET /api/v1/au
 - **WHEN** a second player signs in without the first signing out
 - **THEN** requests with the copied cookie answer 401
 
-#### Scenario: Flag off
+#### Scenario: Sign-in not configured
 
-- **WHEN** `login` is requested while `SignInSessions` is off
-- **THEN** the response is 404 and existing sessions keep working
+- **WHEN** `login` is requested on an API without the client secret, such as a local one
+- **THEN** the response is 404
 
 ### Requirement: The browser returns only to the web app
 
@@ -107,7 +107,7 @@ The API SHALL store the session key only as a hash and the session's contents en
 
 ### Requirement: The web app can read who is signed in
 
-`GET /api/v1/auth/session` SHALL be anonymous and never cached. It SHALL return `session` as null, or with `accountId` (`<oid>.<tid>`), `objectId`, `username`, `email` (nullable) and `signInMethod` (`Google` or `Email`).
+`GET /api/v1/auth/session` SHALL be anonymous and never cached. It SHALL return `session` as null, or with `accountId` (`<oid>.<tid>`), `objectId`, `username`, `email` (nullable) and `signInMethod` (`Google` or `Email`). It SHALL also return `canSignIn`: whether sign-in is configured, so `login` works.
 
 #### Scenario: Signed out
 

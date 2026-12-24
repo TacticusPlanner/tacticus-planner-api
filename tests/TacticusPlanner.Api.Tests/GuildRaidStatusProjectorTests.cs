@@ -68,6 +68,26 @@ public sealed class GuildRaidStatusProjectorTests(GameCatalogApiFactory factory)
     }
 
     [Fact]
+    public void BossHitsOutsideTheConfigAreIgnoredUnlessNoneFits()
+    {
+        var (configId, config) = FirstConfig();
+        var first = config.Tiers[0].Sets[0];
+        var season = Season(configId);
+        var fitting = Attack(first, config.Tiers[0], Boss(first), 123, 456, ObservedAt.AddHours(-1));
+        var moved = Attack(first, config.Tiers[0], Boss(first), 0, 456, ObservedAt);
+        moved.UnitSetId = "GuildBossMovedByAGameUpdate";
+        season.Attacks.Add(fitting);
+        season.Attacks.Add(moved);
+
+        var status = Project(season, catalog);
+        Assert.False(status.Season!.Boss.IsUpcoming);
+        Assert.Equal(123, status.Season.Boss.RemainingHp);
+
+        season.Attacks.Remove(fitting);
+        Assert.Throws<InvalidOperationException>(() => Project(season, catalog));
+    }
+
+    [Fact]
     public void LoopedAttackMatchesItsConfigTierByDifficultyNotRawTier()
     {
         var (configId, config) = FirstConfig();

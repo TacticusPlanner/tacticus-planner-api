@@ -1503,16 +1503,7 @@
             "MachineOfWarPosition": 0,
             "SpawnPoints": [
               {
-                "Column": 1,
-                "Row": 0,
-                "Direction": 0,
-                "Room": -1,
-                "SpawnPointType": 0,
-                "Tag": "",
-                "SecondarySpawn": 0
-              },
-              {
-                "Column": 2,
+                "Column": 0,
                 "Row": 0,
                 "Direction": 0,
                 "Room": -1,
@@ -1528,6 +1519,15 @@
                 "SpawnPointType": 0,
                 "Tag": "",
                 "SecondarySpawn": 0
+              },
+              {
+                "Column": 4,
+                "Row": 0,
+                "Direction": 0,
+                "Room": -1,
+                "SpawnPointType": 0,
+                "Tag": "",
+                "SecondarySpawn": 0
               }
             ]
           },
@@ -1536,8 +1536,89 @@
             "MachineOfWarPosition": 0,
             "SpawnPoints": [
               {
+                "Column": 0,
+                "Row": 5,
+                "Direction": 3,
+                "Room": -1,
+                "SpawnPointType": 0,
+                "Tag": "",
+                "SecondarySpawn": 0
+              },
+              {
+                "Column": 1,
+                "Row": 6,
+                "Direction": 3,
+                "Room": -1,
+                "SpawnPointType": 0,
+                "Tag": "",
+                "SecondarySpawn": 0
+              },
+              {
+                "Column": 4,
+                "Row": 5,
+                "Direction": 3,
+                "Room": -1,
+                "SpawnPointType": 0,
+                "Tag": "",
+                "SecondarySpawn": 0
+              },
+              {
+                "Column": 0,
+                "Row": 4,
+                "Direction": 3,
+                "Room": -1,
+                "SpawnPointType": 0,
+                "Tag": "",
+                "SecondarySpawn": 0
+              },
+              {
+                "Column": 1,
+                "Row": 5,
+                "Direction": 3,
+                "Room": -1,
+                "SpawnPointType": 0,
+                "Tag": "",
+                "SecondarySpawn": 0
+              },
+              {
+                "Column": 3,
+                "Row": 5,
+                "Direction": 3,
+                "Room": -1,
+                "SpawnPointType": 0,
+                "Tag": "",
+                "SecondarySpawn": 0
+              },
+              {
+                "Column": 4,
+                "Row": 4,
+                "Direction": 3,
+                "Room": -1,
+                "SpawnPointType": 0,
+                "Tag": "",
+                "SecondarySpawn": 0
+              },
+              {
+                "Column": 1,
+                "Row": 3,
+                "Direction": 3,
+                "Room": -1,
+                "SpawnPointType": 0,
+                "Tag": "",
+                "SecondarySpawn": 0
+              },
+              {
                 "Column": 2,
                 "Row": 3,
+                "Direction": 3,
+                "Room": -1,
+                "SpawnPointType": 0,
+                "Tag": "",
+                "SecondarySpawn": 0
+              },
+              {
+                "Column": 3,
+                "Row": 4,
                 "Direction": 3,
                 "Room": -1,
                 "SpawnPointType": 0,
@@ -1547,7 +1628,20 @@
             ]
           }
         ],
-        "TileEffectSpawnPoints": [],
+        "TileEffectSpawnPoints": [
+          {
+            "Column": 2,
+            "Row": 5,
+            "EffectType": 5,
+            "Turns": 4
+          },
+          {
+            "Column": 1,
+            "Row": 1,
+            "EffectType": 5,
+            "Turns": 4
+          }
+        ],
         "GameModeTiles": [],
         "OverrideDeploymentCameraZ": 0,
         "DeploymentCameraZ": 0,

@@ -84,6 +84,11 @@ These shape the schema for good, so raise them before the migration ships.
   client's revision and answers 409 `concurrency` on a mismatch. Flag
   user-edited values on an entity that background sync also saves (they share
   its revision), and a write without a revision next to one that has it.
+- A transaction that locks several rows of one profile takes the profile row
+  first (`LockCurrentProfileAsync`), then its other rows. Flag a row lock or
+  an update of another profile-owned row placed before the profile lock, also
+  when a later step of the same transaction takes that lock: account purge and
+  key updates go profile first, so the reverse order can deadlock.
 - An entity's invariant (for example "verified only while it equals the
   linked profile") is written once, in Domain, as a member or expression the
   queries reuse. Flag a second copy in an endpoint or query.

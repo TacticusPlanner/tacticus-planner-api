@@ -67,7 +67,7 @@ The server SHALL send stable ids and structured values only. The client SHALL de
 
 ### Requirement: The current position is derived from one canonical season sequence
 
-The system SHALL resolve `seasonConfigId` against the served raid-boss catalog and use that config's ordered tiers, sets, encounters, and loop metadata as the canonical sequence. It SHALL select the latest main-boss observation by completion timestamp. A living latest boss is current; a defeated latest boss advances to the next configured position. When no main-boss hit exists, the first configured position is current and its HP SHALL come from the selected catalog progression step.
+The system SHALL resolve `seasonConfigId` against the served raid-boss catalog and use that config's ordered tiers, sets, encounters, and loop metadata as the canonical sequence. It SHALL select the latest main-boss observation by completion timestamp among those whose position and boss exist in that config; when there are main-boss observations and none does, the status cannot be projected. A living latest boss is current; a defeated latest boss advances to the next configured position. When no main-boss hit exists, the first configured position is current and its HP SHALL come from the selected catalog progression step.
 
 For a position revisited by a configured loop, observations completed before the most recent main-boss defeat SHALL NOT be reused as the current boss or prime HP. Current tier/set, full HP, and modifier thresholds SHALL all be derived from the same selected catalog position. The endpoint SHALL NOT calculate or return a preview of the subsequent boss.
 
@@ -85,6 +85,12 @@ For a position revisited by a configured loop, observations completed before the
 
 - **WHEN** the current configured position reuses a boss or prime unit-set id seen before the latest main-boss defeat
 - **THEN** earlier-loop observations are ignored when calculating current HP and modifier progress
+
+#### Scenario: Latest boss hit is on a moved boss
+
+- **GIVEN** a game update moved the boss of the latest stored hit, and an earlier hit still fits the config
+- **WHEN** status is projected
+- **THEN** the current position comes from the earlier hit
 
 ### Requirement: Modifier progress is calculated against current prime HP
 
@@ -209,18 +215,30 @@ When Tacticus refuses the stored guild credential (upstream 400, 401 or 403), `P
 - **WHEN** `POST /refresh` is rejected because the guild credential is invalid and a successful observation was retained earlier
 - **THEN** the endpoint returns 422 `guildRaidTokenRejected` and does not serve the retained observation as stale
 
-### Requirement: A retained observation that cannot be projected is a bad-gateway response
+### Requirement: A retained observation that cannot be projected counts as not observed
 
-`GET /api/v1/guild/raid-status` projects the retained observation against the current game-catalog version at read time. If that retained observation can no longer be projected (for example, its season config or a referenced encounter is missing from the current catalog), the endpoint SHALL return a bad-gateway response rather than an empty or malformed body.
+When the retained observation cannot be projected against the current game-catalog version, `GET /api/v1/guild/raid-status` SHALL return the same conflict response, `issueCode` and `detail` as for a guild with no observation yet. `POST /api/v1/guild/raid-status/refresh` SHALL return a service-unavailable response when such an observation is all it could return.
 
 #### Scenario: Retained observation no longer resolves against the catalog
 
 - **WHEN** `GET /raid-status` reads a retained observation whose season config or encounter data is no longer resolvable in the current game-catalog version
-- **THEN** the endpoint returns bad gateway instead of an unhandled or empty response
+- **THEN** the endpoint returns the "no observation yet" conflict instead of an unhandled, empty or bad-gateway response
+
+#### Scenario: A refresh replaces the outdated observation
+
+- **GIVEN** a guild whose retained observation can no longer be projected
+- **WHEN** `POST /refresh` succeeds
+- **THEN** it returns the fresh status, and later reads return it too
+
+#### Scenario: The outdated observation cannot be refreshed yet
+
+- **GIVEN** a guild whose retained observation can no longer be projected
+- **WHEN** `POST /refresh` arrives within the cooldown or Tacticus is unavailable
+- **THEN** the endpoint returns service unavailable
 
 ### Requirement: The season that ended is read once more
 
-When a successful refresh persists an active season higher than the season the guild last observed as active, that earlier season SHALL become the guild's ended season, replacing any previous one. While an ended season is set, a successful refresh that persisted an active season SHALL request it by number once, with the stored key, at most once per hour per guild. Only the ended season SHALL be requested; seasons the guild never observed as active SHALL NOT be.
+When a successful refresh persists an active season higher than the season the guild last observed as active, that earlier season SHALL become the guild's ended season, replacing any previous one. While an ended season is set, a refresh that persisted an active season, even one whose status cannot be projected, SHALL request it by number once, with the stored key, at most once per hour per guild. Only the ended season SHALL be requested; seasons the guild never observed as active SHALL NOT be.
 
 The ended season SHALL be cleared, and its season marked final, when a response for it carrying its own season number has been stored with at least one valid entry, or with none when no hits were stored for it and no entries were skipped. A third 404 for it SHALL clear it without marking it final. Any other failure SHALL leave it set. Stored hits SHALL be kept in every case.
 
@@ -269,7 +287,7 @@ An entry with no player id, no completion time, no unit id, no unit before its s
 
 A hit read from an ended season SHALL match a stored hit of the same season when player, tier, set, encounter, encounter type, unit set, rarity, remaining and maximum HP, damage, damage type, start time and completion time are equal. A match SHALL NOT be stored again, even when the upstream config hash differs. Stored hits missing from the response SHALL be kept.
 
-Live refresh SHALL keep rejecting a response with a hit outside today's catalog.
+Live refresh SHALL skip and log a hit outside its season config, and SHALL reject the response when it has main-boss hits and none fits.
 
 #### Scenario: The config changed during the season
 
@@ -287,6 +305,11 @@ Live refresh SHALL keep rejecting a response with a hit outside today's catalog.
 
 - **WHEN** one of 1,200 entries has no completion time
 - **THEN** 1,199 hits are stored
+
+#### Scenario: Live response with a hit on a moved boss
+
+- **WHEN** a live refresh returns one boss hit outside the season config and another that fits
+- **THEN** the second is stored, the first is skipped, and the refresh succeeds
 
 ### Requirement: Stored hits keep a partial player id
 

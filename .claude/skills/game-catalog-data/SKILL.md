@@ -95,6 +95,10 @@ restrictions); these are silently ignored on deserialize.
   `aoe`) from `Data/curated/unit-abilities.json`, and `attack` (`melee` / `ranged`, else null) from the ability's
   `attackRangeType`. Every unit's every active and passive ability must be curated, so a bump that adds a unit or
   changes its abilities fails until they are (`Denormalization/UnitAbilitiesDenormalizer.cs`).
+  Characters also serve `addedInVersion`, the game version (`major.minor`) whose files first held them, from
+  `Data/curated/character-added-versions.json` (`null`, and omitted when served, for 1.43 and earlier). Clients compare
+  it with the manifest's `gameVersion` to tell a new character. Every character must be listed, so a bump that adds
+  one fails until its version is recorded (`Denormalization/CharacterAddedVersionsDenormalizer.cs`).
 - **mows** is a plain array; the shared upgrade-cost ladder is its own dataset `mow-upgrade-costs`, keyed by the ability **level** it
   raises a MoW to (`level = rawIndex + 2`; level 1 is free). Levels past the game's ladder up to 65 are
   predicted (`predicted: true`, continuing the last step), and served MoW recipes are extended to level 65 by repeating
@@ -392,12 +396,17 @@ comparing with the team's effective power.
   Nurglings C; everything else D. NPCs only ever get harder than their power (the fit's sub-1 values were
   floored at D with no loss of accuracy). The tier values are tied to the apps' curve constants, so refit
   both together.
-- **Provisional tiers** (Nov 2026, not yet fitted, refit once clear data exists). For Lysander,
+- **Lysander refit** (Dec 2026, about 6,000 battles of run 2): Initiate D to B and Neophyte C to B (Black
+  Templars on Beta were under-rated; the two always fight together, so Neophyte's own evidence is weaker), Ork
+  Boy and Grot Tank C to D (Alpha was over-rated). Aggressor, Initiate with Pyreblaster and the Chaos NPCs on
+  Gamma fit their tiers. The apps' curve kept its ratios; its Lysander Beta Psyker factor (0.65) was
+  fitted with these tiers, so change them together.
+- **Provisional tiers** (Nov 2026; Farsight and Uthar are not yet fitted, refit once clear data exists). For Lysander,
   Farsight and Uthar, tiers were judged from stats, abilities and traits, using the Bile fit as reference. Damage
   that ignores armour, and traits the game's power omits, push an NPC up. Abilities are already in power
   through `abilityPowerModifiers`. The tiers are: B for Aggressor, Chaos Terminator (`blackNpc2Terminator`),
-  Skitarii Vanguard, Cadian Mortar Team, Sniper Drone and Stealth Battlesuit; C for Ork Boy, Grot Tank,
-  Neophyte, Initiate with Pyreblaster, Havoc, Electro-priest, Tech-Priest Enginseer, Fire Warrior and Kroot
+  Skitarii Vanguard, Cadian Mortar Team, Sniper Drone and Stealth Battlesuit; C for
+  Initiate with Pyreblaster, Havoc, Electro-priest, Tech-Priest Enginseer, Fire Warrior and Kroot
   (`tauNpc6Carnivore`). Uthar adds B for Ophydian Destroyer and Plague Marine, and C for Deathmark, Scarab Swarm
   and Poxwalker. Flayed One, Necron Warrior and Blightlord Terminator stay at D, because the maintainer
   judged from play that they are not a threat.

@@ -2,7 +2,6 @@ using FastEndpoints;
 using Microsoft.AspNetCore.Authentication;
 using Microsoft.Extensions.Options;
 using Microsoft.IdentityModel.Protocols.OpenIdConnect;
-using TacticusPlanner.Api.Features.FeatureFlags;
 
 namespace TacticusPlanner.Api.Features.Auth.Sessions;
 
@@ -32,7 +31,6 @@ public sealed partial class LoginEndpoint(
     {
         Get("auth/login");
         AllowAnonymous();
-        this.RequireFeature(FeatureFlags.FeatureFlags.SignInSessions);
         Summary(summary =>
         {
             summary.Summary = "Starts a sign-in that ends with a session cookie.";
@@ -40,7 +38,7 @@ public sealed partial class LoginEndpoint(
                 + "provider and comes back to returnPath on the web app with signIn=success, cancelled, no_session or "
                 + "failed, and signInCode when the provider gave an error code.";
             summary.Response(StatusCodes.Status302Found, "To the identity provider.");
-            summary.Response(StatusCodes.Status404NotFound, "Signing in through the API is turned off here.");
+            summary.Response(StatusCodes.Status404NotFound, "Signing in through the API is not set up here.");
         });
     }
 

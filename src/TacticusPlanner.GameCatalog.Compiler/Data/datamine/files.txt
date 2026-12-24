@@ -1,6 +1,6 @@
 # raw/-relative paths copied from tacticus-planner-data-mines by scripts/pull-datamine.cs.
 # List a file only when a denormalizer reads it. Sorted, one per line, no globs.
-SOURCE                                                       # battle-boards: apk = boards may lag the config
+# Only Android (Datamine APK) releases have raw/SOURCE: list `SOURCE` here for one, drop it for a PC release.
 VERSION                                                      # manifest gameVersion
 boards/C1_01.json                                            # battle-boards
 boards/C1_02.json                                            # battle-boards
@@ -641,6 +641,7 @@ gameconfig/liveEvents/seasonalEvent.json                     # survival-events
 gameconfig/loot/chests.json                                  # lres (shards per chest), hre, incursions
 gameconfig/loot/dropTables.json                              # offers (drop-table prices)
 gameconfig/loot/tieredProgressRewards.json                   # event-definitions (config.hse ladders), lres (points ladder)
+gameconfig/player.json                                       # global-values (energy cap per Power Level)
 gameconfig/quests/groups.json                                # mythic-quests, lres (missions), hre
 gameconfig/shop/merchants.json                               # shops
 gameconfig/shop/offers.json                                  # survival-events (offers)

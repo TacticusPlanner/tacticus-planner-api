@@ -1,4 +1,5 @@
 using FastEndpoints;
+using Microsoft.Extensions.Options;
 
 namespace TacticusPlanner.Api.Features.Auth.Sessions;
 
@@ -9,7 +10,9 @@ public enum SessionSignInMethod
 }
 
 /// <param name="Session">Null when the browser has no valid session.</param>
-public sealed record SessionResponse(SessionAccountResponse? Session);
+/// <param name="CanSignIn">Whether <c>auth/login</c> works here. False only where <c>SignIn</c> is not configured, such
+/// as a local API without the client secret; players then sign in in the browser.</param>
+public sealed record SessionResponse(SessionAccountResponse? Session, bool CanSignIn);
 
 /// <param name="AccountId">The key the web app stores this account's local data under: object id and tenant id.</param>
 /// <param name="ObjectId">The account's id at the identity provider.</param>
@@ -23,7 +26,7 @@ public sealed record SessionAccountResponse(
     string? Email,
     SessionSignInMethod SignInMethod);
 
-public sealed class GetSessionEndpoint : EndpointWithoutRequest<SessionResponse>
+public sealed class GetSessionEndpoint(IOptions<SignInOptions> signIn) : EndpointWithoutRequest<SessionResponse>
 {
     public override void Configure()
     {
@@ -31,7 +34,7 @@ public sealed class GetSessionEndpoint : EndpointWithoutRequest<SessionResponse>
         AllowAnonymous();
         Summary(summary =>
         {
-            summary.Summary = "Reads who is signed in with a session cookie.";
+            summary.Summary = "Reads who is signed in with a session cookie, and whether signing in through the API is set up.";
             summary.Description = "Send credentials and the " + SessionAuthentication.RequestHeader + " header; without "
                 + "them the answer is a null session.";
             summary.Response<SessionResponse>(StatusCodes.Status200OK, "The signed-in account, or null.");
@@ -41,6 +44,6 @@ public sealed class GetSessionEndpoint : EndpointWithoutRequest<SessionResponse>
     public override async Task HandleAsync(CancellationToken ct)
     {
         HttpContext.Response.Headers.CacheControl = "no-store";
-        await Send.OkAsync(new SessionResponse(SessionPrincipal.AccountOf(User)), ct);
+        await Send.OkAsync(new SessionResponse(SessionPrincipal.AccountOf(User), signIn.Value.IsConfigured), ct);
     }
 }

@@ -343,12 +343,15 @@ public sealed class SignInSessionTests : IAsyncDisposable
     }
 
     [Fact]
-    public async Task WithTheFlagOffNewSignInsAreClosed()
+    public async Task WithoutSettingsTheWebAppIsToldToSignInItself()
     {
-        await using var off = new SignInApi(("FeatureManagement:SignInSessions", "false"));
+        await using var factory = new PlannerApiFactory();
+        var client = factory.CreateClient();
 
-        Assert.Equal(HttpStatusCode.NotFound, (await off.Browser().GetAsync("/api/v1/auth/login", Ct)).StatusCode);
-        Assert.Equal(HttpStatusCode.OK, (await off.Browser().GetAsync("/api/v1/auth/session", Ct)).StatusCode);
+        Assert.Equal(HttpStatusCode.NotFound, (await client.GetAsync("/api/v1/auth/login", Ct)).StatusCode);
+        Assert.Equal(
+            new SessionResponse(null, CanSignIn: false),
+            await client.GetFromJsonAsync<SessionResponse>("/api/v1/auth/session", Ct));
     }
 
     /// <summary>Makes the database refuse one kind of command on the sessions table.</summary>
@@ -373,7 +376,9 @@ public sealed class SignInSessionTests : IAsyncDisposable
         var response = await client.GetAsync("/api/v1/auth/session", Ct);
         Assert.Equal(HttpStatusCode.OK, response.StatusCode);
         Assert.Contains("no-store", response.Headers.CacheControl!.ToString(), StringComparison.Ordinal);
-        return (await response.Content.ReadFromJsonAsync<SessionResponse>(Ct))!.Session;
+        var body = await response.Content.ReadFromJsonAsync<SessionResponse>(Ct);
+        Assert.True(body!.CanSignIn);
+        return body.Session;
     }
 
     private static async Task<CurrentUserResponse> ReadAccountAsync(HttpClient client)
