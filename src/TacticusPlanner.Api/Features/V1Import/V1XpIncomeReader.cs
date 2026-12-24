@@ -69,8 +69,9 @@ internal static class V1XpIncomeReader
             },
             OnslaughtsMythicWinged =
                 source.TryGetProperty("onslaughtMythicWinged", out var winged) && winged.ValueKind == JsonValueKind.True,
-            EliteEnergyPerDay = (int)ReadNumber(source, "eliteEnergyPerDay", 0, 0, 600),
-            NonEliteEnergyPerDay = (int)ReadNumber(source, "nonEliteEnergyPerDay", 0, 0, 600),
+            EliteEnergyPerDay = (int)ReadNumber(source, "eliteEnergyPerDay", 0, 0, XpIncomeCalculator.MaxEnergyPerDay),
+            NonEliteEnergyPerDay = (int)ReadNumber(
+                source, "nonEliteEnergyPerDay", 0, 0, XpIncomeCalculator.MaxEnergyPerDay),
             CrusadeBooksPerWeek = 0,
             OtherXpPerWeek = ToXp(ReadNumber(source, "additionalCodicesPerWeek", 0, 0, UserSettingsData.MaxXpPerDay)),
         };
