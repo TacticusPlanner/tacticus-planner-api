@@ -161,6 +161,50 @@ public sealed class GuildRaidSummaryCalculatorTests
     }
 
     [Fact]
+    public void ThePrimesBossIsTheBossTheSeasonFoughtOnItsSet()
+    {
+        // Today's catalog has Belisarius on Mythic 2 (set 1), but this older season of the configuration fought Avatar
+        // there: the season's own boss hit decides, so the primes and the automatic pick follow Avatar.
+        var catalog = Positions(
+            (GuildRaidDifficulty.Mythic, 1, "GuildBoss10Boss1AdmecBelisarius", "GuildBoss10MiniBoss1AdmecMarshall"));
+        var boss = Attack(new Hit("A", "GuildBoss8Boss1EldarAvatar", GuildRaidDifficulty.Mythic, 1) { Set = 1 }, 0);
+        var prime = Attack(new Hit("A", "GuildBoss8MiniBoss1EldarAutarch", GuildRaidDifficulty.Mythic, 1)
+        {
+            Set = 1,
+            EncounterType = GuildRaidEncounterType.SideBoss,
+            EncounterIndex = 1,
+        }, 1);
+        GuildRaidAttack[] attacks = [prime, boss];
+        var bossOf = GuildRaidBosses.BossOf(attacks, catalog);
+
+        Assert.Equal("GuildBoss8Boss1EldarAvatar", bossOf(prime));
+        Assert.Equal(
+            [new GuildRaidBossPick("GuildBoss8Boss1EldarAvatar", GuildRaidDifficulty.Mythic)],
+            GuildRaidBosses.Automatic(attacks, bossOf));
+    }
+
+    [Fact]
+    public void ACatalogSetWithoutThePrimeDoesNotNameItsBoss()
+    {
+        // Without a boss hit on the set, today's catalog names the boss only where that set still has the prime.
+        var catalog = Positions(
+            (GuildRaidDifficulty.Mythic, 0, "GuildBoss8Boss1EldarAvatar", "GuildBoss8MiniBoss2EldarFarseer"),
+            (GuildRaidDifficulty.Mythic, 1, "GuildBoss10Boss1AdmecBelisarius", "GuildBoss10MiniBoss2AdmecManipulus"));
+        GuildRaidAttack PrimeOn(int set, int index) => Attack(
+            new Hit("A", "GuildBoss8MiniBoss2EldarFarseer", GuildRaidDifficulty.Mythic, 1)
+            {
+                Set = set,
+                EncounterType = GuildRaidEncounterType.SideBoss,
+                EncounterIndex = 2,
+            }, index);
+        GuildRaidAttack[] attacks = [PrimeOn(0, 0), PrimeOn(1, 1)];
+        var bossOf = GuildRaidBosses.BossOf(attacks, catalog);
+
+        Assert.Equal("GuildBoss8Boss1EldarAvatar", bossOf(attacks[0]));
+        Assert.Null(bossOf(attacks[1]));
+    }
+
+    [Fact]
     public void WithoutTheCatalogTheSetsWithHitsMakeTheLoop()
     {
         var attacks = new[]
@@ -210,11 +254,21 @@ public sealed class GuildRaidSummaryCalculatorTests
     }
 
     /// <summary>A catalog season with sets 0 to count-1 per rarity, each led by a boss named after its position.</summary>
+    private static GameCatalogRaidBossSeasonView Positions(
+        params (GuildRaidDifficulty Difficulty, int Set, string Boss, string Prime)[] positions) =>
+        new("cfg", [.. positions.GroupBy(position => position.Difficulty).Select(tier => new GameCatalogRaidBossTierView(
+            (int)tier.Key,
+            [.. tier.Select(position => new GameCatalogRaidBossSetView(position.Set, "chest", 0, [
+                new GameCatalogRaidBossEncounterView(0, "Boss", "board", 0, position.Boss, 1, null, [], [], []),
+                new GameCatalogRaidBossEncounterView(1, "SideBoss", "board", 0, position.Prime, 1, null, [], [], []),
+            ]))]))]);
+
     private static GameCatalogRaidBossSeasonView Season(params (GuildRaidDifficulty Difficulty, int Sets)[] tiers) =>
         new("cfg", [.. tiers.Select(tier => new GameCatalogRaidBossTierView(
             (int)tier.Difficulty,
             [.. Enumerable.Range(0, tier.Sets).Select(set => new GameCatalogRaidBossSetView(set, "chest", 0, [
                 new GameCatalogRaidBossEncounterView(0, "Boss", "board", 0, $"{tier.Difficulty}-{set}", 1, null, [], [], []),
+                new GameCatalogRaidBossEncounterView(1, "SideBoss", "board", 0, "prime", 1, null, [], [], []),
             ]))]))]);
 
     [Fact]

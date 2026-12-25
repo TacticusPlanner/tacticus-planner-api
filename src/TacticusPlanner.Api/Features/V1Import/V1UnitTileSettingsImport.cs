@@ -87,6 +87,7 @@ public sealed partial class V1UnitTileSettingsImport(PlannerDbContext db, ILogge
             // The legacy WatchAds folds into the bitmask, as on every settings write.
             Preferences = current.EffectivePreferences,
             LegendaryEventTileHidden = (current.LegendaryEventTileHidden & ~tiles.Mask) | tiles.Hidden,
+            GuildRaidTokens = current.GuildRaidTokens?.Copy(),
         };
 
         // Same as the settings PUT: a nested owned-JSON change isn't always detected, so mark it Modified to bump

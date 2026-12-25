@@ -44,6 +44,10 @@ public sealed class UserSettingsData
     /// reads as <see cref="LegendaryEventTileParts.None"/>: every part shown).</summary>
     public LegendaryEventTileParts LegendaryEventTileHidden { get; set; }
 
+    /// <summary>The player's own view of the Guild Raid Tokens page; null, as in a row saved before this field
+    /// existed, reads as thresholds with the guild's bands.</summary>
+    public GuildRaidTokensPreferences? GuildRaidTokens { get; set; }
+
     /// <summary>The preferences with the legacy <see cref="WatchAds"/> folded in.</summary>
     public UserPreferences EffectivePreferences =>
         WatchAds == false ? Preferences | UserPreferences.LegendaryEventSkipDailyAds : Preferences;
