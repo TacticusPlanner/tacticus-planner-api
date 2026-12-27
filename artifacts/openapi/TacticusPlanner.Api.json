@@ -15234,7 +15234,8 @@
           "traitVariables",
           "staminaShopTiers",
           "eliteCampaignMinPowerLevel",
-          "maxStaminaByPowerLevel"
+          "maxStaminaByPowerLevel",
+          "guildRaidDamageTiersByPowerLevel"
         ],
         "type": "object",
         "properties": {
@@ -15306,6 +15307,9 @@
           },
           "maxStaminaByPowerLevel": {
             "$ref": "#/components/schemas/IReadOnlyListOfInt32"
+          },
+          "guildRaidDamageTiersByPowerLevel": {
+            "$ref": "#/components/schemas/IReadOnlyListOfIReadOnlyListOfInt32"
           }
         }
       },

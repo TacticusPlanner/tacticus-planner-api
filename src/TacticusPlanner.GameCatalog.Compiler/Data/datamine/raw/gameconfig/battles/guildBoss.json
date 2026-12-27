@@ -1,0 +1,1352 @@
+{
+  "battleEndTiers": {
+    "titleTextKey": [
+      "UI/GuildBossBattleEndScreen_Title_1",
+      "UI/GuildBossBattleEndScreen_Title_2",
+      "UI/GuildBossBattleEndScreen_Title_3",
+      "UI/GuildBossBattleEndScreen_Title_4",
+      "UI/GuildBossBattleEndScreen_Title_5",
+      "UI/GuildBossBattleEndScreen_Title_6"
+    ],
+    "subtitleTextKey": [
+      "UI/GuildBossBattleEndScreen_Subtitle_1",
+      "UI/GuildBossBattleEndScreen_Subtitle_2",
+      "UI/GuildBossBattleEndScreen_Subtitle_3",
+      "UI/GuildBossBattleEndScreen_Subtitle_4",
+      "UI/GuildBossBattleEndScreen_Subtitle_5",
+      "UI/GuildBossBattleEndScreen_Subtitle_6"
+    ],
+    "tiers": [
+      {
+        "conditions": {
+          "maxPowerLevel": 6
+        },
+        "damageBrackets": [
+          0,
+          1,
+          75,
+          250,
+          500,
+          750
+        ]
+      },
+      {
+        "conditions": {
+          "minPowerLevel": 7,
+          "maxPowerLevel": 7
+        },
+        "damageBrackets": [
+          0,
+          1,
+          90,
+          300,
+          600,
+          900
+        ]
+      },
+      {
+        "conditions": {
+          "minPowerLevel": 8,
+          "maxPowerLevel": 8
+        },
+        "damageBrackets": [
+          0,
+          1,
+          105,
+          350,
+          700,
+          1050
+        ]
+      },
+      {
+        "conditions": {
+          "minPowerLevel": 9,
+          "maxPowerLevel": 9
+        },
+        "damageBrackets": [
+          0,
+          1,
+          120,
+          400,
+          800,
+          1200
+        ]
+      },
+      {
+        "conditions": {
+          "minPowerLevel": 10,
+          "maxPowerLevel": 10
+        },
+        "damageBrackets": [
+          0,
+          1,
+          140,
+          467,
+          933,
+          1400
+        ]
+      },
+      {
+        "conditions": {
+          "minPowerLevel": 11,
+          "maxPowerLevel": 11
+        },
+        "damageBrackets": [
+          0,
+          1,
+          160,
+          533,
+          1067,
+          1600
+        ]
+      },
+      {
+        "conditions": {
+          "minPowerLevel": 12,
+          "maxPowerLevel": 12
+        },
+        "damageBrackets": [
+          0,
+          1,
+          185,
+          617,
+          1233,
+          1850
+        ]
+      },
+      {
+        "conditions": {
+          "minPowerLevel": 13,
+          "maxPowerLevel": 13
+        },
+        "damageBrackets": [
+          0,
+          1,
+          220,
+          733,
+          1467,
+          2200
+        ]
+      },
+      {
+        "conditions": {
+          "minPowerLevel": 14,
+          "maxPowerLevel": 14
+        },
+        "damageBrackets": [
+          0,
+          1,
+          255,
+          850,
+          1700,
+          2550
+        ]
+      },
+      {
+        "conditions": {
+          "minPowerLevel": 15,
+          "maxPowerLevel": 15
+        },
+        "damageBrackets": [
+          0,
+          1,
+          310,
+          1033,
+          2067,
+          3100
+        ]
+      },
+      {
+        "conditions": {
+          "minPowerLevel": 16,
+          "maxPowerLevel": 16
+        },
+        "damageBrackets": [
+          0,
+          1,
+          380,
+          1267,
+          2533,
+          3800
+        ]
+      },
+      {
+        "conditions": {
+          "minPowerLevel": 17,
+          "maxPowerLevel": 17
+        },
+        "damageBrackets": [
+          0,
+          1,
+          450,
+          1500,
+          3000,
+          4500
+        ]
+      },
+      {
+        "conditions": {
+          "minPowerLevel": 18,
+          "maxPowerLevel": 18
+        },
+        "damageBrackets": [
+          0,
+          1,
+          520,
+          1733,
+          3467,
+          5200
+        ]
+      },
+      {
+        "conditions": {
+          "minPowerLevel": 19,
+          "maxPowerLevel": 19
+        },
+        "damageBrackets": [
+          0,
+          1,
+          600,
+          2000,
+          4000,
+          6000
+        ]
+      },
+      {
+        "conditions": {
+          "minPowerLevel": 20,
+          "maxPowerLevel": 20
+        },
+        "damageBrackets": [
+          0,
+          1,
+          680,
+          2267,
+          4533,
+          6800
+        ]
+      },
+      {
+        "conditions": {
+          "minPowerLevel": 21,
+          "maxPowerLevel": 21
+        },
+        "damageBrackets": [
+          0,
+          1,
+          760,
+          2533,
+          5067,
+          7600
+        ]
+      },
+      {
+        "conditions": {
+          "minPowerLevel": 22,
+          "maxPowerLevel": 22
+        },
+        "damageBrackets": [
+          0,
+          1,
+          840,
+          2800,
+          5600,
+          8400
+        ]
+      },
+      {
+        "conditions": {
+          "minPowerLevel": 23,
+          "maxPowerLevel": 23
+        },
+        "damageBrackets": [
+          0,
+          1,
+          920,
+          3067,
+          6133,
+          9200
+        ]
+      },
+      {
+        "conditions": {
+          "minPowerLevel": 24,
+          "maxPowerLevel": 24
+        },
+        "damageBrackets": [
+          0,
+          1,
+          1000,
+          3333,
+          6667,
+          10000
+        ]
+      },
+      {
+        "conditions": {
+          "minPowerLevel": 25,
+          "maxPowerLevel": 25
+        },
+        "damageBrackets": [
+          0,
+          1,
+          1100,
+          3667,
+          7333,
+          11000
+        ]
+      },
+      {
+        "conditions": {
+          "minPowerLevel": 26,
+          "maxPowerLevel": 26
+        },
+        "damageBrackets": [
+          0,
+          1,
+          1250,
+          4167,
+          8333,
+          12500
+        ]
+      },
+      {
+        "conditions": {
+          "minPowerLevel": 27,
+          "maxPowerLevel": 27
+        },
+        "damageBrackets": [
+          0,
+          1,
+          1400,
+          4667,
+          9333,
+          14000
+        ]
+      },
+      {
+        "conditions": {
+          "minPowerLevel": 28,
+          "maxPowerLevel": 28
+        },
+        "damageBrackets": [
+          0,
+          1,
+          1600,
+          5333,
+          10667,
+          16000
+        ]
+      },
+      {
+        "conditions": {
+          "minPowerLevel": 29,
+          "maxPowerLevel": 29
+        },
+        "damageBrackets": [
+          0,
+          1,
+          1850,
+          6167,
+          12333,
+          18500
+        ]
+      },
+      {
+        "conditions": {
+          "minPowerLevel": 30,
+          "maxPowerLevel": 30
+        },
+        "damageBrackets": [
+          0,
+          1,
+          2150,
+          7167,
+          14333,
+          21500
+        ]
+      },
+      {
+        "conditions": {
+          "minPowerLevel": 31,
+          "maxPowerLevel": 31
+        },
+        "damageBrackets": [
+          0,
+          1,
+          2450,
+          8167,
+          16333,
+          24500
+        ]
+      },
+      {
+        "conditions": {
+          "minPowerLevel": 32,
+          "maxPowerLevel": 32
+        },
+        "damageBrackets": [
+          0,
+          1,
+          2750,
+          9167,
+          18333,
+          27500
+        ]
+      },
+      {
+        "conditions": {
+          "minPowerLevel": 33,
+          "maxPowerLevel": 33
+        },
+        "damageBrackets": [
+          0,
+          1,
+          3050,
+          10167,
+          20333,
+          30500
+        ]
+      },
+      {
+        "conditions": {
+          "minPowerLevel": 34,
+          "maxPowerLevel": 34
+        },
+        "damageBrackets": [
+          0,
+          1,
+          3400,
+          11333,
+          22667,
+          34000
+        ]
+      },
+      {
+        "conditions": {
+          "minPowerLevel": 35,
+          "maxPowerLevel": 35
+        },
+        "damageBrackets": [
+          0,
+          1,
+          3800,
+          12667,
+          25333,
+          38000
+        ]
+      },
+      {
+        "conditions": {
+          "minPowerLevel": 36,
+          "maxPowerLevel": 36
+        },
+        "damageBrackets": [
+          0,
+          1,
+          4300,
+          14333,
+          28667,
+          43000
+        ]
+      },
+      {
+        "conditions": {
+          "minPowerLevel": 37,
+          "maxPowerLevel": 37
+        },
+        "damageBrackets": [
+          0,
+          1,
+          4800,
+          16000,
+          32000,
+          48000
+        ]
+      },
+      {
+        "conditions": {
+          "minPowerLevel": 38,
+          "maxPowerLevel": 38
+        },
+        "damageBrackets": [
+          0,
+          1,
+          5300,
+          17667,
+          35333,
+          53000
+        ]
+      },
+      {
+        "conditions": {
+          "minPowerLevel": 39,
+          "maxPowerLevel": 39
+        },
+        "damageBrackets": [
+          0,
+          1,
+          5800,
+          19333,
+          38667,
+          58000
+        ]
+      },
+      {
+        "conditions": {
+          "minPowerLevel": 40,
+          "maxPowerLevel": 40
+        },
+        "damageBrackets": [
+          0,
+          1,
+          6350,
+          21167,
+          42333,
+          63500
+        ]
+      },
+      {
+        "conditions": {
+          "minPowerLevel": 41,
+          "maxPowerLevel": 41
+        },
+        "damageBrackets": [
+          0,
+          1,
+          6900,
+          23000,
+          46000,
+          69000
+        ]
+      },
+      {
+        "conditions": {
+          "minPowerLevel": 42,
+          "maxPowerLevel": 42
+        },
+        "damageBrackets": [
+          0,
+          1,
+          7500,
+          25000,
+          50000,
+          75000
+        ]
+      },
+      {
+        "conditions": {
+          "minPowerLevel": 43,
+          "maxPowerLevel": 43
+        },
+        "damageBrackets": [
+          0,
+          1,
+          8100,
+          27000,
+          54000,
+          81000
+        ]
+      },
+      {
+        "conditions": {
+          "minPowerLevel": 44,
+          "maxPowerLevel": 44
+        },
+        "damageBrackets": [
+          0,
+          1,
+          8700,
+          29000,
+          58000,
+          87000
+        ]
+      },
+      {
+        "conditions": {
+          "minPowerLevel": 45,
+          "maxPowerLevel": 45
+        },
+        "damageBrackets": [
+          0,
+          1,
+          9300,
+          31000,
+          62000,
+          93000
+        ]
+      },
+      {
+        "conditions": {
+          "minPowerLevel": 46,
+          "maxPowerLevel": 46
+        },
+        "damageBrackets": [
+          0,
+          1,
+          10000,
+          33333,
+          66667,
+          100000
+        ]
+      },
+      {
+        "conditions": {
+          "minPowerLevel": 47,
+          "maxPowerLevel": 47
+        },
+        "damageBrackets": [
+          0,
+          1,
+          10700,
+          35667,
+          71333,
+          107000
+        ]
+      },
+      {
+        "conditions": {
+          "minPowerLevel": 48,
+          "maxPowerLevel": 48
+        },
+        "damageBrackets": [
+          0,
+          1,
+          11400,
+          38000,
+          76000,
+          114000
+        ]
+      },
+      {
+        "conditions": {
+          "minPowerLevel": 49,
+          "maxPowerLevel": 49
+        },
+        "damageBrackets": [
+          0,
+          1,
+          12200,
+          40667,
+          81333,
+          122000
+        ]
+      },
+      {
+        "conditions": {
+          "minPowerLevel": 50,
+          "maxPowerLevel": 50
+        },
+        "damageBrackets": [
+          0,
+          1,
+          13000,
+          43333,
+          86667,
+          130000
+        ]
+      },
+      {
+        "conditions": {
+          "minPowerLevel": 51,
+          "maxPowerLevel": 51
+        },
+        "damageBrackets": [
+          0,
+          1,
+          14000,
+          46667,
+          93333,
+          140000
+        ]
+      },
+      {
+        "conditions": {
+          "minPowerLevel": 52,
+          "maxPowerLevel": 52
+        },
+        "damageBrackets": [
+          0,
+          1,
+          15500,
+          51667,
+          103333,
+          155000
+        ]
+      },
+      {
+        "conditions": {
+          "minPowerLevel": 53,
+          "maxPowerLevel": 53
+        },
+        "damageBrackets": [
+          0,
+          1,
+          17500,
+          58333,
+          116667,
+          175000
+        ]
+      },
+      {
+        "conditions": {
+          "minPowerLevel": 54,
+          "maxPowerLevel": 54
+        },
+        "damageBrackets": [
+          0,
+          1,
+          19500,
+          65000,
+          130000,
+          195000
+        ]
+      },
+      {
+        "conditions": {
+          "minPowerLevel": 55,
+          "maxPowerLevel": 55
+        },
+        "damageBrackets": [
+          0,
+          1,
+          22000,
+          73333,
+          146667,
+          220000
+        ]
+      },
+      {
+        "conditions": {
+          "minPowerLevel": 56,
+          "maxPowerLevel": 56
+        },
+        "damageBrackets": [
+          0,
+          1,
+          24500,
+          81667,
+          163333,
+          245000
+        ]
+      },
+      {
+        "conditions": {
+          "minPowerLevel": 57,
+          "maxPowerLevel": 57
+        },
+        "damageBrackets": [
+          0,
+          1,
+          28000,
+          93333,
+          186667,
+          280000
+        ]
+      },
+      {
+        "conditions": {
+          "minPowerLevel": 58,
+          "maxPowerLevel": 58
+        },
+        "damageBrackets": [
+          0,
+          1,
+          32000,
+          106667,
+          213333,
+          320000
+        ]
+      },
+      {
+        "conditions": {
+          "minPowerLevel": 59,
+          "maxPowerLevel": 59
+        },
+        "damageBrackets": [
+          0,
+          1,
+          36000,
+          120000,
+          240000,
+          360000
+        ]
+      },
+      {
+        "conditions": {
+          "minPowerLevel": 60,
+          "maxPowerLevel": 60
+        },
+        "damageBrackets": [
+          0,
+          1,
+          40000,
+          133333,
+          266667,
+          400000
+        ]
+      },
+      {
+        "conditions": {
+          "minPowerLevel": 61,
+          "maxPowerLevel": 61
+        },
+        "damageBrackets": [
+          0,
+          1,
+          44000,
+          146667,
+          293333,
+          440000
+        ]
+      },
+      {
+        "conditions": {
+          "minPowerLevel": 62,
+          "maxPowerLevel": 62
+        },
+        "damageBrackets": [
+          0,
+          1,
+          48000,
+          160000,
+          320000,
+          480000
+        ]
+      },
+      {
+        "conditions": {
+          "minPowerLevel": 63,
+          "maxPowerLevel": 63
+        },
+        "damageBrackets": [
+          0,
+          1,
+          52000,
+          173333,
+          346667,
+          520000
+        ]
+      },
+      {
+        "conditions": {
+          "minPowerLevel": 64,
+          "maxPowerLevel": 64
+        },
+        "damageBrackets": [
+          0,
+          1,
+          56000,
+          186667,
+          373333,
+          560000
+        ]
+      },
+      {
+        "conditions": {
+          "minPowerLevel": 65,
+          "maxPowerLevel": 65
+        },
+        "damageBrackets": [
+          0,
+          1,
+          60000,
+          200000,
+          400000,
+          600000
+        ]
+      },
+      {
+        "conditions": {
+          "minPowerLevel": 66,
+          "maxPowerLevel": 66
+        },
+        "damageBrackets": [
+          0,
+          1,
+          64500,
+          215000,
+          430000,
+          645000
+        ]
+      },
+      {
+        "conditions": {
+          "minPowerLevel": 67,
+          "maxPowerLevel": 67
+        },
+        "damageBrackets": [
+          0,
+          1,
+          69000,
+          230000,
+          460000,
+          690000
+        ]
+      },
+      {
+        "conditions": {
+          "minPowerLevel": 68,
+          "maxPowerLevel": 68
+        },
+        "damageBrackets": [
+          0,
+          1,
+          73500,
+          245000,
+          490000,
+          735000
+        ]
+      },
+      {
+        "conditions": {
+          "minPowerLevel": 69,
+          "maxPowerLevel": 69
+        },
+        "damageBrackets": [
+          0,
+          1,
+          78000,
+          260000,
+          520000,
+          780000
+        ]
+      },
+      {
+        "conditions": {
+          "minPowerLevel": 70,
+          "maxPowerLevel": 70
+        },
+        "damageBrackets": [
+          0,
+          1,
+          82500,
+          275000,
+          550000,
+          825000
+        ]
+      },
+      {
+        "conditions": {
+          "minPowerLevel": 71,
+          "maxPowerLevel": 71
+        },
+        "damageBrackets": [
+          0,
+          1,
+          87000,
+          290000,
+          580000,
+          870000
+        ]
+      },
+      {
+        "conditions": {
+          "minPowerLevel": 72,
+          "maxPowerLevel": 72
+        },
+        "damageBrackets": [
+          0,
+          1,
+          92000,
+          306667,
+          613333,
+          920000
+        ]
+      },
+      {
+        "conditions": {
+          "minPowerLevel": 73,
+          "maxPowerLevel": 73
+        },
+        "damageBrackets": [
+          0,
+          1,
+          97000,
+          323333,
+          646667,
+          970000
+        ]
+      },
+      {
+        "conditions": {
+          "minPowerLevel": 74,
+          "maxPowerLevel": 74
+        },
+        "damageBrackets": [
+          0,
+          1,
+          102000,
+          340000,
+          680000,
+          1020000
+        ]
+      },
+      {
+        "conditions": {
+          "minPowerLevel": 75,
+          "maxPowerLevel": 75
+        },
+        "damageBrackets": [
+          0,
+          1,
+          107000,
+          356667,
+          713333,
+          1070000
+        ]
+      },
+      {
+        "conditions": {
+          "minPowerLevel": 76,
+          "maxPowerLevel": 76
+        },
+        "damageBrackets": [
+          0,
+          1,
+          112000,
+          373333,
+          746667,
+          1120000
+        ]
+      },
+      {
+        "conditions": {
+          "minPowerLevel": 77,
+          "maxPowerLevel": 77
+        },
+        "damageBrackets": [
+          0,
+          1,
+          117000,
+          390000,
+          780000,
+          1170000
+        ]
+      },
+      {
+        "conditions": {
+          "minPowerLevel": 78,
+          "maxPowerLevel": 78
+        },
+        "damageBrackets": [
+          0,
+          1,
+          122000,
+          406667,
+          813333,
+          1220000
+        ]
+      },
+      {
+        "conditions": {
+          "minPowerLevel": 79,
+          "maxPowerLevel": 79
+        },
+        "damageBrackets": [
+          0,
+          1,
+          127000,
+          423333,
+          846667,
+          1270000
+        ]
+      },
+      {
+        "conditions": {
+          "minPowerLevel": 80,
+          "maxPowerLevel": 80
+        },
+        "damageBrackets": [
+          0,
+          1,
+          132000,
+          440000,
+          880000,
+          1320000
+        ]
+      },
+      {
+        "conditions": {
+          "minPowerLevel": 81,
+          "maxPowerLevel": 81
+        },
+        "damageBrackets": [
+          0,
+          1,
+          137000,
+          456667,
+          913333,
+          1370000
+        ]
+      },
+      {
+        "conditions": {
+          "minPowerLevel": 82,
+          "maxPowerLevel": 82
+        },
+        "damageBrackets": [
+          0,
+          1,
+          142000,
+          473333,
+          946667,
+          1420000
+        ]
+      },
+      {
+        "conditions": {
+          "minPowerLevel": 83,
+          "maxPowerLevel": 83
+        },
+        "damageBrackets": [
+          0,
+          1,
+          147000,
+          490000,
+          980000,
+          1470000
+        ]
+      },
+      {
+        "conditions": {
+          "minPowerLevel": 84,
+          "maxPowerLevel": 84
+        },
+        "damageBrackets": [
+          0,
+          1,
+          152000,
+          506667,
+          1013333,
+          1520000
+        ]
+      },
+      {
+        "conditions": {
+          "minPowerLevel": 85,
+          "maxPowerLevel": 85
+        },
+        "damageBrackets": [
+          0,
+          1,
+          157000,
+          523333,
+          1046667,
+          1570000
+        ]
+      },
+      {
+        "conditions": {
+          "minPowerLevel": 86,
+          "maxPowerLevel": 86
+        },
+        "damageBrackets": [
+          0,
+          1,
+          162000,
+          540000,
+          1080000,
+          1620000
+        ]
+      },
+      {
+        "conditions": {
+          "minPowerLevel": 87,
+          "maxPowerLevel": 87
+        },
+        "damageBrackets": [
+          0,
+          1,
+          167000,
+          556667,
+          1113333,
+          1670000
+        ]
+      },
+      {
+        "conditions": {
+          "minPowerLevel": 88,
+          "maxPowerLevel": 88
+        },
+        "damageBrackets": [
+          0,
+          1,
+          172000,
+          573333,
+          1146667,
+          1720000
+        ]
+      },
+      {
+        "conditions": {
+          "minPowerLevel": 89,
+          "maxPowerLevel": 89
+        },
+        "damageBrackets": [
+          0,
+          1,
+          177000,
+          590000,
+          1180000,
+          1770000
+        ]
+      },
+      {
+        "conditions": {
+          "minPowerLevel": 90,
+          "maxPowerLevel": 90
+        },
+        "damageBrackets": [
+          0,
+          1,
+          182000,
+          606667,
+          1213333,
+          1820000
+        ]
+      },
+      {
+        "conditions": {
+          "minPowerLevel": 91,
+          "maxPowerLevel": 91
+        },
+        "damageBrackets": [
+          0,
+          1,
+          187000,
+          623333,
+          1246667,
+          1870000
+        ]
+      },
+      {
+        "conditions": {
+          "minPowerLevel": 92,
+          "maxPowerLevel": 92
+        },
+        "damageBrackets": [
+          0,
+          1,
+          192000,
+          640000,
+          1280000,
+          1920000
+        ]
+      },
+      {
+        "conditions": {
+          "minPowerLevel": 93,
+          "maxPowerLevel": 93
+        },
+        "damageBrackets": [
+          0,
+          1,
+          197000,
+          656667,
+          1313333,
+          1970000
+        ]
+      },
+      {
+        "conditions": {
+          "minPowerLevel": 94,
+          "maxPowerLevel": 94
+        },
+        "damageBrackets": [
+          0,
+          1,
+          202000,
+          673333,
+          1346667,
+          2020000
+        ]
+      },
+      {
+        "conditions": {
+          "minPowerLevel": 95,
+          "maxPowerLevel": 95
+        },
+        "damageBrackets": [
+          0,
+          1,
+          207000,
+          690000,
+          1380000,
+          2070000
+        ]
+      },
+      {
+        "conditions": {
+          "minPowerLevel": 96,
+          "maxPowerLevel": 96
+        },
+        "damageBrackets": [
+          0,
+          1,
+          212000,
+          706667,
+          1413333,
+          2120000
+        ]
+      },
+      {
+        "conditions": {
+          "minPowerLevel": 97,
+          "maxPowerLevel": 97
+        },
+        "damageBrackets": [
+          0,
+          1,
+          217000,
+          723333,
+          1446667,
+          2170000
+        ]
+      },
+      {
+        "conditions": {
+          "minPowerLevel": 98,
+          "maxPowerLevel": 98
+        },
+        "damageBrackets": [
+          0,
+          1,
+          222000,
+          740000,
+          1480000,
+          2220000
+        ]
+      },
+      {
+        "conditions": {
+          "minPowerLevel": 99,
+          "maxPowerLevel": 99
+        },
+        "damageBrackets": [
+          0,
+          1,
+          227000,
+          756667,
+          1513333,
+          2270000
+        ]
+      },
+      {
+        "conditions": {
+          "minPowerLevel": 100,
+          "maxPowerLevel": 100
+        },
+        "damageBrackets": [
+          0,
+          1,
+          232000,
+          773333,
+          1546667,
+          2320000
+        ]
+      }
+    ]
+  },
+  "featuredHeroId": "deathBlightlord"
+}

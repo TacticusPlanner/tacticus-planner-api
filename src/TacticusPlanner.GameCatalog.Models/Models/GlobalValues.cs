@@ -3,7 +3,7 @@ using System.Text.Json;
 namespace TacticusPlanner.GameCatalog.Models;
 
 // The single served global-values record, read from the datamine's `globalValues.json`, `player.json` (the energy cap
-// per Power Level) and `shop/staminaShopTiers.json` (resolved through `shop/products.json`); see
+// per Power Level), `battles/guildBoss.json` (the Guild Raid damage tiers) and `shop/staminaShopTiers.json` (resolved through `shop/products.json`); see
 // Denormalization/GlobalValuesDenormalizer.cs. Field names are the game's. Times are seconds. Stamina is energy; waves
 // stamina is Onslaught tokens; campaign-level stamina is the daily attempts of a limited (Elite) campaign battle.
 public sealed record GameCatalogGlobalValues(
@@ -28,7 +28,10 @@ public sealed record GameCatalogGlobalValues(
     // each one follows (the game's powerLevelNeededToUnlockEliteCampaign).
     int EliteCampaignMinPowerLevel,
     // The energy cap at each Power Level, level 1 first (player.json powerLevelsConfig): MaxStamina is only level 1's.
-    IReadOnlyList<int> MaxStaminaByPowerLevel
+    IReadOnlyList<int> MaxStaminaByPowerLevel,
+    // The damage from which one Guild Raid battle reaches each battle-end tier, lowest first, at each Power Level, level
+    // 1 first (guildBoss.json battleEndTiers). The hre dataset's guildBossScorePointsDamageTableByRarity pays by tier.
+    IReadOnlyList<IReadOnlyList<int>> GuildRaidDamageTiersByPowerLevel
 );
 
 // One energy purchase of the shop's ladder, in game order: the energy and raid tickets it gives and its gem cost.
@@ -65,6 +68,16 @@ public sealed record DatamineGlobalValues(
 public sealed record DataminePlayer(IReadOnlyList<DataminePowerLevel>? PowerLevelsConfig);
 
 public sealed record DataminePowerLevel(int? MaxStamina);
+
+// The fields of Data/datamine/raw/gameconfig/battles/guildBoss.json the catalog reads: the damage limits of each battle-end
+// tier, by a range of Power Levels (the first range has no minimum).
+public sealed record DatamineGuildBoss(DatamineGuildBossEndTiers? BattleEndTiers);
+
+public sealed record DatamineGuildBossEndTiers(IReadOnlyList<DatamineGuildBossEndTier>? Tiers);
+
+public sealed record DatamineGuildBossEndTier(DataminePowerLevelRange? Conditions, IReadOnlyList<int>? DamageBrackets);
+
+public sealed record DataminePowerLevelRange(int? MinPowerLevel, int? MaxPowerLevel);
 
 // A feature's unlock requirement in globalValues.json, e.g. { "PowerLevel": 25 }.
 public sealed record DatamineUnlockRequirement(int? PowerLevel);

@@ -625,6 +625,7 @@ boards/survival_07.json                                      # battle-boards
 boards/survival_09.json                                      # battle-boards
 gameconfig/battles/battleSets.json                           # lres, lre-battles
 gameconfig/battles/campaigns.json                            # campaign-battles, campaign-definitions
+gameconfig/battles/guildBoss.json                            # global-values (Guild Raid damage tiers per Power Level)
 gameconfig/battles/onslaught.json                            # onslaught-rewards
 gameconfig/consumables.json                                  # progression-rules
 gameconfig/globalValues.json                                 # global-values
