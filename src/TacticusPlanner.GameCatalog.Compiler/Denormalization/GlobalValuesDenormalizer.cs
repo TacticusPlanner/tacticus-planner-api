@@ -12,12 +12,16 @@ internal static partial class GameCatalogDenormalizer
     /// <summary>Raw path of the datamine player rules: the energy cap at each Power Level.</summary>
     public const string DataminePlayerPath = "gameconfig/player.json";
 
+    /// <summary>Raw path of the datamine Guild Raid rules: the damage that reaches each battle-end tier.</summary>
+    public const string DatamineGuildBossPath = "gameconfig/battles/guildBoss.json";
+
     /// <summary>Raw path of the datamine list of energy-shop product ids, in purchase order.</summary>
     public const string DatamineStaminaShopTiersPath = "gameconfig/shop/staminaShopTiers.json";
 
     /// <summary>
     /// Builds the single global-values record from the datamine <c>globalValues.json</c>, the energy cap of each Power
-    /// Level (<c>player.json</c> <c>powerLevelsConfig</c>, positive and never falling) and the energy shop ladder
+    /// Level (<c>player.json</c> <c>powerLevelsConfig</c>, positive and never falling), the Guild Raid damage tiers of
+    /// each Power Level (<c>guildBoss.json</c> <c>battleEndTiers</c>) and the energy shop ladder
     /// (<c>staminaShopTiers.json</c> product ids resolved in <c>products.json</c>). Every stamina and team-size value
     /// must be positive, the team sizes ordered, and both battle-fatigue chances 0-100; each tier's product must give
     /// <c>stamina:N</c> (and optionally <c>raidTicket:N</c>) for a gem cost.
@@ -26,6 +30,7 @@ internal static partial class GameCatalogDenormalizer
     public static IReadOnlyList<GameCatalogGlobalValues> ReadDatamineGlobalValues(
         DatamineGlobalValues values,
         DataminePlayer player,
+        DatamineGuildBoss guildBoss,
         IReadOnlyList<string> staminaShopTiers,
         IReadOnlyDictionary<string, JsonElement> products)
     {
@@ -66,7 +71,8 @@ internal static partial class GameCatalogDenormalizer
                 ? staminaShopTiers.Select(productId => ReadStaminaShopTier(productId, products)).ToArray()
                 : throw Invalid("the stamina shop has no tiers."),
             Positive(values.PowerLevelNeededToUnlockEliteCampaign?.PowerLevel, "powerLevelNeededToUnlockEliteCampaign.PowerLevel"),
-            ReadEnergyCaps(player));
+            ReadEnergyCaps(player),
+            ReadGuildRaidDamageTiers(guildBoss));
 
         return [record];
     }
@@ -83,6 +89,34 @@ internal static partial class GameCatalogDenormalizer
         }
 
         return caps.Length > 0 ? caps : throw Invalid("'powerLevelsConfig' has no levels.");
+    }
+
+    // The game lists ranges of Power Levels; the served list has one entry per level, so the ranges must follow each
+    // other from level 1 with no gap.
+    private static int[][] ReadGuildRaidDamageTiers(DatamineGuildBoss guildBoss)
+    {
+        var byPowerLevel = new List<int[]>();
+        foreach (var tier in guildBoss.BattleEndTiers?.Tiers ?? [])
+        {
+            var first = byPowerLevel.Count + 1;
+            var last = tier.Conditions?.MaxPowerLevel ?? 0;
+            if ((tier.Conditions?.MinPowerLevel ?? 1) != first || last < first)
+            {
+                throw Invalid($"the Guild Raid damage tiers must cover every Power Level in order; none start at Power Level {first}.");
+            }
+
+            var damage = tier.DamageBrackets ?? [];
+            if (damage is not [0, _, ..]
+                || damage.Zip(damage.Skip(1)).Any(pair => pair.Second <= pair.First)
+                || (byPowerLevel.Count > 0 && damage.Count != byPowerLevel[0].Length))
+            {
+                throw Invalid($"the Guild Raid damage tiers of Power Level {first} must rise from 0, with as many tiers as the level before.");
+            }
+
+            byPowerLevel.AddRange(Enumerable.Repeat(damage.ToArray(), last - first + 1));
+        }
+
+        return byPowerLevel.Count > 0 ? [.. byPowerLevel] : throw Invalid("'battleEndTiers' has no Guild Raid damage tiers.");
     }
 
     private static GameCatalogStaminaShopTier ReadStaminaShopTier(

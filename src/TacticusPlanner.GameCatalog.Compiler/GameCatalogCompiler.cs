@@ -82,6 +82,7 @@ public static class GameCatalogCompiler
         var globalValuesViews = GameCatalogDenormalizer.ReadDatamineGlobalValues(
             LoadDatamine<DatamineGlobalValues>(GameCatalogDenormalizer.DatamineGlobalValuesPath),
             LoadDatamine<DataminePlayer>(GameCatalogDenormalizer.DataminePlayerPath),
+            LoadDatamine<DatamineGuildBoss>(GameCatalogDenormalizer.DatamineGuildBossPath),
             LoadDatamine<List<string>>(GameCatalogDenormalizer.DatamineStaminaShopTiersPath),
             shopProducts);
         var progressionRulesViews = GameCatalogDenormalizer.ReadDatamineProgressionRules(

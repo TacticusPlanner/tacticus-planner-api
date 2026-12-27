@@ -1,6 +1,6 @@
 ﻿{
-  version: 1.45.68.3243+acace14055d9,
-  schemaHash: f9609285f0b33933b761cc45da47f245722f8f9931ff08cded26f660e8a78fa7,
+  version: 1.45.68.3243+ff7587260596,
+  schemaHash: 25f0a4f47c8e73681b871aec357cf63e6950f7b7c353ad3d8376375b33b7d350,
   gameVersion: 1.45.68.3243,
   sourceHash: {time-dependent},
   datasets: [
@@ -66,7 +66,7 @@
     },
     {
       key: global-values,
-      hash: c3f2bd730c6463ce1747bef258d82576147c594864f8aeed5edb2ca709e289d9,
+      hash: 61ec2de15800605cb90e2bb7ed4ace19b93945c280be54a90ea9dfd6a0f48947,
       url: /api/v1/game-catalog/global-values/{envelopeHash}
     },
     {

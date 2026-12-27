@@ -27,6 +27,13 @@ public sealed class GlobalValuesDenormalizerTests
 
     private static readonly DataminePlayer Player = new([new(60), new(65)]);
 
+    private static readonly DatamineGuildBoss GuildBoss = GuildBossOf(Tier(null, 6, 0, 1, 75), Tier(7, 7, 0, 1, 90));
+
+    private static DatamineGuildBoss GuildBossOf(params DatamineGuildBossEndTier[] tiers) => new(new DatamineGuildBossEndTiers(tiers));
+
+    private static DatamineGuildBossEndTier Tier(int? min, int? max, params int[] damage) =>
+        new(new DataminePowerLevelRange(min, max), damage);
+
     private static Dictionary<string, JsonElement> Products(string json) =>
         JsonSerializer.Deserialize<Dictionary<string, JsonElement>>(json)!;
 
@@ -52,13 +59,46 @@ public sealed class GlobalValuesDenormalizerTests
         Assert.Equal(25, values.EliteCampaignMinPowerLevel);
         Assert.Equal(100, values.MaxStaminaByPowerLevel.Count);
         Assert.Equal((60, 147, 185), (values.MaxStaminaByPowerLevel[0], values.MaxStaminaByPowerLevel[61], values.MaxStaminaByPowerLevel[^1]));
+        Assert.Equal(100, values.GuildRaidDamageTiersByPowerLevel.Count);
+        Assert.Equal([0, 1, 75, 250, 500, 750], values.GuildRaidDamageTiersByPowerLevel[0]);
+        Assert.Equal([0, 1, 52000, 173333, 346667, 520000], values.GuildRaidDamageTiersByPowerLevel[62]);
+    }
+
+    [Fact]
+    public void ARangeOfPowerLevelsServesItsDamageTiersAtEachLevel()
+    {
+        var values = Assert.Single(GameCatalogDenormalizer.ReadDatamineGlobalValues(
+            Values, Player, GuildBoss, ["product_stamina_00"], StaminaProduct));
+
+        Assert.Equal(7, values.GuildRaidDamageTiersByPowerLevel.Count);
+        Assert.All(values.GuildRaidDamageTiersByPowerLevel.Take(6), tiers => Assert.Equal([0, 1, 75], tiers));
+        Assert.Equal([0, 1, 90], values.GuildRaidDamageTiersByPowerLevel[6]);
+    }
+
+    public static TheoryData<DatamineGuildBoss, string> InvalidGuildRaidTiers() => new()
+    {
+        { new DatamineGuildBoss(null), "'battleEndTiers' has no Guild Raid damage tiers" },
+        { GuildBossOf(Tier(null, 6, 0, 1, 75), Tier(8, 8, 0, 1, 90)), "none start at Power Level 7" },
+        { GuildBossOf(Tier(null, null, 0, 1, 75)), "none start at Power Level 1" },
+        { GuildBossOf(Tier(null, 6, 0, 75, 75)), "Power Level 1 must rise from 0" },
+        { GuildBossOf(Tier(null, 6, 1, 75)), "Power Level 1 must rise from 0" },
+        { GuildBossOf(Tier(null, 6, 0, 1, 75), Tier(7, 7, 0, 1)), "Power Level 7 must rise from 0" },
+    };
+
+    [Theory]
+    [MemberData(nameof(InvalidGuildRaidTiers))]
+    public void GuildRaidDamageTiersWithAGapOrOutOfOrderFailTheLoad(DatamineGuildBoss guildBoss, string expected)
+    {
+        var error = Assert.Throws<InvalidOperationException>(() =>
+            GameCatalogDenormalizer.ReadDatamineGlobalValues(Values, Player, guildBoss, ["product_stamina_00"], StaminaProduct));
+        Assert.Contains(expected, error.Message, StringComparison.Ordinal);
     }
 
     [Fact]
     public void TheEliteCampaignPowerLevelIsRequired()
     {
         var error = Assert.Throws<InvalidOperationException>(() => GameCatalogDenormalizer.ReadDatamineGlobalValues(
-            Values with { PowerLevelNeededToUnlockEliteCampaign = null }, Player, ["product_stamina_00"], StaminaProduct));
+            Values with { PowerLevelNeededToUnlockEliteCampaign = null }, Player, GuildBoss, ["product_stamina_00"], StaminaProduct));
         Assert.Contains("powerLevelNeededToUnlockEliteCampaign", error.Message, StringComparison.Ordinal);
     }
 
@@ -74,7 +114,7 @@ public sealed class GlobalValuesDenormalizerTests
     public void AMissingOrFallingEnergyCapFailsTheLoad(DataminePlayer player, string expected)
     {
         var error = Assert.Throws<InvalidOperationException>(() =>
-            GameCatalogDenormalizer.ReadDatamineGlobalValues(Values, player, ["product_stamina_00"], StaminaProduct));
+            GameCatalogDenormalizer.ReadDatamineGlobalValues(Values, player, GuildBoss, ["product_stamina_00"], StaminaProduct));
         Assert.Contains(expected, error.Message, StringComparison.Ordinal);
     }
 
@@ -84,6 +124,7 @@ public sealed class GlobalValuesDenormalizerTests
         var values = GameCatalogDenormalizer.ReadDatamineGlobalValues(
             Values,
             Player,
+            GuildBoss,
             ["product_stamina_x"],
             Products("""{ "product_stamina_x": { "rewards": ["stamina:100"], "cost": { "type": "gems", "amount": 50 } } }"""));
 
@@ -105,7 +146,7 @@ public sealed class GlobalValuesDenormalizerTests
     public void AMissingOrOutOfRangeValueFailsTheLoad(DatamineGlobalValues values, string expected)
     {
         var exception = Assert.Throws<InvalidOperationException>(() =>
-            GameCatalogDenormalizer.ReadDatamineGlobalValues(values, Player, ["product_stamina_00"], StaminaProduct));
+            GameCatalogDenormalizer.ReadDatamineGlobalValues(values, Player, GuildBoss, ["product_stamina_00"], StaminaProduct));
 
         Assert.Contains("'global-values'", exception.Message, StringComparison.Ordinal);
         Assert.Contains(expected, exception.Message, StringComparison.Ordinal);
@@ -118,7 +159,7 @@ public sealed class GlobalValuesDenormalizerTests
     public void AnUnmappableShopTierFailsTheLoad(string product, string expected)
     {
         var exception = Assert.Throws<InvalidOperationException>(() =>
-            GameCatalogDenormalizer.ReadDatamineGlobalValues(Values, Player, ["p"], Products($$"""{ "p": {{product}} }""")));
+            GameCatalogDenormalizer.ReadDatamineGlobalValues(Values, Player, GuildBoss, ["p"], Products($$"""{ "p": {{product}} }""")));
 
         Assert.Contains(expected, exception.Message, StringComparison.Ordinal);
     }
@@ -127,8 +168,8 @@ public sealed class GlobalValuesDenormalizerTests
     public void AMissingShopProductOrLadderFailsTheLoad()
     {
         Assert.Contains("'nope'", Assert.Throws<InvalidOperationException>(() =>
-            GameCatalogDenormalizer.ReadDatamineGlobalValues(Values, Player, ["nope"], StaminaProduct)).Message, StringComparison.Ordinal);
+            GameCatalogDenormalizer.ReadDatamineGlobalValues(Values, Player, GuildBoss, ["nope"], StaminaProduct)).Message, StringComparison.Ordinal);
         Assert.Contains("no tiers", Assert.Throws<InvalidOperationException>(() =>
-            GameCatalogDenormalizer.ReadDatamineGlobalValues(Values, Player, [], StaminaProduct)).Message, StringComparison.Ordinal);
+            GameCatalogDenormalizer.ReadDatamineGlobalValues(Values, Player, GuildBoss, [], StaminaProduct)).Message, StringComparison.Ordinal);
     }
 }
