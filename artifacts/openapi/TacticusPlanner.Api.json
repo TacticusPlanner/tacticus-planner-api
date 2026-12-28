@@ -10191,7 +10191,7 @@
           "Projects"
         ],
         "summary": "Updates or archives a project.",
-        "description": "An absent or null target clears it; archiving keeps it.",
+        "description": "An absent or null target clears it; archiving keeps it. An absent or null raidOrder keeps the stored one.",
         "operationId": "TacticusPlannerApiFeaturesProjectsUpdateProjectEndpoint",
         "parameters": [
           {
@@ -11940,6 +11940,9 @@
                 "$ref": "#/components/schemas/ProjectTargetDto"
               }
             ]
+          },
+          "raidOrder": {
+            "$ref": "#/components/schemas/ProjectRaidOrder"
           }
         }
       },
@@ -24673,6 +24676,14 @@
           }
         }
       },
+      "ProjectRaidOrder": {
+        "enum": [
+          "Account",
+          "ByPriority",
+          "Combined"
+        ],
+        "type": "string"
+      },
       "ProjectStatus": {
         "enum": [
           "Active",
@@ -24689,6 +24700,7 @@
           "color",
           "status",
           "isDefault",
+          "raidOrder",
           "target",
           "revision",
           "createdAt",
@@ -24721,6 +24733,9 @@
           },
           "isDefault": {
             "type": "boolean"
+          },
+          "raidOrder": {
+            "$ref": "#/components/schemas/ProjectRaidOrder"
           },
           "target": {
             "oneOf": [
@@ -26260,6 +26275,16 @@
               },
               {
                 "$ref": "#/components/schemas/ProjectTargetDto"
+              }
+            ]
+          },
+          "raidOrder": {
+            "oneOf": [
+              {
+                "type": "null"
+              },
+              {
+                "$ref": "#/components/schemas/ProjectRaidOrder"
               }
             ]
           }

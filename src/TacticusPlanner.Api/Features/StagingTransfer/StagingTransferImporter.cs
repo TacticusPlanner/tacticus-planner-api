@@ -123,6 +123,7 @@ public sealed class StagingTransferImporter(PlannerDbContext db, TimeProvider ti
                     Color = source.Color,
                     Status = source.Status,
                     Type = source.Type,
+                    RaidOrder = source.RaidOrder,
                     TargetKind = source.TargetKind,
                     TargetEventId = source.TargetEventId,
                     TargetRun = source.TargetRun,

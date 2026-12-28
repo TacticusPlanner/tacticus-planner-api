@@ -26,6 +26,9 @@ public class Project : BaseEntity<ProjectId>, IRevisionedEntity
 
     public ProjectType Type { get; set; }
 
+    /// <summary>How raids for the project's goals are ordered; by default as the account's setting says.</summary>
+    public ProjectRaidOrder RaidOrder { get; set; }
+
     /// <summary>What the project relates to, with <see cref="TargetEventId"/>; both null when it has no target.
     /// The Default project never has one.</summary>
     public ProjectTargetKind? TargetKind { get; set; }

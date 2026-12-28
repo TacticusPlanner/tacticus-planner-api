@@ -87,11 +87,13 @@ public sealed class CreateProjectEndpoint : Endpoint<CreateProjectRequest, Proje
         };
 }
 
+/// <param name="RaidOrder">How raids for the project's goals are ordered; as the account's setting says when absent.</param>
 public sealed record CreateProjectRequest(
     string Name,
     string? Description,
     string? Color,
-    ProjectTargetDto? Target = null
+    ProjectTargetDto? Target = null,
+    ProjectRaidOrder RaidOrder = ProjectRaidOrder.Account
 );
 
 public sealed class CreateProjectValidator : Validator<CreateProjectRequest>
@@ -101,6 +103,7 @@ public sealed class CreateProjectValidator : Validator<CreateProjectRequest>
         RuleFor(request => request.Name).MaximumLength(ProjectValidation.MaxNameLength);
         RuleFor(request => request.Description).MaximumLength(ProjectValidation.MaxDescriptionLength);
         RuleFor(request => request.Color).MaximumLength(ProjectValidation.MaxColorLength);
+        RuleFor(request => request.RaidOrder).IsInEnum();
         RuleFor(request => request.Target!.EventId)
             .MaximumLength(ProjectValidation.MaxTargetEventIdLength)
             .OverridePropertyName("target.eventId")

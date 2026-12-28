@@ -22,6 +22,10 @@ public sealed class ProjectConfiguration : IEntityTypeConfiguration<Project>
         builder.Property(entity => entity.Color).HasMaxLength(ProjectValidation.MaxColorLength);
         builder.Property(entity => entity.Status).HasConversion<string>().IsRequired();
         builder.Property(entity => entity.Type).HasConversion<string>().IsRequired();
+        builder.Property(entity => entity.RaidOrder)
+            .HasConversion<string>()
+            .HasDefaultValue(ProjectRaidOrder.Account)
+            .IsRequired();
         builder.Property(entity => entity.TargetKind).HasConversion<string>();
         builder.Property(entity => entity.TargetEventId).HasMaxLength(ProjectValidation.MaxTargetEventIdLength);
         builder.Property(entity => entity.SortOrder).IsRequired();
