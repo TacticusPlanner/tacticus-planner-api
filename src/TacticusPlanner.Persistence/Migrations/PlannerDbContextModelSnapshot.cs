@@ -46,6 +46,53 @@ namespace TacticusPlanner.Persistence.Migrations
                     b.ToTable("data_protection_keys", (string)null);
                 });
 
+            modelBuilder.Entity("TacticusPlanner.Domain.ConnectedApps.AppConnection", b =>
+                {
+                    b.Property<Guid>("Id")
+                        .HasColumnType("uuid")
+                        .HasColumnName("id");
+
+                    b.Property<string>("AppId")
+                        .IsRequired()
+                        .HasMaxLength(64)
+                        .HasColumnType("character varying(64)")
+                        .HasColumnName("app_id");
+
+                    b.Property<DateTimeOffset>("CreatedAt")
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("created_at");
+
+                    b.Property<byte[]>("KeyHash")
+                        .IsRequired()
+                        .HasMaxLength(32)
+                        .HasColumnType("bytea")
+                        .HasColumnName("key_hash");
+
+                    b.Property<DateTimeOffset>("LastUsedAt")
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("last_used_at");
+
+                    b.Property<Guid>("ProfileId")
+                        .HasColumnType("uuid")
+                        .HasColumnName("profile_id");
+
+                    b.Property<DateTimeOffset>("UpdatedAt")
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("updated_at");
+
+                    b.HasKey("Id")
+                        .HasName("pk_app_connections");
+
+                    b.HasIndex("KeyHash")
+                        .IsUnique()
+                        .HasDatabaseName("ux_app_connections_key_hash");
+
+                    b.HasIndex("ProfileId")
+                        .HasDatabaseName("ix_app_connections_profile_id");
+
+                    b.ToTable("app_connections", (string)null);
+                });
+
             modelBuilder.Entity("TacticusPlanner.Domain.EventShops.EventShopPlan", b =>
                 {
                     b.Property<Guid>("Id")
@@ -1459,6 +1506,16 @@ namespace TacticusPlanner.Persistence.Migrations
                         .HasName("pk_user_settings");
 
                     b.ToTable("user_settings", (string)null);
+                });
+
+            modelBuilder.Entity("TacticusPlanner.Domain.ConnectedApps.AppConnection", b =>
+                {
+                    b.HasOne("TacticusPlanner.Domain.Profiles.Profile", null)
+                        .WithMany()
+                        .HasForeignKey("ProfileId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired()
+                        .HasConstraintName("fk_app_connections_profiles_profile_id");
                 });
 
             modelBuilder.Entity("TacticusPlanner.Domain.EventShops.EventShopPlan", b =>

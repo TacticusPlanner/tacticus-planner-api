@@ -36,6 +36,8 @@ public sealed class SignInApi : IAsyncDisposable
     private readonly WebApplicationFactory<Program> host;
     private string? nonce;
 
+    internal RecordingProductAnalytics Analytics => factory.Analytics;
+
     public SignInApi(params (string Key, string Value)[] settings)
     {
         var configuration = new OpenIdConnectConfiguration
@@ -83,6 +85,8 @@ public sealed class SignInApi : IAsyncDisposable
     public ShiftedClock Clock { get; } = new();
 
     public RecordedLogs Logs { get; } = new();
+
+    public IServiceProvider Services => host.Services;
 
     public string Subject { get; set; } = $"subject-{Guid.NewGuid():N}";
 

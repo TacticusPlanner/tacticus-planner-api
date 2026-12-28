@@ -1,5 +1,4 @@
 using System.ComponentModel.DataAnnotations;
-using System.Globalization;
 using FastEndpoints;
 using Microsoft.Extensions.Options;
 using TacticusPlanner.Api.Features.Auth;
@@ -21,6 +20,11 @@ public sealed class UpstreamRateLimitOptions
     /// which players press after each in-game session; 10 an hour turned away a few of them every day.</summary>
     [Range(1, int.MaxValue)]
     public int PlayerDataSyncPerHour { get; set; } = 30;
+
+    /// <summary>Calls from connected AI apps to <c>/mcp</c> (<c>mcp-server</c>). They reach no upstream; this only stops
+    /// a runaway app.</summary>
+    [Range(1, int.MaxValue)]
+    public int McpPerMinute { get; set; } = 60;
 }
 
 /// <summary>Which configured limit an <see cref="UpstreamRateLimit"/> applies.</summary>
@@ -110,8 +114,6 @@ public sealed class UpstreamRateLimitPreProcessor : IGlobalPreProcessor
             return;
         }
 
-        http.Response.Headers.RetryAfter = seconds.ToString(CultureInfo.InvariantCulture);
-        await ApiProblems.WriteAsync(
-            http, StatusCodes.Status429TooManyRequests, detail: $"Too many requests. Try again in {seconds} seconds.");
+        await ApiProblems.WriteRateLimitedAsync(http, seconds);
     }
 }

@@ -1,3 +1,4 @@
+using TacticusPlanner.Domain.ConnectedApps;
 using TacticusPlanner.Domain.EventShops;
 using TacticusPlanner.Domain.Goals;
 using TacticusPlanner.Domain.GuildRaids;
@@ -36,6 +37,7 @@ namespace TacticusPlanner.Persistence;
 [EfCoreConverter<LegendaryEventRunRecordId>]
 [EfCoreConverter<PersonalRosterSnapshotId>]
 [EfCoreConverter<ShareLinkId>]
+[EfCoreConverter<AppConnectionId>]
 [EfCoreConverter<EventShopPlanId>]
 [EfCoreConverter<TeamId>]
 [EfCoreConverter<GuildWarId>]
