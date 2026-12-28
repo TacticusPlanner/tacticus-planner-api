@@ -23,11 +23,20 @@ public sealed class GuildWarConfiguration : IEntityTypeConfiguration<GuildWar>
         builder.Property(entity => entity.StartedAt).IsRequired();
         builder.Property(entity => entity.CreatedAt).IsRequired();
         builder.Property(entity => entity.UpdatedAt).IsRequired();
+        // A column, since a sync looks the war up by it (the unique index below); the rest of the sync is one jsonb.
+        builder.Property(entity => entity.GameWarId).HasMaxLength(GuildWarValidation.MaxIdLength);
+        builder.OwnsOne(entity => entity.Sync, sync => sync.ToJson("sync"));
 
         builder.HasIndex(entity => entity.ProfileId)
             .IsUnique()
             .HasFilter("ended_at IS NULL")
             .HasDatabaseName("ux_guild_wars_profile_id_current");
+
+        // A Link sync finds a war by the game's id: one war per game war per profile.
+        builder.HasIndex(entity => new { entity.ProfileId, entity.GameWarId })
+            .IsUnique()
+            .HasFilter("game_war_id IS NOT NULL")
+            .HasDatabaseName("ux_guild_wars_profile_id_game_war_id");
 
         // Serves the past-wars page: newest first with the id as the tiebreak (the cursor carries both).
         builder.HasIndex(entity => new { entity.ProfileId, entity.StartedAt, entity.Id })
@@ -78,6 +87,8 @@ public sealed class GuildWarAttackConfiguration : IEntityTypeConfiguration<Guild
         // "row" and "column" read badly in SQL (column is reserved), so the battlefield cell is grid_row/grid_column.
         builder.Property(entity => entity.Row).HasColumnName("grid_row");
         builder.Property(entity => entity.Column).HasColumnName("grid_column");
+        builder.Property(entity => entity.SourceKey).HasMaxLength(GuildWarValidation.MaxIdLength);
+        builder.Property(entity => entity.LineupFromSync).IsRequired();
         builder.Property(entity => entity.CreatedAt).IsRequired();
         builder.Property(entity => entity.UpdatedAt).IsRequired();
 
@@ -106,6 +117,12 @@ public sealed class GuildWarAttackConfiguration : IEntityTypeConfiguration<Guild
         });
 
         builder.HasIndex(entity => entity.WarId).HasDatabaseName("ix_guild_war_attacks_war_id");
+
+        // A Link sync updates the attack it wrote before, found by where it came from in the game file.
+        builder.HasIndex(entity => new { entity.WarId, entity.SourceKey })
+            .IsUnique()
+            .HasFilter("source_key IS NOT NULL")
+            .HasDatabaseName("ux_guild_war_attacks_war_id_source_key");
 
         // "Attack again": the earlier attack this one continues. Deleting that attack keeps this one, unlinked.
         builder
