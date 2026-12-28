@@ -23,6 +23,7 @@
   <ItemGroup>
     <!-- Shared with the web (guild-raid-performance): input hits and the summary both must compute. -->
     <None Include="Fixtures\GuildRaidSummary\*.json" CopyToOutputDirectory="PreserveNewest" />
+    <None Include="Fixtures\data-protection-key.xml" CopyToOutputDirectory="PreserveNewest" />
   </ItemGroup>
   <ItemGroup>
     <ProjectReference Include="..\..\src\TacticusPlanner.Api\TacticusPlanner.Api.csproj" />

@@ -1,13 +1,16 @@
+using Microsoft.AspNetCore.Authentication;
 using Microsoft.AspNetCore.Authentication.JwtBearer;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.IdentityModel.Tokens;
+using TacticusPlanner.Api.Features.Auth.Sessions;
 using TacticusPlanner.Persistence;
 
 namespace TacticusPlanner.Api.Features.Auth;
 
 public static class DependencyInjection
 {
-    public static IServiceCollection AddAuthFeature(this IServiceCollection services, IConfiguration configuration)
+    public static IServiceCollection AddAuthFeature(
+        this IServiceCollection services, IConfiguration configuration, IHostEnvironment environment)
     {
         services.AddHttpContextAccessor();
 
@@ -17,7 +20,7 @@ public static class DependencyInjection
         // filters this feeds.
         services.AddSingleton<ICurrentProfileProvider, HttpContextCurrentProfileProvider>();
 
-        services
+        var authentication = services
             .AddAuthentication(JwtBearerDefaults.AuthenticationScheme)
             .AddJwtBearer(options =>
             {
@@ -31,6 +34,14 @@ public static class DependencyInjection
                 };
             });
 
+        if (authentication.AddSignInSessions(configuration, environment))
+        {
+            authentication.AddPolicyScheme(SessionAuthentication.SelectorScheme, null, options =>
+                options.ForwardDefaultSelector = SessionAuthentication.SelectScheme);
+            services.Configure<AuthenticationOptions>(options =>
+                options.DefaultScheme = SessionAuthentication.SelectorScheme);
+        }
+
         services
             .AddAuthorizationBuilder()
             .AddPolicy(
@@ -39,12 +50,7 @@ public static class DependencyInjection
                 {
                     policy.RequireAuthenticatedUser();
                     policy.RequireClaim("sub");
-                    policy.RequireAssertion(context =>
-                        context.User
-                            .FindAll("scp")
-                            .SelectMany(claim => claim.Value.Split(' ', StringSplitOptions.RemoveEmptyEntries))
-                            .Contains("access_as_user", StringComparer.Ordinal)
-                    );
+                    policy.RequireAssertion(context => AuthorizationPolicies.GrantsAccessAsUser(context.User.Claims));
                 }
             )
             .SetFallbackPolicy(

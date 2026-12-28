@@ -1,3 +1,4 @@
+using Microsoft.AspNetCore.DataProtection.EntityFrameworkCore;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.EntityFrameworkCore.Storage.ValueConversion;
 using TacticusPlanner.Domain.EventShops;
@@ -11,6 +12,7 @@ using TacticusPlanner.Domain.Profiles;
 using TacticusPlanner.Domain.Projects;
 using TacticusPlanner.Domain.RosterSnapshots;
 using TacticusPlanner.Domain.ShareLinks;
+using TacticusPlanner.Domain.SignInSessions;
 using TacticusPlanner.Domain.Teams;
 using TacticusPlanner.Persistence.Encryption;
 using UserSettingsEntity = TacticusPlanner.Domain.UserSettings.UserSettings;
@@ -21,7 +23,7 @@ public sealed class PlannerDbContext(
     DbContextOptions<PlannerDbContext> options,
     IColumnEncryptionService columnEncryption,
     ICurrentProfileProvider currentProfile
-) : DbContext(options)
+) : DbContext(options), IDataProtectionKeyContext
 {
     /// <summary>Backs every profile-scoped <c>HasQueryFilter</c> below. A property (not a field) so the
     /// filter lambdas capture <c>this</c> and re-evaluate it per query — required because this context is
@@ -77,6 +79,12 @@ public sealed class PlannerDbContext(
 
     public DbSet<ShareLink> ShareLinks => Set<ShareLink>();
 
+    /// <summary>Not profile-scoped: read by cookie key before the caller is known.</summary>
+    public DbSet<SignInSession> SignInSessions => Set<SignInSession>();
+
+    /// <summary>Protects the session cookie and the sign-in round trip on every replica (<c>sign-in-sessions</c>).</summary>
+    public DbSet<DataProtectionKey> DataProtectionKeys => Set<DataProtectionKey>();
+
     public DbSet<Team> Teams => Set<Team>();
 
     public DbSet<GuildWar> GuildWars => Set<GuildWar>();
@@ -86,6 +94,7 @@ public sealed class PlannerDbContext(
     protected override void OnModelCreating(ModelBuilder modelBuilder)
     {
         modelBuilder.ApplyConfigurationsFromAssembly(typeof(PlannerDbContext).Assembly);
+        modelBuilder.Entity<DataProtectionKey>().ToTable("data_protection_keys");
         ApplyEncryptedConverters(modelBuilder);
         ApplyProfileQueryFilters(modelBuilder);
     }
@@ -126,6 +135,9 @@ public sealed class PlannerDbContext(
         modelBuilder.Entity<ShareLink>().Property(entity => entity.Token).HasConversion(new ValueConverter<string, string>(
             value => columnEncryption.Encrypt(value, "share_links.token")!,
             value => columnEncryption.Decrypt(value, "share_links.token")!));
+        modelBuilder.Entity<SignInSession>().Property(entity => entity.Ticket).HasConversion(new ValueConverter<string, string>(
+            value => columnEncryption.Encrypt(value, "sign_in_sessions.ticket")!,
+            value => columnEncryption.Decrypt(value, "sign_in_sessions.ticket")!));
     }
 
     /// <summary>

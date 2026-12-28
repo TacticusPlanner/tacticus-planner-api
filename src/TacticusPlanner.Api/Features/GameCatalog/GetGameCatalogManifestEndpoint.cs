@@ -41,7 +41,7 @@ public sealed class GetGameCatalogManifestEndpoint(IGameCatalogProvider catalog)
 
         HttpContext.Response.Headers.ETag = etag;
         HttpContext.Response.Headers.CacheControl = "private, must-revalidate";
-        HttpContext.Response.Headers.Vary = HeaderNames.Authorization;
+        HttpContext.Response.Headers.Vary = $"{HeaderNames.Authorization}, {HeaderNames.Cookie}";
 
         await Send.OkAsync(served.Manifest, ct);
     }

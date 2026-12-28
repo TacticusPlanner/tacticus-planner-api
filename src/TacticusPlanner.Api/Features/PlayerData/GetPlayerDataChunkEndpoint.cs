@@ -79,7 +79,7 @@ public sealed class GetPlayerDataChunkEndpoint : Endpoint<GetPlayerDataChunkRequ
 
         HttpContext.Response.Headers.ETag = etag;
         HttpContext.Response.Headers.CacheControl = "private, must-revalidate";
-        HttpContext.Response.Headers.Vary = HeaderNames.Authorization;
+        HttpContext.Response.Headers.Vary = $"{HeaderNames.Authorization}, {HeaderNames.Cookie}";
 
         var response = new PlayerDataChunkEnvelope<object>(
             metadata.SchemaVersion,

@@ -81,7 +81,7 @@ builder.Services.AddTacticusApi(builder.Configuration["TacticusApi:BaseUrl"]);
 // Each feature slice owns the services it needs — see each Features/*/DependencyInjection.cs.
 builder.Services.AddAccountManagementFeature(builder.Configuration);
 builder.Services.AddAnalyticsFeature(builder.Configuration, validateOnStart: !isOpenApiDocumentGeneration);
-builder.Services.AddAuthFeature(builder.Configuration);
+builder.Services.AddAuthFeature(builder.Configuration, builder.Environment);
 builder.AddFeatureFlagsFeature();
 builder.Services.AddEventShopPlansFeature();
 builder.Services.AddGoalsFeature();
@@ -147,6 +147,8 @@ builder.Services.AddCors(options =>
                 .WithOrigins(allowedOrigins)
                 .AllowAnyHeader()
                 .AllowAnyMethod()
+                // The session cookie (sign-in-sessions); only the origins above may send it.
+                .AllowCredentials()
                 .WithExposedHeaders("ETag", "Retry-After", PurgeAccountEndpoint.SignInAccountDeletedHeader)
                 .SetPreflightMaxAge(TimeSpan.FromHours(2));
         }
