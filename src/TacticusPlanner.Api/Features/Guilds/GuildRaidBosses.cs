@@ -39,11 +39,16 @@ public static class GuildRaidBosses
     private const string BossEncounterType = "Boss";
 
     /// <summary>
-    /// A hit's boss: its own unit set for a main-boss hit; otherwise the main boss of its difficulty and set in the
-    /// season's catalog configuration, else the unit set of a main-boss hit on the same difficulty and set; else null.
+    /// A hit's boss: its own unit set for a main-boss hit; otherwise the unit set of a main-boss hit on the same
+    /// difficulty and set, else the main boss of that difficulty and set in the season's catalog configuration when that
+    /// set lists the hit's unit set among its encounters; else null.
     /// </summary>
-    /// <remarks>A configuration tier is its rarity; <see cref="GuildRaidAttack.Tier"/> is the API's loop-counting
-    /// tier, so the position is the hit's difficulty and set.</remarks>
+    /// <remarks>
+    /// The season's own boss hits come first: the catalog holds today's layout of each configuration, and an older
+    /// season of the same configuration may have fought another boss on that set (season 111 fought Avatar on Mythic 2,
+    /// where configuration 2 now has Belisarius).
+    /// A configuration tier is its rarity; <see cref="GuildRaidAttack.Tier"/> is the API's loop-counting tier, so the
+    /// position is the hit's difficulty and set.</remarks>
     public static Func<GuildRaidAttack, string?> BossOf(
         IReadOnlyList<GuildRaidAttack> attacks, GameCatalogRaidBossSeasonView? catalogSeason)
     {
@@ -51,10 +56,11 @@ public static class GuildRaidBosses
             .SelectMany(tier => tier.Sets.Select(set => (
                 Position: (tier.Tier, set.Set),
                 Boss: set.Encounters.FirstOrDefault(encounter =>
-                    string.Equals(encounter.EncounterType, BossEncounterType, StringComparison.OrdinalIgnoreCase))?.UnitSetId)))
+                    string.Equals(encounter.EncounterType, BossEncounterType, StringComparison.OrdinalIgnoreCase))?.UnitSetId,
+                Encounters: set.Encounters.Select(encounter => encounter.UnitSetId).ToHashSet(StringComparer.Ordinal))))
             .Where(entry => entry.Boss is not null)
             .GroupBy(entry => entry.Position)
-            .ToDictionary(group => group.Key, group => group.First().Boss!);
+            .ToDictionary(group => group.Key, group => (Boss: group.First().Boss!, group.First().Encounters));
         var byHits = attacks
             .Where(attack => attack.EncounterType == GuildRaidEncounterType.Boss)
             .GroupBy(attack => (attack.Difficulty, attack.Set))
@@ -62,9 +68,12 @@ public static class GuildRaidBosses
 
         return attack => attack.EncounterType == GuildRaidEncounterType.Boss
             ? attack.UnitSetId
-            : byPosition.TryGetValue(((int)attack.Difficulty, attack.Set), out var boss)
-                ? boss
-                : byHits.GetValueOrDefault((attack.Difficulty, attack.Set));
+            : byHits.TryGetValue((attack.Difficulty, attack.Set), out var hit)
+                ? hit
+                : byPosition.TryGetValue(((int)attack.Difficulty, attack.Set), out var set)
+                    && set.Encounters.Contains(attack.UnitSetId)
+                    ? set.Boss
+                    : null;
     }
 
     /// <summary>Every pair with a hit in the season, with the lowest set it was fought in, sorted by difficulty and

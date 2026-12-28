@@ -1,6 +1,10 @@
 using System.Net;
 using System.Net.Http.Json;
+using Microsoft.EntityFrameworkCore;
+using Microsoft.Extensions.DependencyInjection;
 using TacticusPlanner.Api.Features.UserSettings;
+using TacticusPlanner.Persistence;
+using GuildRaidTokensColourBy = TacticusPlanner.Domain.UserSettings.GuildRaidTokensColourBy;
 
 namespace TacticusPlanner.Api.IntegrationTests;
 
@@ -119,6 +123,86 @@ public sealed class UserSettingsEndpointTests(PlannerApiFactory factory) : IClas
         var read = (await client.GetFromJsonAsync<UserSettingsResponse>("/api/v1/settings", ct))!;
         Assert.Equal([LegendaryEventTilePart.Name, LegendaryEventTilePart.PassiveAbility], read.LegendaryEventTileHidden);
         Assert.Equal([UserPreference.LegendaryEventSkipDailyAds], read.Preferences);
+    }
+
+    [Fact]
+    public async Task TheTokensViewIsSavedClearedAndKeptByOlderClients()
+    {
+        var client = await GoalsTestHelpers.CreateProvisionedClientAsync(factory);
+        var ct = TestContext.Current.CancellationToken;
+        var initial = (await client.GetFromJsonAsync<UserSettingsResponse>("/api/v1/settings", ct))!;
+        Assert.Equal(new GuildRaidTokensView(GuildRaidTokensColourBy.Thresholds, null, null), initial.GuildRaidTokens);
+
+        var own = await PutAsync(new UpdateUserSettingsRequest(
+            288, XpBookRarity.Legendary, initial.Revision,
+            GuildRaidTokens: new GuildRaidTokensView(GuildRaidTokensColourBy.Gradient, 25, 20)));
+        Assert.Equal(new GuildRaidTokensView(GuildRaidTokensColourBy.Gradient, 25, 20), own.GuildRaidTokens);
+        Assert.Equal(initial.Revision + 1, own.Revision);
+
+        // Stored as one nested value, the enum by name.
+        await using (var scope = factory.Services.CreateAsyncScope())
+        {
+            var db = scope.ServiceProvider.GetRequiredService<PlannerDbContext>();
+            const string Stored = """{"Bands":{"WarnBelow":20,"FullSpendAt":25},"ColourBy":"Gradient"}""";
+            Assert.Equal(1, await db.Database.SqlQuery<int>(
+                $"""SELECT count(*)::int AS "Value" FROM user_settings WHERE settings->'GuildRaidTokens' = {Stored}::jsonb""")
+                .SingleAsync(ct));
+        }
+
+        // An older client that sends no tokens view keeps it.
+        var kept = await PutAsync(new UpdateUserSettingsRequest(538, XpBookRarity.Legendary, own.Revision));
+        Assert.Equal(own.GuildRaidTokens, kept.GuildRaidTokens);
+        var read = (await client.GetFromJsonAsync<UserSettingsResponse>("/api/v1/settings", ct))!;
+        Assert.Equal(own.GuildRaidTokens, read.GuildRaidTokens);
+
+        // Null bands go back to the guild's.
+        var cleared = await PutAsync(new UpdateUserSettingsRequest(
+            538, XpBookRarity.Legendary, kept.Revision,
+            GuildRaidTokens: new GuildRaidTokensView(GuildRaidTokensColourBy.Thresholds, null, null)));
+        Assert.Equal(new GuildRaidTokensView(GuildRaidTokensColourBy.Thresholds, null, null), cleared.GuildRaidTokens);
+
+        async Task<UserSettingsResponse> PutAsync(UpdateUserSettingsRequest request)
+        {
+            var response = await client.PutAsJsonAsync("/api/v1/settings", request, ct);
+            response.EnsureSuccessStatusCode();
+            return (await response.Content.ReadFromJsonAsync<UserSettingsResponse>(ct))!;
+        }
+    }
+
+    [Fact]
+    public async Task PutRejectsAnInvalidTokensView()
+    {
+        var client = await GoalsTestHelpers.CreateProvisionedClientAsync(factory);
+        var ct = TestContext.Current.CancellationToken;
+        var initial = (await client.GetFromJsonAsync<UserSettingsResponse>("/api/v1/settings", ct))!;
+        object[] invalid =
+        [
+            new { colourBy = "Thresholds", fullSpendAt = 25, warnBelow = (int?)null },
+            new { colourBy = "Thresholds", fullSpendAt = (int?)null, warnBelow = 20 },
+            new { colourBy = "Thresholds", fullSpendAt = 20, warnBelow = 23 },
+            new { colourBy = "Thresholds", fullSpendAt = 201, warnBelow = 20 },
+            new { colourBy = "Thresholds", fullSpendAt = 20, warnBelow = -1 },
+            new { colourBy = "Sometimes", fullSpendAt = 20, warnBelow = 10 },
+            new { fullSpendAt = 20, warnBelow = 10 },
+        ];
+
+        foreach (var tokens in invalid)
+        {
+            var response = await client.PutAsync(
+                "/api/v1/settings",
+                JsonContent.Create(new
+                {
+                    dailyEnergy = 288,
+                    xpBookRarity = "Legendary",
+                    revision = initial.Revision,
+                    guildRaidTokens = tokens,
+                }),
+                ct);
+            Assert.Equal(HttpStatusCode.BadRequest, response.StatusCode);
+        }
+
+        var read = (await client.GetFromJsonAsync<UserSettingsResponse>("/api/v1/settings", ct))!;
+        Assert.Equal(initial.Revision, read.Revision);
     }
 
     [Fact]

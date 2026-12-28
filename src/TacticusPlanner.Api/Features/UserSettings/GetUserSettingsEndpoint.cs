@@ -1,8 +1,11 @@
+using System.Text.Json.Serialization;
 using FastEndpoints;
 using Microsoft.EntityFrameworkCore;
 using TacticusPlanner.Api.Features.Auth;
 using TacticusPlanner.Api.Http;
 using TacticusPlanner.Persistence;
+using GuildRaidTokensColourBy = TacticusPlanner.Domain.UserSettings.GuildRaidTokensColourBy;
+using GuildRaidTokensPreferences = TacticusPlanner.Domain.UserSettings.GuildRaidTokensPreferences;
 using LegendaryEventTileParts = TacticusPlanner.Domain.UserSettings.LegendaryEventTileParts;
 using UserPreferences = TacticusPlanner.Domain.UserSettings.UserPreferences;
 using UserSettingsData = TacticusPlanner.Domain.UserSettings.UserSettingsData;
@@ -81,16 +84,42 @@ public enum LegendaryEventTilePart
     Relic,
 }
 
+/// <summary>The player's own view of the Guild Raid Tokens page.</summary>
+/// <param name="FullSpendAt">Their own "full spend" band, or null while they use their guild's bands.</param>
+/// <param name="WarnBelow">Their own "warn below" band; null exactly when <paramref name="FullSpendAt"/> is.</param>
+public sealed record GuildRaidTokensView(
+    [property: JsonRequired] GuildRaidTokensColourBy ColourBy, int? FullSpendAt, int? WarnBelow)
+{
+    public const int MaxBand = 200;
+
+    public static GuildRaidTokensView From(UserSettingsData settings) =>
+        new(
+            settings.GuildRaidTokens?.ColourBy ?? GuildRaidTokensColourBy.Thresholds,
+            settings.GuildRaidTokens?.Bands?.FullSpendAt,
+            settings.GuildRaidTokens?.Bands?.WarnBelow);
+
+    /// <summary>The stored form; the validator has both bands set or neither.</summary>
+    public GuildRaidTokensPreferences ToStored() => new()
+    {
+        ColourBy = ColourBy,
+        Bands = (FullSpendAt, WarnBelow) is ({ } fullSpendAt, { } warnBelow)
+            ? new() { FullSpendAt = fullSpendAt, WarnBelow = warnBelow }
+            : null,
+    };
+}
+
 /// <param name="Preferences">The account preferences that are on, each once, in declaration order (default
 /// none).</param>
 /// <param name="LegendaryEventTileHidden">The Legendary Event unit tile parts the player hides, each once, in
 /// declaration order (default none: every part shows).</param>
+/// <param name="GuildRaidTokens">The player's own Tokens page view (default thresholds and the guild's bands).</param>
 public sealed record UserSettingsResponse(
     int DailyEnergy,
     XpBookRarity XpBookRarity,
     UserPreference[] Preferences,
     long Revision,
-    LegendaryEventTilePart[] LegendaryEventTileHidden)
+    LegendaryEventTilePart[] LegendaryEventTileHidden,
+    GuildRaidTokensView GuildRaidTokens)
 {
     public static UserSettingsResponse From(UserSettingsEntity settings) =>
         new(
@@ -98,7 +127,8 @@ public sealed record UserSettingsResponse(
             NormalizeXpBookRarity(settings.Settings.XpBookRarity),
             ToList(settings.Settings.EffectivePreferences),
             settings.Revision,
-            ToTileList(settings.Settings.LegendaryEventTileHidden));
+            ToTileList(settings.Settings.LegendaryEventTileHidden),
+            GuildRaidTokensView.From(settings.Settings));
 
     private static readonly (LegendaryEventTilePart Part, LegendaryEventTileParts Flag)[] TileBits =
         Enum.GetValues<LegendaryEventTilePart>()

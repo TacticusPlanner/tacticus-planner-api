@@ -16,7 +16,13 @@ public sealed record GuildRaidSummaryFilter(
     GuildRaidKillsFilter Kills,
     IReadOnlyList<Guid> ExcludedPlayers);
 
-public sealed record GuildRaidSeasonRef(int Season, bool Final);
+/// <param name="StartsAt">When the season starts, from the catalog's season calendar; null when it cannot place seasons.</param>
+/// <param name="EndsAt">When its play days end; null with <paramref name="StartsAt"/>.</param>
+public sealed record GuildRaidSeasonRef(int Season, bool Final, DateTimeOffset? StartsAt, DateTimeOffset? EndsAt)
+{
+    public static GuildRaidSeasonRef Of(int season, bool final, GuildRaidSeasonCalendar? calendar) =>
+        new(season, final, calendar?.StartsAt(season), calendar?.EndsAt(season));
+}
 
 /// <summary>Season-wide, ignoring the filter. A kill is a battle hit that left a main boss at 0 HP.</summary>
 public sealed record GuildRaidTotals(long BattleDamage, int BattleHits, int Bombs, int MainBossKills);

@@ -91,20 +91,26 @@ internal static class GuildRaidReadAccess
 
     /// <summary>The guild's players for <paramref name="hashes"/>, recording any a hit names that is missing so every
     /// hit has a player id.</summary>
-    public static async Task<IReadOnlyDictionary<string, GuildRaidPlayerRef>> PlayersAsync(
+    public static Task<IReadOnlyDictionary<string, GuildRaidPlayerRef>> PlayersAsync(
         PlannerDbContext db, GuildPlayerRegistry registry, Context context,
+        IReadOnlyCollection<(TacticusUserIdHash Hash, string? Suffix)> hashes, CancellationToken ct) =>
+        PlayersAsync(db, registry, context.Guild, context.Caller, hashes, ct);
+
+    /// <inheritdoc cref="PlayersAsync(PlannerDbContext, GuildPlayerRegistry, Context, IReadOnlyCollection{ValueTuple{TacticusUserIdHash, string}}, CancellationToken)"/>
+    public static async Task<IReadOnlyDictionary<string, GuildRaidPlayerRef>> PlayersAsync(
+        PlannerDbContext db, GuildPlayerRegistry registry, Guild guild, GuildMember caller,
         IReadOnlyCollection<(TacticusUserIdHash Hash, string? Suffix)> hashes, CancellationToken ct)
     {
-        var players = await db.GuildPlayers.AsNoTracking().Where(player => player.GuildId == context.Guild.Id).ToListAsync(ct);
+        var players = await db.GuildPlayers.AsNoTracking().Where(player => player.GuildId == guild.Id).ToListAsync(ct);
         var known = players.Select(player => GuildClaimEvaluator.Key(player.TacticusUserIdHash)).ToHashSet(StringComparer.Ordinal);
         var missing = hashes.Where(entry => !known.Contains(GuildClaimEvaluator.Key(entry.Hash))).ToList();
         if (missing.Count > 0)
         {
-            await registry.AddAsync(context.Guild.Id, missing, ct);
-            players = await db.GuildPlayers.AsNoTracking().Where(player => player.GuildId == context.Guild.Id).ToListAsync(ct);
+            await registry.AddAsync(guild.Id, missing, ct);
+            players = await db.GuildPlayers.AsNoTracking().Where(player => player.GuildId == guild.Id).ToListAsync(ct);
         }
 
-        return GuildRaidPlayers.Resolve(players, context.Guild.Members, context.Caller.TacticusUserIdHash);
+        return GuildRaidPlayers.Resolve(players, guild.Members, caller.TacticusUserIdHash);
     }
 }
 

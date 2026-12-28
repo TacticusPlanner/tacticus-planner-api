@@ -10,6 +10,7 @@ using TacticusPlanner.Domain.PlayerData.Chunks;
 using TacticusPlanner.GameCatalog;
 using TacticusPlanner.GameCatalog.Models;
 using TacticusPlanner.Persistence;
+using GuildRaidTokensColourBy = TacticusPlanner.Domain.UserSettings.GuildRaidTokensColourBy;
 using TacticusApiPlayer = TacticusPlanner.TacticusApi.Models.Player;
 
 namespace TacticusPlanner.Api.IntegrationTests;
@@ -608,7 +609,8 @@ public sealed class V1LegendaryEventImportEndpointTests(PlannerApiFactory factor
         var initial = (await client.GetFromJsonAsync<UserSettingsResponse>("/api/v1/settings", Ct))!;
         var saved = await client.PutAsJsonAsync("/api/v1/settings", new UpdateUserSettingsRequest(
             438, XpBookRarity.Epic, initial.Revision, [UserPreference.GuildRaidHideReadiness],
-            [LegendaryEventTilePart.Rarity, LegendaryEventTilePart.Relic]), Ct);
+            [LegendaryEventTilePart.Rarity, LegendaryEventTilePart.Relic],
+            new GuildRaidTokensView(GuildRaidTokensColourBy.Gradient, 25, 20)), Ct);
         saved.EnsureSuccessStatusCode();
         var json = """
             {"viewPreferences": {
@@ -626,6 +628,8 @@ public sealed class V1LegendaryEventImportEndpointTests(PlannerApiFactory factor
             [LegendaryEventTilePart.Name, LegendaryEventTilePart.RankShading, LegendaryEventTilePart.Relic],
             settings.LegendaryEventTileHidden);
         Assert.Equal([UserPreference.GuildRaidHideReadiness], settings.Preferences);
+        // The import touches only the tile parts: the player's Tokens view is kept.
+        Assert.Equal(new GuildRaidTokensView(GuildRaidTokensColourBy.Gradient, 25, 20), settings.GuildRaidTokens);
         Assert.Equal((438, XpBookRarity.Epic, initial.Revision + 2), (settings.DailyEnergy, settings.XpBookRarity, settings.Revision));
     }
 
