@@ -64,6 +64,7 @@ public sealed class GoalMapper : ResponseMapper<GoalDetailResponse, Goal>
         },
         FarmingLocationIds = config.FarmingLocationIds?.Select(id => id.Value).ToList(),
         FarmingStrategy = config.FarmingStrategy ?? FarmingStrategy.TotalUpgrades,
+        ManualXp = config.ManualXp,
         AcquisitionSources = MapAcquisitionSources(config.AcquisitionSources),
         Upgrade = config.Upgrade is null ? null : new UpgradeTarget
         {
@@ -142,7 +143,8 @@ public sealed class GoalMapper : ResponseMapper<GoalDetailResponse, Goal>
             config.Upgrade.Targets.Select(target => new UpgradeMaterialTargetResponse(target.UpgradeId, target.Quantity)).ToList(),
             ToResponse(config.Upgrade.RankRange),
             ToResponse(config.Upgrade.ActiveRange),
-            ToResponse(config.Upgrade.PassiveRange))
+            ToResponse(config.Upgrade.PassiveRange)),
+        config.ManualXp
     );
 
     private static GoalSnapshotResponse BuildSnapshot(GoalSnapshot snapshot) => new(
@@ -187,7 +189,9 @@ public sealed record GoalConfigResponse(
     List<string>? FarmingLocationIds,
     FarmingStrategy FarmingStrategy,
     List<AcquisitionSourceResponse>? AcquisitionSources,
-    UpgradeTargetResponse? Upgrade
+    UpgradeTargetResponse? Upgrade,
+    // The player levels the character without XP books, so the goal claims none (Character Rank and Ability goals).
+    [property: JsonRequired] bool ManualXp = false
 );
 
 public sealed record AcquisitionSourceResponse(AcquisitionSourceKind Kind, List<string> Ids);

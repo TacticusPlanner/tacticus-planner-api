@@ -7,6 +7,7 @@ using Microsoft.Extensions.DependencyInjection;
 using TacticusPlanner.Api.Features.Goals;
 using TacticusPlanner.Domain.Goals;
 using TacticusPlanner.Domain.Projects;
+using TacticusPlanner.Domain.UserSettings;
 using TacticusPlanner.Persistence;
 
 namespace TacticusPlanner.Api.IntegrationTests;
@@ -16,6 +17,24 @@ namespace TacticusPlanner.Api.IntegrationTests;
 /// status changed, one section edited.</summary>
 internal static class GoalsTestHelpers
 {
+    public static XpIncomeCalculator XpAnswers(int raidLoops = 1) => new()
+    {
+        ArenaLeague = XpArenaLeague.Captain,
+        LoopsRaids = true,
+        RaidClearRarity = XpRaidRarity.Legendary,
+        ExtraRaidBosses = 0,
+        RaidLoops = raidLoops,
+        ExtraBossesAfterLoops = 4,
+        BuysBooksFromRogueTrader = true,
+        HasBlueStarMow = true,
+        IncursionLevel = XpIncursionLevel.Legendary10,
+        OnslaughtsMythicWinged = false,
+        EliteEnergyPerDay = 100,
+        NonEliteEnergyPerDay = 0,
+        CrusadeBooksPerWeek = 4,
+        OtherXpPerWeek = 12_500,
+    };
+
     public static async Task<HttpClient> CreateProvisionedClientAsync(PlannerApiFactory factory, string? subject = null)
     {
         var client = factory.CreateClient();

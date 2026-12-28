@@ -275,7 +275,8 @@ public sealed class V1GoalImportService(
                         "The target rank is at or below the character's current rank."));
                 }
                 config = new CreateGoalConfigRequest(Rank: new RankTargetRequest(
-                    currentRank, false, 0, targetRank, sourceGoal.RankPoint5 ?? false, sourceGoal.RankAppliedUpgrades ?? 0));
+                    currentRank, false, 0, targetRank, sourceGoal.RankPoint5 ?? false, sourceGoal.RankAppliedUpgrades ?? 0),
+                    ManualXp: sourceGoal.ManuallyFarmXp ?? false);
                 if (sourceGoal.UpgradesRarity is { Count: > 0 } upgradesRarity)
                 {
                     // A rarity-filtered Rank goal is a pre-farm, not a rank-up: it becomes an Upgrade goal, so it
@@ -711,9 +712,12 @@ public sealed class V1GoalImportService(
                 var last = ranks.MaxBy(rank => (rank.End, rank.EndPointFive ? 1 : 0, rank.EndAppliedUpgrades))!;
                 survivor = ordered[0] with
                 {
-                    Config = new CreateGoalConfigRequest(Rank: new RankTargetRequest(
-                        first.Start, first.StartPointFive, first.StartAppliedUpgrades,
-                        last.End, last.EndPointFive, last.EndAppliedUpgrades)),
+                    Config = new CreateGoalConfigRequest(
+                        Rank: new RankTargetRequest(
+                            first.Start, first.StartPointFive, first.StartAppliedUpgrades,
+                            last.End, last.EndPointFive, last.EndAppliedUpgrades),
+                        // Off by default in V1, so on is something the player chose.
+                        ManualXp: ordered.Any(goal => goal.Config.ManualXp)),
                     Notes = JoinNotes(ordered),
                     InDailyPlanning = inDailyPlanning,
                 };

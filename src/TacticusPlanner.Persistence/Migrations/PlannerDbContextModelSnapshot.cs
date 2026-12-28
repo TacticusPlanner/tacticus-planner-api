@@ -1458,6 +1458,8 @@ namespace TacticusPlanner.Persistence.Migrations
 
                             b1.Property<int>("FarmingStrategy");
 
+                            b1.Property<bool>("ManualXp");
+
                             b1.HasKey("GoalId");
 
                             b1.ToTable("goals");
@@ -4199,6 +4201,8 @@ namespace TacticusPlanner.Persistence.Migrations
                             b1.Property<string>("XpBookRarity")
                                 .IsRequired();
 
+                            b1.Property<int?>("XpPerDay");
+
                             b1.HasKey("UserSettingsId");
 
                             b1.ToTable("user_settings");
@@ -4210,6 +4214,53 @@ namespace TacticusPlanner.Persistence.Migrations
                             b1.WithOwner()
                                 .HasForeignKey("UserSettingsId")
                                 .HasConstraintName("fk_user_settings_user_settings_id");
+
+                            b1.OwnsOne("TacticusPlanner.Domain.UserSettings.XpIncomeCalculator", "XpIncomeCalculator", b2 =>
+                                {
+                                    b2.Property<Guid>("UserSettingsDataUserSettingsId");
+
+                                    b2.Property<string>("ArenaLeague")
+                                        .IsRequired();
+
+                                    b2.Property<bool>("BuysBooksFromRogueTrader");
+
+                                    b2.Property<int>("CrusadeBooksPerWeek");
+
+                                    b2.Property<int>("EliteEnergyPerDay");
+
+                                    b2.Property<int>("ExtraBossesAfterLoops");
+
+                                    b2.Property<int>("ExtraRaidBosses");
+
+                                    b2.Property<bool>("HasBlueStarMow");
+
+                                    b2.Property<string>("IncursionLevel")
+                                        .IsRequired();
+
+                                    b2.Property<bool>("LoopsRaids");
+
+                                    b2.Property<int>("NonEliteEnergyPerDay");
+
+                                    b2.Property<bool>("OnslaughtsMythicWinged");
+
+                                    b2.Property<int>("OtherXpPerWeek");
+
+                                    b2.Property<string>("RaidClearRarity")
+                                        .IsRequired();
+
+                                    b2.Property<int>("RaidLoops");
+
+                                    b2.HasKey("UserSettingsDataUserSettingsId")
+                                        .HasName("pk_user_settings");
+
+                                    b2.ToTable("user_settings");
+
+                                    b2.WithOwner()
+                                        .HasForeignKey("UserSettingsDataUserSettingsId")
+                                        .HasConstraintName("fk_user_settings_user_settings_user_settings_data_user_settings_id");
+                                });
+
+                            b1.Navigation("XpIncomeCalculator");
                         });
 
                     b.Navigation("Profile");

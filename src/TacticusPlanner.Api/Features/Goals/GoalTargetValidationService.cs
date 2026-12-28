@@ -301,8 +301,18 @@ public sealed class GoalTargetValidationService(PlannerDbContext db, IGameCatalo
             && !(goalType == GoalType.Ability && entityType == GoalEntityType.Mow))
             return "Farming strategy is supported only for Character Rank and Machine of War Ability goals.";
 
+        if (config.ManualXp && !SupportsManualXp(goalType, entityType))
+            return ManualXpUnsupported;
+
         return null;
     }
+
+    internal const string ManualXpUnsupported =
+        "Manually farmed XP is supported only for Character Rank and Ability goals.";
+
+    /// <summary>Whether a goal needs XP levels, so it can be marked as levelled without XP books.</summary>
+    internal static bool SupportsManualXp(GoalType goalType, GoalEntityType entityType) =>
+        entityType == GoalEntityType.Character && goalType is GoalType.Rank or GoalType.Ability;
 
     /// <summary>Re-validates an acquisition-source set against the same catalog rules
     /// <see cref="ValidateAsync"/> applies at creation — used by the update endpoint.</summary>

@@ -20,6 +20,11 @@ public sealed class GoalConfig
 
     public FarmingStrategy FarmingStrategy { get; set; } = FarmingStrategy.TotalUpgrades;
 
+    /// <summary>The player levels this goal's character without XP books ("Manually farm XP"), so the goal claims none
+    /// and gets no XP date. Only on Character Rank and Ability goals; false on a goal saved before this field
+    /// existed.</summary>
+    public bool ManualXp { get; set; }
+
     /// <summary>The shard acquisition sources chosen for an Unlock/Ascension goal (plan: multi-select
     /// Campaigns/Onslaught/Shops picker) — an ordered, open set so a later run-based source
     /// (<c>Incursion</c>, tacticus-planner-apps#106) is an allow-list addition, not a schema break. Null

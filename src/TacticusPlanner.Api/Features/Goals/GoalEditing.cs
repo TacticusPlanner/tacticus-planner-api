@@ -244,6 +244,12 @@ public sealed class GoalDetailsEditor(GoalTargetValidationService validation)
             farmingStrategy = parsedStrategy;
         }
 
+        if (req.ManualXp == true && !GoalTargetValidationService.SupportsManualXp(goal.GoalType, goal.EntityType))
+        {
+            return new GoalEditResult.Invalid(
+                nameof(UpdateGoalRequest.ManualXp), GoalTargetValidationService.ManualXpUnsupported);
+        }
+
         var farmingLocationIds = req.FarmingLocationIds?.Select(id => id.Value).ToList();
         if (validation.ValidateFarmingLocationOverride(goal.GoalType, goal.EntityId, farmingLocationIds) is { } farmingError)
             return new GoalEditResult.Invalid(nameof(UpdateGoalRequest.FarmingLocationIds), farmingError);
@@ -264,6 +270,11 @@ public sealed class GoalDetailsEditor(GoalTargetValidationService validation)
         if (farmingStrategy is not null)
         {
             goal.Config.FarmingStrategy = farmingStrategy.Value;
+        }
+
+        if (req.ManualXp is { } manualXp)
+        {
+            goal.Config.ManualXp = manualXp;
         }
 
         return new GoalEditResult.Applied();

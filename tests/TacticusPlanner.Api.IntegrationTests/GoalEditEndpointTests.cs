@@ -161,6 +161,38 @@ public sealed class GoalEditEndpointTests(PlannerApiFactory factory) : IClassFix
     }
 
     [Fact]
+    public async Task ManualXpIsSetOnCreateAndEditedOnlyWhenSent()
+    {
+        var client = await GoalsTestHelpers.CreateProvisionedClientAsync(factory);
+        var request = RankMilestone(5);
+        var goal = await CreateGoalAsync(client, request with { Config = request.Config with { ManualXp = true } });
+        Assert.True(goal.Config.ManualXp);
+
+        (await EditAsync(client, goal.GoalId, new EditGoalRequest(Details: Notes("kept")))).EnsureSuccessStatusCode();
+        Assert.True((await GetGoalAsync(client, goal.GoalId)).Config.ManualXp);
+
+        (await EditAsync(client, goal.GoalId, new EditGoalRequest(
+            Details: new UpdateGoalRequest("kept", null, ManualXp: false)))).EnsureSuccessStatusCode();
+        Assert.False((await GetGoalAsync(client, goal.GoalId)).Config.ManualXp);
+    }
+
+    [Fact]
+    public async Task ManualXpIsRejectedOnAGoalThatNeedsNoLevels()
+    {
+        var client = await GoalsTestHelpers.CreateProvisionedClientAsync(factory);
+        var goal = await CreateGoalAsync(client, new CreateGoalRequest(
+            GoalEntityType.Character, "blackTerminator", GoalType.Ascension,
+            new CreateGoalConfigRequest(Progression: new ProgressionTargetRequest(
+                UnitProgression.CommonNone, UnitProgression.UncommonTwoStars)),
+            null));
+
+        var response = await EditAsync(client, goal.GoalId, new EditGoalRequest(
+            Details: new UpdateGoalRequest(null, null, ManualXp: true)));
+
+        await response.AssertFieldRejectedAsync("details.manualXp");
+    }
+
+    [Fact]
     public async Task EmptyOrUnknownProjectListsAreRejected()
     {
         var (client, goals) = await FiveGoalsAsync();

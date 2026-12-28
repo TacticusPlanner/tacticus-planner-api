@@ -219,7 +219,9 @@ public sealed record V1Goal(
     IReadOnlyList<string>? PreFarmGoalIds = null,
     // V1's "Upgrades rarity" filter on a Rank goal (V1 Rarity enum: Common = 0 … Mythic = 5): the goal
     // farms only the base materials of those rarities.
-    IReadOnlyList<int>? UpgradesRarity = null
+    IReadOnlyList<int>? UpgradesRarity = null,
+    // V1's "Manually farm XP" on a Rank goal: the goal claims no XP books.
+    bool? ManuallyFarmXp = null
 );
 
 public sealed class TacticusV1Client(IHttpClientFactory httpClientFactory) : ITacticusV1Client
@@ -294,7 +296,7 @@ public sealed class TacticusV1Client(IHttpClientFactory httpClientFactory) : ITa
             RosterSnapshots = ReadRosterSnapshots(payload.Data?.RosterSnapshots),
             Teams = ReadTeams(payload.Data?.Teams2, payload.Data?.SurvivalTeams),
             LegendaryEventUnitTiles = V1UnitTileSettingsImport.Read(payload.Data?.ViewPreferences),
-            PlanningSettings = V1PlanningSettingsImport.Read(payload.Data?.DailyRaidsPreferences),
+            PlanningSettings = V1PlanningSettingsImport.Read(payload.Data?.DailyRaidsPreferences, payload.Data?.XpIncome),
         };
     }
 
@@ -594,7 +596,7 @@ public sealed class TacticusV1Client(IHttpClientFactory httpClientFactory) : ITa
 
 /// <summary>The subset of the V1 `GET users/me` response's <c>data</c> blob this importer reads. Only
 /// <see cref="Goals"/>/<see cref="OnslaughtPreferences"/>/<see cref="CampaignsProgress"/>, the Legendary
-/// Event blobs, <see cref="ViewPreferences"/> and <see cref="DailyRaidsPreferences"/> are modeled — V1's <c>data</c> object carries plenty else, silently ignored by
+/// Event blobs, <see cref="ViewPreferences"/>, <see cref="DailyRaidsPreferences"/> and <see cref="XpIncome"/> are modeled — V1's <c>data</c> object carries plenty else, silently ignored by
 /// System.Text.Json's default unmatched-property behavior. The Legendary Event blobs stay raw (see
 /// <see cref="TacticusV1Client.ReadLegendaryEvents"/>).</summary>
 internal sealed record V1UserData(
@@ -610,7 +612,8 @@ internal sealed record V1UserData(
     JsonElement? Teams2 = null,
     JsonElement? SurvivalTeams = null,
     JsonElement? ViewPreferences = null,
-    JsonElement? DailyRaidsPreferences = null
+    JsonElement? DailyRaidsPreferences = null,
+    JsonElement? XpIncome = null
 );
 
 internal sealed record V1OnslaughtPreferencesData(
