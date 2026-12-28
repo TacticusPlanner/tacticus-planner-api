@@ -511,8 +511,8 @@
   {
     "id": "occ-2026-12-28-hse-da-red-gobbo",
     "definitionId": "hse-da-red-gobbo",
-    "startUtc": "2026-12-28T08:00:00Z",
-    "endUtc": "2026-12-31T08:00:00Z"
+    "startUtc": "2026-12-28T00:00:00Z",
+    "endUtc": "2026-12-31T00:00:00Z"
   },
   {
     "id": "occ-2026-12-29-crusade-season-3",
