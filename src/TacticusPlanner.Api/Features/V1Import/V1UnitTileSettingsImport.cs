@@ -80,14 +80,8 @@ public sealed partial class V1UnitTileSettingsImport(PlannerDbContext db, ILogge
         }
 
         var current = settings.Settings;
-        settings.Settings = new UserSettingsData
-        {
-            DailyEnergy = current.DailyEnergy,
-            XpBookRarity = current.XpBookRarity,
-            // The legacy WatchAds folds into the bitmask, as on every settings write.
-            Preferences = current.EffectivePreferences,
-            LegendaryEventTileHidden = (current.LegendaryEventTileHidden & ~tiles.Mask) | tiles.Hidden,
-        };
+        current.FoldLegacy();
+        current.LegendaryEventTileHidden = (current.LegendaryEventTileHidden & ~tiles.Mask) | tiles.Hidden;
 
         // Same as the settings PUT: a nested owned-JSON change isn't always detected, so mark it Modified to bump
         // the revision.

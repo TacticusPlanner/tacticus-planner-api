@@ -6,6 +6,7 @@ using TacticusPlanner.Api.Features.Auth;
 using TacticusPlanner.Api.Http;
 using TacticusPlanner.Domain.Profiles;
 using TacticusPlanner.Persistence;
+using RaidLocation = TacticusPlanner.Domain.UserSettings.RaidLocation;
 using UserSettingsData = TacticusPlanner.Domain.UserSettings.UserSettingsData;
 using UserSettingsEntity = TacticusPlanner.Domain.UserSettings.UserSettings;
 
@@ -49,18 +50,17 @@ public sealed class UpdateUserSettingsEndpoint
             return;
         }
 
-        settings.Settings = new UserSettingsData
-        {
-            DailyEnergy = req.DailyEnergy,
-            XpBookRarity = req.XpBookRarity.ToString(),
-            // The legacy WatchAds folds into the bitmask on this first write and is cleared.
-            Preferences = req.Preferences is null
-                ? settings.Settings.EffectivePreferences
-                : UserSettingsResponse.ToFlags(req.Preferences),
-            LegendaryEventTileHidden = req.LegendaryEventTileHidden is null
-                ? settings.Settings.LegendaryEventTileHidden
-                : UserSettingsResponse.ToTileFlags(req.LegendaryEventTileHidden),
-        };
+        // A null field is one the client doesn't know, so the stored value stays.
+        var stored = settings.Settings;
+        stored.FoldLegacy();
+        stored.DailyEnergy = req.DailyEnergy;
+        stored.XpBookRarity = req.XpBookRarity.ToString();
+        if (req.Preferences is not null)
+            stored.Preferences = UserSettingsResponse.ToFlags(req.Preferences);
+        if (req.LegendaryEventTileHidden is not null)
+            stored.LegendaryEventTileHidden = UserSettingsResponse.ToTileFlags(req.LegendaryEventTileHidden);
+        if (req.ExcludedRaidLocations is not null)
+            stored.ExcludedRaidLocations = UserSettingsData.ToStoredLocations(req.ExcludedRaidLocations);
 
         // A nested owned-JSON property mutation isn't always picked up by snapshot change detection on
         // its owning entity — force Modified explicitly so EntityMetadataInterceptor reliably bumps
@@ -100,12 +100,15 @@ public sealed class UpdateUserSettingsEndpoint
 /// stored preferences, so a client that predates the field doesn't reset them.</param>
 /// <param name="LegendaryEventTileHidden">The Legendary Event unit tile parts to hide (replaces the stored set).
 /// Null keeps the stored set, like <paramref name="Preferences"/>.</param>
+/// <param name="ExcludedRaidLocations">The raid locations no plan may use (replaces the stored set; an empty list
+/// allows every location). Null keeps the stored set, like <paramref name="Preferences"/>.</param>
 public sealed record UpdateUserSettingsRequest(
     int DailyEnergy,
     [property: JsonRequired] XpBookRarity XpBookRarity,
     long Revision,
     UserPreference[]? Preferences = null,
-    LegendaryEventTilePart[]? LegendaryEventTileHidden = null);
+    LegendaryEventTilePart[]? LegendaryEventTileHidden = null,
+    RaidLocation[]? ExcludedRaidLocations = null);
 
 public sealed class UpdateUserSettingsValidator : Validator<UpdateUserSettingsRequest>
 {
@@ -114,6 +117,9 @@ public sealed class UpdateUserSettingsValidator : Validator<UpdateUserSettingsRe
         RuleFor(request => request.DailyEnergy)
             .Must(UserSettingsData.SupportedDailyEnergy.Contains)
             .WithMessage("Daily energy must be one of the supported planning tiers.");
+        RuleForEach(request => request.ExcludedRaidLocations)
+            .Must(location => Enum.IsDefined(location.Material) && Enum.IsDefined(location.CampaignType))
+            .WithMessage("An excluded raid location must name a known material and campaign type.");
         RuleFor(request => request.Revision).GreaterThanOrEqualTo(0);
     }
 }

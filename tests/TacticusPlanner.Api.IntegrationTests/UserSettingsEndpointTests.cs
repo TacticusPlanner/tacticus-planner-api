@@ -1,6 +1,9 @@
 using System.Net;
 using System.Net.Http.Json;
 using TacticusPlanner.Api.Features.UserSettings;
+using RaidCampaignType = TacticusPlanner.Domain.UserSettings.RaidCampaignType;
+using RaidLocation = TacticusPlanner.Domain.UserSettings.RaidLocation;
+using RaidMaterial = TacticusPlanner.Domain.UserSettings.RaidMaterial;
 
 namespace TacticusPlanner.Api.IntegrationTests;
 
@@ -96,6 +99,72 @@ public sealed class UserSettingsEndpointTests(PlannerApiFactory factory) : IClas
             538, XpBookRarity.Legendary, saved.Revision), ct)).EnsureSuccessStatusCode();
         var read = (await client.GetFromJsonAsync<UserSettingsResponse>("/api/v1/settings", ct))!;
         Assert.Equal([UserPreference.GuildRaidHideReadiness], read.Preferences);
+    }
+
+    [Fact]
+    public async Task RaidableOnlyPlanningIsOffUntilThePlayerTurnsItOn()
+    {
+        var client = await GoalsTestHelpers.CreateProvisionedClientAsync(factory);
+        var ct = TestContext.Current.CancellationToken;
+        var initial = (await client.GetFromJsonAsync<UserSettingsResponse>("/api/v1/settings", ct))!;
+        Assert.DoesNotContain(UserPreference.PlanRaidableOnly, initial.Preferences);
+
+        var before = await PutAsync(new UpdateUserSettingsRequest(
+            538, XpBookRarity.Epic, initial.Revision, Preferences: [UserPreference.GuildRaidHideReadiness]));
+        var on = await PutAsync(new UpdateUserSettingsRequest(
+            538, XpBookRarity.Epic, before.Revision,
+            Preferences: [UserPreference.GuildRaidHideReadiness, UserPreference.PlanRaidableOnly]));
+        Assert.Equal(before.Revision + 1, on.Revision);
+
+        // An older client that sends no preferences keeps the choice.
+        await PutAsync(new UpdateUserSettingsRequest(538, XpBookRarity.Epic, on.Revision));
+        var read = (await client.GetFromJsonAsync<UserSettingsResponse>("/api/v1/settings", ct))!;
+        Assert.Equal([UserPreference.GuildRaidHideReadiness, UserPreference.PlanRaidableOnly], read.Preferences);
+        Assert.Equal(538, read.DailyEnergy);
+        Assert.Equal(XpBookRarity.Epic, read.XpBookRarity);
+
+        await PutAsync(new UpdateUserSettingsRequest(
+            538, XpBookRarity.Epic, read.Revision, Preferences: [UserPreference.GuildRaidHideReadiness]));
+        var off = (await client.GetFromJsonAsync<UserSettingsResponse>("/api/v1/settings", ct))!;
+        Assert.Equal([UserPreference.GuildRaidHideReadiness], off.Preferences);
+
+        async Task<UserSettingsResponse> PutAsync(UpdateUserSettingsRequest request)
+        {
+            var response = await client.PutAsJsonAsync("/api/v1/settings", request, ct);
+            response.EnsureSuccessStatusCode();
+            return (await response.Content.ReadFromJsonAsync<UserSettingsResponse>(ct))!;
+        }
+    }
+
+    [Fact]
+    public async Task ExcludedRaidLocationsAreSavedAndKeptByOlderClients()
+    {
+        var client = await GoalsTestHelpers.CreateProvisionedClientAsync(factory);
+        var ct = TestContext.Current.CancellationToken;
+        var initial = (await client.GetFromJsonAsync<UserSettingsResponse>("/api/v1/settings", ct))!;
+        Assert.Empty(initial.ExcludedRaidLocations);
+        var epicMirror = new RaidLocation(RaidMaterial.Epic, RaidCampaignType.Mirror);
+        var shardEarly = new RaidLocation(RaidMaterial.Shard, RaidCampaignType.Early);
+
+        var saved = await PutAsync(new UpdateUserSettingsRequest(
+            288, XpBookRarity.Legendary, initial.Revision, ExcludedRaidLocations: [shardEarly, epicMirror, epicMirror]));
+        Assert.Equal([epicMirror, shardEarly], saved.ExcludedRaidLocations);
+
+        // An older client that sends no locations keeps them.
+        await PutAsync(new UpdateUserSettingsRequest(538, XpBookRarity.Legendary, saved.Revision));
+        var kept = (await client.GetFromJsonAsync<UserSettingsResponse>("/api/v1/settings", ct))!;
+        Assert.Equal([epicMirror, shardEarly], kept.ExcludedRaidLocations);
+
+        var cleared = await PutAsync(new UpdateUserSettingsRequest(
+            538, XpBookRarity.Legendary, kept.Revision, ExcludedRaidLocations: []));
+        Assert.Empty(cleared.ExcludedRaidLocations);
+
+        async Task<UserSettingsResponse> PutAsync(UpdateUserSettingsRequest request)
+        {
+            var response = await client.PutAsJsonAsync("/api/v1/settings", request, ct);
+            response.EnsureSuccessStatusCode();
+            return (await response.Content.ReadFromJsonAsync<UserSettingsResponse>(ct))!;
+        }
     }
 
     [Fact]
