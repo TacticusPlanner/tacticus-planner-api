@@ -1,5 +1,5 @@
 ﻿{
-  version: 1.45.68.3243+ff7587260596,
+  version: 1.45.68.3243+8d12fd618a09,
   schemaHash: 25f0a4f47c8e73681b871aec357cf63e6950f7b7c353ad3d8376375b33b7d350,
   gameVersion: 1.45.68.3243,
   sourceHash: {time-dependent},
